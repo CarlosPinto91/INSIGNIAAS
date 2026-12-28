@@ -57,22 +57,6 @@ La interfaz en **React y TypeScript** se comunica con un **Cloudflare Worker**. 
 
 [![Mapa de las ocho vistas, el asistente de IA, las funciones del Worker, la persistencia del expediente y la conexión opcional con proveedores de IA.](recursos/arquitectura.svg)](docs/arquitectura.md)
 
-<details>
-<summary><strong>¿Qué pasa si dos personas guardan al mismo tiempo?</strong></summary>
-
-Cada petición trabaja con una copia independiente del expediente. El servidor escribe los objetos nuevos en R2 y cambia la referencia en D1 solo si la revisión que leyó sigue vigente. Si otra petición ya guardó cambios sobre esa revisión, devuelve `HTTP 409` y conserva el primer cambio. [Ver el mecanismo de guardado](sites/storage.ts).
-
-</details>
-
-<details>
-<summary><strong>¿Por qué deja de mostrarse la tasa de ataque al filtrar por edad?</strong></summary>
-
-En el ejemplo hay cuatro infecciones entre 40 personas expuestas. La tasa de ataque es del 10 %. Al elegir **Edad mínima** de 60 años quedan dos infecciones y una colonización. Se desconoce cuántas de las 40 personas expuestas tenían 60 años o más. La aplicación muestra los recuentos y deja la tasa sin calcular. [Ver cómo lo resuelve la API](src/app/api/indicadores/route.ts).
-
-</details>
-
-[Explorar la implementación por módulo](docs/arquitectura.md#del-expediente-al-código) · [Consultar las pruebas](docs/verificacion.md)
-
 ## Ejecutar en local
 
 Con **Git y Node.js 24** instalados, abre una terminal y ejecuta los siguientes comandos.
