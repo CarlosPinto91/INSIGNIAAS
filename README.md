@@ -16,8 +16,6 @@ Desarrollé **INSIGNIAAS** para que un equipo de vigilancia pueda investigar un 
 
 Al abrir un brote, el equipo encuentra en un mismo expediente la definición de caso, el número de personas expuestas, los resultados de laboratorio y las medidas de control. Si aparece un caso nuevo, puede revisar cuándo empezaron los síntomas, contrastar el hallazgo con la hipótesis de contagio y actualizar el informe de situación. Cada emisión conserva los datos que la sustentaron, incluso si después cambia la clasificación de un caso. Desde el mismo expediente, el equipo puede pedirle al **asistente de IA** que resuma los casos o localice un informe por su código de brote.
 
-La [aplicación original](https://insignias.carlos9106.chatgpt.site) tiene **acceso restringido**. Este repositorio contiene el código de la versión 11 de Sites, adaptado para iniciarse en local con una base vacía.
-
 ## Cómo se investiga un brote
 
 En **Brotes**, abre el expediente y entra en **Componentes**. Ahí puedes marcar el avance de los **14 componentes de la investigación** y guardar evidencias o notas en cada uno. Esta guía los agrupa en seis etapas. El [asistente de IA](#asistente-de-ia) está disponible en todas ellas.
