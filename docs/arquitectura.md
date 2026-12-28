@@ -133,7 +133,9 @@ Las consultas que utilizan un proveedor externo pueden transmitir la pregunta, e
 
 ## Créditos
 
-La [cartografía](../public/maps/) procede del Marco Geoestadístico Nacional 2025 del DANE, con [simplificación de Yachay Julian Tolosa Bello](https://github.com/ytolosa/mapas-colombia) bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Los archivos incluyen las fuentes y las adaptaciones. La portada representa una curva epidémica estilizada. Las capturas de la guía se obtuvieron en una instalación local con datos ficticios.
+La [cartografía](../public/maps/) procede del Marco Geoestadístico Nacional 2025 del DANE, con [simplificación de Yachay Julian Tolosa Bello](https://github.com/ytolosa/mapas-colombia) bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Los archivos incluyen las fuentes y las adaptaciones.
+
+La portada es una ilustración generada con IA. Las fichas de un mismo expediente forman una curva epidémica. Las capturas de la guía se obtuvieron en una instalación local con datos ficticios.
 
 La interfaz utiliza Geist y Geist Mono. El repositorio incluye Noto Sans con su [licencia SIL Open Font License](../sites/OFL.txt).
 

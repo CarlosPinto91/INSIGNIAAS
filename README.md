@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://insignias.carlos9106.chatgpt.site"><img src="recursos/portada.webp" width="100%" alt="INSIGNIAAS. Abrir la aplicación."></a>
+  <a href="https://insignias.carlos9106.chatgpt.site"><img src="recursos/expediente-iaas.webp" width="100%" alt="Abrir INSIGNIAAS. 14 componentes de la investigación de IAAS en un solo expediente. Las fichas de casos forman una curva epidémica."></a>
 </p>
 
 <p align="center"><strong>INvestigación y Seguimiento Inteligente para la Gestión y coNtrol de brotes de IAAS</strong></p>
