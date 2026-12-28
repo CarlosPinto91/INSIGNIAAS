@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1170" height="350" viewBox="0 0 1170 350" role="img" aria-labelledby="titulo descripcion">
+  <title id="titulo">Arquitectura de INSIGNIAAS</title>
+  <desc id="descripcion">La interfaz en React consulta al Worker. Este usa Prisma y SQLite en WebAssembly. D1 guarda qué revisión está vigente y R2 guarda los archivos y las copias del expediente.</desc>
+  <style>
+    text { font-family: "Segoe UI", Arial, sans-serif; fill: #092337; font-size: 21px }
+    .h { font-size: 26px; font-weight: 700 }
+    .et { font-size: 19px; font-weight: 600; fill: #075f66 }
+    .cl { fill: #f4f8fb }
+    .mt { fill: #79e4d5 }
+    .li { stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; fill: none }
+  </style>
+  <rect width="1170" height="350" rx="18" fill="#eff5f6"/>
+  <g class="li" stroke="#37838a">
+    <path d="M289 175h60m-50-9-10 9 10 9m40-18 10 9-10 9"/>
+    <path d="M718 175h26q12 0 12-12v-59q0-12 12-12h34m-10-9 10 9-10 9"/>
+    <path d="M744 175q12 0 12 12v59q0 12 12 12h34m-10-9 10 9-10 9"/>
+    <path d="M728 166l-10 9 10 9"/>
+  </g>
+  <g text-anchor="middle">
+    <g transform="translate(115 73)" class="li" stroke="#075f66">
+      <rect width="72" height="53" rx="6"/>
+      <path d="M0 14h72M9 7h1m7 0h1m7 0h1M27 62h18m-9-8v8M13 41h9V30h-9zM32 41h9V22h-9zM51 41h9V34h-9z"/>
+    </g>
+    <text class="h" x="151" y="180">React + TypeScript</text>
+    <text x="151" y="218">Casos, filtros</text>
+    <text x="151" y="246">e indicadores</text>
+    <rect x="362" y="34" width="344" height="282" rx="15" fill="#092337"/>
+    <text class="et mt" x="534" y="82">API del aplicativo</text>
+    <text class="h cl" x="534" y="122">Cloudflare Worker</text>
+    <text class="cl" x="534" y="159">Validación y cálculo</text>
+    <path d="M400 184h268" stroke="#456274" stroke-width="1.5"/>
+    <text class="h cl" x="534" y="228">Prisma + SQLite</text>
+    <text class="cl" x="534" y="264">WebAssembly en memoria</text>
+  </g>
+  <rect x="815" y="28" width="327" height="128" rx="12" fill="#fff"/>
+  <rect x="815" y="194" width="327" height="128" rx="12" fill="#fff"/>
+  <g class="li" stroke="#c6491f" transform="translate(840 53)">
+    <ellipse cx="17" cy="6" rx="16" ry="5"/>
+    <path d="M1 6v24c0 7 32 7 32 0V6M1 18c0 7 32 7 32 0"/>
+  </g>
+  <text class="h" x="890" y="81">D1</text>
+  <text x="840" y="125">Revisión y manifiesto</text>
+  <g class="li" stroke="#075f66" transform="translate(840 220)">
+    <path d="M1 9 18 1l17 8v18l-17 8-17-8ZM1 9l17 8 17-8M18 17v18M10 5l17 8"/>
+  </g>
+  <text class="h" x="890" y="248">R2</text>
+  <text x="840" y="291">Expediente y archivos</text>
+</svg>
