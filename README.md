@@ -78,10 +78,6 @@ npm test
 npm run typecheck
 ```
 
-Las [33 pruebas automatizadas](docs/verificacion.md) cubren la importación, los indicadores, el asistente y la caché. Consulta las [decisiones y límites de la arquitectura](docs/arquitectura.md) para revisar la persistencia, la generación de informes y la configuración opcional de IA.
-
 ---
-
-**[Carlos Andrés Pinto Díaz](https://github.com/CarlosPinto91)** · Médico epidemiólogo y magíster en Salud Pública
 
 <sub>Proyecto personal. No representa una posición institucional. [Créditos de la cartografía y las fuentes](docs/arquitectura.md#créditos).</sub>
