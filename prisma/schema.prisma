@@ -1,0 +1,368 @@
+// Sistema de Gestión de Investigación de Brotes IAAS (Sivigila)
+// Basado en: Protocolo de Vigilancia en Salud Pública "Brotes de infecciones
+// asociadas a la atención en salud" - INS Colombia, Versión 02 (julio 2024)
+
+generator client {
+  provider = "prisma-client-js"
+  engineType = "client"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Instituciones Prestadoras de Servicios de Salud del territorio
+model Ips {
+  id            String   @id @default(cuid())
+  codigo        String   @unique // código REPS / Sivigila
+  nombre        String
+  municipio     String
+  departamento  String   @default("Meta")
+  nivel         String // NIVEL_1 | NIVEL_2 | NIVEL_3
+  caracter      String // PUBLICO | PRIVADO | MIXTO
+  tieneUci      Boolean  @default(false)
+  activo        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  brotes Brote[]
+  casos  Caso[]
+}
+
+// Brote de IAAS (investigación epidemiológica)
+model Brote {
+  id                  String    @id @default(cuid())
+  codigo              String    @unique // BR-2025-001
+  ipsId               String
+  estado              String // SOSPECHA | EN_INVESTIGACION | EN_CONTROL | CERRADO | DESCARTADO
+  fechaIdentificacion DateTime? // fecha en que el equipo identifica el brote (indicador oportunidad)
+  fechaNotificacion   DateTime? // notificación a la ET departamental/INS
+  fechaInicio         DateTime? // inicio de síntomas del caso índice
+  fechaUltimoCaso     DateTime?
+  fechaCierre         DateTime?
+
+  servicioPrincipal   String?
+  serviciosAfectados  String? // JSON array de servicios
+  microorganismo      String?
+  tipoMicroorganismo  String? // BACTERIA | HONGO | VIRUS | PARASITO
+  perfilResistencia   String? // fenotipo de resistencia
+  tipoMuestra         String?
+  tipoBrote           String? // IAD | IAPMQ | MEDICAMENTOS | OTRO_EVENTO
+  criterioConfirmacion String? // Criterio 1, 2 o 3 de brote confirmado (Tabla 1)
+  esPseudobrote       Boolean   @default(false)
+
+  grupoPoblacional    String? // NEONATOS | NINOS | ADULTOS | ADULTOS_MAYORES
+  numeroExpuestos     Int?
+  definicionCaso      String? // definición de caso del brote
+  hipotesis           String? // hipótesis de contagio
+  hipotesisEstado     String? // FORMULADA | EN_EVALUACION | CONFIRMADA | REFORMULADA
+  notas               String?
+
+  // Baja lógica trazable (quinta reforma)
+  anulado              Boolean   @default(false)
+  motivoAnulacion      String?
+  anuladoAt            DateTime?
+  anuladoPor           String?
+
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  ips            Ips               @relation(fields: [ipsId], references: [id], onDelete: Cascade)
+  casos          Caso[]
+  sitreps        Sitrep[]
+  medidas        MedidaControl[]
+  checklist      ChecklistItem[]
+  udas           Uda[]
+  trazabilidades Trazabilidad[]
+}
+
+// Caso individual de IAAS (desde Sivigila o registro manual). Matriz de caracterización (Anexo 1)
+model Caso {
+  id                   String    @id @default(cuid())
+  broteId              String?
+  ipsId                String?
+  sivigilaId           String? // identificador en Sivigila
+  semanaEpidemiologica Int?
+  fuente               String // SIVIGILA | MANUAL
+
+  // Información demográfica
+  nombres              String
+  apellidos            String?
+  tipoDocumento        String? // CC | TI | RC | CE | PA | MS
+  numeroDocumento      String?
+  fechaNacimiento      DateTime?
+  edad                 Int?
+  unidadEdad           String? // ANIOS | MESES | DIAS
+  sexo                 String? // M | F
+  grupoPoblacional     String? // NEONATO | NINO | ADULTO | ADULTO_MAYOR | GESTANTE
+  municipioResidencia  String?
+
+  // Identificación del caso (matriz)
+  servicioDiagnostico  String?
+  servicio48h          String? // servicio 48h antes del diagnóstico
+  fechaIngresoIps      DateTime?
+  fechaIngresoServicio DateTime?
+
+  // Información clínica
+  diagnosticoBase      String?
+  fechaInicioSintomas  DateTime?
+  fechaTomaMuestra     DateTime?
+  microorganismo       String?
+  tipoMuestra          String?
+  diagnosticoIaas      String? // ITS | NEUMONIA_VM | IU_SV | IQ_HERIDA | GI | OTRA
+  tipoClasificacion    String // INFECCION | COLONIZACION
+  clasificacionIaas    String? // PRIMARIA | REINCIDENTE
+  esCasoIndice         Boolean   @default(false)
+  esCasoPrimario       Boolean   @default(false)
+  perfilResistencia    String?
+  // Factores de riesgo (JSON arrays como string)
+  procedimientosInvasivos String? // JSON array
+  dispositivos         String? // JSON array: VM | SONDA_VESICAL | CATETER_CENTRAL | NUTRICION_PARENTERAL | HEMODIALISIS
+  medicamentosComunes  String?
+  antibioticos         String?
+  comorbilidades       String?
+  estadoPaciente       String // HOSPITALIZADO | EGRESADO | FALLECIDO
+  fechaDefuncion       DateTime?
+
+  // Baja lógica trazable (quinta reforma): retirar del conjunto activo sin
+  // eliminar en cascada reportes emitidos, anexos, UDA ni evidencias.
+  anulado              Boolean   @default(false)
+  motivoAnulacion      String?
+  anuladoAt            DateTime?
+  anuladoPor           String?
+
+  notas                String?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  brote Brote? @relation(fields: [broteId], references: [id], onDelete: SetNull)
+  ips   Ips?   @relation(fields: [ipsId], references: [id], onDelete: SetNull)
+  uda   Uda?
+  aislamientos Aislamiento[]
+}
+
+// ============================================================================
+// CIERRE MVP — Etiqueta de posible remisión de aislamientos al INS
+// Fuente: INS, marzo de 2026, «Criterios para el envío de aislamientos
+// bacterianos y de levaduras del género Candida y géneros relacionados,
+// recuperados en IAAS para confirmación de mecanismos de resistencia y
+// perfiles de resistencia». ALCANCE AUTOMÁTICO: flujogramas 7 y 8
+// (Enterobacterales). La evaluación técnica queda SEPARADA del registro de
+// envío: identificar un candidato no significa seleccionado, aprobado ni
+// enviado. Es una ayuda de revisión con el Laboratorio de Salud Pública (LSP),
+// no una orden de envío ni una confirmación de mecanismo de resistencia.
+// ============================================================================
+model Aislamiento {
+  id                   String    @id @default(cuid())
+  casoId               String
+
+  // Identificación del aislamiento (captura manual desde el laboratorio)
+  microorganismo       String // identificación del microorganismo reportada
+  metodoIdentificacion String? // método de identificación (sistema automatizado, manual, MALDI-TOF, molecular...)
+  tipoMuestra          String? // muestra de la que se recuperó
+  fechaTomaMuestra     DateTime? // fecha de toma de la muestra
+  servicio             String? // servicio donde se recuperó
+  numeroAislamiento    String? // localizador/etiqueta del aislamiento en el laboratorio
+
+  // Resultados de susceptibilidad S/I/R provenientes del laboratorio
+  // JSON array: [{antibiotico, resultado: "S"|"I"|"R", cim?: string}]
+  // NO se desarrolla conversor de CIM a categoría clínica.
+  susceptibilidad      String?
+
+  // Pruebas documentadas correspondientes a la rama del flujograma
+  // JSON array: [{prueba, resultado: "POSITIVO"|"NEGATIVO", detalle?: string}]
+  // (mCIM, eCIM, PCR blaKPC/blaNDM/blaOXA-48/blaVIM/blaIMP, inmunocromatografía...)
+  pruebasDocumentadas  String?
+
+  // Mecanismo CONCRETO documentado (KPC | NDM | OXA-48 | VIM | IMP | texto)
+  mecanismoResistencia String?
+
+  // Evaluación determinista (motor de reglas versionado)
+  estadoEvaluacion     String    @default("EVALUACION_INCOMPLETA") // POSIBLE_REMISION | EVALUACION_INCOMPLETA | SIN_CRITERIO | FUERA_ALCANCE
+  reglasActivadas      String? // JSON [{reglaId, flujograma, descripcion, evidencia}]
+  requisitosPendientes String? // JSON string[] (requisitos/advertencias para la revisión)
+  advertencias         String? // JSON string[] (condiciones de muestra/servicio/ruta institucional)
+  versionReglas        String?
+  evaluadoEn           DateTime?
+  evaluadoPor          String?
+
+  // Remisión por investigación de brote (motivo manual con evidencia y fuente;
+  // distinta de los criterios de resistencia)
+  remisionPorBrote     String? // JSON {motivo, evidencia, fuente}
+
+  // Registro de envío (SEPARADO de la evaluación técnica)
+  registroEnvio        String? // JSON {fecha, responsable, destino, notas}
+
+  notas                String?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  caso Caso @relation(fields: [casoId], references: [id], onDelete: Cascade)
+}
+
+// Reporte de situación (SITREP) del brote - Anexo 2
+model Sitrep {
+  id            String   @id @default(cuid())
+  broteId       String
+  tipo          String // CAPSULA | SITREP_24H | SITREP_72H | AVANCE | CIERRE
+  fechaGenerado DateTime @default(now())
+  fechaEnvio    DateTime?
+  enviado       Boolean  @default(false)
+  destinatario  String   @default("")
+  contenido     String? // JSON con campos adicionales
+  notas         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  brote Brote @relation(fields: [broteId], references: [id], onDelete: Cascade)
+}
+
+// Medidas de prevención y control implementadas
+model MedidaControl {
+  id          String    @id @default(cuid())
+  broteId     String
+  categoria   String // PRECAUCIONES_ESTANDAR | HIGIENE_MANOS | AISLAMIENTO | COHORTIZACION | LIMPIEZA_DESINFECCION | CULTIVOS_TAMIZAJE | CAPACITACION | VIGILANCIA_ACTIVA | OTRO
+  descripcion String
+  responsable String?
+  fechaInicio DateTime?
+  fechaFin    DateTime?
+  estado      String // PLANIFICADA | IMPLEMENTADA | EN_SEGUIMIENTO | FINALIZADA
+  efectividad String? // EFECTIVA | PARCIAL | SIN_EVALUAR
+  // Anexo 2 SITREP — apartado 2.C: Implementación de medidas de prevención y control
+  metodoVerificacion String?  // Método de verificación de cumplimiento
+  cumplido    Boolean?  // Cumplido SÍ/NO (verificación del instrumento; null = sin verificar)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  brote Brote @relation(fields: [broteId], references: [id], onDelete: Cascade)
+}
+
+// Avance de los componentes de la investigación de brotes (protocolo sección 4.2)
+model ChecklistItem {
+  id              String    @id @default(cuid())
+  broteId         String
+  componente      Int // 1..14
+  completado      Boolean   @default(false)
+  fechaCompletado DateTime?
+  notas           String?
+
+  brote Brote @relation(fields: [broteId], references: [id], onDelete: Cascade)
+
+  @@unique([broteId, componente])
+}
+
+// Unidad de Análisis de muertes en brotes de IAAS - Anexo 4
+model Uda {
+  id                      String    @id @default(cuid())
+  casoId                  String    @unique
+  broteId                 String
+  clasificacion           String // ATRIBUIBLE | NO_ATRIBUIBLE | NO_ASOCIADA
+  cuadroClinico           String? // a. descripción del cuadro clínico
+  fechaProbableExposicion DateTime? // b. fecha probable de exposición
+  aislamientos            String? // c. resumen de aislamientos microbiológicos
+  antibiograma            String? // d. antibiograma / fungigrama
+  antibioticosDetalle     String? // e. antibióticos relacionados
+  antibioticoInicio       DateTime?
+  antibioticoFin          DateTime?
+  envioAislamientoIns     Boolean   @default(false) // f. envío de aislamiento al LNR-INS
+  causasDefuncion         String? // g. cadena de causas del certificado de defunción
+  analisis                String? // conclusiones del análisis
+  fechaEnvio              DateTime? // envío al INS (plazo 30 días)
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+
+  caso  Caso  @relation(fields: [casoId], references: [id], onDelete: Cascade)
+  brote Brote @relation(fields: [broteId], references: [id], onDelete: Cascade)
+}
+
+// Trazabilidad de medicamentos e insumos - Anexo 3
+model Trazabilidad {
+  id              String    @id @default(cuid())
+  broteId         String
+  tipo            String // MEDICAMENTO | INSUMO | SOLUCION | DESINFECTANTE
+  nombre          String
+  lote            String?
+  marcaFabricante String?
+  fechaVencimiento DateTime?
+  proveedor       String?
+  casosReciben    String? // descripción de casos que lo recibieron
+  observaciones   String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  brote Brote @relation(fields: [broteId], references: [id], onDelete: Cascade)
+}
+
+// ============================================================================
+// QUINTA REFORMA — Conservación, trazabilidad, respaldos y restauración segura
+// (aditivo y no destructivo: columnas nuevas con valores por defecto)
+// ============================================================================
+
+// Estado global del conjunto de datos (fila única id="dataset")
+model MetaDataset {
+  id                  String   @id @default("dataset")
+  datasetId           String   @unique // identificador estable del conjunto de datos
+  generacion          Int      @default(1) // generación activa (se incrementa en cada restauración)
+  esquemaVersion      Int      @default(1) // versión del esquema de datos
+  appVersion          String   @default("0.2.1") // versión de la aplicación que lo creó/actualizó
+  lineaBaseRegistrada Boolean  @default(false) // línea base de auditoría ya generada
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+// Evento de auditoría append-only: cubre todos los caminos de modificación
+// (formulario, importación, migración, restauración, emisión/anulación de reportes).
+// El historial es de solo lectura desde la interfaz; una corrección es un evento nuevo.
+model EventoAuditoria {
+  id               String   @id @default(cuid())
+  operacionId      String // agrupa los campos de un mismo guardado/lote confirmado
+  entidad          String // Caso | Brote | Ips | Sitrep | MedidaControl | ChecklistItem | Uda | Trazabilidad | ReporteEmitido | ConjuntoDatos
+  registroId       String? // id del registro afectado
+  registroEtiqueta String? // etiqueta legible (paciente, código de brote...)
+  broteId          String? // expediente relacionado (referencia histórica textual)
+  broteCodigo      String?
+  tipoOperacion    String // CREACION | ACTUALIZACION | ANULACION | BAJA_FISICA | IMPORTACION | EMISION | ENVIO | ANULACION_EMISION | RECTIFICACION | RESTAURACION | RECUPERACION | MIGRACION | LINEA_BASE | INTENTO_FALLIDO
+  campos           String? // JSON [{campo, anterior, posterior, sensible}] — conserva null vs "" vs 0 vs false
+  motivo           String? // obligatorio en operaciones sensibles
+  responsable      String // responsable REGISTRADO (sin autenticación)
+  procedencia      String // FORMULARIO | IMPORTACION | MIGRACION | RESTAURACION | SISTEMA
+  generacion       Int // generación del conjunto al confirmar el evento
+  resultado        String // EXITOSA | FALLIDA
+  detalleError     String? // solo para INTENTO_FALLIDO
+  createdAt        DateTime @default(now())
+
+  @@index([entidad, createdAt])
+  @@index([broteId])
+  @@index([operacionId])
+  @@index([createdAt])
+}
+
+// Reporte emitido: archivo + instantánea conservados de forma independiente
+// de los registros activos (sin FK hacia brotes/casos → sin borrado en cascada).
+model ReporteEmitido {
+  id                  String   @id @default(cuid())
+  tipo                String // SITREP | CAPSULA | UDA | MATRIZ
+  referenciaId        String? // id del registro de origen (referencia histórica, sin FK)
+  referenciaTipo      String? // Sitrep | Uda | Brote
+  referenciaEtiqueta  String? // etiqueta legible (código de brote, tipo de SITREP...)
+  broteCodigo         String? // código del brote al momento de la emisión
+  titulo              String
+  nombreArchivo       String
+  mimeType            String
+  tamanoBytes         Int
+  contenidoB64        String // bytes del archivo (representación portable y verificable)
+  checksumSha256      String // resumen para detección de alteraciones (NO es firma)
+  instantanea         String // JSON: universo, clasificaciones, corte, versión, indicadores, advertencias, responsables
+  version             Int      @default(1)
+  rectificaAId        String? // versión anterior que rectifica (sin FK)
+  estado              String   @default("EMITIDO") // EMITIDO | ANULADO | RECTIFICADO
+  motivoAnulacion     String?
+  emitidoPor          String // responsable registrado
+  generacion          Int // generación del conjunto en la que se emitió
+  createdAt           DateTime @default(now())
+
+  @@index([tipo, createdAt])
+  @@index([referenciaId])
+  @@index([estado])
+}

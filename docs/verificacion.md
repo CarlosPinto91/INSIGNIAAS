@@ -1,54 +1,44 @@
-[INSIGNIAAS](../README.md) · [Arquitectura](arquitectura.md)
+[INSIGNIAAS](../README.md) · [Arquitectura](arquitectura.md) · [Abrir la aplicación](https://insignias.carlos9106.chatgpt.site)
 
-# Qué se probó y cómo repetirlo
+# Verificación del aplicativo
 
-## Demo pública
+El repositorio incluye las pruebas del código de INSIGNIAAS. El [ejecutor](../sites/test-analytics.mjs) compila los archivos de prueba con esbuild y los ejecuta con el módulo de pruebas de Node.js. Para los ensayos de la API, sustituye la base y los servicios de IA por [datos y respuestas de prueba](../sites/analytics-fixture.ts).
 
-La [descarga](https://github.com/CarlosPinto91/INSIGNIAAS/releases/download/v1.0.0/INSIGNIAAS.html) contiene un solo archivo HTML. Ábrelo en el navegador. También puedes descargar el repositorio y abrir [demo/index.html](../demo/index.html) con los archivos de esa carpeta juntos. Los cambios se mantienen en memoria hasta que reinicies el ejercicio o recargues la página.
+## Ejecución
 
-### Resultados esperados
-
-Prueba cada fila desde el estado inicial con **Reiniciar ejercicio**.
-
-| Acción | Qué se observa |
-| --- | --- |
-| Seleccionar **Todo el brote** | Seis registros, cuatro infecciones y 40 expuestos. La tasa es del 10 %. |
-| Seleccionar **60 años o más** | Tres registros y dos infecciones. Falta el total de expuestos del grupo. |
-| Activar **Simular total de expuestos desconocido** | Permanecen las cuatro infecciones y aparece «Sin tasa». |
-| En **Edición simultánea**, guardar A y después B | La revisión 8 mantiene los 50 expuestos. El intento de B muestra el conflicto 409. |
-| Guardar B, guardar A y reintentar A | El primer cambio deja 5 de 40. El reintento deja 5 de 50 en la revisión 9. |
-
-La simulación prepara ambas solicitudes antes del primer guardado. El reintento vuelve a aplicar un cambio conocido sobre la nueva revisión. Se reproduce el orden de los eventos en memoria, sin enviar peticiones HTTP ni realizar una prueba de carga.
-
-### Pruebas automatizadas
-
-Desde la raíz del repositorio, con Node.js 22 o posterior, ejecuta las [nueve pruebas](../pruebas/demo.test.cjs) del [modelo](../demo/modelo.js).
+Tras instalar las dependencias con `npm ci --ignore-scripts`, ejecuta desde la raíz del proyecto lo siguiente.
 
 ```sh
-node --test pruebas/demo.test.cjs
+npm test
+npm run typecheck
+npm run build
+npm run preview
 ```
 
-Las pruebas cubren clasificación, filtros de edad, el límite de 60 años, denominadores ausentes, cero infecciones, aislamiento de las copias, los dos órdenes de escritura y rechazo de opciones desconocidas.
+El último comando sirve el cliente y la API del Worker en [127.0.0.1:8787](http://127.0.0.1:8787). También se puede compilar y arrancar con `npm start`.
 
-Para generar el HTML autónomo, ejecuta lo siguiente.
+## Pruebas automatizadas
 
-```sh
-node herramientas/empaquetar.mjs
-```
-
-El [empaquetador](../herramientas/empaquetar.mjs) reúne el HTML, los estilos y los dos archivos JavaScript en `dist/INSIGNIAAS.html`. Ambos comandos funcionan sin paquetes externos.
-
-## Aplicativo privado
-
-La descripción de la [arquitectura](arquitectura.md) corresponde a la **versión 11** publicada en Sites. La revisión incluyó el esquema, el registro de rutas, los módulos de cálculo, la persistencia y la emisión de documentos. Se ejecutaron localmente las cinco suites de esa versión con datos de prueba y sustitutos de los servicios externos.
-
-| Área | Pruebas superadas | Ejemplos de lo que verifican |
+| Archivo | Pruebas | Qué comprueba |
 | --- | ---: | --- |
-| Calidad de las importaciones | 11 | Fechas imposibles, años bisiestos, filas vacías, duplicados y conciliación. |
-| Indicadores y consultas | 10 | Filtros combinados, denominadores, registros anulados y recuentos directos. |
-| Presupuesto de contexto del asistente | 6 | Reducción tras un 413, cancelación, límites de uso y conservación de la pregunta. |
-| Descargas y caché | 4 | Solicitudes de exportación, aislamiento de copias y cambio de versión. |
-| Selección de proveedores | 2 | Conmutación ante fallos y pausa cuando se agota una cuota. |
-| **Total** | **33** | **Cinco suites, sin fallos.** |
+| [Calidad de importación](../sites/import-quality.test.ts) | 11 | Fechas imposibles, años bisiestos, filas vacías, duplicados y conciliación de episodios. |
+| [Indicadores y consultas](../sites/analytics.test.ts) | 10 | Filtros combinados, denominadores, registros anulados y recuentos directos. |
+| [Contexto del asistente](../sites/assistant-limits.test.ts) | 6 | Reducción del contexto tras un 413, cancelación, límites de uso y conservación de la pregunta. |
+| [Descargas y caché](../sites/assistant-performance.test.ts) | 4 | Exportaciones, límites de tamaño, aislamiento de copias y cambio de versión. |
+| [Selección de proveedores](../sites/nvidia-router.test.ts) | 2 | Conmutación ante fallos y pausa cuando se agota una cuota. |
+| **Total** | **33** | **Cinco archivos de pruebas.** |
 
-Estas 33 pruebas pertenecen al aplicativo de acceso restringido. El repositorio público contiene solo las pruebas independientes de la simulación. La revisión no midió la carga en producción ni evaluó la eficacia clínica del sistema.
+En la revisión con Node.js 24 se ejecutaron las 33 pruebas tanto en el código de origen como en la copia pública. Las dos ejecuciones terminaron sin fallos. También se completaron la comprobación de tipos y la compilación del cliente y del Worker de esta copia.
+
+## Comprobaciones con una instalación vacía
+
+Estas comprobaciones ejercitan el servidor local y la interfaz. Se realizan aparte de las 33 pruebas automatizadas.
+
+1. Abre **Panel principal**. Comprueba que los recuentos empiezan en cero y que la tasa aparece sin dato.
+2. Recorre **Brotes**, **Casos IAAS**, **Importar del sistema de vigilancia**, **Alertas**, **Indicadores**, **IPS** e **Historial y respaldos**. Comprueba que cargan sin errores del servidor.
+3. Prepara un CSV ficticio con dos filas e incluye una fecha de inicio de síntomas imposible en una de ellas. Abre la vista previa, revisa el hallazgo y sal sin confirmar la carga. La lista de casos debe seguir vacía.
+4. Reinicia el servidor sin cambiar la carpeta `.local/`. La instalación debe conservar el identificador del conjunto de datos.
+
+En la verificación local se abrieron las ocho vistas y se revisaron las respuestas del panel, las alertas, los indicadores, las instituciones, los brotes, los casos y los metadatos. La vista previa identificó la fila inválida sin crear casos.
+
+Las pruebas de IA utilizan respuestas controladas. Esta verificación no mide la disponibilidad real de los proveedores, la capacidad bajo carga ni el rendimiento clínico del prototipo.

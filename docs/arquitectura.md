@@ -1,4 +1,4 @@
-[INSIGNIAAS](../README.md) · [Pruebas y alcance](verificacion.md)
+[INSIGNIAAS](../README.md) · [Pruebas](verificacion.md) · [Abrir la aplicación](https://insignias.carlos9106.chatgpt.site)
 
 # Ingeniería de un expediente de brote
 
@@ -8,7 +8,9 @@ En la versión 11 del aplicativo, la interfaz agrupa **8 vistas**. El servidor e
 
 ![La interfaz React consulta un Worker que utiliza Prisma y SQLite. D1 identifica la versión activa y R2 conserva los archivos.](../recursos/arquitectura.svg)
 
-**La aplicación y la demo tienen arquitecturas distintas.** El aplicativo combina React, TypeScript, Vite y Cloudflare Workers. La [simulación pública](../demo/) usa JavaScript en el navegador y seis registros ficticios en memoria. Permite observar dos reglas sin conectarse a la infraestructura privada.
+El [cliente](../sites/client.tsx) monta las vistas de React y TypeScript. [Vite](../vite.config.ts) compila el cliente y [esbuild](../sites/build.mjs) empaqueta el Worker y sus módulos WebAssembly. El [registro de rutas](../sites/routes.generated.ts) vincula cada petición con los módulos de [la API](../src/app/api/).
+
+El [esquema de Prisma](../prisma/schema.prisma) vincula instituciones prestadoras de servicios de salud (IPS), brotes, casos, aislamientos, medidas de control e informes. El modelo también incluye los eventos de auditoría y los documentos emitidos.
 
 ## Importación
 
@@ -44,11 +46,11 @@ La tasa de ataque del aplicativo se calcula como **100 × infecciones / personas
 
 Para el conjunto se suman los recuentos antes de dividir. El promedio simple de los porcentajes daría 20 % y asignaría el mismo peso a grupos de tamaños distintos. Si se pierde el total de expuestos de Sur, el sistema conserva el 10 % de Norte y deja el indicador conjunto sin calcular.
 
-En la [demo](../demo/modelo.js), `null` indica que faltan datos para obtener la tasa. Una tasa del 0 % requiere un denominador válido y cero infecciones.
+En el [módulo de indicadores](../src/lib/iaas/indicadores.ts), `null` indica que faltan datos para obtener la tasa. Una tasa del 0 % requiere un denominador válido y cero infecciones. Las [pruebas de la API](../sites/analytics.test.ts) comprueban qué pasa al seleccionar un subgrupo.
 
 ## Persistencia
 
-El servidor abre el expediente SQLite en memoria mediante **WebAssembly**. Un adaptador permite usar Prisma con esa conexión. Cada petición trabaja con su propia copia.
+El [servidor](../sites/storage.ts) abre el expediente SQLite en memoria mediante **WebAssembly**. Un [adaptador](../sites/sql-adapter.ts) permite usar Prisma con esa conexión. Cada petición trabaja con su propia copia.
 
 - **D1** conserva la revisión y un manifiesto que indica cuáles son los objetos vigentes.
 - **R2** almacena las copias del expediente y los archivos bajo claves independientes.
@@ -59,8 +61,6 @@ El servidor abre el expediente SQLite en memoria mediante **WebAssembly**. Un ad
 2. Cada una guarda en R2 los objetos nuevos que necesita.
 3. Cada solicitud intenta cambiar el manifiesto en D1 con la condición de que la revisión leída siga vigente. La primera que cumple la condición incrementa la revisión.
 4. Si la actualización afecta a cero filas, la segunda solicitud intenta retirar sus objetos nuevos y devuelve **HTTP 409**. Para guardar ese cambio hay que revisar la versión actual y volver a aplicarlo.
-
-![La solicitud A llevó el expediente a la revisión 8. La solicitud B recibió un conflicto porque aún usaba la 7.](../recursos/revision.png)
 
 Este patrón se conoce como **control de concurrencia optimista**. La operación condicional protege el cambio de referencia en D1. La escritura en R2 ocurre antes, de modo que un fallo entre ambos pasos puede dejar objetos sin referencia. La comparación cubre solicitudes que leyeron la misma revisión durante el procesamiento. Por sí sola no detecta que alguien dejó un formulario abierto antes de iniciar su petición.
 
@@ -88,4 +88,22 @@ En las consultas que requieren un modelo, el servidor prepara resúmenes con cam
 
 **Una propuesta de descarga pasa por el servidor.** Para un SITREP se comprueban el identificador contra los informes del contexto y el formato solicitado. El servidor construye el enlace de una acción válida y descarta referencias desconocidas o repetidas. Los indicadores numéricos se calculan en la aplicación, independientemente del texto que genere el modelo.
 
-[Volver al ejercicio](../README.md) · [Qué se probó y cómo repetirlo](verificacion.md)
+## Ejecución local
+
+El [servidor local](../sites/local.mjs) ejecuta el Worker compilado en Miniflare. La primera vez genera el esquema SQLite a partir del modelo de Prisma e inicializa las versiones locales de D1 y R2. Al reiniciar conserva el manifiesto existente. La carpeta `.local/` queda fuera de Git.
+
+La copia pública excluye el manifiesto de alojamiento, los identificadores del despliegue, las credenciales, los respaldos, los datos de inicialización y el libro de ejemplo. La cabecera identifica la instancia local y el importador permite seleccionar un archivo propio. El entorno local escucha en la dirección de bucle local y carece del control de acceso de Sites. Utiliza solo datos ficticios y no expongas ese servidor a Internet.
+
+### Configurar un proveedor de IA
+
+Por defecto, el proceso local no pasa credenciales de IA al Worker. Para habilitarlo, define `INSIGNIAAS_IA_LOCAL=1` y la variable del proveedor en el entorno del proceso antes de arrancar. Por ejemplo, el adaptador de Groq lee `GROQ_API_KEY` y admite `GROQ_MODEL` como opción. Las demás opciones se encuentran en la [configuración de proveedores](../src/lib/iaas/asistente/proveedores.server.ts).
+
+Las consultas que utilizan un proveedor externo pueden transmitir la pregunta, el historial y el contexto preparado por el asistente. Mantén las credenciales fuera del repositorio. Las pruebas de la aplicación funcionan sin ellas.
+
+## Créditos
+
+La [cartografía](../public/maps/) procede del Marco Geoestadístico Nacional 2025 del DANE, con [simplificación de Yachay Julian Tolosa Bello](https://github.com/ytolosa/mapas-colombia) bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Los archivos incluyen las fuentes y las adaptaciones. La portada usa una versión simplificada de los límites departamentales, sin datos de brotes.
+
+La interfaz utiliza Geist y Geist Mono. El repositorio incluye Noto Sans con su [licencia SIL Open Font License](../sites/OFL.txt).
+
+[Volver al proyecto](../README.md) · [Qué se probó y cómo repetirlo](verificacion.md)
