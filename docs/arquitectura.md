@@ -1,16 +1,55 @@
-[INSIGNIAAS](../README.md) · [Pruebas](verificacion.md) · [Abrir la aplicación](https://insignias.carlos9106.chatgpt.site)
+[INSIGNIAAS](../README.md) · [Guía de uso](guia.md) · [Pruebas](verificacion.md) · [Abrir la aplicación](https://insignias.carlos9106.chatgpt.site)
 
 # Ingeniería de un expediente de brote
 
-Un mismo expediente tiene que responder preguntas sobre momentos distintos. ¿Qué sabemos hoy del brote? ¿Qué sabíamos cuando se emitió el informe? ¿Qué pasa si dos personas corrigen los datos al mismo tiempo?
+La clasificación de un caso puede cambiar después de emitir un informe. El equipo necesita consultar tanto el estado actual del brote como las cifras que comunicó en su momento. INSIGNIAAS mantiene el expediente de trabajo y archiva una copia de los datos de cada emisión.
 
-En la versión 11 del aplicativo, la interfaz agrupa **8 vistas**. El servidor expone **39 rutas de API** y el esquema de Prisma organiza **12 modelos**. El diagrama resume qué parte del sistema mantiene el estado entre peticiones.
+En la versión 11, **8 vistas** comparten un asistente de IA. Las **39 rutas de API** del Worker atienden las operaciones de vigilancia y las consultas del chat. La línea discontinua del mapa indica la conexión opcional con un proveedor de IA.
 
-![La interfaz React consulta un Worker que utiliza Prisma y SQLite. D1 identifica la versión activa y R2 conserva los archivos.](../recursos/arquitectura.svg)
+![Las ocho vistas y el chat consultan la API del Worker. El servidor gestiona el expediente con Prisma, SQLite, D1 y R2. El asistente puede solicitar una respuesta a un proveedor externo.](../recursos/arquitectura.svg)
+
+## Del expediente al código
 
 El [cliente](../sites/client.tsx) monta las vistas de React y TypeScript. [Vite](../vite.config.ts) compila el cliente y [esbuild](../sites/build.mjs) empaqueta el Worker y sus módulos WebAssembly. El [registro de rutas](../sites/routes.generated.ts) vincula cada petición con los módulos de [la API](../src/app/api/).
 
-El [esquema de Prisma](../prisma/schema.prisma) vincula instituciones prestadoras de servicios de salud (IPS), brotes, casos, aislamientos, medidas de control e informes. El modelo también incluye los eventos de auditoría y los documentos emitidos.
+El [esquema de Prisma](../prisma/schema.prisma) organiza 12 modelos. El brote vincula a la institución con los casos, las medidas de control y los informes. Cada caso tiene sus propios aislamientos. Los [14 componentes de investigación](../src/lib/iaas/constants.ts) se pueden seguir desde el [expediente](../src/components/iaas/brotes/brote-detail.tsx).
+
+| Función en la aplicación | Implementación |
+| --- | --- |
+| Registro del brote y seguimiento | [Formulario](../src/components/iaas/brotes/brote-form.tsx) · [Componentes y notas](../src/components/iaas/brotes/checklist-panel.tsx) · [Medidas](../src/components/iaas/brotes/medidas-panel.tsx) |
+| Calidad de las notificaciones y conciliación entre cargas | [Control de calidad](../src/lib/iaas/importacion-calidad.ts) · [Importación](../src/app/api/importaciones/) |
+| Análisis de tiempo, lugar y persona | [Curva](../src/components/iaas/brotes/curva-epidemica.tsx) · [Cálculos](../src/lib/iaas/indicadores.ts) · [Filtros](../src/lib/iaas/indicadores-filtros.ts) · [Mapa](../src/components/iaas/indicadores/mapa-brotes.tsx) |
+| Investigación de casos y hallazgos | [Aislamientos](../src/components/iaas/casos/caso-aislamientos.tsx) · [Muertes](../src/components/iaas/brotes/uda-panel.tsx) · [Trazabilidad de insumos](../src/components/iaas/brotes/trazabilidad-panel.tsx) |
+| Plazos, informes y rectificaciones | [Alertas](../src/app/api/alertas/route.ts) · [SITREP](../src/components/iaas/brotes/sitreps-panel.tsx) · [Emisiones](../src/lib/iaas/emisiones.ts) · [Auditoría](../src/lib/iaas/auditoria.ts) |
+| Asistente de IA | [API](../src/app/api/asistente/route.ts) · [Contexto y descargas](../src/lib/iaas/asistente/contexto.ts) · [Selección de proveedores](../src/lib/iaas/asistente/router.ts) |
+
+## Asistente de IA
+
+El chat envía la conversación y la vista activa a [`POST /api/asistente`](../src/app/api/asistente/route.ts). El servidor comprueba los mensajes y decide cómo responder. Los indicadores numéricos proceden de las funciones de cálculo de la aplicación.
+
+![Una petición directa se resuelve en el servidor. Las demás consultas pasan por un modelo y el servidor valida las descargas antes de mostrarlas en el chat.](../recursos/asistente-ia.svg)
+
+### Consultas directas
+
+Una [solicitud inequívoca de la matriz completa en Excel](../src/lib/iaas/asistente/respuestas.ts) obtiene un enlace fijo. Una primera pregunta por el total de casos de un sexo, sin filtros adicionales, puede resolverse con los [recuentos agregados](../src/lib/iaas/asistente/agregados.ts). La segunda vía exige una conversación nueva para evitar que una pregunta de seguimiento pierda los filtros mencionados antes.
+
+### Consultas con un modelo
+
+El servidor [prepara el contexto](../src/lib/iaas/asistente/contexto.ts) con recuentos, perfiles agregados y una selección de campos de brotes, aislamientos, informes y unidades de análisis. Por ejemplo, de un SITREP puede incluir el tipo, el brote, la fecha y el estado del envío. El contexto distingue los casos vinculados a brotes del conjunto de casos, que incluye también los que carecen de vínculo.
+
+La [preparación de mensajes](../src/lib/iaas/asistente/mensajes.ts) limita el historial, adapta el detalle a la pregunta y puede omitir listas para respetar el tamaño de la solicitud. Por eso el chat puede conocer un total aunque solo tenga acceso a parte del listado.
+
+El [selector de proveedores](../src/lib/iaas/asistente/router.ts) recorre los servicios [configurados](../src/lib/iaas/asistente/proveedores.server.ts) en este orden de prioridad.
+
+**Groq → Cloudflare → OpenRouter → NVIDIA → Mistral → Cerebras**
+
+El servidor omite los proveedores sin credenciales o en pausa y usa el primero que responde correctamente. El límite configurado es de 10 segundos por intento. Ante un rechazo por tamaño (`413`), puede reintentar una vez con menos contexto. Ante un límite de uso (`429`), pone en pausa ese proveedor y puede continuar con el siguiente.
+
+### Qué se valida antes de una descarga
+
+El modelo puede proponer una acción. El servidor revisa su tipo y formato, comprueba las referencias contra el contexto y elimina duplicados. Si el modelo indica un SITREP desconocido, el chat descarta esa descarga. Cuando la acción es válida, la aplicación construye el enlace. La verificación se aplica a los botones de descarga. El equipo debe contrastar el texto generado con el expediente.
+
+[Probar el chat con seis registros ficticios](guia.md#consultar-al-asistente-desde-cualquier-vista) · [Configurar un proveedor](#configurar-un-proveedor-de-ia)
 
 ## Importación
 
@@ -80,14 +119,6 @@ El informe de situación, o **SITREP**, tiene dos usos. Para recuperar lo que se
 
 Si se rectifica una emisión, el sistema conserva el original y registra la relación entre versiones en la auditoría. También calcula una huella SHA-256 del archivo y la vuelve a comprobar al descargarlo. Son controles distintos. La huella permite comparar el contenido y el historial explica el cambio.
 
-## Asistente
-
-El servidor puede resolver una pregunta inicial y concreta como «¿Cuántas mujeres hay en los brotes?» con un recuento directo de los registros. Si hay un filtro adicional o mensajes previos, evita ese atajo para conservar el contexto de la pregunta.
-
-En las consultas que requieren un modelo, el servidor prepara resúmenes con campos seleccionados y acota el historial. Si el proveedor rechaza la petición por tamaño (`413`), hace un intento adicional con menos contexto. Ante un límite de solicitudes (`429`), aplica una pausa y puede pasar a otro proveedor.
-
-**Una propuesta de descarga pasa por el servidor.** Para un SITREP se comprueban el identificador contra los informes del contexto y el formato solicitado. El servidor construye el enlace de una acción válida y descarta referencias desconocidas o repetidas. Los indicadores numéricos se calculan en la aplicación, independientemente del texto que genere el modelo.
-
 ## Ejecución local
 
 El [servidor local](../sites/local.mjs) ejecuta el Worker compilado en Miniflare. La primera vez genera el esquema SQLite a partir del modelo de Prisma e inicializa las versiones locales de D1 y R2. Al reiniciar conserva el manifiesto existente. La carpeta `.local/` queda fuera de Git.
@@ -102,7 +133,7 @@ Las consultas que utilizan un proveedor externo pueden transmitir la pregunta, e
 
 ## Créditos
 
-La [cartografía](../public/maps/) procede del Marco Geoestadístico Nacional 2025 del DANE, con [simplificación de Yachay Julian Tolosa Bello](https://github.com/ytolosa/mapas-colombia) bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Los archivos incluyen las fuentes y las adaptaciones. La portada usa una versión simplificada de los límites departamentales, sin datos de brotes.
+La [cartografía](../public/maps/) procede del Marco Geoestadístico Nacional 2025 del DANE, con [simplificación de Yachay Julian Tolosa Bello](https://github.com/ytolosa/mapas-colombia) bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Los archivos incluyen las fuentes y las adaptaciones. La portada representa una curva epidémica estilizada. Las capturas de la guía se obtuvieron en una instalación local con datos ficticios.
 
 La interfaz utiliza Geist y Geist Mono. El repositorio incluye Noto Sans con su [licencia SIL Open Font License](../sites/OFL.txt).
 

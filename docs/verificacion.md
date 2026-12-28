@@ -41,4 +41,15 @@ Estas comprobaciones ejercitan el servidor local y la interfaz. Se realizan apar
 
 En la verificación local se abrieron las ocho vistas y se revisaron las respuestas del panel, las alertas, los indicadores, las instituciones, los brotes, los casos y los metadatos. La vista previa identificó la fila inválida sin crear casos.
 
-Las pruebas de IA utilizan respuestas controladas. Esta verificación no mide la disponibilidad real de los proveedores, la capacidad bajo carga ni el rendimiento clínico del prototipo.
+## Recorrido con datos ficticios
+
+En una instalación aislada se creó una IPS de práctica, se abrió un brote con 40 expuestos y se importaron los seis registros de la [guía de uso](guia.md). Estas son las observaciones de la prueba en la interfaz.
+
+| Comprobación | Resultado observado |
+| --- | --- |
+| Abrir el brote y consultar **Curva epidémica** | Cuatro infecciones, una colonización y un registro pendiente. Se mostraron cinco registros clasificados en la curva y una tasa de ataque del 10 %. |
+| Aplicar **Edad mínima** de 60 años en **Indicadores** | Tres registros, dos infecciones y una colonización. La interfaz indicó que faltaba el desglose de expuestos y ocultó la tasa. |
+| Preguntar en una conversación nueva cuántas mujeres hay en los brotes y solicitar todos los casos en Excel | El chat informó de tres registros con sexo femenino entre seis vinculados y mostró el botón de descarga. Ambas solicitudes se resolvieron sin un proveedor de IA. |
+| Generar el SITREP de 24 horas y revisar **Reportes emitidos** | Se archivó la versión 1 del documento de Word. El estado de envío quedó en borrador. No se envió ningún informe. |
+
+Las pruebas automatizadas de integración con modelos usan respuestas controladas. El recorrido local se hizo sin credenciales de proveedores externos. Esta verificación no mide su disponibilidad real, la capacidad bajo carga ni el rendimiento clínico del prototipo.

@@ -1,42 +1,77 @@
-<p align="center"><a href="https://insignias.carlos9106.chatgpt.site"><img src="recursos/insigniaas.svg" width="100%" alt="INSIGNIAAS. Investigación y seguimiento de brotes de IAAS. Abrir la aplicación."></a></p>
+<p align="center">
+  <a href="https://insignias.carlos9106.chatgpt.site"><img src="recursos/portada.webp" width="100%" alt="INSIGNIAAS. Abrir la aplicación."></a>
+</p>
 
-**[Abrir INSIGNIAAS](https://insignias.carlos9106.chatgpt.site)** &nbsp; · &nbsp; [Ejecutar en local](#ejecutar-en-local) &nbsp; · &nbsp; [Arquitectura](docs/arquitectura.md) &nbsp; · &nbsp; [Pruebas](docs/verificacion.md)
+<p align="center"><strong>INvestigación y Seguimiento Inteligente para la Gestión y coNtrol de brotes de IAAS</strong></p>
 
-Desarrollé **INSIGNIAAS** para reunir en un mismo expediente la investigación de brotes de infecciones asociadas a la atención en salud (IAAS). El equipo de vigilancia puede revisar las notificaciones, vincular casos y aislamientos, seguir las medidas de control y consultar qué información respaldó cada informe de situación.
+<p align="center">
+  <strong><a href="https://insignias.carlos9106.chatgpt.site">Abrir INSIGNIAAS</a></strong> &nbsp; · &nbsp;
+  <a href="#cómo-se-investiga-un-brote">Guía de uso</a> &nbsp; · &nbsp;
+  <a href="#asistente-de-ia">Asistente de IA</a> &nbsp; · &nbsp;
+  <a href="docs/arquitectura.md">Arquitectura</a> &nbsp; · &nbsp;
+  <a href="#ejecutar-en-local">Ejecutar en local</a>
+</p>
 
-El enlace abre la aplicación original con **acceso restringido**. Este repositorio contiene el código de la versión 11 publicada en Sites, adaptado para arrancar en local con una base vacía.
+Desarrollé **INSIGNIAAS** para que un equipo de vigilancia pueda investigar un brote de infecciones asociadas a la atención en salud (IAAS) desde la primera sospecha hasta el cierre. En el **Panel principal** puede ver qué brotes siguen activos, cuántos casos se han registrado y qué plazos requieren atención.
 
-## Del archivo de vigilancia al informe de situación
+Al abrir un brote, el equipo encuentra en un mismo expediente la definición de caso, el número de personas expuestas, los resultados de laboratorio y las medidas de control. Si aparece un caso nuevo, puede revisar cuándo empezaron los síntomas, contrastar el hallazgo con la hipótesis de contagio y actualizar el informe de situación. Cada emisión conserva los datos que la sustentaron, incluso si después cambia la clasificación de un caso. Desde el mismo expediente, el equipo puede pedirle al **asistente de IA** que resuma los casos o localice un informe por su código de brote.
 
-Antes de incorporar una fila, el sistema revisa fechas, clasificaciones y posibles duplicados. Una fecha imposible impide importar el registro. Una muestra tomada antes del inicio de síntomas genera una advertencia que el equipo puede revisar.
+La [aplicación original](https://insignias.carlos9106.chatgpt.site) tiene **acceso restringido**. Este repositorio contiene el código de la versión 11 de Sites, adaptado para iniciarse en local con una base vacía.
 
-[![Pantalla de importación de INSIGNIAAS en una instalación local vacía. El flujo consta de selección del archivo, mapeo de columnas, opciones y resultado.](recursos/importacion.png)](https://insignias.carlos9106.chatgpt.site)
+## Cómo se investiga un brote
 
-| Durante la investigación | Implementación |
+En **Brotes**, abre el expediente y entra en **Componentes**. Ahí puedes marcar el avance de los **14 componentes de la investigación** y guardar evidencias o notas en cada uno. Esta guía los agrupa en seis etapas. El [asistente de IA](#asistente-de-ia) está disponible en todas ellas.
+
+| Etapa | Cómo se trabaja en INSIGNIAAS |
 | --- | --- |
-| Revisar el archivo y conciliar episodios entre cargas | [Control de calidad](src/lib/iaas/importacion-calidad.ts) · [Importación](src/app/api/importaciones/) |
-| Relacionar instituciones, casos, aislamientos y medidas de control | [Modelo de datos](prisma/schema.prisma) · [Expediente del brote](src/components/iaas/brotes/brote-detail.tsx) |
-| Analizar la curva epidémica, los indicadores y el territorio | [Cálculos](src/lib/iaas/indicadores.ts) · [Filtros](src/lib/iaas/indicadores-filtros.ts) · [Mapa](src/components/iaas/indicadores/mapa-brotes.tsx) |
-| Revisar alertas, emitir informes y conservar las rectificaciones | [Alertas](src/app/api/alertas/route.ts) · [Emisiones](src/lib/iaas/emisiones.ts) · [Auditoría](src/lib/iaas/auditoria.ts) |
-| Consultar el expediente con el asistente de IA | [Contexto y descargas](src/lib/iaas/asistente/contexto.ts) · [Gestión de proveedores](src/lib/iaas/asistente/router.ts) |
+| **1. Reconocer el brote** | Busca la institución prestadora de servicios de salud en **IPS**. En **Brotes → Nuevo brote**, registra la fecha de identificación, el servicio y el número de expuestos. En **Componentes**, anota qué motivó la investigación. |
+| **2. Documentar las medidas de control** | En **Medidas → Nueva medida**, registra la acción, quién la ejecuta y cuándo empieza. Actualiza el estado y la efectividad a medida que el equipo hace seguimiento. |
+| **3. Definir y buscar casos** | Contrasta los diagnósticos con los resultados de laboratorio. En **Editar**, documenta la definición de caso. Crea o vincula registros en **Casos**. Si usas **Importar del sistema de vigilancia**, revisa las columnas, los duplicados y el brote de destino. |
+| **4. Describir el brote** | En **Curva epidémica**, compara infecciones y colonizaciones por fecha de inicio de síntomas. En **Indicadores**, filtra por población y ubica los brotes según el municipio de la IPS. Si hubo fallecimientos, documenta su análisis en **Muertes (UDA)**. |
+| **5. Contrastar la hipótesis** | Revisa los aislamientos en **Casos IAAS** y contrástalos con los servicios y fechas de los casos. En **Editar**, actualiza la hipótesis de contagio y su estado. Usa **Trazabilidad** para documentar medicamentos o insumos bajo investigación. |
+| **6. Mantener la vigilancia e informar** | Revisa **Alertas** y los casos nuevos. En **SITREP**, verifica las cifras y genera el informe de situación de 24 horas, 72 horas, avance o cierre. Registra el envío por separado. Pide al **asistente de IA** que localice el informe y comprueba la versión en **Reportes emitidos**. |
+
+**Un expediente de ejemplo.** De seis registros ficticios, cuatro corresponden a infecciones, uno a colonización y uno sigue pendiente de clasificación. La curva muestra los cinco registros clasificados. El aviso amarillo explica por qué las cifras siguen siendo provisionales.
+
+[![Expediente ficticio con cuatro infecciones, una colonización, un caso pendiente y la curva por inicio de síntomas.](recursos/expediente.png)](recursos/expediente.png)
+
+[Reproducir este recorrido paso a paso en local](docs/guia.md)
+
+## Asistente de IA
+
+Abre el **botón de chat** de la esquina inferior derecha desde cualquiera de las ocho vistas. Puedes consultar recuentos, pedir un resumen de un brote o buscar un informe sin salir de la pantalla en la que estás trabajando.
+
+| Pregunta o solicitud | Qué hace el asistente |
+| --- | --- |
+| «¿Cuántas mujeres hay en los brotes?» | En una conversación nueva, el servidor cuenta los casos vinculados a brotes. En el ejemplo encuentra **3 de 6 registros** con sexo femenino. Una persona puede figurar en más de un registro. |
+| «Resume los casos y los SITREP del brote BR-2026-001» | Con un proveedor de IA configurado, el modelo puede resumir las clasificaciones y el estado de envío de los informes disponibles. Comprueba el resumen en el expediente. |
+| «Descarga todos los casos en Excel» | Ofrece un botón para descargar la matriz completa. La aplicación también comprueba los documentos que propone un modelo antes de mostrar sus enlaces. |
+
+Los recuentos directos y la descarga completa funcionan sin credenciales de IA. Para los resúmenes se necesita un proveedor configurado. Evita incluir datos personales en las preguntas.
+
+[Ver la conversación de ejemplo](recursos/asistente.png) · [Seguir el recorrido de una consulta](docs/arquitectura.md#asistente-de-ia)
 
 ## Ingeniería de la aplicación
 
-La interfaz tiene **8 vistas en React y TypeScript**. Un Worker atiende **39 rutas de API** y accede a **12 modelos de Prisma** mediante un adaptador de SQLite para WebAssembly.
+La interfaz en **React y TypeScript** se comunica con un **Cloudflare Worker**. Sus **39 rutas de API** atienden el expediente, los indicadores, los informes y el asistente. El servidor consulta los **12 modelos de Prisma** mediante SQLite en WebAssembly y conserva los cambios en D1 y R2.
 
-[![React y TypeScript consultan un Worker que procesa el expediente con Prisma y SQLite. D1 identifica la revisión vigente y R2 conserva las versiones y los archivos.](recursos/arquitectura.svg)](docs/arquitectura.md)
+[![Mapa de las ocho vistas, el asistente de IA, las funciones del Worker, la persistencia del expediente y la conexión opcional con proveedores de IA.](recursos/arquitectura.svg)](docs/arquitectura.md)
 
-### ¿Qué pasa si dos personas guardan al mismo tiempo?
+<details>
+<summary><strong>¿Qué pasa si dos personas guardan al mismo tiempo?</strong></summary>
 
-Cada petición trabaja con una copia independiente. Al guardar, el servidor escribe los objetos nuevos en R2 y cambia la referencia en D1 solo si la revisión que leyó sigue vigente. Si otra petición se adelantó, devuelve `HTTP 409` y conserva el primer cambio. [Ver el mecanismo de guardado](sites/storage.ts).
+Cada petición trabaja con una copia independiente del expediente. El servidor escribe los objetos nuevos en R2 y cambia la referencia en D1 solo si la revisión que leyó sigue vigente. Si otra petición ya guardó cambios sobre esa revisión, devuelve `HTTP 409` y conserva el primer cambio. [Ver el mecanismo de guardado](sites/storage.ts).
 
-### ¿Por qué desaparece una tasa cuando se filtra por edad?
+</details>
 
-Si hubo cuatro infecciones entre 40 personas expuestas, la tasa de ataque del brote es del 10 %. Si dos infecciones corresponden a mayores de 60 años, falta saber cuántas personas de ese grupo estuvieron expuestas. El sistema conserva el recuento y deja la tasa sin calcular. [Ver cómo lo resuelve la API](src/app/api/indicadores/route.ts).
+<details>
+<summary><strong>¿Por qué deja de mostrarse la tasa de ataque al filtrar por edad?</strong></summary>
 
-### ¿Qué decisiones toma la IA?
+En el ejemplo hay cuatro infecciones entre 40 personas expuestas. La tasa de ataque es del 10 %. Al elegir **Edad mínima** de 60 años quedan dos infecciones y una colonización. Se desconoce cuántas de las 40 personas expuestas tenían 60 años o más. La aplicación muestra los recuentos y deja la tasa sin calcular. [Ver cómo lo resuelve la API](src/app/api/indicadores/route.ts).
 
-El asistente puede resumir información y proponer descargas. El servidor calcula los indicadores, resuelve consultas simples mediante recuentos directos y verifica los documentos que propone el modelo antes de crear los enlaces. [Seguir una consulta desde la API](src/app/api/asistente/route.ts).
+</details>
+
+[Explorar la implementación por módulo](docs/arquitectura.md#del-expediente-al-código) · [Consultar las pruebas](docs/verificacion.md)
 
 ## Ejecutar en local
 
