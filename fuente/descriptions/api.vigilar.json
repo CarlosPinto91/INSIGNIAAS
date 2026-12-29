@@ -1,0 +1,94 @@
+{
+  "files": {
+    "src/app/api/medidas/[id]/route.ts": {
+      "name": "Seguimiento de medidas",
+      "description": "Registra cambios en el cumplimiento y la efectividad de cada medida y guarda el motivo si se elimina."
+    },
+    "src/app/api/medidas/route.ts": {
+      "name": "Medidas de control",
+      "description": "Comprueba que el brote exista y que la medida tenga descripción antes de incorporarla al expediente."
+    },
+    "src/app/api/sitreps/[id]/route.ts": {
+      "name": "Seguimiento del SITREP",
+      "description": "Distingue los cambios del informe, el registro de envío y la eliminación de la copia de trabajo."
+    },
+    "src/app/api/sitreps/route.ts": {
+      "name": "Registro del informe de situación",
+      "description": "Guarda los campos admitidos del anexo 2 junto con el tipo de informe, el destinatario y las notas."
+    },
+    "src/app/api/trazabilidades/[id]/route.ts": {
+      "name": "Seguimiento del producto",
+      "description": "Actualiza la información del medicamento o insumo investigado y deja constancia si se elimina el registro."
+    },
+    "src/app/api/trazabilidades/campos.ts": {
+      "name": "Datos del lote investigado",
+      "description": "Prepara el lote, el fabricante, el proveedor, la fecha de vencimiento y los casos que recibieron el producto."
+    },
+    "src/app/api/trazabilidades/route.ts": {
+      "name": "Trazabilidad de productos",
+      "description": "Vincula un medicamento o insumo al brote tras comprobar que tenga nombre y que el expediente exista."
+    },
+    "src/app/api/udas/[id]/route.ts": {
+      "name": "Revisión de la muerte",
+      "description": "Registra los cambios en el análisis de la muerte y exige una justificación para reclasificarla o eliminar el análisis."
+    },
+    "src/app/api/udas/campos.ts": {
+      "name": "Datos del análisis de muerte",
+      "description": "Organiza el cuadro clínico, los aislamientos, los antibióticos, las causas de defunción y la clasificación."
+    },
+    "src/app/api/udas/route.ts": {
+      "name": "Unidad de análisis de muerte",
+      "description": "Comprueba que el paciente haya fallecido, que el caso pertenezca a un brote y que aún no tenga una unidad de análisis."
+    }
+  },
+  "routes": {
+    "PUT /api/medidas/[id]": {
+      "name": "Actualizar una medida",
+      "description": "Registra el responsable, las fechas, el cumplimiento, el método de verificación y la efectividad de la medida."
+    },
+    "DELETE /api/medidas/[id]": {
+      "name": "Eliminar una medida",
+      "description": "Retira la medida de control del expediente y deja registrado el motivo obligatorio."
+    },
+    "POST /api/medidas": {
+      "name": "Registrar una medida",
+      "description": "Añade al brote la medida descrita y la deja como planificada si no se indica otro estado."
+    },
+    "PUT /api/sitreps/[id]": {
+      "name": "Actualizar el SITREP",
+      "description": "Permite editar el contenido y el destinatario o dejar constancia del envío del informe, sin enviarlo desde la aplicación."
+    },
+    "DELETE /api/sitreps/[id]": {
+      "name": "Eliminar el SITREP",
+      "description": "Borra el registro de trabajo con un motivo y conserva los documentos ya emitidos."
+    },
+    "POST /api/sitreps": {
+      "name": "Crear un SITREP",
+      "description": "Guarda el informe de situación del brote y deja el registro del envío para un paso posterior."
+    },
+    "PUT /api/trazabilidades/[id]": {
+      "name": "Editar el producto investigado",
+      "description": "Corrige los datos del medicamento o insumo, incluido el lote y los casos que lo recibieron."
+    },
+    "DELETE /api/trazabilidades/[id]": {
+      "name": "Eliminar un registro de trazabilidad",
+      "description": "Borra del expediente el registro del producto investigado y conserva el motivo en el historial."
+    },
+    "POST /api/trazabilidades": {
+      "name": "Registrar un producto",
+      "description": "Añade un medicamento o insumo a la investigación del brote con los datos de trazabilidad del anexo 3."
+    },
+    "PUT /api/udas/[id]": {
+      "name": "Actualizar el análisis de muerte",
+      "description": "Guarda la revisión de la unidad de análisis y pide un motivo si cambia la clasificación de la muerte."
+    },
+    "DELETE /api/udas/[id]": {
+      "name": "Eliminar la unidad de análisis",
+      "description": "Retira el análisis del expediente con un motivo y conserva los reportes ya emitidos."
+    },
+    "POST /api/udas": {
+      "name": "Crear una unidad de análisis",
+      "description": "Abre el análisis de una muerte en el brote y evita registrar dos unidades para el mismo caso."
+    }
+  }
+}

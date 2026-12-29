@@ -1,0 +1,52 @@
+{
+  "files": {
+    "src/components/ui/accordion.tsx": {
+      "name": "Secciones desplegables",
+      "description": "Ofrece apartados que se abren y se cierran desde sus títulos, todavía sin uso en las pantallas."
+    },
+    "src/components/ui/breadcrumb.tsx": {
+      "name": "Ruta de navegación",
+      "description": "Representa el camino hasta la página actual mediante enlaces a las secciones anteriores, sin uso en el menú actual."
+    },
+    "src/components/ui/carousel.tsx": {
+      "name": "Carrusel de contenido",
+      "description": "Permite recorrer una serie de elementos con botones o flechas del teclado en una vista que la aplicación aún no usa."
+    },
+    "src/components/ui/collapsible.tsx": {
+      "name": "Bloque plegable",
+      "description": "Define un botón que muestra u oculta un bloque de contenido que ninguna pantalla utiliza actualmente."
+    },
+    "src/components/ui/command.tsx": {
+      "name": "Buscador de acciones",
+      "description": "Ofrece una ventana para buscar y elegir acciones de una lista agrupada que las pantallas actuales no usan."
+    },
+    "src/components/ui/context-menu.tsx": {
+      "name": "Menú contextual",
+      "description": "Ofrece opciones al hacer clic derecho sobre un elemento, aunque las pantallas actuales no incluyen este menú."
+    },
+    "src/components/ui/dropdown-menu.tsx": {
+      "name": "Menú de acciones",
+      "description": "Despliega junto al botón de un registro las acciones disponibles y permite agruparlas con títulos y separadores."
+    },
+    "src/components/ui/menubar.tsx": {
+      "name": "Barra de menús",
+      "description": "Agrupa varios menús con acciones y atajos de teclado en una barra que la aplicación aún no usa."
+    },
+    "src/components/ui/navigation-menu.tsx": {
+      "name": "Menú de enlaces",
+      "description": "Organiza enlaces en grupos desplegables con un indicador de selección, sin uso en la navegación actual."
+    },
+    "src/components/ui/pagination.tsx": {
+      "name": "Controles de paginación",
+      "description": "Ofrece enlaces para avanzar, retroceder o ir a una página por número, aunque las listas actuales usan otros controles."
+    },
+    "src/components/ui/sidebar.tsx": {
+      "name": "Barra lateral plegable",
+      "description": "Define una barra que puede contraerse y adaptarse al celular, independiente del menú que usa INSIGNIAAS."
+    },
+    "src/components/ui/tabs.tsx": {
+      "name": "Pestañas de sección",
+      "description": "Permite cambiar el contenido visible al elegir una pestaña sin salir de la sección abierta."
+    }
+  }
+}

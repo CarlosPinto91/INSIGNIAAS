@@ -1,0 +1,60 @@
+{
+  "files": {
+    "src/components/iaas/brotes/brote-caso-dialog.tsx": {
+      "name": "Caso dentro del brote",
+      "description": "Permite crear o actualizar un caso desde el expediente del brote, con sus fechas de atención y su clasificación."
+    },
+    "src/components/iaas/brotes/brote-detail.tsx": {
+      "name": "Expediente del brote",
+      "description": "Reúne los indicadores, los avisos de vencimiento y las pestañas para consultar los casos y documentar la investigación."
+    },
+    "src/components/iaas/brotes/brote-form.tsx": {
+      "name": "Registro del brote",
+      "description": "Permite crear o editar un brote con la IPS, las fechas clave, el microorganismo y el número de personas expuestas."
+    },
+    "src/components/iaas/brotes/brotes-view.tsx": {
+      "name": "Listado de brotes",
+      "description": "Filtra los brotes por año, estado e institución, resume los resultados y permite abrir cada expediente."
+    },
+    "src/components/iaas/brotes/campo-microorganismo.tsx": {
+      "name": "Selección del microorganismo",
+      "description": "Ofrece una lista de microorganismos y pide escribir el nombre cuando se elige «Otro»."
+    },
+    "src/components/iaas/brotes/casos-brote-panel.tsx": {
+      "name": "Casos vinculados al brote",
+      "description": "Reúne los casos del brote y permite registrar uno nuevo, vincular uno existente o retirarlo del grupo con un motivo."
+    },
+    "src/components/iaas/brotes/checklist-panel.tsx": {
+      "name": "Avance de la investigación",
+      "description": "Permite marcar cuáles de los 14 componentes del protocolo se han completado y anotar las evidencias de cada uno."
+    },
+    "src/components/iaas/brotes/curva-epidemica.tsx": {
+      "name": "Curva epidémica del brote",
+      "description": "Agrupa infecciones y colonizaciones por fecha de inicio de síntomas e indica cuántos casos quedaron fuera y por qué."
+    },
+    "src/components/iaas/brotes/guardado.ts": {
+      "name": "Confirmación de cambios",
+      "description": "Confirma el registro de una medida o un producto y actualiza el expediente, o muestra el error si el guardado falla."
+    },
+    "src/components/iaas/brotes/medidas-panel.tsx": {
+      "name": "Medidas de control",
+      "description": "Registra cada acción de prevención o control del brote, quién la tiene a cargo, sus fechas y su estado."
+    },
+    "src/components/iaas/brotes/sitreps-panel.tsx": {
+      "name": "Informes de situación",
+      "description": "Permite generar y descargar informes de situación (SITREP) y dejar constancia del envío al INS en un paso aparte."
+    },
+    "src/components/iaas/brotes/tipos.ts": {
+      "name": "Datos del expediente",
+      "description": "Define qué información comparten el listado y el detalle de los brotes y adapta las fechas para los formularios."
+    },
+    "src/components/iaas/brotes/trazabilidad-panel.tsx": {
+      "name": "Medicamentos e insumos investigados",
+      "description": "Registra el lote, el proveedor y los casos que recibieron cada producto bajo investigación."
+    },
+    "src/components/iaas/brotes/uda-panel.tsx": {
+      "name": "Análisis de defunciones",
+      "description": "Muestra el plazo de cada unidad de análisis y pide justificar la clasificación de la muerte o cualquier cambio en ella."
+    }
+  }
+}

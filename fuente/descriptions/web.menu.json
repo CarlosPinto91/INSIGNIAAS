@@ -1,0 +1,68 @@
+{
+  "files": {
+    "index.html": {
+      "name": "Página de entrada",
+      "description": "Identifica el sitio como INSIGNIAAS, indica que está en español y abre la aplicación en el navegador."
+    },
+    "sites/client.tsx": {
+      "name": "Inicio de la aplicación",
+      "description": "Muestra la pantalla principal y prepara los avisos, las fuentes y los estilos de INSIGNIAAS."
+    },
+    "sites/dynamic.tsx": {
+      "name": "Carga de secciones",
+      "description": "Carga cada sección cuando se abre y muestra una señal de espera mientras se prepara."
+    },
+    "sites/fonts.css": {
+      "name": "Tipografía de la aplicación",
+      "description": "Usa Geist para el texto habitual y Geist Mono para mostrar caracteres de ancho fijo."
+    },
+    "src/app/globals.css": {
+      "name": "Estilo de las pantallas",
+      "description": "Establece los colores, los bordes y las barras de desplazamiento para las pantallas, con una variante oscura."
+    },
+    "src/app/page.tsx": {
+      "name": "Menú principal",
+      "description": "Abre la sección elegida, mantiene disponible el asistente y actualiza cada minuto el número de alertas críticas."
+    },
+    "src/components/iaas/campos-caso.ts": {
+      "name": "Campos comunes del caso",
+      "description": "Unifica las fechas, la clasificación y el estado del paciente que aparecen en las listas, las fichas y los formularios de casos."
+    },
+    "src/components/iaas/carga.tsx": {
+      "name": "Espera de los resultados",
+      "description": "Reserva espacio para los resúmenes, el historial y los indicadores mientras llega la información."
+    },
+    "src/components/iaas/dialogo-motivo.tsx": {
+      "name": "Justificación del cambio",
+      "description": "Muestra el responsable declarado y exige un motivo de al menos cinco caracteres antes de confirmar un cambio sensible."
+    },
+    "src/components/iaas/formularios.tsx": {
+      "name": "Opciones de los formularios",
+      "description": "Reúne los campos, las listas de IPS y brotes y los botones para guardar, y conserva el motivo si hace falta repetir la solicitud."
+    },
+    "src/components/iaas/shared.tsx": {
+      "name": "Presentación de los registros",
+      "description": "Da el mismo formato a las fechas, los porcentajes, las cifras destacadas y las etiquetas de estado en las distintas secciones."
+    },
+    "src/hooks/cliente-audit.ts": {
+      "name": "Responsable de los cambios",
+      "description": "Adjunta a los cambios el nombre que declara la persona y el motivo cuando corresponde, sin verificar su identidad."
+    },
+    "src/hooks/index.ts": {
+      "name": "Herramientas de las pantallas",
+      "description": "Reúne las funciones para cambiar de sección, identificar al responsable declarado y mostrar errores al guardar."
+    },
+    "src/hooks/ui-store.ts": {
+      "name": "Sección y brote abiertos",
+      "description": "Recuerda qué sección se está consultando y abre el brote elegido desde el panel principal o las alertas."
+    },
+    "src/hooks/use-mobile.ts": {
+      "name": "Ancho de pantalla",
+      "description": "Detecta si la ventana mide menos de 768 píxeles de ancho y actualiza el resultado cuando cambia de tamaño."
+    },
+    "src/lib/utils.ts": {
+      "name": "Combinación de estilos",
+      "description": "Combina las instrucciones de apariencia de cada elemento y resuelve los conflictos entre ellas."
+    }
+  }
+}

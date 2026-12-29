@@ -1,0 +1,48 @@
+{
+  "files": {
+    ".github/workflows/ci.yml": {
+      "name": "Comprobaciones en GitHub",
+      "description": "Ejecuta las pruebas, revisa la calidad y comprueba la compilación al recibir cambios."
+    },
+    "sites/analytics-fixture.ts": {
+      "name": "Registros de práctica",
+      "description": "Simula brotes, casos y respuestas del asistente para probarlos sin consultar datos reales."
+    },
+    "sites/analytics.test.ts": {
+      "name": "Pruebas de indicadores",
+      "description": "Contrasta grupos de edad, filtros y resultados calculados con casos de práctica."
+    },
+    "sites/assistant-limits.test.ts": {
+      "name": "Límites del asistente",
+      "description": "Comprueba que las preguntas se conserven al reducir el contexto o cambiar de proveedor tras un fallo."
+    },
+    "sites/assistant-performance.test.ts": {
+      "name": "Respuestas rápidas",
+      "description": "Revisa cuándo puede contestarse directamente y comprueba que las copias temporales sigan aisladas."
+    },
+    "sites/import-quality.test.ts": {
+      "name": "Calidad de la importación",
+      "description": "Comprueba la detección de datos inválidos y las advertencias al leer archivos de vigilancia."
+    },
+    "sites/nvidia-router.test.ts": {
+      "name": "Proveedor de respaldo",
+      "description": "Simula fallos y límites de uso para verificar cómo interviene NVIDIA y cuándo se prueba otro proveedor."
+    },
+    "sites/regresiones.test.ts": {
+      "name": "Pruebas de regresión",
+      "description": "Comprueba que las validaciones y operaciones corregidas sigan dando los resultados esperados."
+    },
+    "sites/test-analytics.mjs": {
+      "name": "Ejecución de pruebas",
+      "description": "Prepara las pruebas y reemplaza el acceso a registros y proveedores por datos de práctica."
+    },
+    "tests/archify-duplicados.test.mjs": {
+      "name": "Revisión de duplicados",
+      "description": "Complementa la revisión de archivos que quedan fuera de la comprobación principal de duplicados."
+    },
+    "tsconfig.test.json": {
+      "name": "Configuración para pruebas",
+      "description": "Dirige las pruebas a versiones controladas de las dependencias que usan datos o servicios externos."
+    }
+  }
+}

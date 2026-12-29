@@ -1,0 +1,28 @@
+{
+  "files": {
+    "src/lib/iaas/asistente/agregados.ts": {
+      "name": "Recuentos para el asistente",
+      "description": "Agrupa casos por edad, sexo, diagnóstico y clasificación y responde preguntas directas sobre el total por sexo en brotes."
+    },
+    "src/lib/iaas/asistente/contexto.ts": {
+      "name": "Datos para las respuestas",
+      "description": "Resume los registros sin incluir nombres de pacientes y verifica que las descargas sugeridas correspondan a registros existentes."
+    },
+    "src/lib/iaas/asistente/mensajes.ts": {
+      "name": "Preparación de preguntas",
+      "description": "Selecciona las cifras y los antecedentes pertinentes para que la consulta quepa en el espacio disponible."
+    },
+    "src/lib/iaas/asistente/proveedores.server.ts": {
+      "name": "Servicios de inteligencia artificial",
+      "description": "Define en qué orden consultar a Groq, Cloudflare, OpenRouter, NVIDIA, Mistral y Cerebras según su disponibilidad."
+    },
+    "src/lib/iaas/asistente/respuestas.ts": {
+      "name": "Descargas desde el chat",
+      "description": "Reconoce pedidos de la matriz completa y ofrece un enlace a Excel sin consultar un servicio de inteligencia artificial."
+    },
+    "src/lib/iaas/asistente/router.ts": {
+      "name": "Alternativas ante fallas",
+      "description": "Prueba otro proveedor si falla la consulta y reintenta una vez con menos información si el mensaje es demasiado largo."
+    }
+  }
+}

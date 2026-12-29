@@ -1,0 +1,8 @@
+{
+  "files": {
+    "src/components/iaas/dashboard/dashboard-view.tsx": {
+      "name": "Panel principal de vigilancia",
+      "description": "Resume los brotes activos, los casos de las últimas ocho semanas y los plazos pendientes, con acceso a cada brote en seguimiento."
+    }
+  }
+}

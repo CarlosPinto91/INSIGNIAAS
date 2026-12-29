@@ -1,0 +1,8 @@
+{
+  "files": {
+    "src/components/iaas/ips/ips-view.tsx": {
+      "name": "Directorio de instituciones",
+      "description": "Permite registrar y editar instituciones prestadoras de servicios de salud (IPS) y pide un motivo para cambiar su estado o retirarlas."
+    }
+  }
+}

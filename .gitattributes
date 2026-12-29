@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.woff2 binary
+floorplan.html -text -diff linguist-generated=true
+assets/datos.js -text -diff linguist-generated=true
+licencias/* -text -diff

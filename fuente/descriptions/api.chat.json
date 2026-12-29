@@ -1,0 +1,14 @@
+{
+  "files": {
+    "src/app/api/asistente/route.ts": {
+      "name": "Consultas del asistente",
+      "description": "Revisa la conversación, resuelve solicitudes sencillas y comprueba las descargas que propone la inteligencia artificial."
+    }
+  },
+  "routes": {
+    "POST /api/asistente": {
+      "name": "Preguntar al asistente",
+      "description": "Entrega la matriz completa o ciertos recuentos por sexo de forma directa y recurre a la inteligencia artificial para otras preguntas."
+    }
+  }
+}

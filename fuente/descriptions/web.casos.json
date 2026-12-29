@@ -1,0 +1,28 @@
+{
+  "files": {
+    "src/components/iaas/casos/caso-aislamientos.tsx": {
+      "name": "Aislamientos de laboratorio",
+      "description": "Registra pruebas de laboratorio y distingue entre una posible remisión del aislamiento al INS y un envío ya registrado."
+    },
+    "src/components/iaas/casos/caso-detalle.tsx": {
+      "name": "Ficha de consulta",
+      "description": "Reúne en un panel lateral la información clínica, la atención recibida, el vínculo con un brote y los aislamientos del caso."
+    },
+    "src/components/iaas/casos/caso-form.tsx": {
+      "name": "Registro de casos",
+      "description": "Permite crear o editar un caso, indicar su clasificación y el estado del paciente, y justificar el cambio."
+    },
+    "src/components/iaas/casos/casos-view.tsx": {
+      "name": "Consulta de casos IAAS",
+      "description": "Filtra los casos por IPS, brote, clasificación o estado del paciente y ofrece acceso a la ficha y a los resultados de laboratorio."
+    },
+    "src/components/iaas/casos/catalogos.ts": {
+      "name": "Brotes e IPS disponibles",
+      "description": "Consulta los brotes registrados y las instituciones activas para ofrecer esas opciones al registrar o importar casos."
+    },
+    "src/components/iaas/casos/tipos.ts": {
+      "name": "Información de cada caso",
+      "description": "Define los datos clínicos y de laboratorio de la ficha y destaca la evaluación de remisión más relevante entre los aislamientos."
+    }
+  }
+}

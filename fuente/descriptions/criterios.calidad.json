@@ -1,0 +1,28 @@
+{
+  "files": {
+    "src/lib/iaas/api-helpers.ts": {
+      "name": "Validación de formularios",
+      "description": "Distingue las fechas vacías de las imposibles, prepara mensajes de error y calcula el siguiente código anual de brote."
+    },
+    "src/lib/iaas/auditoria.ts": {
+      "name": "Registro de cambios",
+      "description": "Compara los valores anteriores y nuevos, identifica cambios que exigen motivo y registra al responsable declarado."
+    },
+    "src/lib/iaas/constants.ts": {
+      "name": "Catálogos de vigilancia",
+      "description": "Reúne estados del brote, componentes de investigación, microorganismos y plazos de los informes según el protocolo del INS."
+    },
+    "src/lib/iaas/importacion-calidad.ts": {
+      "name": "Calidad de la importación",
+      "description": "Señala filas que se omitirán por errores o duplicados y separa las advertencias que requieren revisión humana."
+    },
+    "src/lib/iaas/remision-ins.ts": {
+      "name": "Posible remisión al INS",
+      "description": "Aplica criterios para Enterobacterales y señala qué aislamientos requieren revisión del laboratorio, sin ordenar su envío."
+    },
+    "src/lib/iaas/versiones.ts": {
+      "name": "Versiones de los datos",
+      "description": "Identifica la versión de la aplicación y del formato de los registros para los respaldos, el historial y los informes."
+    }
+  }
+}

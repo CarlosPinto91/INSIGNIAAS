@@ -1,0 +1,20 @@
+{
+  "files": {
+    "src/components/iaas/indicadores/filtros-indicadores.tsx": {
+      "name": "Filtros de población y territorio",
+      "description": "Permite acotar las cifras por edad, brote y ubicación de la IPS, que puede diferir del lugar de residencia del paciente."
+    },
+    "src/components/iaas/indicadores/indicadores-view.tsx": {
+      "name": "Indicadores de vigilancia",
+      "description": "Muestra las tasas y sus fórmulas para el año elegido y compara los brotes por institución, servicio y microorganismo."
+    },
+    "src/components/iaas/indicadores/mapa-brotes.tsx": {
+      "name": "Mapa de brotes",
+      "description": "Muestra los brotes por departamento y municipio según la ubicación de la IPS e indica cuántos quedaron sin ubicar."
+    },
+    "src/components/iaas/indicadores/tipos.ts": {
+      "name": "Cifras y datos pendientes",
+      "description": "Organiza las cifras de tablas y gráficas e indica qué datos faltan cuando una tasa es provisional o no se puede calcular."
+    }
+  }
+}

@@ -1,0 +1,638 @@
+{
+  "project": {
+    "name": "INSIGNIAAS",
+    "summary": "El equipo de vigilancia registra casos, investiga brotes y sigue las medidas de control. Explora cómo se conectan las pantallas, los informes y el expediente.",
+    "entrypoints": [
+      "sites/client.tsx",
+      "src/app/page.tsx",
+      "sites/worker.ts",
+      "sites/storage.ts"
+    ]
+  },
+  "audience": "everyone",
+  "include": [
+    "code",
+    "config",
+    "data",
+    "other"
+  ],
+  "ignore": [
+    "docs/**",
+    "sites/OFL.txt",
+    ".gitignore",
+    ".gitattributes"
+  ],
+  "nodes": [
+    {
+      "id": "web",
+      "label": "Pantallas",
+      "kind": "ui",
+      "summary": "El equipo de vigilancia recorre ocho vistas y puede consultar al asistente sin perder el expediente que tiene abierto.",
+      "paths": [
+        "src/app/page.tsx",
+        "src/app/globals.css",
+        "src/hooks/**",
+        "src/components/**",
+        "index.html",
+        "sites/client.tsx",
+        "sites/dynamic.tsx",
+        "sites/fonts.css",
+        "src/lib/utils.ts"
+      ]
+    },
+    {
+      "id": "web.menu",
+      "label": "Menú y navegación",
+      "kind": "ui",
+      "summary": "Muestra la sección elegida y recuerda el brote abierto al navegar entre vistas.",
+      "parent": "web",
+      "paths": [
+        "index.html",
+        "src/app/{page.tsx,globals.css}",
+        "src/hooks/**",
+        "sites/{client.tsx,dynamic.tsx,fonts.css}",
+        "src/lib/utils.ts",
+        "src/components/iaas/{campos-caso.ts,carga.tsx,dialogo-motivo.tsx,formularios.tsx,shared.tsx}"
+      ]
+    },
+    {
+      "id": "web.dashboard",
+      "label": "Panel principal",
+      "kind": "feature",
+      "summary": "Resume los brotes activos, los casos de cada semana y los plazos pendientes.",
+      "parent": "web",
+      "paths": [
+        "src/components/iaas/dashboard/**"
+      ]
+    },
+    {
+      "id": "web.brotes",
+      "label": "Brotes",
+      "kind": "feature",
+      "summary": "Reúne las evidencias, los casos, la curva epidémica, las medidas y los informes de cada brote.",
+      "parent": "web",
+      "paths": [
+        "src/components/iaas/brotes/**"
+      ]
+    },
+    {
+      "id": "web.casos",
+      "label": "Casos IAAS",
+      "kind": "feature",
+      "summary": "Permite consultar la ficha de cada persona, clasificar el caso y registrar resultados de laboratorio.",
+      "parent": "web",
+      "paths": [
+        "src/components/iaas/casos/**"
+      ]
+    },
+    {
+      "id": "web.import",
+      "label": "Importar",
+      "kind": "feature",
+      "summary": "Muestra los errores y posibles duplicados de un archivo antes de confirmar la importación.",
+      "parent": "web",
+      "paths": [
+        "src/components/iaas/import/**"
+      ]
+    },
+    {
+      "id": "web.alertas",
+      "label": "Alertas",
+      "kind": "feature",
+      "summary": "Destaca qué plazos requieren atención y permite ir al expediente relacionado.",
+      "parent": "web",
+      "paths": [
+        "src/components/iaas/alertas/**"
+      ]
+    },
+    {
+      "id": "web.indicadores",
+      "label": "Indicadores",
+      "kind": "feature",
+      "summary": "Compara las cifras por periodo, población e institución y muestra los brotes en el mapa.",
+      "parent": "web",
+      "paths": [
+        "src/components/iaas/indicadores/**"
+      ]
+    },
+    {
+      "id": "web.ips",
+      "label": "Instituciones",
+      "kind": "feature",
+      "summary": "Mantiene el directorio de instituciones donde se investigan los brotes.",
+      "parent": "web",
+      "paths": [
+        "src/components/iaas/ips/**"
+      ]
+    },
+    {
+      "id": "web.historial",
+      "label": "Historial y respaldos",
+      "kind": "feature",
+      "summary": "Permite revisar cambios, recuperar informes anteriores y gestionar copias de seguridad.",
+      "parent": "web",
+      "paths": [
+        "src/components/iaas/historial/**"
+      ]
+    },
+    {
+      "id": "web.asistente",
+      "label": "Asistente",
+      "kind": "feature",
+      "summary": "Abre el chat desde cualquier vista y permite preguntar por los datos o pedir un documento.",
+      "parent": "web",
+      "paths": [
+        "src/components/iaas/asistente/**"
+      ]
+    },
+    {
+      "id": "web.ui",
+      "label": "Controles comunes",
+      "kind": "ui",
+      "summary": "Proporciona botones, listas, formularios y mensajes que pueden usar las distintas pantallas.",
+      "parent": "web",
+      "paths": [
+        "src/components/ui/**"
+      ]
+    },
+    {
+      "id": "web.ui.campos",
+      "label": "Campos y acciones",
+      "kind": "ui",
+      "summary": "Permiten escribir, seleccionar opciones y confirmar una acción.",
+      "parent": "web.ui",
+      "paths": [
+        "src/components/ui/{button,calendar,checkbox,form,input-otp,input,label,radio-group,select,slider,switch,textarea,toggle-group,toggle}.ts*"
+      ]
+    },
+    {
+      "id": "web.ui.menus",
+      "label": "Listas y navegación",
+      "kind": "ui",
+      "summary": "Organizan las opciones para avanzar de una vista a otra.",
+      "parent": "web.ui",
+      "paths": [
+        "src/components/ui/{accordion,breadcrumb,carousel,collapsible,command,context-menu,dropdown-menu,menubar,navigation-menu,pagination,sidebar,tabs}.ts*"
+      ]
+    },
+    {
+      "id": "web.ui.avisos",
+      "label": "Ventanas y avisos",
+      "kind": "ui",
+      "summary": "Presentan confirmaciones, detalles y explicaciones junto a la acción que los origina.",
+      "parent": "web.ui",
+      "paths": [
+        "src/components/ui/{alert-dialog,alert,dialog,drawer,hover-card,popover,sheet,sonner,toast,toaster,tooltip,use-toast}.ts*"
+      ]
+    },
+    {
+      "id": "worker",
+      "label": "Worker de Cloudflare",
+      "kind": "service",
+      "summary": "Entrega la aplicación y elige qué operación debe atender cada solicitud.",
+      "paths": [
+        "sites/{worker,routes.generated,next-server}.ts"
+      ]
+    },
+    {
+      "id": "api",
+      "label": "Investigación",
+      "kind": "service",
+      "summary": "Atiende las consultas y cambios del expediente mediante 54 operaciones repartidas en 39 rutas.",
+      "paths": [
+        "src/app/api/**"
+      ]
+    },
+    {
+      "id": "api.ficha",
+      "label": "Brote e institución",
+      "kind": "feature",
+      "summary": "Relaciona cada brote con su institución y conserva el avance de la investigación.",
+      "parent": "api",
+      "paths": [
+        "src/app/api/{brotes,checklist,ips}/**"
+      ]
+    },
+    {
+      "id": "api.casos",
+      "label": "Casos y laboratorio",
+      "kind": "feature",
+      "summary": "Registra los casos y los resultados de laboratorio vinculados a cada uno.",
+      "parent": "api",
+      "paths": [
+        "src/app/api/{casos,aislamientos}/**"
+      ]
+    },
+    {
+      "id": "api.importar",
+      "label": "Carga de archivos",
+      "kind": "feature",
+      "summary": "Revisa las filas del archivo de vigilancia y guarda los casos admitidos sin repetir registros.",
+      "parent": "api",
+      "paths": [
+        "src/app/api/importaciones/**"
+      ]
+    },
+    {
+      "id": "api.vigilar",
+      "label": "Seguimiento",
+      "kind": "feature",
+      "summary": "Organiza medidas, informes de situación, análisis de muertes y trazabilidad.",
+      "parent": "api",
+      "paths": [
+        "src/app/api/{medidas,sitreps,trazabilidades,udas}/**"
+      ]
+    },
+    {
+      "id": "api.analisis",
+      "label": "Cifras y alertas",
+      "kind": "feature",
+      "summary": "Prepara los resúmenes, avisos de plazos y comparaciones por territorio.",
+      "parent": "api",
+      "paths": [
+        "src/app/api/{dashboard,alertas,indicadores}/**"
+      ]
+    },
+    {
+      "id": "api.reportes",
+      "label": "Documentos",
+      "kind": "feature",
+      "summary": "Genera documentos, recupera las emisiones previas y registra rectificaciones y anulaciones.",
+      "parent": "api",
+      "paths": [
+        "src/app/api/{export,reportes-emitidos}/**"
+      ]
+    },
+    {
+      "id": "api.respaldo",
+      "label": "Copias e historial",
+      "kind": "feature",
+      "summary": "Recupera el registro de cambios y permite revisar, descargar o restaurar copias.",
+      "parent": "api",
+      "paths": [
+        "src/app/api/{auditoria,meta,respaldos}/**"
+      ]
+    },
+    {
+      "id": "api.chat",
+      "label": "Preguntas al asistente",
+      "kind": "feature",
+      "summary": "Responde preguntas de recuento y decide cuándo solicitar ayuda externa.",
+      "parent": "api",
+      "paths": [
+        "src/app/api/asistente/**"
+      ]
+    },
+    {
+      "id": "criterios",
+      "label": "Análisis e informes",
+      "kind": "library",
+      "summary": "Aplica los criterios que comparten las pantallas y los informes para calcular cifras, revisar archivos y preparar respuestas.",
+      "paths": [
+        "src/lib/iaas/**",
+        "sites/chart.ts",
+        "public/maps/**"
+      ],
+      "exclude": [
+        "src/lib/iaas/respaldo/**"
+      ]
+    },
+    {
+      "id": "criterios.cifras",
+      "label": "Indicadores y territorio",
+      "kind": "feature",
+      "summary": "Agrupa casos por población, fechas y ubicación para comparar los brotes.",
+      "parent": "criterios",
+      "paths": [
+        "src/lib/iaas/{demografia,indicadores,indicadores-filtros,mapa-brotes}.ts",
+        "public/maps/**"
+      ]
+    },
+    {
+      "id": "criterios.informes",
+      "label": "Emisión de informes",
+      "kind": "feature",
+      "summary": "Prepara gráficos y documentos y conserva la información con la que se emitieron.",
+      "parent": "criterios",
+      "paths": [
+        "src/lib/iaas/{curva-chart,docx-helpers,emisiones,pdf-sitrep,sitrep-instrumento}.ts",
+        "sites/chart.ts"
+      ]
+    },
+    {
+      "id": "criterios.asistente",
+      "label": "Respuestas del chat",
+      "kind": "feature",
+      "summary": "Calcula recuentos, prepara el contexto de la pregunta y comprueba las acciones propuestas.",
+      "parent": "criterios",
+      "paths": [
+        "src/lib/iaas/asistente/**"
+      ]
+    },
+    {
+      "id": "criterios.calidad",
+      "label": "Validación y cambios",
+      "kind": "feature",
+      "summary": "Revisa la calidad de los registros y deja constancia de los cambios del equipo.",
+      "parent": "criterios",
+      "paths": [
+        "src/lib/iaas/{api-helpers,auditoria,constants,importacion-calidad,remision-ins,versiones}.ts"
+      ]
+    },
+    {
+      "id": "datos",
+      "label": "Expediente",
+      "kind": "data",
+      "summary": "Abre una copia de trabajo en memoria para cada solicitud y comprueba la revisión antes de confirmar los cambios.",
+      "paths": [
+        "sites/{storage,files,snapshot-cache,sql-adapter}.ts",
+        "src/lib/{db,solicitud}.ts",
+        "prisma/**",
+        "src/lib/iaas/respaldo/**"
+      ]
+    },
+    {
+      "id": "datos.copia",
+      "label": "Copia de trabajo",
+      "kind": "data",
+      "summary": "Consulta la versión vigente, prepara la copia temporal y guarda los cambios que corresponden.",
+      "parent": "datos",
+      "paths": [
+        "sites/{storage,files,snapshot-cache}.ts",
+        "src/lib/solicitud.ts"
+      ]
+    },
+    {
+      "id": "datos.sqlite",
+      "label": "Registros y relaciones",
+      "kind": "data",
+      "summary": "Define cómo se relacionan brotes, casos, instituciones e informes y permite consultarlos en memoria.",
+      "parent": "datos",
+      "paths": [
+        "sites/sql-adapter.ts",
+        "src/lib/db.ts",
+        "prisma/**"
+      ]
+    },
+    {
+      "id": "datos.respaldo",
+      "label": "Recuperación",
+      "kind": "data",
+      "summary": "Prepara y valida las copias de seguridad antes de recuperar los registros.",
+      "parent": "datos",
+      "paths": [
+        "src/lib/iaas/respaldo/**"
+      ]
+    },
+    {
+      "id": "d1",
+      "label": "Cloudflare D1",
+      "kind": "external",
+      "summary": "Indica qué versión del expediente está vigente y evita que una edición sobrescriba otra más reciente."
+    },
+    {
+      "id": "r2",
+      "label": "Cloudflare R2",
+      "kind": "external",
+      "summary": "Conserva las versiones de la base y los archivos asociados al expediente."
+    },
+    {
+      "id": "ia",
+      "label": "IA opcional",
+      "kind": "external",
+      "summary": "Ayuda a redactar respuestas cuando hace falta y hay un proveedor configurado.",
+      "hosts": [
+        "integrate.api.nvidia.com",
+        "openrouter.ai",
+        "api.mistral.ai",
+        "api.cerebras.ai",
+        "api.groq.com",
+        "api.cloudflare.com"
+      ],
+      "details": "Las consultas de recuento que el sistema reconoce se resuelven en la aplicación. Para otras respuestas, la configuración determina qué proveedor está disponible."
+    },
+    {
+      "id": "equipo",
+      "label": "Pruebas y publicación",
+      "kind": "infra",
+      "summary": "Reúne las comprobaciones automáticas y las herramientas con las que se prepara la aplicación.",
+      "paths": [
+        "*.json",
+        "*.ts",
+        "*.mjs",
+        ".github/**",
+        "tests/**"
+      ]
+    },
+    {
+      "id": "equipo.pruebas",
+      "label": "Pruebas automáticas",
+      "kind": "test",
+      "summary": "Comprueban que los cálculos, la importación, el asistente y los respaldos sigan funcionando.",
+      "parent": "equipo",
+      "paths": [
+        "sites/{*.test,analytics-fixture}.ts",
+        "sites/test-analytics.mjs",
+        ".github/**",
+        "tsconfig.test.json",
+        "tests/**"
+      ]
+    },
+    {
+      "id": "equipo.empaquetado",
+      "label": "Preparación de la aplicación",
+      "kind": "script",
+      "summary": "Prepara los archivos del navegador, el código que atiende las solicitudes y el entorno local.",
+      "parent": "equipo",
+      "paths": [
+        "sites/{build.mjs,local.mjs,assets.d.ts,empty.ts}",
+        "vite.config.ts",
+        "postcss.config.mjs"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "src/app/page.tsx",
+      "to": "sites/worker.ts",
+      "kind": "http",
+      "label": "Solicitudes del menú",
+      "description": "Las peticiones a la aplicación pasan por el Worker de Cloudflare."
+    },
+    {
+      "from": "sites/worker.ts",
+      "to": "sites/client.tsx",
+      "kind": "call",
+      "label": "Entrega la interfaz",
+      "description": "Cuando se abre la página, el Worker devuelve los archivos que hacen funcionar la interfaz."
+    },
+    {
+      "from": "sites/storage.ts",
+      "to": "d1",
+      "kind": "data",
+      "label": "Revisión vigente",
+      "description": "Consulta el manifiesto y confirma los cambios solo si se mantiene la revisión inicial."
+    },
+    {
+      "from": "sites/storage.ts",
+      "to": "r2",
+      "kind": "data",
+      "label": "Versiones y adjuntos",
+      "description": "Lee una versión guardada si no está disponible en memoria y escribe los objetos nuevos antes de confirmarlos."
+    },
+    {
+      "from": "sites/files.ts",
+      "to": "r2",
+      "kind": "data",
+      "label": "Lectura de archivos",
+      "description": "Busca el archivo asociado al expediente a partir del manifiesto de la revisión."
+    },
+    {
+      "from": "sites/sql-adapter.ts",
+      "to": "prisma/schema.prisma",
+      "kind": "config",
+      "label": "Modelo de registros",
+      "description": "Las consultas de la aplicación respetan las relaciones del modelo de datos."
+    },
+    {
+      "from": "src/components/iaas/indicadores/mapa-brotes.tsx",
+      "to": "public/maps/departamentos.json",
+      "kind": "data",
+      "label": "Límites de departamentos",
+      "description": "Dibuja los límites de los departamentos al activar esta capa del mapa."
+    },
+    {
+      "from": "src/components/iaas/indicadores/mapa-brotes.tsx",
+      "to": "public/maps/municipios.json",
+      "kind": "data",
+      "label": "Límites de municipios",
+      "description": "Dibuja los límites de los municipios al activar esta capa del mapa."
+    }
+  ],
+  "flows": [
+    {
+      "id": "expediente",
+      "title": "De la pantalla al expediente",
+      "description": "Acompaña una consulta desde el navegador hasta la versión que se abre.",
+      "steps": [
+        {
+          "node": "web",
+          "note": "El equipo selecciona un brote para consultar sus datos."
+        },
+        {
+          "node": "worker",
+          "note": "El Worker identifica la dirección solicitada y la acción de consulta."
+        },
+        {
+          "node": "datos",
+          "note": "Antes de consultar los registros, se prepara una copia temporal."
+        },
+        {
+          "node": "d1",
+          "note": "D1 indica cuál es la versión más reciente que se confirmó."
+        },
+        {
+          "node": "datos",
+          "note": "Si esos datos ya están disponibles en memoria, se reutilizan para abrir una copia propia."
+        },
+        {
+          "node": "r2",
+          "note": "Si faltan, R2 entrega el archivo de esa versión."
+        }
+      ]
+    },
+    {
+      "id": "informe",
+      "title": "Del seguimiento al informe",
+      "description": "Descubre cómo una investigación se convierte en un documento que se puede recuperar.",
+      "steps": [
+        {
+          "node": "web.brotes",
+          "note": "Desde la pestaña de informes, el equipo revisa las cifras de situación."
+        },
+        {
+          "node": "api.reportes",
+          "note": "La aplicación recibe la solicitud para descargar el documento."
+        },
+        {
+          "node": "criterios.informes",
+          "note": "El informe se prepara con los datos de la investigación y se archiva una emisión."
+        },
+        {
+          "node": "datos",
+          "note": "La aplicación registra la emisión para poder consultar qué se comunicó en ese momento."
+        }
+      ]
+    },
+    {
+      "id": "consulta",
+      "title": "Una pregunta en el chat",
+      "description": "Descubre en qué casos se consulta un servicio externo.",
+      "steps": [
+        {
+          "node": "web.asistente",
+          "note": "Escribe una pregunta sobre los casos del brote abierto."
+        },
+        {
+          "node": "api.chat",
+          "note": "El asistente identifica la pregunta y reúne los datos que necesita."
+        },
+        {
+          "node": "criterios.asistente",
+          "note": "Si reconoce un recuento, lo calcula directamente y responde aquí."
+        },
+        {
+          "node": "ia",
+          "note": "Para otras preguntas puede solicitar una respuesta al proveedor configurado."
+        }
+      ]
+    }
+  ],
+  "tour": [
+    {
+      "node": "web",
+      "title": "Ocho vistas, un mismo expediente",
+      "note": "Empieza en el panel. Elige un brote para reunir casos, medidas e informes sin perder el hilo de la investigación."
+    },
+    {
+      "node": "worker",
+      "title": "La puerta de entrada",
+      "note": "Al abrir la aplicación recibes la interfaz. Cuando pides datos, el Worker identifica la acción elegida."
+    },
+    {
+      "node": "api",
+      "title": "Qué se puede hacer",
+      "note": "Cada ruta agrupa acciones. En una misma dirección, por ejemplo, puedes consultar un brote o guardar cambios."
+    },
+    {
+      "node": "datos",
+      "title": "Una copia para cada consulta",
+      "note": "INSIGNIAAS abre el expediente en memoria. Si solo lees, la versión guardada se queda como estaba."
+    },
+    {
+      "node": "d1",
+      "title": "Dónde se confirma un cambio",
+      "note": "R2 conserva los archivos. D1 señala la revisión actual y evita que dos ediciones simultáneas se sobrescriban."
+    },
+    {
+      "node": "criterios",
+      "title": "De los registros a los informes",
+      "note": "Los mismos criterios ayudan a resumir casos, preparar documentos y responder preguntas sobre los brotes."
+    },
+    {
+      "node": "src/components/iaas/brotes/brote-detail.tsx",
+      "title": "Dentro de un brote",
+      "note": "Aquí se reúnen las pestañas del expediente. Selecciona una conexión para consultar qué otras piezas necesita."
+    }
+  ],
+  "annotations": [
+    {
+      "path": "sites/storage.ts",
+      "note": "Si otra persona guarda antes, se descarta el intento y la aplicación pide actualizar el expediente."
+    },
+    {
+      "path": "sites/routes.generated.ts",
+      "note": "La lista de rutas se vuelve a crear al preparar la aplicación."
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "files": {
+    "src/components/iaas/historial/formato.tsx": {
+      "name": "Lectura de los cambios",
+      "description": "Da nombres claros a las operaciones y distingue los valores vacíos de los ceros al mostrar qué cambió."
+    },
+    "src/components/iaas/historial/historial-view.tsx": {
+      "name": "Historial y respaldos",
+      "description": "Reúne los cambios, las copias y los informes, permite indicar quién hace los cambios y advierte si una restauración quedó pendiente."
+    },
+    "src/components/iaas/historial/tab-auditoria.tsx": {
+      "name": "Historial de cambios",
+      "description": "Permite filtrar las operaciones y comparar los valores anteriores y posteriores de cada campo sin editar el historial."
+    },
+    "src/components/iaas/historial/tab-limites.tsx": {
+      "name": "Protección de la información",
+      "description": "Explica qué medidas de protección ofrece la aplicación, cuáles faltan y qué límites tiene el uso local."
+    },
+    "src/components/iaas/historial/tab-recuperacion.tsx": {
+      "name": "Puntos de recuperación",
+      "description": "Permite revisar una copia local anterior y exige un motivo antes de reemplazar todos los datos actuales por los de esa copia."
+    },
+    "src/components/iaas/historial/tab-reportes.tsx": {
+      "name": "Informes emitidos",
+      "description": "Permite descargar el original, anularlo sin borrar su historial o crear una versión corregida con los datos actuales."
+    },
+    "src/components/iaas/historial/tab-respaldo.tsx": {
+      "name": "Copias de seguridad",
+      "description": "Permite descargar una copia completa y exige validar el archivo, indicar un motivo y confirmar antes de restaurarla."
+    },
+    "src/components/iaas/historial/tipos.ts": {
+      "name": "Datos del historial",
+      "description": "Detalla qué campos corresponden a cada cambio, respaldo, restauración e informe emitido."
+    },
+    "src/components/iaas/historial/use-meta.ts": {
+      "name": "Estado de los respaldos",
+      "description": "Consulta qué datos están activos, cuál fue la última copia y qué puntos de recuperación o restauraciones pendientes hay."
+    },
+    "src/components/iaas/historial/vista-previa.tsx": {
+      "name": "Vista previa de restauración",
+      "description": "Compara el contenido de una copia con los registros actuales y muestra el resultado de las verificaciones sin modificar nada."
+    }
+  }
+}

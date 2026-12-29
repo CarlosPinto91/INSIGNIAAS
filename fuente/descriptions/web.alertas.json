@@ -1,0 +1,8 @@
+{
+  "files": {
+    "src/components/iaas/alertas/alertas-view.tsx": {
+      "name": "Plazos por atender",
+      "description": "Agrupa las alertas por gravedad, muestra los días de retraso y permite abrir el expediente del brote relacionado."
+    }
+  }
+}

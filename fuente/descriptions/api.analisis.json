@@ -1,0 +1,30 @@
+{
+  "files": {
+    "src/app/api/alertas/route.ts": {
+      "name": "Plazos de vigilancia",
+      "description": "Revisa las fechas de cada brote y detecta informes o análisis pendientes incluso después del cierre."
+    },
+    "src/app/api/dashboard/route.ts": {
+      "name": "Cifras del panel",
+      "description": "Agrupa los casos por semana y reúne los brotes recientes, los microorganismos más frecuentes y las alertas."
+    },
+    "src/app/api/indicadores/route.ts": {
+      "name": "Indicadores anuales",
+      "description": "Calcula recuentos y tasas por brote y explica cuándo faltan datos para calcular las tasas globales."
+    }
+  },
+  "routes": {
+    "GET /api/alertas": {
+      "name": "Revisar alertas",
+      "description": "Ordena por gravedad los avisos de notificación, informes, análisis de muertes, cierre y sospechas sin clasificar."
+    },
+    "GET /api/dashboard": {
+      "name": "Ver resumen de vigilancia",
+      "description": "Muestra los brotes por estado, el total de casos, las IPS activas y la evolución semanal de los casos."
+    },
+    "GET /api/indicadores": {
+      "name": "Comparar brotes",
+      "description": "Resume el año seleccionado por mes e IPS y permite filtrar por territorio, edad, sexo o estado vital."
+    }
+  }
+}

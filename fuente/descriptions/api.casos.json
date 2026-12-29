@@ -1,0 +1,58 @@
+{
+  "files": {
+    "src/app/api/aislamientos/[id]/route.ts": {
+      "name": "Seguimiento del aislamiento",
+      "description": "Distingue los cambios en las pruebas del registro de remisión o envío al INS y deja constancia de las eliminaciones."
+    },
+    "src/app/api/aislamientos/route.ts": {
+      "name": "Hallazgos de laboratorio",
+      "description": "Revisa las pruebas y la sensibilidad a los antibióticos antes de evaluar la posible remisión del aislamiento al INS."
+    },
+    "src/app/api/casos/[id]/route.ts": {
+      "name": "Ficha individual del caso",
+      "description": "Reúne los datos del paciente y sus aislamientos, permite corregir el caso y conserva su historia al anularlo."
+    },
+    "src/app/api/casos/campos.ts": {
+      "name": "Datos clínicos del caso",
+      "description": "Revisa las fechas del formulario y prepara la información del paciente, las muestras y la clasificación para guardarla."
+    },
+    "src/app/api/casos/route.ts": {
+      "name": "Matriz de casos",
+      "description": "Permite buscar casos con o sin brote y registrar desde el formulario los que cumplan las verificaciones."
+    }
+  },
+  "routes": {
+    "PUT /api/aislamientos/[id]": {
+      "name": "Actualizar un aislamiento",
+      "description": "Corrige los resultados de laboratorio, registra la remisión por investigación de brote o deja constancia del envío al INS."
+    },
+    "DELETE /api/aislamientos/[id]": {
+      "name": "Eliminar un aislamiento",
+      "description": "Borra el hallazgo de laboratorio y conserva en el historial el motivo obligatorio de la eliminación."
+    },
+    "POST /api/aislamientos": {
+      "name": "Registrar un aislamiento",
+      "description": "Vincula el microorganismo a un caso y evalúa si los resultados cumplen criterios de posible remisión al INS."
+    },
+    "GET /api/casos/[id]": {
+      "name": "Consultar un caso",
+      "description": "Muestra la IPS, el brote, los aislamientos y el análisis de la muerte cuando están registrados."
+    },
+    "PUT /api/casos/[id]": {
+      "name": "Editar un caso",
+      "description": "Modifica la ficha, permite vincular o desvincular el caso de un brote y pide motivo para cambios sensibles."
+    },
+    "DELETE /api/casos/[id]": {
+      "name": "Anular un caso",
+      "description": "Retira el caso de los registros activos con un motivo y conserva su historia, el análisis de la muerte y los informes emitidos."
+    },
+    "GET /api/casos": {
+      "name": "Buscar casos",
+      "description": "Filtra por IPS, brote, clasificación o estado del paciente y permite consultar casos sin brote o incluir los anulados."
+    },
+    "POST /api/casos": {
+      "name": "Registrar un caso",
+      "description": "Exige el nombre del paciente, revisa las fechas y comprueba que el brote exista si se indicó uno."
+    }
+  }
+}

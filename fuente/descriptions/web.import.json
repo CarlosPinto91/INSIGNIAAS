@@ -1,0 +1,12 @@
+{
+  "files": {
+    "src/components/iaas/import/import-view.tsx": {
+      "name": "Importación de casos",
+      "description": "Guía la carga del archivo, la asignación de columnas y la revisión de opciones antes de confirmar la importación."
+    },
+    "src/components/iaas/import/informe-calidad.tsx": {
+      "name": "Calidad del archivo",
+      "description": "Señala los problemas por fila, explica qué revisar y avisa si un cambio en las columnas u opciones exige repetir la revisión."
+    }
+  }
+}

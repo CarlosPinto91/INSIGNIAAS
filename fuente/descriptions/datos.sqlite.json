@@ -1,0 +1,16 @@
+{
+  "files": {
+    "prisma/schema.prisma": {
+      "name": "Modelo del expediente",
+      "description": "Define qué se guarda sobre los brotes, las instituciones, los casos y las medidas, y cómo se relacionan."
+    },
+    "sites/sql-adapter.ts": {
+      "name": "Consultas en memoria",
+      "description": "Ejecuta consultas en SQLite y detecta si la copia de trabajo ha cambiado."
+    },
+    "src/lib/db.ts": {
+      "name": "Acceso a los registros",
+      "description": "Dirige cada consulta a la base de su propia solicitud y permite abrir un punto de recuperación."
+    }
+  }
+}

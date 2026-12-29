@@ -1,0 +1,28 @@
+{
+  "files": {
+    "postcss.config.mjs": {
+      "name": "Preparación de estilos",
+      "description": "Activa el procesamiento de los estilos al construir la interfaz."
+    },
+    "sites/assets.d.ts": {
+      "name": "Fuentes y módulos binarios",
+      "description": "Indica cómo leer las tipografías y los módulos de cálculo que se incluyen con la aplicación."
+    },
+    "sites/build.mjs": {
+      "name": "Construcción del Worker",
+      "description": "Reúne las rutas, prepara los archivos del navegador y empaqueta el servidor de Cloudflare."
+    },
+    "sites/empty.ts": {
+      "name": "Sustituto vacío",
+      "description": "Reemplaza una dependencia que marca código de servidor y que aquí no necesita ejecutar ninguna acción."
+    },
+    "sites/local.mjs": {
+      "name": "Servidor local",
+      "description": "Ejecuta la aplicación preparada en el equipo con almacenamiento local que reproduce D1 y R2."
+    },
+    "vite.config.ts": {
+      "name": "Preparación de las vistas",
+      "description": "Configura la compilación de la interfaz e indica dónde encontrar sus archivos."
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "files": {
+    "sites/chart.ts": {
+      "name": "Gráfica de la curva epidémica",
+      "description": "Dibuja barras con los casos de infección y permite añadir los de colonización en otro color para distinguirlos."
+    },
+    "src/lib/iaas/curva-chart.ts": {
+      "name": "Curva para los informes",
+      "description": "Permite que los informes usen la gráfica de infecciones y colonizaciones que prepara el servidor."
+    },
+    "src/lib/iaas/docx-helpers.ts": {
+      "name": "Formato de documentos Word",
+      "description": "Da formato a títulos, párrafos, tablas e imágenes e identifica los apartados pendientes de los informes preliminares."
+    },
+    "src/lib/iaas/emisiones.ts": {
+      "name": "Versiones de los reportes",
+      "description": "Archiva cada documento con las cifras que lo sustentan, verifica su contenido y enlaza las correcciones con el original."
+    },
+    "src/lib/iaas/pdf-sitrep.ts": {
+      "name": "SITREP en PDF",
+      "description": "Genera una copia de trabajo del informe de situación con los datos actuales del brote y la estructura del anexo 2."
+    },
+    "src/lib/iaas/sitrep-instrumento.ts": {
+      "name": "Contenido del SITREP",
+      "description": "Define los apartados del informe de situación, resume los casos e identifica los campos pendientes antes de emitirlo."
+    }
+  }
+}

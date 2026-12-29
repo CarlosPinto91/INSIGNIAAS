@@ -1,0 +1,74 @@
+{
+  "files": {
+    "src/app/api/export/capsula/[broteId]/route.ts": {
+      "name": "Cápsula informativa del brote",
+      "description": "Resume el brote, la hipótesis y las medidas de control en Word y comprueba si la versión archivada sigue vigente."
+    },
+    "src/app/api/export/index.ts": {
+      "name": "Preparación de rectificaciones",
+      "description": "Vuelve a generar la cápsula, el informe de situación o el análisis de una muerte con los datos actuales del expediente."
+    },
+    "src/app/api/export/matriz/[broteId]/route.ts": {
+      "name": "Matriz de casos en Excel",
+      "description": "Genera la matriz global como copia de trabajo y conserva las versiones de las matrices de cada brote."
+    },
+    "src/app/api/export/sitrep/[sitrepId]/route.ts": {
+      "name": "Informe de situación",
+      "description": "Prepara el SITREP en Word para el archivo de emisiones o en PDF como copia de trabajo con las cifras actuales."
+    },
+    "src/app/api/export/uda/[udaId]/route.ts": {
+      "name": "Informe de análisis de muerte",
+      "description": "Prepara en Word el documento de la unidad de análisis según el anexo 4 y conserva la versión emitida."
+    },
+    "src/app/api/reportes-emitidos/[id]/anular/route.ts": {
+      "name": "Anulación de reportes",
+      "description": "Comprueba que el reporte exista y que no se haya anulado antes de registrar el motivo y el responsable."
+    },
+    "src/app/api/reportes-emitidos/[id]/descargar/route.ts": {
+      "name": "Verificación del documento archivado",
+      "description": "Compara el archivo con la huella guardada al emitirlo y bloquea la descarga si detecta diferencias."
+    },
+    "src/app/api/reportes-emitidos/[id]/rectificar/route.ts": {
+      "name": "Rectificación de reportes",
+      "description": "Exige un motivo, rechaza los reportes anulados y vincula cada corrección con la versión que reemplaza."
+    },
+    "src/app/api/reportes-emitidos/route.ts": {
+      "name": "Archivo de reportes emitidos",
+      "description": "Ordena las emisiones de la más reciente a la más antigua y conserva en la consulta las cifras de cada versión."
+    }
+  },
+  "routes": {
+    "GET /api/export/capsula/[broteId]": {
+      "name": "Descargar la cápsula",
+      "description": "Entrega el resumen en Word y archiva una nueva versión si la anterior ya no corresponde al expediente."
+    },
+    "GET /api/export/matriz/[broteId]": {
+      "name": "Descargar la matriz",
+      "description": "Entrega en Excel los casos de un brote o la matriz global y solo archiva las versiones por brote."
+    },
+    "GET /api/export/sitrep/[sitrepId]": {
+      "name": "Descargar el SITREP",
+      "description": "Recupera el Word archivado o lo crea si falta y permite pedir un PDF con la información actual."
+    },
+    "GET /api/export/uda/[udaId]": {
+      "name": "Descargar el análisis de muerte",
+      "description": "Entrega el Word de la unidad de análisis y genera una versión si no hay una emisión vigente."
+    },
+    "POST /api/reportes-emitidos/[id]/anular": {
+      "name": "Anular un reporte",
+      "description": "Marca la versión elegida como anulada, registra el motivo y mantiene el documento disponible en el historial."
+    },
+    "GET /api/reportes-emitidos/[id]/descargar": {
+      "name": "Descargar una versión",
+      "description": "Entrega el archivo tal como se emitió después de comprobar que su contenido sigue intacto."
+    },
+    "POST /api/reportes-emitidos/[id]/rectificar": {
+      "name": "Rectificar un reporte",
+      "description": "Crea una versión corregida de la cápsula, el SITREP o el análisis de muerte y conserva el original junto con el motivo."
+    },
+    "GET /api/reportes-emitidos": {
+      "name": "Buscar reportes emitidos",
+      "description": "Filtra por brote, estado, tipo o texto y muestra la versión, el responsable y las cifras de cada emisión."
+    }
+  }
+}

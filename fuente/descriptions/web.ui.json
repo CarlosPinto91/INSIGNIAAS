@@ -1,0 +1,52 @@
+{
+  "files": {
+    "src/components/ui/aspect-ratio.tsx": {
+      "name": "Proporciones del contenido",
+      "description": "Mantiene una relación fija entre el ancho y el alto de un recuadro que las vistas actuales no usan."
+    },
+    "src/components/ui/avatar.tsx": {
+      "name": "Imagen de perfil",
+      "description": "Ofrece un espacio para una imagen y un reemplazo si falla la carga, todavía sin uso en las pantallas."
+    },
+    "src/components/ui/badge.tsx": {
+      "name": "Etiqueta de estado",
+      "description": "Destaca un estado o una cifra en un rótulo pequeño que se distingue por su color y borde."
+    },
+    "src/components/ui/card.tsx": {
+      "name": "Tarjeta de información",
+      "description": "Agrupa el título, la explicación, el contenido y las acciones de un mismo tema en un recuadro."
+    },
+    "src/components/ui/chart.tsx": {
+      "name": "Leyendas de gráficas",
+      "description": "Define colores, leyendas y detalles al señalar una gráfica en una plantilla que las vistas actuales no usan."
+    },
+    "src/components/ui/controles.ts": {
+      "name": "Controles de uso común",
+      "description": "Reúne los botones, campos, tablas y ventanas que comparten las pantallas de INSIGNIAAS."
+    },
+    "src/components/ui/progress.tsx": {
+      "name": "Barra de avance",
+      "description": "Representa la parte completada de una tarea con una franja que se llena según el porcentaje recibido."
+    },
+    "src/components/ui/resizable.tsx": {
+      "name": "Paneles de tamaño ajustable",
+      "description": "Permite arrastrar la división entre dos paneles en un diseño que las pantallas actuales no usan."
+    },
+    "src/components/ui/scroll-area.tsx": {
+      "name": "Área de desplazamiento",
+      "description": "Permite recorrer el contenido de una sección larga mientras el resto de la pantalla permanece en su sitio."
+    },
+    "src/components/ui/separator.tsx": {
+      "name": "Línea de separación",
+      "description": "Dibuja una línea horizontal o vertical entre grupos de información para distinguirlos a simple vista."
+    },
+    "src/components/ui/skeleton.tsx": {
+      "name": "Espacio de carga",
+      "description": "Muestra un bloque con un brillo suave e intermitente en el lugar que ocupará el contenido al terminar de cargar."
+    },
+    "src/components/ui/table.tsx": {
+      "name": "Tabla de registros",
+      "description": "Alinea los registros en filas y columnas con encabezados y permite recorrer la tabla si supera el ancho disponible."
+    }
+  }
+}

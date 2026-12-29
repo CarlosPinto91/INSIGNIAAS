@@ -1,0 +1,52 @@
+{
+  "files": {
+    "src/components/ui/alert-dialog.tsx": {
+      "name": "Ventana de confirmación",
+      "description": "Define una ventana de confirmación con dos opciones, aceptar o cancelar, que las pantallas actuales no usan."
+    },
+    "src/components/ui/alert.tsx": {
+      "name": "Aviso en la página",
+      "description": "Destaca una advertencia o un mensaje con título y explicación dentro de la sección que se está consultando."
+    },
+    "src/components/ui/dialog.tsx": {
+      "name": "Ventana de diálogo",
+      "description": "Abre un recuadro sobre la pantalla con espacio para un título, una explicación y botones de acción."
+    },
+    "src/components/ui/drawer.tsx": {
+      "name": "Panel deslizable",
+      "description": "Define un panel que se despliega desde un borde de la pantalla y que ninguna sección usa actualmente."
+    },
+    "src/components/ui/hover-card.tsx": {
+      "name": "Tarjeta al pasar el cursor",
+      "description": "Ofrece una vista previa al pasar el cursor sobre un elemento, aunque ninguna pantalla utiliza esta tarjeta."
+    },
+    "src/components/ui/popover.tsx": {
+      "name": "Recuadro emergente",
+      "description": "Define un recuadro que se abre junto a un botón, aunque ninguna pantalla lo utiliza actualmente."
+    },
+    "src/components/ui/sheet.tsx": {
+      "name": "Panel lateral",
+      "description": "Despliega el menú o una ficha desde un borde y permite cerrarlos sin salir de la pantalla actual."
+    },
+    "src/components/ui/sonner.tsx": {
+      "name": "Colores de los avisos",
+      "description": "Adapta el fondo, el borde y el texto de las notificaciones a los colores de la aplicación."
+    },
+    "src/components/ui/toast.tsx": {
+      "name": "Partes de una notificación",
+      "description": "Organiza el título, la explicación, la acción opcional y el botón para cerrar un aviso breve."
+    },
+    "src/components/ui/toaster.tsx": {
+      "name": "Presentación de avisos",
+      "description": "Muestra las notificaciones pendientes con sus opciones de acción y cierre sobre la pantalla abierta."
+    },
+    "src/components/ui/tooltip.tsx": {
+      "name": "Ayuda breve",
+      "description": "Muestra una explicación junto a un elemento al señalarlo o seleccionarlo con el teclado."
+    },
+    "src/components/ui/use-toast.ts": {
+      "name": "Control de avisos breves",
+      "description": "Mantiene un solo mensaje en la lista de avisos breves y permite actualizarlo o retirarlo."
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "files": {
+    "src/app/api/brotes/[id]/route.ts": {
+      "name": "Expediente del brote",
+      "description": "Reúne la investigación, registra los cambios del brote y conserva el expediente al darlo de baja si tiene registros asociados."
+    },
+    "src/app/api/brotes/campos.ts": {
+      "name": "Datos de la investigación",
+      "description": "Prepara las fechas, los servicios afectados, el microorganismo, la población expuesta y las hipótesis para guardar el brote."
+    },
+    "src/app/api/brotes/route.ts": {
+      "name": "Registro de brotes",
+      "description": "Reúne los indicadores de los brotes consultados y abre cada investigación nueva con una lista de verificación."
+    },
+    "src/app/api/checklist/[id]/route.ts": {
+      "name": "Avance de la investigación",
+      "description": "Registra los cambios en el cumplimiento y las notas de cada componente de la lista de verificación del brote."
+    },
+    "src/app/api/ips/[id]/route.ts": {
+      "name": "Ficha de la IPS",
+      "description": "Permite actualizar los datos de la institución y revisa sus vínculos con casos y brotes antes de retirarla."
+    },
+    "src/app/api/ips/route.ts": {
+      "name": "Directorio de instituciones",
+      "description": "Organiza las IPS por estado y nombre y evita que dos instituciones se registren con el mismo código."
+    }
+  },
+  "routes": {
+    "GET /api/brotes/[id]": {
+      "name": "Consultar un brote",
+      "description": "Muestra los casos, la curva epidémica, las medidas de control, los informes y la fecha a partir de la cual podría cerrarse."
+    },
+    "PUT /api/brotes/[id]": {
+      "name": "Editar un brote",
+      "description": "Actualiza el expediente y exige un motivo si cambia el estado, las fechas epidemiológicas o el número de expuestos."
+    },
+    "DELETE /api/brotes/[id]": {
+      "name": "Dar de baja un brote",
+      "description": "Exige un motivo y conserva el brote como anulado si hay registros asociados al expediente, o lo elimina si está vacío."
+    },
+    "GET /api/brotes": {
+      "name": "Buscar brotes",
+      "description": "Filtra los brotes por año, estado, IPS o texto y permite incluir los anulados en los resultados."
+    },
+    "POST /api/brotes": {
+      "name": "Registrar un brote",
+      "description": "Abre el expediente en la IPS seleccionada con un código único y los 14 componentes de la investigación."
+    },
+    "PUT /api/checklist/[id]": {
+      "name": "Actualizar la lista de verificación",
+      "description": "Marca un componente como completado o pendiente y permite modificar sus notas."
+    },
+    "PUT /api/ips/[id]": {
+      "name": "Editar una IPS",
+      "description": "Actualiza los datos de la institución y exige un motivo al cambiar su estado entre activa e inactiva."
+    },
+    "DELETE /api/ips/[id]": {
+      "name": "Dar de baja una IPS",
+      "description": "Exige un motivo y desactiva la IPS si hay casos o brotes vinculados, o la elimina cuando no hay vínculos."
+    },
+    "GET /api/ips": {
+      "name": "Consultar las IPS",
+      "description": "Muestra cuántos casos y brotes tiene cada institución y permite limitar la lista a las IPS activas."
+    },
+    "POST /api/ips": {
+      "name": "Registrar una IPS",
+      "description": "Añade una institución al directorio tras comprobar que tenga nombre y que su código sea único."
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "files": {
+    "sites/files.ts": {
+      "name": "Archivos del expediente",
+      "description": "Lee los archivos guardados y reúne las altas y bajas pendientes de la petición actual."
+    },
+    "sites/snapshot-cache.ts": {
+      "name": "Última copia consultada",
+      "description": "Conserva una versión en memoria y entrega copias independientes para evitar lecturas repetidas."
+    },
+    "sites/storage.ts": {
+      "name": "Carga y confirmación",
+      "description": "Abre la versión que indica D1, guarda cambios en R2 y comprueba que nadie haya guardado antes."
+    },
+    "src/lib/solicitud.ts": {
+      "name": "Expediente en curso",
+      "description": "Mantiene los datos de cada solicitud separados de los de las demás."
+    }
+  }
+}

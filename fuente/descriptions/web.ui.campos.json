@@ -1,0 +1,60 @@
+{
+  "files": {
+    "src/components/ui/button.tsx": {
+      "name": "Botones de acción",
+      "description": "Da a los botones tamaños y estilos distintos para diferenciar las acciones principales, secundarias y de eliminación."
+    },
+    "src/components/ui/calendar.tsx": {
+      "name": "Calendario de selección",
+      "description": "Ofrece un calendario para cambiar de mes y elegir un día, sin uso en los formularios actuales."
+    },
+    "src/components/ui/checkbox.tsx": {
+      "name": "Casilla de verificación",
+      "description": "Permite marcar o desmarcar una opción y muestra una señal de verificación cuando está activa."
+    },
+    "src/components/ui/form.tsx": {
+      "name": "Mensajes de los campos",
+      "description": "Vincula cada campo con su etiqueta, ayuda y mensaje de error en una plantilla que los formularios actuales no usan."
+    },
+    "src/components/ui/input-otp.tsx": {
+      "name": "Código de un solo uso",
+      "description": "Divide la escritura de un código en casillas individuales que ninguna pantalla solicita actualmente."
+    },
+    "src/components/ui/input.tsx": {
+      "name": "Entrada de una línea",
+      "description": "Permite escribir un dato breve, como una fecha o un nombre, y destaca el campo al seleccionarlo."
+    },
+    "src/components/ui/label.tsx": {
+      "name": "Etiqueta de campo",
+      "description": "Identifica el dato que se debe ingresar y permite asociar el texto con su casilla o campo."
+    },
+    "src/components/ui/radio-group.tsx": {
+      "name": "Opción única",
+      "description": "Presenta varias alternativas a la vista y marca con un círculo la única que se puede elegir."
+    },
+    "src/components/ui/select.tsx": {
+      "name": "Lista desplegable",
+      "description": "Abre las opciones de un campo y marca la elegida para que se pueda reconocer al volver a abrir la lista."
+    },
+    "src/components/ui/slider.tsx": {
+      "name": "Selector deslizante",
+      "description": "Define una barra para ajustar un valor o un intervalo, sin uso en las pantallas actuales."
+    },
+    "src/components/ui/switch.tsx": {
+      "name": "Interruptor de opción",
+      "description": "Permite activar o desactivar una opción y muestra el estado mediante la posición del botón."
+    },
+    "src/components/ui/textarea.tsx": {
+      "name": "Texto de varias líneas",
+      "description": "Ofrece espacio para escribir notas o explicaciones largas y ajusta la altura del campo al contenido."
+    },
+    "src/components/ui/toggle-group.tsx": {
+      "name": "Grupo de botones",
+      "description": "Agrupa botones que conservan su selección en un control que ninguna pantalla utiliza actualmente."
+    },
+    "src/components/ui/toggle.tsx": {
+      "name": "Botón de dos estados",
+      "description": "Alterna entre activo e inactivo y conserva una señal visual para distinguir el estado elegido."
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "files": {
+    ".oxfmtrc.json": {
+      "name": "Estilo del código",
+      "description": "Establece cómo ordenar y presentar el código para que todo el proyecto mantenga el mismo estilo."
+    },
+    ".oxlintrc.json": {
+      "name": "Reglas de calidad",
+      "description": "Activa los avisos que buscan errores de programación antes de publicar los cambios."
+    },
+    "package.json": {
+      "name": "Herramientas del proyecto",
+      "description": "Enumera las bibliotecas de la aplicación y las tareas para iniciarla, construirla y comprobarla."
+    },
+    "tsconfig.json": {
+      "name": "Verificación de tipos",
+      "description": "Define cómo comprobar que los datos que recibe cada parte tienen la forma esperada."
+    }
+  }
+}

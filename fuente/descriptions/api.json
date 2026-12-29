@@ -1,0 +1,18 @@
+{
+  "files": {
+    "src/app/api/mutaciones.ts": {
+      "name": "Control de cambios",
+      "description": "Coordina las ediciones y las bajas con su registro en el historial y deja constancia de los intentos fallidos."
+    },
+    "src/app/api/route.ts": {
+      "name": "Saludo del servidor",
+      "description": "Responde siempre con el mismo saludo en inglés, sin consultar expedientes."
+    }
+  },
+  "routes": {
+    "GET /api": {
+      "name": "Consultar el saludo",
+      "description": "Devuelve «Hello, world!» al abrir la dirección de inicio con la barra final."
+    }
+  }
+}

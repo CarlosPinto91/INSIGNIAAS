@@ -1,0 +1,26 @@
+{
+  "files": {
+    "src/app/api/importaciones/ejecutar/route.ts": {
+      "name": "Importación de casos",
+      "description": "Comprueba la IPS y el brote indicados, detecta registros repetidos y guarda un resumen de cada carga."
+    },
+    "src/app/api/importaciones/leer.ts": {
+      "name": "Lectura de archivos",
+      "description": "Lee hojas de cálculo o archivos de texto y busca los casos de vigilancia con los que se compararán las filas."
+    },
+    "src/app/api/importaciones/preview/route.ts": {
+      "name": "Revisión previa de la carga",
+      "description": "Examina la primera hoja, propone cómo relacionar las columnas con los datos del caso y revisa la calidad de las filas."
+    }
+  },
+  "routes": {
+    "POST /api/importaciones/ejecutar": {
+      "name": "Importar los casos",
+      "description": "Guarda los casos admitidos e informa cuántas filas se omitieron por errores o por corresponder a casos repetidos."
+    },
+    "POST /api/importaciones/preview": {
+      "name": "Revisar antes de importar",
+      "description": "Muestra hasta ocho filas de ejemplo, las columnas sugeridas y los problemas detectados sin guardar casos."
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "files": {
+    "src/app/api/auditoria/route.ts": {
+      "name": "Historial de operaciones",
+      "description": "Organiza los cambios por fecha y cuenta las operaciones exitosas de cada tipo."
+    },
+    "src/app/api/meta/route.ts": {
+      "name": "Estado de los registros",
+      "description": "Reúne la versión e integridad del conjunto activo, el último respaldo y los puntos de recuperación disponibles."
+    },
+    "src/app/api/respaldos/[id]/descargar/route.ts": {
+      "name": "Entrega de respaldos",
+      "description": "Localiza la copia solicitada y anota el inicio de la descarga junto con el responsable indicado."
+    },
+    "src/app/api/respaldos/recuperar/route.ts": {
+      "name": "Recuperación de datos anteriores",
+      "description": "Revisa las copias guardadas antes de un reemplazo y permite volver al estado elegido tras confirmarlo."
+    },
+    "src/app/api/respaldos/restaurar/route.ts": {
+      "name": "Restauración desde un archivo",
+      "description": "Vuelve a revisar el respaldo y detiene el reemplazo si el archivo cambió desde la validación."
+    },
+    "src/app/api/respaldos/route.ts": {
+      "name": "Copias de seguridad",
+      "description": "Genera respaldos completos y permite consultar el historial de copias y el inicio de sus descargas."
+    },
+    "src/app/api/respaldos/validar/route.ts": {
+      "name": "Revisión de respaldos",
+      "description": "Compara el archivo recibido con los registros activos y lo prepara para una posible restauración."
+    }
+  },
+  "routes": {
+    "GET /api/auditoria": {
+      "name": "Consultar el historial",
+      "description": "Muestra los cambios más recientes primero y permite buscar por fechas, brote, responsable, operación o motivo."
+    },
+    "GET /api/meta": {
+      "name": "Ver estado de los datos",
+      "description": "Informa qué conjunto está activo, si se verificó su integridad y qué opciones de recuperación hay."
+    },
+    "GET /api/respaldos/[id]/descargar": {
+      "name": "Descargar un respaldo",
+      "description": "Entrega la copia seleccionada y registra que se inició la descarga."
+    },
+    "POST /api/respaldos/recuperar": {
+      "name": "Recuperar un estado anterior",
+      "description": "Muestra el efecto de volver al punto elegido y reemplaza los registros activos solo con confirmación y motivo."
+    },
+    "GET /api/respaldos/recuperar": {
+      "name": "Consultar puntos de recuperación",
+      "description": "Lista los estados disponibles con su fecha y tamaño, del más reciente al más antiguo."
+    },
+    "POST /api/respaldos/restaurar": {
+      "name": "Restaurar un respaldo",
+      "description": "Reemplaza los registros activos con la copia validada, exige un motivo y guarda el estado anterior para recuperarlo."
+    },
+    "GET /api/respaldos": {
+      "name": "Consultar respaldos",
+      "description": "Muestra fecha, responsable, tamaño y recuentos de cada copia e indica si se inició su descarga."
+    },
+    "POST /api/respaldos": {
+      "name": "Crear un respaldo",
+      "description": "Guarda una copia completa de los registros activos y entrega un enlace para descargarla."
+    },
+    "POST /api/respaldos/validar": {
+      "name": "Validar un respaldo",
+      "description": "Indica qué casos, brotes, IPS y reportes dejarían de aparecer al restaurar la copia, sin modificar los registros activos."
+    }
+  }
+}

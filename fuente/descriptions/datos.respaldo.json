@@ -1,0 +1,36 @@
+{
+  "files": {
+    "src/lib/iaas/respaldo/candado.ts": {
+      "name": "Turno de restauración",
+      "description": "Evita que coincidan dos operaciones que requieren acceso exclusivo dentro del mismo proceso."
+    },
+    "src/lib/iaas/respaldo/constantes.ts": {
+      "name": "Reglas de los respaldos",
+      "description": "Define las versiones admitidas y los límites de tamaño de los archivos de respaldo."
+    },
+    "src/lib/iaas/respaldo/formato.ts": {
+      "name": "Contenido de una copia",
+      "description": "Organiza los datos y la información que permite comprobar la integridad de cada copia."
+    },
+    "src/lib/iaas/respaldo/generar.ts": {
+      "name": "Creación de la copia",
+      "description": "Reúne los registros del expediente y guarda un respaldo completo."
+    },
+    "src/lib/iaas/respaldo/index.ts": {
+      "name": "Acceso a los respaldos",
+      "description": "Reúne las funciones que otras partes de la aplicación usan para gestionar copias."
+    },
+    "src/lib/iaas/respaldo/journal.ts": {
+      "name": "Registro de recuperación",
+      "description": "Anota las etapas de cada restauración fuera de la base que se va a reemplazar."
+    },
+    "src/lib/iaas/respaldo/restaurar.ts": {
+      "name": "Restauración del expediente",
+      "description": "Reemplaza los registros con los de la copia validada y prepara un punto para deshacer la operación."
+    },
+    "src/lib/iaas/respaldo/validar.ts": {
+      "name": "Revisión previa",
+      "description": "Comprueba la integridad, las relaciones y la compatibilidad de una copia sin modificar los registros."
+    }
+  }
+}

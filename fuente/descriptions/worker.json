@@ -1,0 +1,16 @@
+{
+  "files": {
+    "sites/next-server.ts": {
+      "name": "Adaptación de solicitudes",
+      "description": "Permite leer la dirección recibida y devolver respuestas en el formato que espera la aplicación."
+    },
+    "sites/routes.generated.ts": {
+      "name": "Directorio de rutas",
+      "description": "Relaciona cada dirección admitida con el código que atiende la solicitud y sus parámetros."
+    },
+    "sites/worker.ts": {
+      "name": "Entrada de Cloudflare",
+      "description": "Entrega la interfaz o busca la operación solicitada y la ejecuta sobre una copia del expediente."
+    }
+  }
+}

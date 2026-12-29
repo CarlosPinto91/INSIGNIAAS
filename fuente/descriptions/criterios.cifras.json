@@ -1,0 +1,28 @@
+{
+  "files": {
+    "public/maps/departamentos.json": {
+      "name": "Límites departamentales de Colombia",
+      "description": "Aporta los nombres, códigos y contornos del DANE para dibujar los departamentos y las islas en el mapa."
+    },
+    "public/maps/municipios.json": {
+      "name": "Límites municipales de Colombia",
+      "description": "Identifica cada municipio por código y departamento e incluye las coordenadas del DANE para trazar sus límites."
+    },
+    "src/lib/iaas/demografia.ts": {
+      "name": "Perfil de los casos",
+      "description": "Agrupa los casos por sexo, edad y estado vital y distingue los registros con información ausente o inválida."
+    },
+    "src/lib/iaas/indicadores-filtros.ts": {
+      "name": "Filtros de vigilancia",
+      "description": "Comprueba los rangos de edad y selecciona casos y brotes por sexo, estado vital, territorio e institución."
+    },
+    "src/lib/iaas/indicadores.ts": {
+      "name": "Cálculos de vigilancia",
+      "description": "Calcula las tasas de ataque, mortalidad y letalidad, construye la curva epidémica y determina los plazos de seguimiento."
+    },
+    "src/lib/iaas/mapa-brotes.ts": {
+      "name": "Ubicación de los brotes",
+      "description": "Agrupa los brotes según el municipio y departamento de la IPS y cuenta por separado los que no puede ubicar."
+    }
+  }
+}

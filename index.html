@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090d11">
+  <meta name="description" content="Explora la arquitectura de INSIGNIAAS. Sigue las conexiones desde las ocho vistas de la aplicación hasta los informes y el expediente.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>INSIGNIAAS · Mapa de arquitectura</title>
+  <link rel="icon" href="assets/pulso.svg">
+  <link rel="stylesheet" href="assets/mapa.css">
+  <script src="assets/datos.js" defer></script>
+  <script src="assets/mapa.js" defer></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="./" aria-label="Inicio de INSIGNIAAS"><img alt="" src="assets/pulso.svg" width="33" height="33"><strong>INSIGNIAAS</strong></a>
+  <span class="subbrand">Arquitectura</span>
+  <nav aria-label="Mapa">
+    <button id="find" aria-label="Buscar en el mapa"><i data-i="search"></i><span>Buscar</span><kbd>/</kbd></button>
+    <button id="views" aria-label="Ocho vistas"><i data-i="grid"></i><span>Vistas</span></button>
+    <a href="floorplan.html#v=root" id="explore" aria-label="Explorar en Floorplan"><i data-i="layers"></i><span>Floorplan</span><i data-i="out"></i></a>
+    <a href="https://github.com/CarlosPinto91/INSIGNIAAS#arquitectura-del-worker" id="repo" aria-label="Volver al repositorio de GitHub" title="Volver a GitHub"><i data-i="github"></i></a>
+  </nav>
+</header>
+<main>
+  <section id="canvas" aria-label="Arquitectura interactiva">
+    <div class="titlebar">
+      <div><div class="eyebrow">Vista general</div><h1>Del panel al expediente</h1></div>
+      <button id="tour"><i data-i="play"></i>Recorrido</button>
+    </div>
+    <div id="field">
+      <div id="board">
+        <svg id="edges" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="nodes" role="group" aria-label="Partes del sistema"></div>
+      </div>
+    </div>
+    <div class="toolbar">
+      <div class="legend"><span>Solicitud</span><span>Datos</span><span>Opcional</span></div>
+      <div class="zoom">
+        <button aria-label="Alejar" id="less"><i data-i="minus"></i></button>
+        <button id="amount" aria-label="Restablecer escala">100%</button>
+        <button aria-label="Acercar" id="more"><i data-i="plus"></i></button>
+        <button title="Ajustar al espacio" aria-label="Ajustar al espacio" id="fit"><i data-i="fit"></i></button>
+      </div>
+    </div>
+  </section>
+  <aside aria-label="Detalle de la selección" id="detail"><div id="info" aria-live="polite"></div></aside>
+</main>
+<dialog id="finder" aria-label="Explorar el mapa"><div class="searchbox"><i data-i="search"></i><input type="search" id="query" aria-label="Buscar" autocomplete="off" placeholder="Buscar una vista, un archivo o una ruta"><button id="dismiss" aria-label="Cerrar"><i data-i="close"></i></button></div><div id="results"></div></dialog>
+<noscript>Activa JavaScript para recorrer el mapa o consulta <a href="https://github.com/CarlosPinto91/INSIGNIAAS/blob/main/docs/arquitectura.md">la guía de arquitectura</a>.</noscript>
+</body>
+</html>

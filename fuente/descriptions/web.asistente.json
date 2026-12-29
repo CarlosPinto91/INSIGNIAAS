@@ -1,0 +1,8 @@
+{
+  "files": {
+    "src/components/iaas/asistente/asistente-panel.tsx": {
+      "name": "Chat de INSIGNIAAS",
+      "description": "Envía la conversación y el nombre de la sección abierta y muestra la respuesta con tablas o enlaces de descarga cuando están disponibles."
+    }
+  }
+}
