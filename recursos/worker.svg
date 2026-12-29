@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     viewBox="0 0 1440 924" width="100%" height="100%" lang="es"
+     aria-labelledby="worker-title worker-desc" style="background:#070b11">
+  <title id="worker-title">Arquitectura del Worker de INSIGNIAAS</title>
+  <desc id="worker-desc">React se comunica con el Worker de Cloudflare. La API usa Prisma y una copia de SQLite por petición. D1 identifica la revisión y R2 almacena las copias y archivos. Cada bloque se puede ampliar y un segundo toque devuelve la vista general.</desc>
+  <style>
+    :root { color-scheme: dark; background: #070b11 }
+    text { font-family: system-ui, sans-serif; text-anchor: middle; fill: #f5f9ff }
+    .tier { font-weight: 700; font-size: 21px; letter-spacing: 2.2px }
+    .links path { stroke: #91a7bd; fill: none; marker-end: url(#arrow); stroke-width: 2.5 }
+    .links .return { stroke-dasharray: 7 6 }
+    .links .conflict { stroke: #ff947f; marker-end: url(#alert) }
+    .labels text { font-size: 21px; font-weight: 500; fill: #c5d2e0; paint-order: stroke; stroke: #070b11; stroke-width: 12px; stroke-linejoin: round }
+    .labels .conflict { fill: #ffad9d }
+    .node { cursor: zoom-in; text-decoration: none; outline: none }
+    .node rect, .node path { stroke: currentColor; stroke-width: 2 }
+    .node:hover rect, .node:hover path, .node:focus-visible rect, .node:focus-visible path { stroke-width: 4 }
+    .node text { font-size: 28px; font-weight: 700 }
+    .node .hint { font-size: 22px; font-weight: 450; fill: #cfdeee }
+    .front { color: #60b8f6; fill: #0b263b }
+    .logic { color: #38ceb0; fill: #092c28 }
+    .storage { color: #ad97fa; fill: #231d42 }
+    .asset { color: #f4aa5c; fill: #332416 }
+    .external { color: #8ba9ca; fill: #172435 }
+    .node .cap { fill: none }
+    .zoom-out { display: none; cursor: zoom-out }
+    view:target ~ .zoom-out { display: inline }
+    view:target ~ .tier { visibility: hidden }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path fill="#91a7bd" d="M0 0 10 5 0 10Z"/>
+    </marker>
+    <marker id="alert" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path fill="#ff947f" d="M0 0 10 5 0 10Z"/>
+    </marker>
+  </defs>
+
+  <g id="general"/>
+  <view id="react" viewBox="-66 57 492 316"/>
+  <view id="worker" viewBox="294 57 492 316"/>
+  <view id="expediente" viewBox="654 57 492 316"/>
+  <view id="d1" viewBox="1014 57 492 316"/>
+  <view id="recursos" viewBox="-66 345 492 316"/>
+  <view id="api" viewBox="294 345 492 316"/>
+  <view id="prisma" viewBox="654 345 492 316"/>
+  <view id="r2" viewBox="1014 345 492 316"/>
+  <view id="proveedor" viewBox="-66 633 492 316"/>
+  <view id="asistente" viewBox="294 633 492 316"/>
+  <view id="emisiones" viewBox="654 633 492 316"/>
+
+  <g class="tier">
+    <text x="180" y="78" style="fill:#79cdfc">INTERFAZ</text>
+    <text x="720" y="78" style="fill:#64e0c2">LÓGICA DEL WORKER</text>
+    <text x="1260" y="78" style="fill:#c0adff">PERSISTENCIA</text>
+    <path d="M60 104H300 M420 104H1020 M1140 104H1380" stroke="#273544" stroke-width="2"/>
+  </g>
+  <g class="links">
+    <path d="M298 196H420"/><path class="return" d="M422 260H300"/>
+    <path d="M658 196H780"/><path class="return conflict" d="M782 260H660"/>
+    <path d="M1018 196H1140"/><path d="M1018 260H1140"/>
+    <path d="M480 282V337 Q480 352 465 352H195 Q180 352 180 367V434"/>
+    <path d="M540 282V434"/>
+    <path d="M840 282V337 Q840 352 825 352H615 Q600 352 600 367V434"/>
+    <path d="M900 282V434"/>
+    <path d="M960 282V337 Q960 352 975 352H1245 Q1260 352 1260 367V434"/>
+    <path d="M658 503H780"/>
+    <path d="M540 570V722"/>
+    <path d="M600 570V623 Q600 638 615 638H825 Q840 638 840 653V722"/>
+    <path d="M924 724V570"/>
+    <path d="M422 772H300"/><path class="return" d="M298 836H420"/>
+  </g>
+  <g class="labels">
+    <text x="360" y="179">/api/</text><text x="360" y="243">Datos</text>
+    <text x="720" y="179">Ruta</text><text class="conflict" x="720" y="243">409</text>
+    <text x="1080" y="179">Lee</text><text x="1080" y="243">Confirma</text>
+    <text x="312" y="334">Fuera de /api/</text><text x="540" y="389">Elige método</text>
+    <text x="720" y="334">Ejecuta</text><text x="900" y="389">Abre copia</text>
+    <text x="1110" y="334">Lee o guarda</text><text x="720" y="485">Lee o edita</text>
+    <text x="540" y="654">Pregunta</text><text x="720" y="620">Exporta</text>
+    <text x="960" y="654">Busca o archiva</text>
+    <text x="360" y="755">Consulta</text><text x="360" y="819">Texto</text>
+  </g>
+
+  <a class="node front" xlink:href="#react" transform="translate(180 215)">
+    <rect x="-118" y="-67" width="236" height="134" rx="18"/>
+    <text y="-5">React</text><text class="hint" y="31">8 vistas y chat</text>
+  </a>
+  <a class="node logic" xlink:href="#worker" transform="translate(540 215)">
+    <rect x="-118" y="-67" width="236" height="134" rx="18"/>
+    <text y="-5">Worker</text><text class="hint" y="31">Cloudflare</text>
+  </a>
+  <a class="node logic" xlink:href="#expediente" transform="translate(900 215)">
+    <rect x="-118" y="-67" width="236" height="134" rx="18"/>
+    <text y="-5">Expediente</text><text class="hint" y="31">Copia por petición</text>
+  </a>
+  <a class="node storage" xlink:href="#d1" transform="translate(1260 215)">
+    <path d="M-118 -55a118 19 0 1 1 236 0V55a118 19 0 0 1-236 0Z"/>
+    <path class="cap" d="M-118 -55a118 19 0 0 0 236 0"/>
+    <text y="0">D1</text><text class="hint" y="35">Revisión vigente</text>
+  </a>
+  <a class="node asset" xlink:href="#recursos" transform="translate(180 503)">
+    <rect x="-118" y="-67" width="236" height="134" rx="18"/>
+    <text y="-5">Recursos web</text><text class="hint" y="31">Interfaz y mapas</text>
+  </a>
+  <a class="node logic" xlink:href="#api" transform="translate(540 503)">
+    <rect x="-118" y="-67" width="236" height="134" rx="18"/>
+    <text y="-5">API</text><text class="hint" y="31">39 rutas</text>
+  </a>
+  <a class="node storage" xlink:href="#prisma" transform="translate(900 503)">
+    <rect x="-118" y="-67" width="236" height="134" rx="18"/>
+    <text y="-5">Prisma</text><text class="hint" y="31">SQLite en WASM</text>
+  </a>
+  <a class="node storage" xlink:href="#r2" transform="translate(1260 503)">
+    <path d="M-118 -55a118 19 0 1 1 236 0V55a118 19 0 0 1-236 0Z"/>
+    <path class="cap" d="M-118 -55a118 19 0 0 0 236 0"/>
+    <text y="0">R2</text><text class="hint" y="35">Base y archivos</text>
+  </a>
+  <a class="node external" xlink:href="#proveedor" transform="translate(180 791)">
+    <rect x="-118" y="-67" width="236" height="134" rx="18"/>
+    <text y="-5">Proveedor</text><text class="hint" y="31">IA opcional</text>
+  </a>
+  <a class="node logic" xlink:href="#asistente" transform="translate(540 791)">
+    <rect x="-118" y="-67" width="236" height="134" rx="18"/>
+    <text y="-5">Asistente</text><text class="hint" y="31">Datos y contexto</text>
+  </a>
+  <a class="node logic" xlink:href="#emisiones" transform="translate(900 791)">
+    <rect x="-118" y="-67" width="236" height="134" rx="18"/>
+    <text y="-5">Emisiones</text><text class="hint" y="31">Word · Excel · PDF</text>
+  </a>
+  <a class="zoom-out" xlink:href="#general" aria-label="Volver a la vista general">
+    <rect x="-800" y="-1200" width="3040" height="3324" fill="transparent"/>
+  </a>
+</svg>

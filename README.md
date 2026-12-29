@@ -58,58 +58,93 @@ El [Worker de Cloudflare](sites/worker.ts) sirve la interfaz de React y dirige l
 config:
   theme: base
   themeVariables:
-    background: "#090d12"
-    lineColor: "#91a9bd"
-    edgeLabelBackground: "#131e2c"
-    primaryTextColor: "#deecf7"
-    secondaryTextColor: "#deecf7"
-    tertiaryTextColor: "#deecf7"
+    background: "#070b11"
+    lineColor: "#93a8be"
+    edgeLabelBackground: "#070b11"
+    primaryTextColor: "#eaf3fc"
+    secondaryTextColor: "#b6c6d8"
+    tertiaryTextColor: "#b6c6d8"
     darkMode: true
+  themeCSS: |
+    .composite {
+      transform-box: fill-box;
+      transform-origin: center;
+      transform: scale(1.11, 1.25) translateY(12px);
+      rx: 18px;
+      ry: 14px;
+    }
+    .node rect:not(.composite) { rx: 12px; ry: 12px; }
+    .nodeLabel b { color: #f5f9ff; font-size: 19px; }
+    .nodeLabel p { line-height: 1.45; }
+    .edgeLabel p { color: #afc2d7; font-size: 14px; }
+    .flowchart-link { stroke-width: 1.8px; }
+    @media (pointer: coarse), (max-device-width: 539px) {
+      .composite { transform: scale(1.07, 1.98) translateY(75px); }
+    }
+    @media (min-device-width: 540px) and (max-device-width: 980px), (pointer: coarse) and (min-device-width: 540px) {
+      .composite { transform: scale(1.10, 1.63) translateY(50px); }
+    }
+    @media (max-device-width: 370px) {
+      .composite { transform: scale(1.07, 2.32) translateY(81px); }
+    }
 ---
 block-beta
     columns 1
+    %% La primera fila agrupa los bloques. Las columnas libres separan las conexiones.
     block:lienzo
-        columns 7
-        acceso["CLIENTE Y SERVICIOS"]:2 logica["LÓGICA DEL WORKER"]:3 datos["PERSISTENCIA"]:2
-        web("<b>Cliente React</b><br/>8 vistas y chat") space worker("<b>Cloudflare Worker</b><br/>Origen, ruta y método") space sesion("<b>Expediente</b><br/>Una copia por petición") space d1[("<b>Cloudflare D1</b><br/>Revisión y manifiesto")]
-        space:7
-        assets("<b>Recursos web</b><br/>Cliente y cartografía") space api("<b>39 rutas de API</b><br/>Vigilancia y gestión") space sql("<b>Prisma y SQLite</b><br/>12 modelos en WASM") space r2[("<b>Cloudflare R2</b><br/>Copias y archivos")]
-        space:7
-        ia("<b>Proveedores de IA</b><br/>Conexión opcional") space chat("<b>Asistente</b><br/>Recuento o contexto") space informe("<b>Emisiones</b><br/>Word, Excel y PDF") space:2
+        columns 11
+        acceso["INTERFAZ"]:2 space logica["LÓGICA DEL WORKER"]:5 space datos["PERSISTENCIA"]:2
+        web("<b>React</b><br/>8 vistas y chat"):2 space
+        worker("<b>Worker</b><br/>Cloudflare"):2 space
+        sesion("<b>Expediente</b><br/>Copia por petición"):2 space
+        d1[("<b>D1</b><br/>Revisión vigente")]:2
+        space:11
+        assets("<b>Recursos web</b><br/>Interfaz y mapas"):2 space
+        api("<b>API</b><br/>39 rutas"):2 space
+        sql("<b>Prisma</b><br/>SQLite en WASM"):2 space
+        r2[("<b>R2</b><br/>Base y archivos")]:2
+        space:11
+        ia("<b>Proveedor</b><br/>IA opcional"):2 space
+        chat("<b>Asistente</b><br/>Datos y contexto"):2 space
+        informe("<b>Emisiones</b><br/>Word · Excel · PDF"):2 space:3
     end
-    web -- "Solicita /api/ →<br/>← Datos o error" --> worker
+
+    web -- "/api/ →<br/>← Datos" --> worker
     worker --> web
-    worker -- "Ruta válida →<br/>← 409 si cambió" --> sesion
+    worker -- "Ruta →<br/>← 409" --> sesion
     sesion --> worker
-    sesion -- "Lee la revisión<br/>Confirma si coincide" --> d1
+    sesion -- "Lee y<br/>confirma" --> d1
     worker -- "Fuera de /api/" --> assets
     worker -- "Elige método" --> api
-    sesion -- "Ejecuta la ruta" --> api
+    sesion -- "Ejecuta" --> api
     sesion -- "Abre copia" --> sql
     sesion -- "Lee o guarda" --> r2
-    api -- "Consulta o edita" --> sql
+    api -- "Lee o<br/>edita" --> sql
     api -- "Pregunta" --> chat
-    chat -- "← Si requiere IA<br/>Texto y acciones →" --> ia
+    chat -- "← Consulta<br/>Texto →" --> ia
     ia --> chat
     api -- "Exporta" --> informe
     informe -- "Busca o archiva" --> sql
-    style lienzo fill:#090d12,stroke:#30363d
-    classDef front fill:#0a2939,stroke:#38bdf8,color:#bcecff,stroke-width:1.7px
-    classDef logic fill:#062c25,stroke:#29c99a,color:#bbf7e5,stroke-width:1.7px
-    classDef db fill:#221d3b,stroke:#ad92ff,color:#e5dcff,stroke-width:1.7px
-    classDef cloud fill:#39220d,stroke:#ef9845,color:#ffdaaf,stroke-width:1.7px
-    classDef external fill:#1b2432,stroke:#99a9c6,color:#dde7f6,stroke-width:1.7px
-    style acceso fill:#090d12,stroke:#090d12,color:#7dd3fc,font-weight:bold
-    style logica fill:#090d12,stroke:#090d12,color:#5ee6b2,font-weight:bold
-    style datos fill:#090d12,stroke:#090d12,color:#bfaaff,font-weight:bold
-    class web front
+
+    style lienzo fill:#070b11,stroke:#26303d
+    classDef webapp fill:#0b263b,stroke:#60b8f6,color:#addafb,stroke-width:1.6px
+    classDef logic fill:#092c28,stroke:#38ceb0,color:#a5e8d7,stroke-width:1.6px
+    classDef db fill:#231d42,stroke:#ad97fa,color:#d3c5ff,stroke-width:1.6px
+    classDef cloud fill:#332416,stroke:#f4aa5c,color:#ffd19a,stroke-width:1.6px
+    classDef external fill:#172435,stroke:#7796b6,color:#c5d6ed,stroke-width:1.6px
+    style acceso fill:#070b11,stroke:#070b11,color:#71c6fa,font-weight:bold
+    style logica fill:#070b11,stroke:#070b11,color:#5fe2c1,font-weight:bold
+    style datos fill:#070b11,stroke:#070b11,color:#b6a3ff,font-weight:bold
+    class web webapp
     class worker,api,sesion,chat,informe logic
     class sql,d1,r2 db
     class assets cloud
     class ia external
 ```
 
-Pulsa **↔** para ampliar la vista. Usa las lupas para ajustar el zoom y las flechas para desplazarte. [Abrir el SVG original sin controles](https://raw.githubusercontent.com/CarlosPinto91/INSIGNIAAS/main/recursos/arquitectura.svg)
+**[Abrir la vista táctil sin controles](https://raw.githubusercontent.com/CarlosPinto91/INSIGNIAAS/main/recursos/worker.svg)** · Toca un bloque para ampliarlo y vuelve a tocar para regresar al diagrama completo.
+
+En GitHub, pulsa **↔** para ampliar la vista. Usa las lupas para ajustar el zoom y las flechas para desplazarte.
 
 ## Ejecutar en local
 
