@@ -29,9 +29,9 @@ En **Brotes**, abre el expediente y entra en **Componentes**. Ahí puedes marcar
 | **5. Contrastar la hipótesis** | Revisa los aislamientos en **Casos IAAS** y contrástalos con los servicios y fechas de los casos. En **Editar**, actualiza la hipótesis de contagio y su estado. Usa **Trazabilidad** para documentar medicamentos o insumos bajo investigación. |
 | **6. Mantener la vigilancia e informar** | Revisa **Alertas** y los casos nuevos. En **SITREP**, verifica las cifras y genera el informe de situación de 24 horas, 72 horas, avance o cierre. Registra el envío por separado. Pide al **asistente de IA** que localice el informe y comprueba la versión en **Reportes emitidos**. |
 
-**Un expediente de ejemplo.** De seis registros ficticios, cuatro corresponden a infecciones, uno a colonización y uno sigue pendiente de clasificación. La curva muestra los cinco registros clasificados. El aviso amarillo explica por qué las cifras siguen siendo provisionales.
+**INSIGNIAAS en menos de 40 segundos.** Sigue un brote con seis casos ficticios por las ocho secciones de la aplicación. Las ventanas «Guía visual» se añadieron al GIF para explicar cada paso.
 
-[![Expediente ficticio con cuatro infecciones, una colonización, un caso pendiente y la curva por inicio de síntomas.](recursos/expediente.png)](recursos/expediente.png)
+![Recorrido desde el panel principal hasta el asistente. El expediente muestra cuatro infecciones, una colonización y un caso pendiente. También se revisan la importación de datos, las alertas, los indicadores, las instituciones y los respaldos.](recursos/recorrido-insigniaas.gif)
 
 [Reproducir este recorrido paso a paso en local](docs/guia.md)
 
@@ -51,7 +51,9 @@ Los recuentos directos y la descarga completa funcionan sin credenciales de IA. 
 
 ## Arquitectura del Worker
 
-El [Worker de Cloudflare](sites/worker.ts) sirve la interfaz de React y dirige las peticiones a [39 rutas de API](docs/api.md). Cada operación sobre el expediente usa una copia de SQLite en memoria. **D1** identifica la revisión vigente y **R2** almacena las versiones de la base y los archivos.
+Cuando abres INSIGNIAAS, el [Worker de Cloudflare](sites/worker.ts) carga la aplicación en tu navegador. Después elige la ruta adecuada para cada tarea. Por ejemplo, usa una de las [39 rutas del sistema](docs/api.md) para consultar un brote y otra para registrar un caso.
+
+**R2** guarda las distintas versiones del expediente y sus archivos. **D1** indica cuál es la versión actual. Cada vez que consultas o editas el expediente, INSIGNIAAS trabaja con una copia temporal de esa versión.
 
 ```mermaid
 ---
