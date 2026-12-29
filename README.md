@@ -54,13 +54,62 @@ Los recuentos directos y la descarga completa funcionan sin credenciales de IA. 
 El [Worker de Cloudflare](sites/worker.ts) sirve la interfaz de React y dirige las peticiones a [39 rutas de API](docs/api.md). Cada operación sobre el expediente usa una copia de SQLite en memoria. **D1** identifica la revisión vigente y **R2** almacena las versiones de la base y los archivos.
 
 ```mermaid
-flowchart LR
-    accTitle: Arquitectura del Worker de INSIGNIAAS
-    accDescr: El cliente React solicita datos al Worker. La API usa Prisma y SQLite para consultar el expediente, emitir informes y atender al asistente. D1 controla la revisión y R2 conserva las copias. El Worker devuelve 409 si otra edición se confirmó antes. Los proveedores de IA son opcionales.
-    arquitectura@{ img: "https://raw.githubusercontent.com/CarlosPinto91/INSIGNIAAS/main/recursos/arquitectura.svg", label: "", w: 1397, h: 626, constraint: "on" }
+---
+config:
+  theme: base
+  themeVariables:
+    background: "#090d12"
+    lineColor: "#91a9bd"
+    edgeLabelBackground: "#131e2c"
+    primaryTextColor: "#deecf7"
+    secondaryTextColor: "#deecf7"
+    tertiaryTextColor: "#deecf7"
+    darkMode: true
+---
+block-beta
+    columns 1
+    block:lienzo
+        columns 7
+        acceso["CLIENTE Y SERVICIOS"]:2 logica["LÓGICA DEL WORKER"]:3 datos["PERSISTENCIA"]:2
+        web("<b>Cliente React</b><br/>8 vistas y chat") space worker("<b>Cloudflare Worker</b><br/>Origen, ruta y método") space sesion("<b>Expediente</b><br/>Una copia por petición") space d1[("<b>Cloudflare D1</b><br/>Revisión y manifiesto")]
+        space:7
+        assets("<b>Recursos web</b><br/>Cliente y cartografía") space api("<b>39 rutas de API</b><br/>Vigilancia y gestión") space sql("<b>Prisma y SQLite</b><br/>12 modelos en WASM") space r2[("<b>Cloudflare R2</b><br/>Copias y archivos")]
+        space:7
+        ia("<b>Proveedores de IA</b><br/>Conexión opcional") space chat("<b>Asistente</b><br/>Recuento o contexto") space informe("<b>Emisiones</b><br/>Word, Excel y PDF") space:2
+    end
+    web -- "Solicita /api/ →<br/>← Datos o error" --> worker
+    worker --> web
+    worker -- "Ruta válida →<br/>← 409 si cambió" --> sesion
+    sesion --> worker
+    sesion -- "Lee la revisión<br/>Confirma si coincide" --> d1
+    worker -- "Fuera de /api/" --> assets
+    worker -- "Elige método" --> api
+    sesion -- "Ejecuta la ruta" --> api
+    sesion -- "Abre copia" --> sql
+    sesion -- "Lee o guarda" --> r2
+    api -- "Consulta o edita" --> sql
+    api -- "Pregunta" --> chat
+    chat -- "← Si requiere IA<br/>Texto y acciones →" --> ia
+    ia --> chat
+    api -- "Exporta" --> informe
+    informe -- "Busca o archiva" --> sql
+    style lienzo fill:#090d12,stroke:#30363d
+    classDef front fill:#0a2939,stroke:#38bdf8,color:#bcecff,stroke-width:1.7px
+    classDef logic fill:#062c25,stroke:#29c99a,color:#bbf7e5,stroke-width:1.7px
+    classDef db fill:#221d3b,stroke:#ad92ff,color:#e5dcff,stroke-width:1.7px
+    classDef cloud fill:#39220d,stroke:#ef9845,color:#ffdaaf,stroke-width:1.7px
+    classDef external fill:#1b2432,stroke:#99a9c6,color:#dde7f6,stroke-width:1.7px
+    style acceso fill:#090d12,stroke:#090d12,color:#7dd3fc,font-weight:bold
+    style logica fill:#090d12,stroke:#090d12,color:#5ee6b2,font-weight:bold
+    style datos fill:#090d12,stroke:#090d12,color:#bfaaff,font-weight:bold
+    class web front
+    class worker,api,sesion,chat,informe logic
+    class sql,d1,r2 db
+    class assets cloud
+    class ia external
 ```
 
-Usa las lupas para ampliar el diagrama y las flechas para desplazarte. En el móvil puedes [abrir el diagrama sin controles](https://raw.githubusercontent.com/CarlosPinto91/INSIGNIAAS/main/recursos/arquitectura.svg).
+Pulsa **↔** para ampliar la vista. Usa las lupas para ajustar el zoom y las flechas para desplazarte. [Abrir el SVG original sin controles](https://raw.githubusercontent.com/CarlosPinto91/INSIGNIAAS/main/recursos/arquitectura.svg)
 
 ## Ejecutar en local
 
