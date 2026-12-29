@@ -80,9 +80,35 @@ config:
     .flowchart-link { stroke-width: 1.8px; }
     @media (pointer: coarse), (max-device-width: 539px) {
       .composite { transform: scale(1.07, 1.98) translateY(75px); }
+      .block { touch-action: manipulation; user-select: none; }
+      .node:not(.default) {
+        cursor: pointer;
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      .node:not(.default) .label { pointer-events: none; }
+      .block:has(.composite) .node:not(.default):is(:hover, :active) {
+        pointer-events: bounding-box;
+        transform: translate(290%, 52%) scale(5.7);
+      }
+      .block:has(.node:not(.default):is(:hover, :active)) .composite { cursor: pointer; }
+      .block:has(.node:not(.default):is(:hover, :active))
+        :is(.node:not(:hover, :active, :has(.composite)), .flowchart-link, .edgeLabel) {
+        visibility: hidden;
+      }
+      :is(svg[viewBox] .block):not(:hover, :active) :is(.node, .edgeLabel, .flowchart-link) {
+        transition-property: transform, visibility;
+        transition-delay: 15s;
+      }
+      .block:is(:hover, :active) :is(.node, .edgeLabel, .flowchart-link) {
+        transition: none;
+      }
     }
     @media (min-device-width: 540px) and (max-device-width: 980px), (pointer: coarse) and (min-device-width: 540px) {
-      .composite { transform: scale(1.10, 1.63) translateY(50px); }
+      .composite { transform: scale(1.10, 1.76) translateY(62px); }
+    }
+    @media (pointer: coarse) and (min-device-width: 540px) and (max-device-height: 480px) {
+      .composite { transform: scale(1.55, 1.22) translateX(115px); }
     }
     @media (max-device-width: 370px) {
       .composite { transform: scale(1.07, 2.32) translateY(81px); }
@@ -142,9 +168,7 @@ block-beta
     class ia external
 ```
 
-**[Abrir la vista táctil sin controles](https://raw.githubusercontent.com/CarlosPinto91/INSIGNIAAS/main/recursos/worker.svg)** · Toca un bloque para ampliarlo y vuelve a tocar para regresar al diagrama completo.
-
-En GitHub, pulsa **↔** para ampliar la vista. Usa las lupas para ajustar el zoom y las flechas para desplazarte.
+En el celular, **toca un bloque** para ampliarlo. Si hace falta, mantén el dedo un instante. **Toca el fondo negro** para volver al diagrama.
 
 ## Ejecutar en local
 
