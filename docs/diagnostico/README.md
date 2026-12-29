@@ -47,6 +47,8 @@ Se verificó la ausencia de ciclos en las 131 relaciones entre módulos y en las
 
 ## Cobertura de duplicados
 
+[GitHub Actions](https://github.com/CarlosPinto91/INSIGNIAAS/actions/workflows/ci.yml) ejecuta ahora las dos comprobaciones en cada revisión. El [control de cobertura](../verificacion.md#archivos-cortos-y-duplicados) exige que la prueba complementaria alcance el 100 % del inventario de archivos fuente de esa revisión.
+
 **Se revisaron los 192 archivos de la aplicación.** En [`2288002`](https://github.com/CarlosPinto91/INSIGNIAAS/tree/22880026869fedc6361a6349a17506426f818710), los ocho archivos que faltaban tenían entre 4 y 49 tokens. Ninguno alcanza el mínimo de 50 y dos solo tienen una línea. Se conservaron los ocho archivos y los umbrales originales.
 
 | Comprobación con jscpd 5.4.3 | Mínimo de tokens | Mínimo de líneas | Archivos confirmados |

@@ -90,7 +90,7 @@ Abre [http://127.0.0.1:8787](http://127.0.0.1:8787). La primera ejecución crea 
 
 ### Verificar el código
 
-[GitHub Actions](https://github.com/CarlosPinto91/INSIGNIAAS/actions/workflows/ci.yml) ejecuta estos controles con Node.js 22.13.0 y 24.
+[GitHub Actions](https://github.com/CarlosPinto91/INSIGNIAAS/actions/workflows/ci.yml) ejecuta estos controles con Node.js 22.13.0 y 24. En paralelo, Archify y la [prueba de duplicados](docs/verificacion.md#archivos-cortos-y-duplicados) comprueban que el análisis cubra el 100 % de los archivos de la aplicación seleccionados en cada revisión.
 
 ```sh
 npm run lint

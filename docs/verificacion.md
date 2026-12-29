@@ -19,7 +19,7 @@ npm run preview
 
 El último comando sirve el cliente y la API del Worker en [127.0.0.1:8787](http://127.0.0.1:8787). También se puede compilar y arrancar con `npm start`.
 
-El [flujo de GitHub Actions](../.github/workflows/ci.yml) ejecuta la instalación limpia, el análisis de código, la verificación de formato, las pruebas, los tipos y la compilación en Ubuntu con Node.js 22.13.0 y 24. Se activa al subir cambios, al abrir o actualizar una solicitud de integración y mediante ejecución manual. Solo tiene permiso de lectura del contenido y termina con la compilación. El despliegue se mantiene independiente.
+El [flujo de GitHub Actions](../.github/workflows/ci.yml) ejecuta la instalación limpia, el análisis de código, la verificación de formato, las pruebas, los tipos y la compilación en Ubuntu con Node.js 22.13.0 y 24. Se activa al subir cambios, al abrir o actualizar una solicitud de integración y mediante ejecución manual. En paralelo, un tercer trabajo verifica la [cobertura de duplicados](#archivos-cortos-y-duplicados). El flujo tiene permisos de lectura del contenido. El despliegue se mantiene independiente.
 
 | Tarea | Comando | Uso |
 | --- | --- | --- |
@@ -31,9 +31,11 @@ El [flujo de GitHub Actions](../.github/workflows/ci.yml) ejecuta la instalació
 | Verificar los tipos al editar | `npm run typecheck:dev` | Genera el cliente de Prisma y reutiliza `.tmp/tscheck.tsbuildinfo` entre ejecuciones. |
 | Verificar todos los tipos | `npm run typecheck` | Regenera el cliente y comprueba el proyecto sin usar la caché incremental. Es el control de referencia. |
 
-Al añadir pruebas, guarda cada archivo como `sites/*.test.ts`. Si cambian los alias de base de datos o del asistente, actualiza el ejecutor de Node.js y el archivo de configuración de Bun a la vez para mantener las mismas respuestas simuladas.
+Al añadir pruebas de la aplicación, guarda cada archivo como `sites/*.test.ts`. Si cambian los alias de base de datos o del asistente, actualiza el ejecutor de Node.js y el archivo de configuración de Bun a la vez para mantener las mismas respuestas simuladas.
 
 ## Pruebas automatizadas
+
+La tabla recoge los casos de `npm test`. La prueba de duplicados se ejecuta en un trabajo independiente de GitHub Actions.
 
 | Archivo | Pruebas | Qué comprueba |
 | --- | ---: | --- |
@@ -47,9 +49,15 @@ Al añadir pruebas, guarda cada archivo como `sites/*.test.ts`. Si cambian los a
 
 ## Archivos cortos y duplicados
 
-En [`2288002`](https://github.com/CarlosPinto91/INSIGNIAAS/tree/22880026869fedc6361a6349a17506426f818710) pasaron las **47 pruebas de la aplicación** con Node.js 24.13.1 y Bun 1.4.5, además de la [prueba de cobertura de duplicados](../tests/archify-duplicados.test.mjs) con Node.js. El [informe por archivo](diagnostico/README.md#cobertura-de-duplicados) muestra los resultados de los ocho archivos que no alcanzaban el mínimo habitual de jscpd.
+El trabajo **Cobertura de duplicados con Archify** del [flujo de verificación](../.github/workflows/ci.yml) se ejecuta una vez con Node.js 24 en cada envío de cambios, solicitud de integración o ejecución manual.
 
-[GitHub Actions](https://github.com/CarlosPinto91/INSIGNIAAS/actions/runs/52443852753) ejecutó los controles habituales con Node.js 22.13.0 y 24. La prueba adicional se ejecuta por separado porque requiere los informes de Archify y el binario nativo de jscpd. Utiliza la versión de TypeScript ya instalada en el proyecto.
+1. Obtiene [Archify 3.5.0](https://github.com/tt-a1i/archify/tree/4bf3d33a43a7f95e8c0af6c6194eafda4fcc8c87/archify) fuera del proyecto y verifica el SHA-256 del paquete de jscpd 5.4.3 antes de extraerlo.
+2. Analiza la revisión con las [reglas del repositorio](diagnostico/config.json). Las advertencias y los errores hacen fallar el trabajo. Los informes se guardan en el directorio temporal del ejecutor.
+3. Ejecuta la [prueba complementaria](../tests/archify-duplicados.test.mjs) sobre esa misma captura. Compara las rutas de los archivos fuente con las que devolvió jscpd. TypeScript busca copias completas de los módulos cortos en los demás archivos.
+
+El resumen de GitHub Actions muestra los dos recuentos. El **100 %** se refiere a las rutas de código de la aplicación que entran en la comprobación complementaria. El total se calcula en cada revisión y excluye las pruebas y el código generado. El trabajo falla si faltan rutas, si los informes proceden de capturas distintas o si detecta una copia completa de un archivo corto.
+
+En la [primera ejecución integrada](https://github.com/CarlosPinto91/INSIGNIAAS/actions/runs/52444797408/job/162236363831), el análisis estándar incluyó 184 de 192 archivos. La prueba complementaria cubrió los 192. El [informe por archivo](diagnostico/README.md#cobertura-de-duplicados) explica los ocho casos que quedaron por debajo del mínimo habitual.
 
 ### Repetir la comprobación
 

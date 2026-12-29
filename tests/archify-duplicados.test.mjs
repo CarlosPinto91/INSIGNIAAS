@@ -1,7 +1,15 @@
 // Verificación complementaria sobre la captura de Archify, independiente de la compilación.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import test from "node:test";
@@ -107,12 +115,41 @@ test("La comprobación adicional cubre el inventario y descarta copias de los ar
     seleccion,
     new Set([...coverage.analyzed, ...coverage.omitted.map((o) => o.file)]),
   );
-  const { archivos, duplicates, ruta } = comparar(fuentes, informe.analysis.duplicates);
+  const resultado = comparar(fuentes, informe.analysis.duplicates);
+  const { archivos } = resultado;
   t.diagnostic(
     `Archify / jscpd: ${coverage.analyzed.length} de ${seleccion.size}. Comprobación adicional: ${archivos.size} de ${seleccion.size}.`,
   );
 
-  if (!coverage.omitted.length) return;
+  if (coverage.omitted.length) {
+    comprobarArchivosCortos(t, fuentes, informe.analysis.duplicates, resultado);
+  }
+
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    const porcentaje = (100 * archivos.size) / seleccion.size;
+    appendFileSync(
+      process.env.GITHUB_STEP_SUMMARY,
+      [
+        "### Cobertura de duplicados",
+        "",
+        "| Comprobación | Archivos de la aplicación |",
+        "| --- | ---: |",
+        `| Archify con jscpd | ${coverage.analyzed.length} de ${seleccion.size} |`,
+        `| Prueba complementaria | ${archivos.size} de ${seleccion.size} (**${porcentaje} %**) |`,
+        "",
+        `TypeScript revisó ${coverage.omitted.length} archivos cortos.`,
+        "",
+      ].join("\n"),
+    );
+  }
+});
+
+function comprobarArchivosCortos(
+  t,
+  fuentes,
+  { settings, coverage },
+  { archivos, duplicates, ruta },
+) {
   const secuencias = new Map(fuentes.map((fuente) => [fuente.path, secuencia(fuente)]));
   const coincidencias = new Map(coverage.omitted.map(({ file }) => [file, []]));
   for (const { firstFile, secondFile, tokens } of duplicates) {
@@ -142,4 +179,4 @@ test("La comprobación adicional cubre el inventario y descarta copias de los ar
       }
     }
   }
-});
+}
