@@ -1,0 +1,53 @@
+{
+  "web": [
+    "cliente",
+    "vista-panel",
+    "vista-brotes",
+    "vista-casos",
+    "vista-importar",
+    "vista-alertas",
+    "vista-indicadores",
+    "vista-ips",
+    "vista-historial",
+    "vista-asistente",
+    "ui-comun",
+    "ui-controles",
+    "ui-hooks",
+    "ui-estilos"
+  ],
+  "worker": [
+    "worker"
+  ],
+  "sesion": [
+    "datos-sesion"
+  ],
+  "d1": [],
+  "assets": [],
+  "api": [
+    "api-brotes",
+    "api-casos",
+    "api-seguimiento",
+    "api-importar",
+    "api-analisis",
+    "api-historial",
+    "api-base",
+    "calidad",
+    "laboratorio",
+    "auditoria",
+    "respaldos"
+  ],
+  "sql": [
+    "datos-sql"
+  ],
+  "r2": [],
+  "ia": [],
+  "chat": [
+    "asistente",
+    "selector-ia"
+  ],
+  "informe": [
+    "api-exportar",
+    "informes",
+    "sitrep"
+  ]
+}

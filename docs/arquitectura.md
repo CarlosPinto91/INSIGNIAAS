@@ -8,7 +8,7 @@ Las [ocho vistas y el asistente](mapa.md#vistas) comparten un cliente React. El 
 
 [![El cliente llama al Worker. El expediente consulta D1 y R2 y abre SQLite en memoria. La API usa Prisma, genera informes y atiende al asistente con proveedores opcionales.](../recursos/arquitectura.svg)](../recursos/arquitectura.svg)
 
-[Ampliar el diagrama](../recursos/arquitectura.svg) · [Explorar las referencias en Archify](mapa.md#diagramas-de-archify) · [Ver el modelo de datos](mapa.md#modelo-de-datos)
+[Ampliar el diagrama](../recursos/arquitectura.svg) · [Explorar las referencias en Archify](mapa.md#diagramas-de-archify) · [Ver el modelo de datos](mapa.md#modelo-de-datos) · [Diagnóstico del código](diagnostico/README.md)
 
 ## Del expediente al código
 

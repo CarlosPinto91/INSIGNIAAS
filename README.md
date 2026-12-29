@@ -10,6 +10,7 @@
   <a href="#asistente-de-ia">Asistente de IA</a> &nbsp; · &nbsp;
   <a href="docs/mapa.md">Mapa de la aplicación</a> &nbsp; · &nbsp;
   <a href="docs/arquitectura.md">Arquitectura</a> &nbsp; · &nbsp;
+  <a href="docs/diagnostico/README.md">Diagnóstico</a> &nbsp; · &nbsp;
   <a href="#ejecutar-en-local">Ejecutar en local</a>
 </p>
 
@@ -57,6 +58,17 @@ Puedes abrir el mismo expediente desde **Brotes**, la tabla del **Panel principa
 [![Mapa de INSIGNIAAS con las ocho vistas, las ocho pestañas de Brotes y el asistente de IA.](recursos/mapa-insigniaas.svg)](docs/mapa.md)
 
 [**Explorar el mapa completo**](docs/mapa.md) · [Arquitectura del Worker](docs/arquitectura.md) · [39 rutas de API](docs/api.md) · [12 modelos de datos](docs/mapa.md#modelo-de-datos)
+
+### Diagnóstico del código con Archify
+
+El mapa radial conecta **174 archivos** de **36 módulos**. El árbol 3D muestra dónde se agrupan las **989 funciones**. Pulsa cada imagen para ampliar el mapa o girar el modelo en GitHub.
+
+<p align="center">
+  <a href="docs/diagnostico/radial.svg"><img src="docs/diagnostico/radial.svg" width="53%" alt="Mapa radial de INSIGNIAAS con los 36 módulos y sus dependencias"></a>
+  <a href="docs/diagnostico/arbol.stl"><img src="docs/diagnostico/atlas-3d.gif" width="43.4%" alt="Modelo de las dependencias de INSIGNIAAS en Atlas 3D"></a>
+</p>
+
+[**Leer el diagnóstico**](docs/diagnostico/README.md) · [Mapa radial](docs/diagnostico/radial.svg) · [Modelo 3D](docs/diagnostico/arbol.stl) · [211 hallazgos con enlaces al código](docs/diagnostico/hallazgos.md)
 
 ## Ejecutar en local
 

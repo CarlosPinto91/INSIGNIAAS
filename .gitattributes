@@ -3,3 +3,7 @@
 *.webp binary
 *.ttf binary
 docs/mapas/*.html linguist-generated=true
+docs/diagnostico/atlas.html -text -diff linguist-generated=true
+docs/diagnostico/radial.svg linguist-generated=true
+docs/diagnostico/arbol.stl binary
+docs/diagnostico/atlas-3d.gif binary

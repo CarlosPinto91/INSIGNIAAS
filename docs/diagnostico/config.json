@@ -1,0 +1,239 @@
+{
+  "roles": {
+    "test": [
+      "**/test/**",
+      "**/tests/**",
+      "**/__tests__/**",
+      "**/*.test.*",
+      "**/*.spec.*",
+      "**/test_*.py",
+      "**/*_test.py",
+      "**/conftest.py",
+      "**/*_test.go",
+      "**/{vitest,jest,playwright,cypress}.config.*",
+      "**/vitest.workspace.*",
+      "**/karma.conf.*",
+      "sites/analytics-fixture.ts",
+      "sites/test-analytics.mjs"
+    ]
+  },
+  "boundaries": {
+    "layers": {
+      "interfaz": [
+        "src/app/page.tsx",
+        "src/components/**",
+        "src/hooks/**",
+        "sites/client.tsx"
+      ],
+      "api": [
+        "src/app/api/**"
+      ],
+      "servidor": [
+        "sites/storage.ts",
+        "sites/sql-adapter.ts",
+        "sites/files.ts",
+        "sites/context.ts",
+        "sites/worker.ts",
+        "sites/snapshot-cache.ts",
+        "src/lib/db.ts",
+        "src/lib/iaas/asistente/proveedores.server.ts"
+      ],
+      "biblioteca": [
+        "src/lib/**"
+      ],
+      "soporte": [
+        "sites/**",
+        "vite.config.ts",
+        "postcss.config.mjs"
+      ]
+    },
+    "rules": [
+      {
+        "from": "interfaz",
+        "reason": "El cliente usa la API por HTTP.",
+        "disallow": [
+          "api",
+          "servidor"
+        ]
+      },
+      {
+        "from": "api",
+        "reason": "Los controladores se ejecutan sin la interfaz.",
+        "disallow": [
+          "interfaz"
+        ]
+      },
+      {
+        "from": "biblioteca",
+        "reason": "Las funciones compartidas son independientes de pantallas y controladores HTTP.",
+        "disallow": [
+          "interfaz",
+          "api"
+        ]
+      },
+      {
+        "from": "servidor",
+        "reason": "El Worker y la persistencia se ejecutan fuera del cliente.",
+        "disallow": [
+          "interfaz"
+        ]
+      }
+    ]
+  },
+  "duplicates": {
+    "timeoutMs": 60000,
+    "maxFileBytes": 1000000,
+    "minTokens": 50,
+    "minLines": 5,
+    "enabled": true,
+    "identifiers": "exact"
+  },
+  "modules": {
+    "groups": {
+      "Cliente": [
+        "src/app/page.tsx",
+        "sites/client.tsx",
+        "sites/dynamic.tsx",
+        "src/lib/iaas/ui-store.ts",
+        "src/lib/iaas/cliente-audit.ts"
+      ],
+      "Vista/Panel": [
+        "src/components/iaas/dashboard/**"
+      ],
+      "Vista/Brotes": [
+        "src/components/iaas/brotes/**"
+      ],
+      "Vista/Casos": [
+        "src/components/iaas/casos/**"
+      ],
+      "Vista/Importar": [
+        "src/components/iaas/import/**"
+      ],
+      "Vista/Alertas": [
+        "src/components/iaas/alertas/**"
+      ],
+      "Vista/Indicadores": [
+        "src/components/iaas/indicadores/**"
+      ],
+      "Vista/IPS": [
+        "src/components/iaas/ips/**"
+      ],
+      "Vista/Historial": [
+        "src/components/iaas/historial/**"
+      ],
+      "Vista/Asistente": [
+        "src/components/iaas/asistente/**"
+      ],
+      "UI/Comun": [
+        "src/components/iaas/*.tsx"
+      ],
+      "UI/Controles": [
+        "src/components/ui/**"
+      ],
+      "UI/Hooks": [
+        "src/hooks/**"
+      ],
+      "UI/Estilos": [
+        "src/lib/utils.ts"
+      ],
+      "API/Brotes": [
+        "src/app/api/brotes/**",
+        "src/app/api/ips/**",
+        "src/app/api/checklist/**"
+      ],
+      "API/Casos": [
+        "src/app/api/casos/**",
+        "src/app/api/aislamientos/**"
+      ],
+      "API/Seguimiento": [
+        "src/app/api/medidas/**",
+        "src/app/api/sitreps/**",
+        "src/app/api/trazabilidades/**",
+        "src/app/api/udas/**"
+      ],
+      "API/Importar": [
+        "src/app/api/importaciones/**"
+      ],
+      "API/Analisis": [
+        "src/app/api/alertas/**",
+        "src/app/api/dashboard/**",
+        "src/app/api/indicadores/**"
+      ],
+      "API/Historial": [
+        "src/app/api/auditoria/**",
+        "src/app/api/meta/**",
+        "src/app/api/respaldos/**",
+        "src/app/api/reportes-emitidos/**"
+      ],
+      "API/Base": [
+        "src/app/api/route.ts",
+        "src/lib/iaas/api-helpers.ts",
+        "sites/next-server.ts"
+      ],
+      "API/Exportar": [
+        "src/app/api/export/**"
+      ],
+      "Asistente": [
+        "src/app/api/asistente/**",
+        "src/lib/iaas/asistente/agregados.ts",
+        "src/lib/iaas/asistente/contexto.ts",
+        "src/lib/iaas/asistente/mensajes.ts",
+        "src/lib/iaas/asistente/respuestas.ts"
+      ],
+      "Selector/IA": [
+        "src/lib/iaas/asistente/proveedores.server.ts",
+        "src/lib/iaas/asistente/router.ts"
+      ],
+      "Informes": [
+        "src/lib/iaas/emisiones.ts",
+        "src/lib/iaas/docx-helpers.ts",
+        "src/lib/iaas/pdf-sitrep.ts",
+        "src/lib/iaas/curva-chart.ts",
+        "sites/chart.ts"
+      ],
+      "SITREP": [
+        "src/lib/iaas/sitrep-instrumento.ts"
+      ],
+      "Calidad": [
+        "src/lib/iaas/importacion-calidad.ts"
+      ],
+      "Laboratorio": [
+        "src/lib/iaas/remision-ins.ts"
+      ],
+      "Auditoria": [
+        "src/lib/iaas/auditoria.ts"
+      ],
+      "Respaldos": [
+        "src/lib/iaas/respaldo/**"
+      ],
+      "Dominio": [
+        "src/lib/iaas/constants.ts",
+        "src/lib/iaas/demografia.ts"
+      ],
+      "Indicadores": [
+        "src/lib/iaas/indicadores*.ts",
+        "src/lib/iaas/mapa-brotes.ts"
+      ],
+      "Datos/SQL": [
+        "src/lib/db.ts",
+        "sites/sql-adapter.ts"
+      ],
+      "Datos/Sesion": [
+        "sites/context.ts",
+        "sites/snapshot-cache.ts",
+        "sites/storage.ts",
+        "sites/files.ts"
+      ],
+      "Worker": [
+        "sites/worker.ts"
+      ],
+      "Entorno": [
+        "sites/build.mjs",
+        "sites/empty.ts",
+        "sites/local.mjs",
+        "postcss.config.mjs",
+        "vite.config.ts"
+      ]
+    }
+  }
+}

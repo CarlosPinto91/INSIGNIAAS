@@ -100,6 +100,8 @@ El signo `?` indica que el campo admite un valor nulo. Las líneas representan l
 
 ## Diagramas de Archify
 
+Para seguir las dependencias del código, abre el [diagnóstico de INSIGNIAAS](diagnostico/README.md), el [mapa radial](diagnostico/radial.svg), el [modelo 3D](diagnostico/arbol.stl) o los [211 hallazgos](diagnostico/hallazgos.md).
+
 Para ver un diagrama aquí, usa la columna **Ver en GitHub**. Para buscar elementos y seguir conexiones, abre el archivo de la columna **Visor interactivo**, pulsa el botón de descarga de GitHub (↓ **Download raw file**) y abre el HTML en tu navegador. El visor funciona sin conexión. Los enlaces al código abren GitHub.
 
 | Diagrama | Ver en GitHub | Visor interactivo | Fuente editable |
