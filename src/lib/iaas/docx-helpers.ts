@@ -6,7 +6,7 @@ export function tituloDoc(texto: string): Paragraph {
     alignment: AlignmentType.CENTER,
     spacing: { after: 80 },
     children: [
-      new TextRun({ text: "INSTITUTO NACIONAL DE SALUD - SISTEMA DE VIGILANCIA EN SALUD PÚBLICA", bold: true, size: 16, color: "0F766E" }),
+      new TextRun({ text: texto, bold: true, size: 16, color: "0F766E" }),
     ],
   });
 }

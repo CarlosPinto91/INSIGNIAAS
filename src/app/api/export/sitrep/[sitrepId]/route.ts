@@ -104,7 +104,7 @@ function lineaEncabezado(texto: string, opts?: { bold?: boolean; italics?: boole
 export async function generarSitrepDoc(sitrepId: string, opts?: { responsable?: string | null }) {
   const datos = await cargarSitrep(sitrepId);
   if (!datos) return { error: notFound("SITREP no encontrado") };
-  const { sitrep, b, ind, c, tipoEncabezado, curvaDetalle, curva, notaCurva, servicios, pendientesDatos } = datos;
+  const { sitrep, b, ind, c, tipoEncabezado, curvaDetalle, notaCurva, servicios, pendientesDatos } = datos;
   const pendCampos = camposPendientes(c);
 
   // Corte y versión: la versión se calcula ANTES de archivar (params.version)

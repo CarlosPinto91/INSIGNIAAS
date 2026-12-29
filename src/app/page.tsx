@@ -35,7 +35,7 @@ const NAVEGACION: { id: Vista; etiqueta: string; icono: React.ElementType; descr
 ];
 
 function ContenidoApp() {
-  const { vista, setVista } = useUiStore();
+  const { vista } = useUiStore();
 
   switch (vista) {
     case "brotes":

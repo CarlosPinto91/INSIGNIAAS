@@ -90,7 +90,6 @@ export async function POST(req: NextRequest) {
 // GET /api/respaldos/recuperar — lista de puntos disponibles (alias de /api/meta)
 export async function GET(_req: NextRequest) {
   try {
-    const { db } = await import("@/lib/db");
     const dirPuntos = path.join(dirRespaldo(), "recuperaciones");
     const archivos = await fs.readdir(dirPuntos).catch(() => [] as string[]);
     const puntos = await Promise.all(

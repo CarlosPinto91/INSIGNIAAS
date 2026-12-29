@@ -262,7 +262,6 @@ class LayoutPdf {
 
   /** Tabla del encabezado del instrumento (Anexo 2) con celdas multilínea. */
   encabezadoInstrumento(filas: { celdas: { ancho: number; lineas: LineaCelda[] }[] }[]) {
-    const lh = 10.5;
     for (const fila of filas) {
       // Medir alto de la fila
       let altoFila = 0;
@@ -415,7 +414,7 @@ function nivelComplejidad(nivel?: string | null): string {
 export async function generarSitrepPdf(sitrepId: string, opts?: { responsable?: string | null }): Promise<ResultadoSitrepPdf> {
   const datos = await cargarSitrep(sitrepId);
   if (!datos) return { error: "SITREP no encontrado" };
-  const { sitrep, b, ind, c, tipoEncabezado, curvaDetalle, curva, notaCurva, servicios, pendientesDatos } = datos;
+  const { sitrep, b, ind, c, tipoEncabezado, notaCurva, servicios, pendientesDatos } = datos;
 
   // --- Verificar antes de emitir (espejo de la sección del Word) ---
   const { verificar } = await datos.verificarEmision(opts?.responsable);

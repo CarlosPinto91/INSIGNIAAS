@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { ok, bad, serverError } from "@/lib/iaas/api-helpers";
+import { ok, serverError } from "@/lib/iaas/api-helpers";
 import { generarRespaldo } from "@/lib/iaas/respaldo/generar";
 import { leerJournal, ultimoRespaldo } from "@/lib/iaas/respaldo/journal";
 import { decodificarCabecera, responsableRegistrado } from "@/lib/iaas/auditoria";

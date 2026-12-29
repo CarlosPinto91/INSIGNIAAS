@@ -205,7 +205,7 @@ export function construirCurvaEpidemicaDetallada(
   const fin = new Date(`${hasta}T00:00:00.000Z`);
   while (cursor <= fin) {
     const key = claveDia(cursor);
-    const [y, m, d] = key.split("-").map(Number);
+    const [, m, d] = key.split("-").map(Number);
     serie.push({
       fecha: key,
       etiqueta: `${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}`,

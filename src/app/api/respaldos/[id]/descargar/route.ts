@@ -1,5 +1,4 @@
 import { NextRequest } from "next/server";
-import { db } from "@/lib/db";
 import { notFound, serverError } from "@/lib/iaas/api-helpers";
 import { leerRespaldoGenerado } from "@/lib/iaas/respaldo/generar";
 import { anotar } from "@/lib/iaas/respaldo/journal";

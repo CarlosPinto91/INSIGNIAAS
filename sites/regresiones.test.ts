@@ -9,6 +9,13 @@ import { ENTIDADES_DATOS, ESQUEMA_DATOS_VERSION, FORMATO_RESPALDO_VERSION } from
 import { validarRespaldo } from "@/lib/iaas/respaldo/validar";
 import { sha256hex } from "@/lib/iaas/respaldo/formato";
 import { SqliteAdapter } from "./sql-adapter";
+import { normalizarNombreResponsable } from "@/components/iaas/historial/formato";
+
+test("El responsable conserva acentos y el límite de Latin-1 en las cabeceras", () => {
+  assert.equal(normalizarNombreResponsable("  Muñoz — Pérez …  "), "Muñoz - Pérez ...");
+  assert.equal(normalizarNombreResponsable("ÁÿĀ📝Z"), "ÁÿZ");
+  assert.equal(normalizarNombreResponsable("‘Díaz’\u00A0“López”"), "'Díaz' \"López\"");
+});
 
 test("Alta y edición conservan la diferencia entre omitir un campo y escribir false", () => {
   const previo = { tipoClasificacion: "COLONIZACION", estadoPaciente: "EGRESADO", esCasoIndice: true, esCasoPrimario: true };

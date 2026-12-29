@@ -124,7 +124,7 @@ export function normalizarNombreResponsable(nombre: string): string {
     .replace(/[\u201C\u201D]/g, '"')
     .replace(/\u2026/g, "...")
     .replace(/[\u00A0\u2007\u202F]/g, " ")
-    .replace(/[^\u0000-\u00FF]/g, "")
+    .replace(/[\u0100-\uFFFF]/g, "")
     .replace(/\s+/g, " ")
     .trim();
 }

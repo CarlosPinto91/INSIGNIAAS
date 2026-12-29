@@ -92,8 +92,7 @@ export async function POST(req: NextRequest) {
 
     // El lote completo se procesa con el candado de escritura (consistencia
     // frente a respaldos/restauraciones en curso)
-    const idsImportados = await conCandado(async () => {
-      const ids: string[] = [];
+    await conCandado(async () => {
 
       // -----------------------------------------------------------------
       // DEDUPLICACIÓN con identificadores estables (conciliación contra la
@@ -283,8 +282,7 @@ export async function POST(req: NextRequest) {
             });
             return creado;
           }
-          const creado = await registrarFila();
-          ids.push(creado.id);
+          await registrarFila();
           importados++;
           // El nuevo caso queda visible para las verificaciones de las filas
           // siguientes del propio lote (conciliación dentro del archivo)
@@ -323,7 +321,6 @@ export async function POST(req: NextRequest) {
         });
       });
 
-      return ids;
     });
 
     return ok({

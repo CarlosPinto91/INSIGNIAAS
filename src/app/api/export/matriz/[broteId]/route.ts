@@ -399,9 +399,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ brot
       if (brote!.numeroExpuestos === null || brote!.numeroExpuestos === 0) advertencias.push("Población expuesta sin dato: indicadores con denominador incompleto.");
       if (oportuna === false) advertencias.push("Notificación fuera del plazo de 24 horas.");
       if (ind.notasProvisional.length > 0) advertencias.push(...ind.notasProvisional);
-      return { ind, oportuna, advertencias };
+      return { ind, advertencias };
     }
-    const { ind, oportuna, advertencias } = resumenDeEmision();
+    const { ind, advertencias } = resumenDeEmision();
 
     const emision = await archivarEmision({
       tipo: "MATRIZ",

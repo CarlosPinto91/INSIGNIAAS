@@ -8,7 +8,12 @@
     "build": "prisma generate && node sites/build.mjs",
     "preview": "node sites/local.mjs",
     "test": "node sites/test-analytics.mjs",
-    "typecheck": "prisma generate && tsc --noEmit --incremental false"
+    "typecheck": "prisma generate && tsc --noEmit --incremental false",
+    "test:bun": "bun --no-install --tsconfig-override=tsconfig.test.json test --isolate ./sites",
+    "typecheck:dev": "prisma generate && tsc --noEmit --incremental --tsBuildInfoFile .tmp/tscheck.tsbuildinfo",
+    "lint": "oxlint --max-warnings=0 src sites vite.config.ts postcss.config.mjs",
+    "format:check": "oxfmt --check \"src/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}\" \"sites/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}\" vite.config.ts postcss.config.mjs",
+    "format": "oxfmt --write \"src/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}\" \"sites/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}\" vite.config.ts postcss.config.mjs"
   },
   "dependencies": {
     "@fontsource/geist": "5.2.8",
@@ -80,7 +85,9 @@
     "typescript": "^5",
     "vite": "^6.1.0",
     "@types/node": "25.0.9",
-    "miniflare": "5.20260921.0-alpha"
+    "miniflare": "5.20260921.0-alpha",
+    "oxfmt": "0.85.0",
+    "oxlint": "1.100.0"
   },
   "engines": {
     "node": ">=22.13.0"

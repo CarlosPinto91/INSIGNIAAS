@@ -1,0 +1,22 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ],
+      "next/server": [
+        "./sites/next-server.ts"
+      ],
+      "next/dynamic": [
+        "./sites/dynamic.tsx"
+      ],
+      "@/lib/db": [
+        "./sites/analytics-fixture.ts"
+      ],
+      "@/lib/iaas/asistente/proveedores.server": [
+        "./sites/analytics-fixture.ts"
+      ]
+    }
+  }
+}
