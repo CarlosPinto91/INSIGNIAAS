@@ -2,9 +2,9 @@
 
 # Diagnóstico de INSIGNIAAS con Archify
 
-**0 errores, 0 advertencias y 0 observaciones informativas** en [`9aa8e6d`](https://github.com/CarlosPinto91/INSIGNIAAS/tree/9aa8e6d84093d6c306edc511e60180f326ca9564). Archify analizó el código con las mismas reglas y umbrales de la revisión inicial. Las dos ejecuciones finalizaron con código 0.
+**0 errores, 0 advertencias y 0 observaciones informativas** en [`2288002`](https://github.com/CarlosPinto91/INSIGNIAAS/tree/22880026869fedc6361a6349a17506426f818710). Se mantuvo el resultado de [`9aa8e6d`](https://github.com/CarlosPinto91/INSIGNIAAS/tree/9aa8e6d84093d6c306edc511e60180f326ca9564). Archify analizó el código con las mismas reglas y umbrales de la revisión inicial. Las dos ejecuciones finalizaron con código 0.
 
-[**Las 94 correcciones**](hallazgos.md) · [Mapa radial](radial.svg) · [Modelo 3D](arbol.stl) · [Visor interactivo](atlas.html) · [Verificación](../verificacion.md#verificación-de-las-94-correcciones)
+[**Las 94 correcciones**](hallazgos.md) · [Cobertura de duplicados](#cobertura-de-duplicados) · [Mapa radial](radial.svg) · [Modelo 3D](arbol.stl) · [Visor interactivo](atlas.html) · [Verificación](../verificacion.md#verificación-de-las-94-correcciones)
 
 ## Resultado de la corrección
 
@@ -41,30 +41,45 @@ Para buscar una función o seguir sus dependencias, descarga [atlas.html](atlas.
 
 ## Alcance y reproducción
 
-[Archify 3.5.0](https://github.com/tt-a1i/archify/tree/4bf3d33a43a7f95e8c0af6c6194eafda4fcc8c87/archify) se ejecutó con Node.js 24.13.1 y el adaptador TypeScript 5.9.3. Analizó 201 archivos sin errores de sintaxis. Tras separar ocho archivos de pruebas y uno generado, midió 39 267 líneas en 192 archivos. La declaración `sites/assets.d.ts` queda fuera del inventario.
+[Archify 3.5.0](https://github.com/tt-a1i/archify/tree/4bf3d33a43a7f95e8c0af6c6194eafda4fcc8c87/archify) se ejecutó con Node.js 24.13.1 y el adaptador TypeScript 5.9.3. Analizó 202 archivos sin errores de sintaxis. Tras separar nueve archivos de pruebas y uno generado, midió 39 267 líneas en 192 archivos. La declaración `sites/assets.d.ts` queda fuera del inventario.
 
-Se verificó la ausencia de ciclos en las 131 relaciones entre módulos y en las 669 importaciones internas resueltas de los 201 archivos, incluidas las pruebas y el archivo generado. Las cuatro referencias locales fuera de resolución corresponden a dos hojas de estilo, una fuente y `package.json`.
+Se verificó la ausencia de ciclos en las 131 relaciones entre módulos y en las 669 importaciones internas resueltas de los 202 archivos, incluidas las pruebas y el archivo generado. Las cuatro referencias locales fuera de resolución corresponden a dos hojas de estilo, una fuente y `package.json`.
 
-**Cobertura de duplicados.** jscpd 5.4.3 confirmó la comparación de **184 de 192 archivos** en modo `weak`, con identificadores exactos y mínimos de 50 tokens y 5 líneas. El resultado de cero bloques repetidos se limita a esa cobertura.
+## Cobertura de duplicados
 
-<details>
-<summary>Ocho archivos sin confirmación de jscpd</summary>
+**Se revisaron los 192 archivos de la aplicación.** En [`2288002`](https://github.com/CarlosPinto91/INSIGNIAAS/tree/22880026869fedc6361a6349a17506426f818710), los ocho archivos que faltaban tenían entre 4 y 49 tokens. Ninguno alcanza el mínimo de 50 y dos solo tienen una línea. Se conservaron los ocho archivos y los umbrales originales.
 
-- [`postcss.config.mjs`](https://github.com/CarlosPinto91/INSIGNIAAS/blob/9aa8e6d84093d6c306edc511e60180f326ca9564/postcss.config.mjs)
-- [`sites/empty.ts`](https://github.com/CarlosPinto91/INSIGNIAAS/blob/9aa8e6d84093d6c306edc511e60180f326ca9564/sites/empty.ts)
-- [`src/app/api/route.ts`](https://github.com/CarlosPinto91/INSIGNIAAS/blob/9aa8e6d84093d6c306edc511e60180f326ca9564/src/app/api/route.ts)
-- [`src/components/ui/aspect-ratio.tsx`](https://github.com/CarlosPinto91/INSIGNIAAS/blob/9aa8e6d84093d6c306edc511e60180f326ca9564/src/components/ui/aspect-ratio.tsx)
-- [`src/hooks/index.ts`](https://github.com/CarlosPinto91/INSIGNIAAS/blob/9aa8e6d84093d6c306edc511e60180f326ca9564/src/hooks/index.ts)
-- [`src/lib/iaas/curva-chart.ts`](https://github.com/CarlosPinto91/INSIGNIAAS/blob/9aa8e6d84093d6c306edc511e60180f326ca9564/src/lib/iaas/curva-chart.ts)
-- [`src/lib/iaas/versiones.ts`](https://github.com/CarlosPinto91/INSIGNIAAS/blob/9aa8e6d84093d6c306edc511e60180f326ca9564/src/lib/iaas/versiones.ts)
-- [`src/lib/utils.ts`](https://github.com/CarlosPinto91/INSIGNIAAS/blob/9aa8e6d84093d6c306edc511e60180f326ca9564/src/lib/utils.ts)
+| Comprobación con jscpd 5.4.3 | Mínimo de tokens | Mínimo de líneas | Archivos confirmados |
+| --- | ---: | ---: | ---: |
+| Archify, configuración del proyecto | 50 | 5 | 184 de 192 |
+| Solo baja el mínimo de líneas | 50 | 1 | 184 de 192 |
+| Solo baja el mínimo de tokens | 4 | 5 | 190 de 192 |
+| Prueba complementaria | 4 | 1 | **192 de 192** |
 
-</details>
+Las cuatro ejecuciones usaron los mismos archivos, el modo `weak` y los identificadores exactos. Archify registró **cero bloques duplicados** con los umbrales habituales. Con los mínimos reducidos, jscpd devolvió **18 coincidencias en seis de los ocho archivos revisados**. La más larga tiene ocho tokens. Todas corresponden a sintaxis y fragmentos de declaraciones. No se encontró lógica duplicada que justificara cambiar la aplicación.
 
-<details>
-<summary>Repetir el análisis y reconstruir Atlas</summary>
+### Revisión de los ocho archivos
 
-Desde un árbol limpio de [`9aa8e6d`](https://github.com/CarlosPinto91/INSIGNIAAS/tree/9aa8e6d84093d6c306edc511e60180f326ca9564), define `ARCHIFY` con la ruta a `bin/archify.mjs` y asegúrate de que `jscpd` esté en el PATH.
+La columna «Máximo» indica los tokens de la coincidencia más larga que devolvió jscpd para ese archivo. El guion indica que no hubo coincidencias.
+
+| Archivo | Líneas | Tokens | Coincidencias | Máximo | Resultado de la revisión |
+| --- | ---: | ---: | ---: | ---: | --- |
+| [`postcss.config.mjs`](https://github.com/CarlosPinto91/INSIGNIAAS/blob/22880026869fedc6361a6349a17506426f818710/postcss.config.mjs) | 5 | 19 | 2 | 4 | Cierres de objetos en la configuración de PostCSS. |
+| [`sites/empty.ts`](https://github.com/CarlosPinto91/INSIGNIAAS/blob/22880026869fedc6361a6349a17506426f818710/sites/empty.ts) | 1 | 4 | 0 | — | Módulo vacío que usa el compilador para resolver `server-only`. |
+| [`src/app/api/route.ts`](https://github.com/CarlosPinto91/INSIGNIAAS/blob/22880026869fedc6361a6349a17506426f818710/src/app/api/route.ts) | 5 | 27 | 5 | 8 | El inicio de `NextResponse.json` se comparte con otras respuestas. El cuerpo del saludo es propio de `GET /api/`. |
+| [`src/components/ui/aspect-ratio.tsx`](https://github.com/CarlosPinto91/INSIGNIAAS/blob/22880026869fedc6361a6349a17506426f818710/src/components/ui/aspect-ratio.tsx) | 9 | 49 | 5 | 7 | Sintaxis de componentes Radix y etiquetas JSX. El componente conserva la proporción solicitada. |
+| [`src/hooks/index.ts`](https://github.com/CarlosPinto91/INSIGNIAAS/blob/22880026869fedc6361a6349a17506426f818710/src/hooks/index.ts) | 12 | 32 | 3 | 4 | Directiva de cliente y sintaxis de reexportación de funciones y tipos. |
+| [`src/lib/iaas/curva-chart.ts`](https://github.com/CarlosPinto91/INSIGNIAAS/blob/22880026869fedc6361a6349a17506426f818710/src/lib/iaas/curva-chart.ts) | 1 | 5 | 0 | — | Reexporta la implementación de las gráficas desde `sites/chart.ts`. |
+| [`src/lib/iaas/versiones.ts`](https://github.com/CarlosPinto91/INSIGNIAAS/blob/22880026869fedc6361a6349a17506426f818710/src/lib/iaas/versiones.ts) | 7 | 23 | 2 | 4 | Palabras reservadas para declarar y exportar constantes de versión. |
+| [`src/lib/utils.ts`](https://github.com/CarlosPinto91/INSIGNIAAS/blob/22880026869fedc6361a6349a17506426f818710/src/lib/utils.ts) | 6 | 39 | 1 | 4 | Paréntesis y llaves de cierre. La función `cn` combina clases de estilo. |
+
+La [prueba complementaria](../../tests/archify-duplicados.test.mjs) verifica que jscpd haya informado de todas las rutas seleccionadas por Archify. Después usa TypeScript para buscar la secuencia completa de tokens de cada archivo omitido en los otros 191, incluso entre extensiones diferentes. Ignora espacios y comentarios entre tokens y conserva los identificadores y literales. **No encontró copias completas.**
+
+En una prueba aislada, jscpd contó dos archivos idénticos de cuatro tokens sin señalar la copia. El control de TypeScript sí la detectó. [Ver las pruebas y cómo repetirlas](../verificacion.md#archivos-cortos-y-duplicados).
+
+## Repetir el análisis y reconstruir Atlas
+
+Desde un árbol limpio de [`2288002`](https://github.com/CarlosPinto91/INSIGNIAAS/tree/22880026869fedc6361a6349a17506426f818710), define `ARCHIFY` con la ruta a `bin/archify.mjs` y asegúrate de que `jscpd` esté en el PATH.
 
 ```sh
 D=docs/diagnostico
@@ -72,8 +87,7 @@ node "$ARCHIFY" code-analysis check . --language ts --config "$D/config.json" --
 node "$ARCHIFY" code-analysis prepare . --language ts --config "$D/config.json" --ir docs/mapas/sistema.json --map "$D/componentes.json" --locale en --quality showcase --out ../insigniaas-atlas
 ```
 
-El identificador de la [configuración](config.json) de las dos ejecuciones es `83afe1e59fd63ced247ba6b8e0c6687a8ede32f1b66c54e7a32e554f0e182caa`. En Windows se normalizó el prefijo de ruta larga `//?/` que devuelve jscpd para verificar las rutas. El visor publicado omite el comando de reanálisis con las rutas locales. El SVG y el STL se generaron a partir de los datos y la geometría del visor.
+El identificador de la [configuración de Archify](config.json) usada en las revisiones es `83afe1e59fd63ced247ba6b8e0c6687a8ede32f1b66c54e7a32e554f0e182caa`. En Windows se normalizó el prefijo de ruta larga `//?/` que devuelve jscpd para verificar las rutas. El visor publicado omite el comando de reanálisis con las rutas locales. El SVG y el STL se generaron a partir de los datos y la geometría del visor.
 
-</details>
 
 [Informe histórico](https://github.com/CarlosPinto91/INSIGNIAAS/blob/2eb67064c9e00fbd33e9c96c0e6ee64e7881cf6d/docs/diagnostico/README.md) · [Comparar el código](https://github.com/CarlosPinto91/INSIGNIAAS/compare/2eb67064c9e00fbd33e9c96c0e6ee64e7881cf6d...9aa8e6d84093d6c306edc511e60180f326ca9564) · [Volver al proyecto](../../README.md)

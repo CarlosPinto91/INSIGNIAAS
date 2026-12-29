@@ -61,7 +61,7 @@ Puedes abrir el mismo expediente desde **Brotes**, la tabla del **Panel principa
 
 ### Diagnóstico del código con Archify
 
-Archify registró **0 errores, 0 advertencias y 0 observaciones informativas** en [`9aa8e6d`](https://github.com/CarlosPinto91/INSIGNIAAS/tree/9aa8e6d84093d6c306edc511e60180f326ca9564). Consulta las [94 correcciones](docs/diagnostico/hallazgos.md) y las [47 pruebas automatizadas](docs/verificacion.md#verificación-de-las-94-correcciones).
+Archify registró **0 errores, 0 advertencias y 0 observaciones informativas** en [`9aa8e6d`](https://github.com/CarlosPinto91/INSIGNIAAS/tree/9aa8e6d84093d6c306edc511e60180f326ca9564). Consulta las [94 correcciones](docs/diagnostico/hallazgos.md) y las [47 pruebas automatizadas](docs/verificacion.md#verificación-de-las-94-correcciones). La [comprobación complementaria de duplicados](docs/diagnostico/README.md#cobertura-de-duplicados) cubrió los 192 archivos de la aplicación, incluidos los ocho más cortos.
 
 El mapa radial conecta **192 archivos** de **39 módulos**. El árbol 3D muestra dónde se agrupan las **1242 funciones**. Pulsa cada imagen para ampliar el mapa o girar el modelo en GitHub.
 

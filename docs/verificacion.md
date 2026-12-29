@@ -45,6 +45,26 @@ Al añadir pruebas, guarda cada archivo como `sites/*.test.ts`. Si cambian los a
 | [Regresiones de formularios, importación y respaldos](../sites/regresiones.test.ts) | 12 | Acentos en cabeceras, campos omitidos, fechas, codificaciones, motivos de cambios, claves y archivos de respaldos, parámetros SQL y aislamiento de copias SQLite. |
 | **Total** | **47** | **Seis archivos de pruebas.** |
 
+## Archivos cortos y duplicados
+
+En [`2288002`](https://github.com/CarlosPinto91/INSIGNIAAS/tree/22880026869fedc6361a6349a17506426f818710) pasaron las **47 pruebas de la aplicación** con Node.js 24.13.1 y Bun 1.4.5, además de la [prueba de cobertura de duplicados](../tests/archify-duplicados.test.mjs) con Node.js. El [informe por archivo](diagnostico/README.md#cobertura-de-duplicados) muestra los resultados de los ocho archivos que no alcanzaban el mínimo habitual de jscpd.
+
+[GitHub Actions](https://github.com/CarlosPinto91/INSIGNIAAS/actions/runs/52443852753) ejecutó los controles habituales con Node.js 22.13.0 y 24. La prueba adicional se ejecuta por separado porque requiere los informes de Archify y el binario nativo de jscpd. Utiliza la versión de TypeScript ya instalada en el proyecto.
+
+### Repetir la comprobación
+
+1. Desde una copia limpia del proyecto, ejecuta el [comando `code-analysis check`](diagnostico/README.md#repetir-el-análisis-y-reconstruir-atlas) con la configuración habitual. Conserva `findings.json` y `raw-facts.json` del mismo análisis en `../insigniaas-check`. Para otra ubicación, define `ARCHIFY_CHECK` con la ruta al directorio de resultados.
+2. Instala las dependencias con `npm ci --ignore-scripts` si aún no están disponibles. Mantén en el `PATH` la misma versión de `jscpd` registrada por Archify.
+3. Ejecuta desde la raíz del proyecto el siguiente comando.
+
+```sh
+node --test tests/archify-duplicados.test.mjs
+```
+
+La prueba crea un directorio temporal con las fuentes capturadas y lo elimina al finalizar. En ensayos con datos de prueba rechazó un archivo ausente del inventario, una copia de `export {};` y una reexportación repetida entre archivos TS y TSX con un comentario intercalado.
+
+También se verificaron los ocho módulos por separado, incluida la generación de un PNG, la respuesta de `GET /api/` y las versiones de los respaldos. En la instancia aislada se comprobaron las ocho vistas y 57 solicitudes de API con datos ficticios, incluidas la restauración y la rectificación de informes.
+
 ## Verificación de las 94 correcciones
 
 En [`9aa8e6d`](https://github.com/CarlosPinto91/INSIGNIAAS/tree/9aa8e6d84093d6c306edc511e60180f326ca9564) se conservaron las 42 pruebas anteriores y se añadieron cinco. **Las 47 pasaron** con Node.js 24.13.1 y Bun 1.4.5. Se comprobaron los nombres de los casos para verificar que se ejecutó la misma batería en ambos entornos. [GitHub Actions](https://github.com/CarlosPinto91/INSIGNIAAS/actions/runs/52441649210) completó la instalación limpia y todas las etapas en Node.js 22.13.0 y 24.
