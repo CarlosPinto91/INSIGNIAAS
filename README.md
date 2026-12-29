@@ -1,8 +1,6 @@
 <p align="center">
-  <a href="https://insignias.carlos9106.chatgpt.site"><img src="recursos/expediente-iaas.webp" width="100%" alt="Abrir INSIGNIAAS. 14 componentes de la investigación de IAAS en un solo expediente. Las fichas de casos forman una curva epidémica."></a>
+  <a href="https://insignias.carlos9106.chatgpt.site"><img src="recursos/expediente-iaas.webp" width="100%" alt="Abrir INSIGNIAAS. INvestigación y Seguimiento Inteligente para la Gestión y coNtrol de brotes de IAAS"></a>
 </p>
-
-<p align="center"><strong>INvestigación y Seguimiento Inteligente para la Gestión y coNtrol de brotes de IAAS</strong></p>
 
 <p align="center">
   <strong><a href="https://insignias.carlos9106.chatgpt.site">Abrir INSIGNIAAS</a></strong> &nbsp; · &nbsp;
@@ -29,9 +27,9 @@ En **Brotes**, abre el expediente y entra en **Componentes**. Ahí puedes marcar
 | **5. Contrastar la hipótesis** | Revisa los aislamientos en **Casos IAAS** y contrástalos con los servicios y fechas de los casos. En **Editar**, actualiza la hipótesis de contagio y su estado. Usa **Trazabilidad** para documentar medicamentos o insumos bajo investigación. |
 | **6. Mantener la vigilancia e informar** | Revisa **Alertas** y los casos nuevos. En **SITREP**, verifica las cifras y genera el informe de situación de 24 horas, 72 horas, avance o cierre. Registra el envío por separado. Pide al **asistente de IA** que localice el informe y comprueba la versión en **Reportes emitidos**. |
 
-**INSIGNIAAS en menos de 40 segundos.** Sigue un brote con seis casos ficticios por las ocho secciones de la aplicación. Las ventanas «Guía visual» se añadieron al GIF para explicar cada paso.
+**INSIGNIAAS en menos de 40 segundos.** Sigue un brote con seis casos ficticios desde el panel principal hasta la consulta al asistente. Las ventanas «Guía visual» del video explican qué puedes hacer en cada una de las ocho secciones.
 
-![Recorrido desde el panel principal hasta el asistente. El expediente muestra cuatro infecciones, una colonización y un caso pendiente. También se revisan la importación de datos, las alertas, los indicadores, las instituciones y los respaldos.](recursos/recorrido-insigniaas.gif)
+https://github.com/user-attachments/assets/3ece86f6-790e-461e-9a3e-5bfa22b71ed1
 
 [Reproducir este recorrido paso a paso en local](docs/guia.md)
 
