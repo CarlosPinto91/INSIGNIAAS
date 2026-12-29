@@ -41,3 +41,48 @@ jobs:
         run: npm run typecheck
       - name: Compilar el cliente y el Worker
         run: npm run build
+
+  duplicados:
+    name: Cobertura de duplicados con Archify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: proyecto
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: proyecto
+          persist-credentials: false
+      - name: Obtener Archify fuera del árbol analizado
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: tt-a1i/archify
+          ref: 4bf3d33a43a7f95e8c0af6c6194eafda4fcc8c87 # Archify 3.5.0
+          path: herramientas
+          sparse-checkout: archify
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.x'
+          package-manager-cache: false
+      - name: Verificar e instalar jscpd 5.4.3 en el directorio temporal
+        run: |
+          cd "$(mktemp -d "$RUNNER_TEMP/duplicados.XXXXXXXX")"
+          curl --fail --silent --show-error --retry 3 --output jscpd.tgz \
+            https://registry.npmjs.org/jscpd-linux-x64-gnu/-/jscpd-linux-x64-gnu-5.4.3.tgz
+          echo 'd1848a5cea3695272911239398bf7a2986d171272c67e806db9d3e60e55c9565  jscpd.tgz' | sha256sum --check -
+          tar -xzf jscpd.tgz --strip-components=2 package/bin/jscpd
+          echo "$PWD" >> "$GITHUB_PATH"
+          echo "ARCHIFY_CHECK=$PWD/analisis" >> "$GITHUB_ENV"
+      - name: Analizar la revisión con las reglas del proyecto
+        run: |
+          node ../herramientas/archify/bin/archify.mjs code-analysis check . \
+            --language ts --config docs/diagnostico/config.json \
+            --ir docs/mapas/sistema.json --map docs/diagnostico/componentes.json \
+            --out "$ARCHIFY_CHECK"
+      - name: Instalar las dependencias de la prueba desde el lockfile
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Exigir cobertura completa y comprobar los archivos cortos
+        run: node --test tests/archify-duplicados.test.mjs
