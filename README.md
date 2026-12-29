@@ -61,16 +61,16 @@ Puedes abrir el mismo expediente desde **Brotes**, la tabla del **Panel principa
 
 ### Diagnóstico del código con Archify
 
-La [verificación del código](https://github.com/CarlosPinto91/INSIGNIAAS/commit/435355902f6cca51435077af3370576024c7dc49) registró **0 errores y 0 advertencias** en Archify. El [resumen de las pruebas](docs/verificacion.md#verificación-de-las-herramientas) incluye los controles de GitHub Actions.
+Archify registró **0 errores, 0 advertencias y 0 observaciones informativas** en [`9aa8e6d`](https://github.com/CarlosPinto91/INSIGNIAAS/tree/9aa8e6d84093d6c306edc511e60180f326ca9564). Consulta las [94 correcciones](docs/diagnostico/hallazgos.md) y las [47 pruebas automatizadas](docs/verificacion.md#verificación-de-las-94-correcciones).
 
-Los mapas y el catálogo corresponden a la revisión [`5fe5188`](https://github.com/CarlosPinto91/INSIGNIAAS/tree/5fe518872b0e639d159660c3960e36376d4b28bd). El mapa radial conecta **188 archivos** de **39 módulos**. El árbol 3D muestra dónde se agrupan las **1120 funciones**. Pulsa cada imagen para ampliar el mapa o girar el modelo en GitHub.
+El mapa radial conecta **192 archivos** de **39 módulos**. El árbol 3D muestra dónde se agrupan las **1242 funciones**. Pulsa cada imagen para ampliar el mapa o girar el modelo en GitHub.
 
 <p align="center">
   <a href="docs/diagnostico/radial.svg"><img src="docs/diagnostico/radial.svg" width="53%" alt="Mapa radial de INSIGNIAAS con los 39 módulos y sus dependencias"></a>
   <a href="docs/diagnostico/arbol.stl"><img src="docs/diagnostico/atlas-3d.gif" width="43.4%" alt="Modelo de las dependencias de INSIGNIAAS en Atlas 3D"></a>
 </p>
 
-[**Leer el diagnóstico**](docs/diagnostico/README.md) · [Mapa radial](docs/diagnostico/radial.svg) · [Modelo 3D](docs/diagnostico/arbol.stl) · [96 observaciones informativas con enlaces al código](docs/diagnostico/hallazgos.md)
+[**Leer el diagnóstico**](docs/diagnostico/README.md) · [Mapa radial](docs/diagnostico/radial.svg) · [Modelo 3D](docs/diagnostico/arbol.stl) · [Seguimiento de las 94 correcciones](docs/diagnostico/hallazgos.md)
 
 ## Ejecutar en local
 

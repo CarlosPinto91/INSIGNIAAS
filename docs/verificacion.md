@@ -39,24 +39,36 @@ Al añadir pruebas, guarda cada archivo como `sites/*.test.ts`. Si cambian los a
 | --- | ---: | --- |
 | [Calidad de importación](../sites/import-quality.test.ts) | 11 | Fechas imposibles, años bisiestos, filas vacías, duplicados y conciliación de episodios. |
 | [Indicadores y consultas](../sites/analytics.test.ts) | 10 | Filtros combinados, denominadores, registros anulados y recuentos directos. |
-| [Contexto del asistente](../sites/assistant-limits.test.ts) | 6 | Reducción del contexto tras un 413, cancelación, límites de uso y conservación de la pregunta. |
+| [Contexto del asistente](../sites/assistant-limits.test.ts) | 8 | Reducción del contexto tras un 413, cancelación, límites de uso y conservación de la pregunta. También comprueba las tablas y las descargas autorizadas por el contexto. |
 | [Descargas y caché](../sites/assistant-performance.test.ts) | 4 | Exportaciones, límites de tamaño, aislamiento de copias y cambio de versión. |
 | [Selección de proveedores](../sites/nvidia-router.test.ts) | 2 | Conmutación ante fallos y pausa cuando se agota una cuota. |
-| [Regresiones de formularios, importación y respaldos](../sites/regresiones.test.ts) | 9 | Acentos en cabeceras, campos omitidos, fechas, codificaciones, motivos de cambios, validación de respaldos y aislamiento de copias SQLite. |
-| **Total** | **42** | **Seis archivos de pruebas.** |
+| [Regresiones de formularios, importación y respaldos](../sites/regresiones.test.ts) | 12 | Acentos en cabeceras, campos omitidos, fechas, codificaciones, motivos de cambios, claves y archivos de respaldos, parámetros SQL y aislamiento de copias SQLite. |
+| **Total** | **47** | **Seis archivos de pruebas.** |
+
+## Verificación de las 94 correcciones
+
+En [`9aa8e6d`](https://github.com/CarlosPinto91/INSIGNIAAS/tree/9aa8e6d84093d6c306edc511e60180f326ca9564) se conservaron las 42 pruebas anteriores y se añadieron cinco. **Las 47 pasaron** con Node.js 24.13.1 y Bun 1.4.5. Se comprobaron los nombres de los casos para verificar que se ejecutó la misma batería en ambos entornos. [GitHub Actions](https://github.com/CarlosPinto91/INSIGNIAAS/actions/runs/52441649210) completó la instalación limpia y todas las etapas en Node.js 22.13.0 y 24.
+
+- Oxlint con cero advertencias permitidas, Oxfmt, TypeScript completo e incremental y la compilación del cliente y del Worker finalizaron correctamente.
+- Se compararon 784 resultados de las dos revisiones con datos sintéticos. Coincidieron 16 pruebas de conversión de fechas y 128 entradas por cada uno de los seis grupos de calidad de importación, descripción sociodemográfica, normalización de tablas, descargas, validación de respaldos y filtros.
+- Se completaron 43 solicitudes de API en una instancia aislada. El recorrido incluyó importación, auditoría, documentos PDF, DOCX y XLSX, validación de la copia y restauración. Otras 11 solicitudes comprobaron la rectificación del SITREP y de la cápsula, el rechazo de cambios sin motivo y la conservación exacta de los archivos originales.
+- Chrome abrió las ocho vistas, los formularios de brote, caso e IPS, las pestañas de un expediente, los detalles de auditoría y de reportes, el panel del caso y el asistente. Se comprobó la navegación sin errores de consola.
+- [Archify](diagnostico/README.md) registró cero errores, advertencias, observaciones y supresiones. El [seguimiento por función y módulo](diagnostico/hallazgos.md) conserva los enlaces a las dos revisiones.
+
+Los recorridos de interfaz y las comparaciones de resultados se ejecutaron aparte de las 47 pruebas automatizadas. Se usaron datos ficticios y se mantuvo la conexión externa del asistente desactivada.
 
 ## Verificación de las herramientas
 
 En [`4353559`](https://github.com/CarlosPinto91/INSIGNIAAS/commit/435355902f6cca51435077af3370576024c7dc49), Node.js 24.13.1 y Bun 1.4.5 ejecutaron las mismas **42 pruebas** de seis archivos sin fallos ni omisiones. Se conservaron los 41 casos anteriores y se añadió una prueba de los caracteres admitidos en la cabecera del responsable. [GitHub Actions](https://github.com/CarlosPinto91/INSIGNIAAS/actions/runs/52438462122) completó los controles en ambas versiones de Node.js.
 
 - Oxlint comprobó 199 archivos con 96 reglas y cero advertencias. Oxfmt confirmó el formato de 198 archivos editables.
-- Archify terminó con 0 errores, 0 advertencias y 94 observaciones informativas. Las 86 observaciones de complejidad y las 8 de acoplamiento se midieron con la [configuración existente](diagnostico/config.json). El [catálogo y los mapas anteriores](diagnostico/README.md) conservan los enlaces de la revisión que representan.
+- Archify terminó con 0 errores, 0 advertencias y 94 observaciones informativas. Las 86 observaciones de complejidad y las 8 de acoplamiento se midieron con la [configuración existente](diagnostico/config.json). El [catálogo y los mapas anteriores](https://github.com/CarlosPinto91/INSIGNIAAS/blob/2eb67064c9e00fbd33e9c96c0e6ee64e7881cf6d/docs/diagnostico/README.md) conservan los enlaces de la revisión que representan.
 - En una instancia aislada se verificaron 43 solicitudes de API y otras 13 de consulta, rectificación y descarga de informes. Los originales se conservaron al emitir una versión nueva. Se comprobó la restauración de un respaldo con datos ficticios.
 - En Chrome se abrieron las ocho vistas y los formularios de brote, caso e IPS. También se probó la navegación por teclado entre el mapa departamental y el municipal.
 
 ## Regresión tras las correcciones de Archify
 
-En la revisión [`5fe5188`](https://github.com/CarlosPinto91/INSIGNIAAS/commit/5fe518872b0e639d159660c3960e36376d4b28bd) pasaron las **41 pruebas** con Node.js 24.13.1, sin fallos ni omisiones. También pasaron la comprobación de tipos y la compilación del cliente y del Worker. [Ver el diagnóstico de Archify](diagnostico/README.md).
+En la revisión [`5fe5188`](https://github.com/CarlosPinto91/INSIGNIAAS/commit/5fe518872b0e639d159660c3960e36376d4b28bd) pasaron las **41 pruebas** con Node.js 24.13.1, sin fallos ni omisiones. También pasaron la comprobación de tipos y la compilación del cliente y del Worker. [Ver el diagnóstico de Archify](https://github.com/CarlosPinto91/INSIGNIAAS/blob/5fe518872b0e639d159660c3960e36376d4b28bd/docs/diagnostico/README.md).
 
 Se realizaron aparte **43 solicitudes** al Worker compilado en una instancia aislada con datos ficticios. Se comprobaron tanto respuestas satisfactorias como rechazos esperados.
 
@@ -72,7 +84,7 @@ El servidor de prueba utilizó almacenamiento aislado. No se consultaron datos d
 
 ## Comprobaciones con una instalación vacía
 
-Estas comprobaciones ejercitan el servidor local y la interfaz. Se realizan aparte de las 42 pruebas automatizadas.
+Estas comprobaciones ejercitan el servidor local y la interfaz. Se realizan aparte de las 47 pruebas automatizadas.
 
 1. Abre **Panel principal**. Comprueba que los recuentos empiezan en cero y que la tasa aparece sin dato.
 2. Recorre **Brotes**, **Casos IAAS**, **Importar del sistema de vigilancia**, **Alertas**, **Indicadores**, **IPS** e **Historial y respaldos**. Comprueba que cargan sin errores del servidor.
