@@ -51,15 +51,15 @@ Los recuentos directos y la descarga completa funcionan sin credenciales de IA. 
 
 ## Arquitectura del Worker
 
-El [Worker de Cloudflare](sites/worker.ts) sirve la interfaz de React desde `ASSETS`. Cuando recibe una petición a `/api/`, [elige la operación](sites/routes.generated.ts) según la ruta y el método HTTP. **D1** indica qué versión del expediente está vigente y **R2** guarda las copias de la base y los archivos. Cada petición de la API trabaja con su propia copia de SQLite en memoria a través de Prisma.
+El [Worker de Cloudflare](sites/worker.ts) sirve la interfaz de React desde `ASSETS`. Para las peticiones a `/api/`, [elige la operación](sites/routes.generated.ts) según la ruta y el método HTTP. **D1** identifica la versión vigente del expediente y **R2** guarda las copias y los archivos. Prisma trabaja con una copia de SQLite en memoria por petición.
 
 ```mermaid
 flowchart TB
     accTitle: Arquitectura del Worker de INSIGNIAAS
     accDescr: El Worker sirve los recursos web o dirige la petición a la API. Prisma trabaja sobre SQLite en memoria. D1 identifica la versión vigente en R2. El asistente puede consultar a un proveedor de IA.
-    C("Cliente React") <--> W["Cloudflare Worker<br/>Ruta y método HTTP"]
-    W --> S["ASSETS<br/>Interfaz y mapas"]
-    W --> A["API · 39 rutas<br/>Prisma + SQLite"]
+    C("Cliente React") <--> W["Cloudflare<br/>Worker"]
+    W -->|Web| S["ASSETS<br/>Interfaz y mapas"]
+    W -->|/api/| A["39 rutas<br/>Prisma + SQLite"]
     A <-->|Revisión| D[("Cloudflare D1")]
     A <-->|Copias y archivos| R[("Cloudflare R2")]
     A -.->|Asistente| M["Proveedor de IA<br/>Opcional"]
@@ -78,7 +78,7 @@ flowchart TB
 
 [Ver diagrama detallado](recursos/arquitectura.svg) · [Documentación técnica](docs/arquitectura.md) · [39 rutas y 54 operaciones](docs/api.md) · [12 modelos de datos](docs/mapa.md#modelo-de-datos)
 
-Abre un recorrido para seguir la petición y consultar el código que la resuelve.
+Usa las lupas para acercar o alejar el diagrama. Abre un recorrido para seguir una petición y ver el código que la resuelve.
 
 <details>
 <summary><strong>Abrir un brote</strong> · ¿Qué versión del expediente se consulta?</summary>
@@ -150,7 +150,7 @@ sequenceDiagram
     accDescr: El Worker resuelve solicitudes directas o consulta a un proveedor y comprueba las descargas propuestas antes de responder.
     participant C as Chat
     participant W as Worker
-    participant P as Proveedor de IA
+    participant P as Proveedor
     C->>W: Envía la conversación y la vista
     alt Solicitud directa
         W-->>C: Recuento o enlace a la matriz
