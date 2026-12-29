@@ -128,10 +128,12 @@ function ChartTooltipContent({
     const [item] = payload;
     const key = `${labelKey || item?.dataKey || item?.name || "value"}`;
     const itemConfig = getPayloadConfigFromPayload(config, item, key);
-    const value =
+    const obtenerEtiqueta = () =>
       !labelKey && typeof label === "string"
         ? config[label as keyof typeof config]?.label || label
         : itemConfig?.label;
+
+    const value = obtenerEtiqueta();
 
     if (labelFormatter) {
       return (
@@ -152,10 +154,13 @@ function ChartTooltipContent({
 
   const nestLabel = payload.length === 1 && indicator !== "dot";
 
+  const claveSerie = (item: (typeof payload)[number]) =>
+    `${nameKey || item.name || item.dataKey || "value"}`;
+
   const renderFilasTooltip = () => (
     <div className="grid gap-1.5">
       {payload.map((item, index) => {
-        const key = `${nameKey || item.name || item.dataKey || "value"}`;
+        const key = claveSerie(item);
         const itemConfig = getPayloadConfigFromPayload(config, item, key);
         const indicatorColor = color || item.payload.fill || item.color;
 

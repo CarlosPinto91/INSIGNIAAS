@@ -164,6 +164,15 @@ export function analizarCalidad(
       const variables: VariableCalidad[] = campo.split(" / ").map((c) => {
         const esFecha = c in ETIQUETAS_FECHA;
         const raw = val(c);
+        const valorParaInforme = () =>
+          c === "sivigilaId" && !txt(c) && opciones.prefijo?.trim()
+            ? `${opciones.prefijo.trim()}-${indice + 1}`
+            : raw instanceof Date
+              ? isNaN(raw.getTime())
+                ? "Fecha inválida"
+                : raw.toISOString()
+              : (txt(c) ?? "Sin dato");
+
         const parsed = esFecha ? parsearFecha(raw) : null;
         const iso = parsed?.estado === "ok" ? fechaIsoDia(parsed.fecha) : null;
         return {
@@ -177,14 +186,7 @@ export function analizarCalidad(
                 ? "Número"
                 : "Texto",
           columna: mapeo[c] || null,
-          valor:
-            c === "sivigilaId" && !txt(c) && opciones.prefijo?.trim()
-              ? `${opciones.prefijo.trim()}-${indice + 1}`
-              : raw instanceof Date
-                ? isNaN(raw.getTime())
-                  ? "Fecha inválida"
-                  : raw.toISOString()
-                : (txt(c) ?? "Sin dato"),
+          valor: valorParaInforme(),
           generado: c === "sivigilaId" && !txt(c) && Boolean(opciones.prefijo?.trim()),
           fechaInterpretada: iso ? iso.split("-").reverse().join("/") : null,
         };
@@ -214,19 +216,23 @@ export function analizarCalidad(
     };
     const nombre = txt("nombres"),
       doc = txt("numeroDocumento");
-    if (!nombre && !doc)
-      add(
-        "nombres / numeroDocumento",
-        "DATOS_INCOMPLETOS",
-        "Sin nombre ni documento. Complete al menos uno para registrar la fila.",
-        "ERROR",
-      );
-    else if (!nombre || !doc)
-      add(
-        !nombre ? "nombres" : "numeroDocumento",
-        "DATOS_INCOMPLETOS",
-        "Identificación incompleta: revise el nombre y el documento.",
-      );
+    const revisarIdentificacion = () => {
+      if (!nombre && !doc)
+        add(
+          "nombres / numeroDocumento",
+          "DATOS_INCOMPLETOS",
+          "Sin nombre ni documento. Complete al menos uno para registrar la fila.",
+          "ERROR",
+        );
+      else if (!nombre || !doc)
+        add(
+          !nombre ? "nombres" : "numeroDocumento",
+          "DATOS_INCOMPLETOS",
+          "Identificación incompleta: revise el nombre y el documento.",
+        );
+    };
+
+    revisarIdentificacion();
     const fechas: Record<string, Date | null> = {};
     function comprobarFechas() {
       for (const campo of CAMPOS_FECHA_FILA) {
@@ -290,36 +296,51 @@ export function analizarCalidad(
     }
     comprobarDatos();
     const clasificacion = normalizarClasificacionImportada(txt("tipoClasificacion"), defecto);
-    if (clasificacion === "PENDIENTE")
-      add(
-        "tipoClasificacion",
-        "CLASIFICACION",
-        !mapeo.tipoClasificacion
-          ? "No se ha asignado una columna a Clasificación del caso. Se aplicará Pendiente de revisión."
-          : !txt("tipoClasificacion")
-            ? "La celda de clasificación está vacía. Se aplicará Pendiente de revisión."
-            : txt("tipoClasificacion")?.toUpperCase().startsWith("PEND")
-              ? "El archivo indica que la clasificación del caso está pendiente de revisión."
-              : "El valor no se reconoce como Infección, Colonización o Pendiente. Quedará pendiente de revisión.",
-      );
+    const revisarClasificacion = () => {
+      if (clasificacion === "PENDIENTE")
+        add(
+          "tipoClasificacion",
+          "CLASIFICACION",
+          !mapeo.tipoClasificacion
+            ? "No se ha asignado una columna a Clasificación del caso. Se aplicará Pendiente de revisión."
+            : !txt("tipoClasificacion")
+              ? "La celda de clasificación está vacía. Se aplicará Pendiente de revisión."
+              : txt("tipoClasificacion")?.toUpperCase().startsWith("PEND")
+                ? "El archivo indica que la clasificación del caso está pendiente de revisión."
+                : "El valor no se reconoce como Infección, Colonización o Pendiente. Quedará pendiente de revisión.",
+        );
+    };
+
+    revisarClasificacion();
     function detectarDuplicados() {
       // Solo las filas registrables aportan claves: igual que en la ejecución.
       if (!hallazgos.some((h) => h.nivel === "ERROR")) {
-        const id = (
-          txt("sivigilaId") ?? (opciones.prefijo ? `${opciones.prefijo.trim()}-${indice + 1}` : "")
-        )
-          ?.trim()
-          .toLowerCase();
-        const episodio = doc
-          ? claveCompuesta(doc, fechas.fechaInicioSintomas, txt("microorganismo"))
-          : "";
-        const repetida =
-          (id ? idsArchivo.get(id) : undefined) ??
-          (episodio ? episodiosArchivo.get(episodio) : undefined);
-        const campoDuplicado =
-          id && (idsArchivo.has(id) || ids.has(id))
-            ? "sivigilaId"
-            : "numeroDocumento / fechaInicioSintomas / microorganismo";
+        const clavesDeFila = () => {
+          const id = (
+            txt("sivigilaId") ??
+            (opciones.prefijo ? `${opciones.prefijo.trim()}-${indice + 1}` : "")
+          )
+            ?.trim()
+            .toLowerCase();
+          const episodio = doc
+            ? claveCompuesta(doc, fechas.fechaInicioSintomas, txt("microorganismo"))
+            : "";
+          return { id, episodio };
+        };
+
+        const { id, episodio } = clavesDeFila();
+        const buscarCoincidencia = () => {
+          const repetida =
+            (id ? idsArchivo.get(id) : undefined) ??
+            (episodio ? episodiosArchivo.get(episodio) : undefined);
+          const campoDuplicado =
+            id && (idsArchivo.has(id) || ids.has(id))
+              ? "sivigilaId"
+              : "numeroDocumento / fechaInicioSintomas / microorganismo";
+          return { repetida, campoDuplicado };
+        };
+
+        const { repetida, campoDuplicado } = buscarCoincidencia();
         if (repetida !== undefined)
           add(
             campoDuplicado,

@@ -297,6 +297,13 @@ export default function CasosBrotePanel({ brote }: { brote: BroteDetalle }) {
     </div>
   );
 
+  const confirmarCambio = (motivo: string) => {
+    if (!pendiente) return;
+    if (pendiente.tipo === "vincular") vincular.mutate({ caso: pendiente.caso, motivo });
+    else if (pendiente.tipo === "desvincular") desvincular.mutate({ caso: pendiente.caso, motivo });
+    else anular.mutate({ caso: pendiente.caso, motivo });
+  };
+
   const renderConfirmarCambio = () => (
     <DialogoMotivo
       open={pendiente !== null}
@@ -324,13 +331,7 @@ export default function CasosBrotePanel({ brote }: { brote: BroteDetalle }) {
       }
       tonoBoton={pendiente?.tipo === "anular" ? "destructive" : "default"}
       cargando={vincular.isPending || desvincular.isPending || anular.isPending}
-      onConfirmar={(motivo) => {
-        if (!pendiente) return;
-        if (pendiente.tipo === "vincular") vincular.mutate({ caso: pendiente.caso, motivo });
-        else if (pendiente.tipo === "desvincular")
-          desvincular.mutate({ caso: pendiente.caso, motivo });
-        else anular.mutate({ caso: pendiente.caso, motivo });
-      }}
+      onConfirmar={confirmarCambio}
     />
   );
 

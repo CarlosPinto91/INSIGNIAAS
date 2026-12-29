@@ -374,7 +374,7 @@ export default function TabAuditoria() {
   const desdeMostrar = total === 0 ? 0 : (pagina - 1) * porPagina + 1;
   const hastaMostrar = Math.min(pagina * porPagina, total);
 
-  const hayFiltrosActivos =
+  const tieneFiltros = () =>
     filtros.entidad !== "todas" ||
     filtros.tipoOperacion !== "todas" ||
     filtros.responsable.trim() !== "" ||
@@ -382,6 +382,43 @@ export default function TabAuditoria() {
     filtros.desde !== "" ||
     filtros.hasta !== "" ||
     filtros.q.trim() !== "";
+
+  const hayFiltrosActivos = tieneFiltros();
+
+  const renderPaginacion = () => (
+    <div className="flex flex-col-reverse items-center justify-between gap-2 border-t p-3 sm:flex-row">
+      <p className="text-xs text-muted-foreground" aria-live="polite">
+        Mostrando {desdeMostrar}–{hastaMostrar} de {total} evento{total === 1 ? "" : "s"}
+        {isFetching && (
+          <Loader2
+            className="ml-2 inline h-3 w-3 animate-spin text-muted-foreground"
+            aria-label="Actualizando"
+          />
+        )}
+      </p>
+      <div className="flex items-center gap-2">
+        <Button
+          variant="outline"
+          className="h-11"
+          disabled={pagina <= 1 || isFetching}
+          onClick={() => setFiltros((f) => ({ ...f, pagina: Math.max(1, f.pagina - 1) }))}
+        >
+          <ChevronLeft className="mr-1 h-4 w-4" /> Anterior
+        </Button>
+        <span className="text-xs text-muted-foreground">
+          Página {pagina} de {totalPaginas}
+        </span>
+        <Button
+          variant="outline"
+          className="h-11"
+          disabled={pagina >= totalPaginas || isFetching}
+          onClick={() => setFiltros((f) => ({ ...f, pagina: f.pagina + 1 }))}
+        >
+          Siguiente <ChevronRight className="ml-1 h-4 w-4" />
+        </Button>
+      </div>
+    </div>
+  );
 
   const renderResultadosAuditoria = () => (
     <CardContent className="p-0 sm:p-0">
@@ -487,38 +524,7 @@ export default function TabAuditoria() {
       </div>
 
       {/* ---------- Paginación ---------- */}
-      <div className="flex flex-col-reverse items-center justify-between gap-2 border-t p-3 sm:flex-row">
-        <p className="text-xs text-muted-foreground" aria-live="polite">
-          Mostrando {desdeMostrar}–{hastaMostrar} de {total} evento{total === 1 ? "" : "s"}
-          {isFetching && (
-            <Loader2
-              className="ml-2 inline h-3 w-3 animate-spin text-muted-foreground"
-              aria-label="Actualizando"
-            />
-          )}
-        </p>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            className="h-11"
-            disabled={pagina <= 1 || isFetching}
-            onClick={() => setFiltros((f) => ({ ...f, pagina: Math.max(1, f.pagina - 1) }))}
-          >
-            <ChevronLeft className="mr-1 h-4 w-4" /> Anterior
-          </Button>
-          <span className="text-xs text-muted-foreground">
-            Página {pagina} de {totalPaginas}
-          </span>
-          <Button
-            variant="outline"
-            className="h-11"
-            disabled={pagina >= totalPaginas || isFetching}
-            onClick={() => setFiltros((f) => ({ ...f, pagina: f.pagina + 1 }))}
-          >
-            Siguiente <ChevronRight className="ml-1 h-4 w-4" />
-          </Button>
-        </div>
-      </div>
+      {renderPaginacion()}
     </CardContent>
   );
 

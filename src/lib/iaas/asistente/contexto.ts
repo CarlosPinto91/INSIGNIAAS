@@ -311,13 +311,7 @@ export function normalizarTablas(texto: string): string {
   const salida: string[] = [];
   let i = 0;
 
-  while (i < lineas.length) {
-    if (!esFilaTabla(lineas[i])) {
-      salida.push(lineas[i]);
-      i += 1;
-      continue;
-    }
-
+  const leerFilas = () => {
     // Recolectar el bloque de tabla, absorbiendo líneas vacías intermedias
     // y filas pegadas sin barra inicial.
     const filas: string[] = [];
@@ -342,6 +336,17 @@ export function normalizarTablas(texto: string): string {
         break;
       }
     }
+    return filas;
+  };
+
+  while (i < lineas.length) {
+    if (!esFilaTabla(lineas[i])) {
+      salida.push(lineas[i]);
+      i += 1;
+      continue;
+    }
+
+    const filas = leerFilas();
 
     if (filas.length === 0) continue;
 
@@ -395,6 +400,63 @@ export function validarAcciones(crudas: AccionCruda[], ctx: ContextoDatos): Acci
   const vistas = new Set<string>();
   const resultado: AccionDescarga[] = [];
 
+  const agregarUda = (a: AccionCruda) => {
+    const u = ctx.udas.find((x) => x.id === a.id);
+    if (!u) return;
+    const clave = `uda:${u.id}`;
+    if (vistas.has(clave)) return;
+    vistas.add(clave);
+    resultado.push({
+      tipo: "uda",
+      id: u.id,
+      formato: "word",
+      etiqueta: `UDA · ${u.brote}`,
+      url: `/api/export/uda/${u.id}`,
+    });
+  };
+
+  const agregarCapsula = (a: AccionCruda) => {
+    const b = ctx.brotes.find((x) => x.id === a.id);
+    if (!b) return;
+    const clave = `capsula:${b.id}`;
+    if (vistas.has(clave)) return;
+    vistas.add(clave);
+    resultado.push({
+      tipo: "capsula",
+      id: b.id,
+      formato: "word",
+      etiqueta: `Cápsula de información · ${b.codigo}`,
+      url: `/api/export/capsula/${b.id}`,
+    });
+  };
+
+  const agregarMatriz = (a: AccionCruda) => {
+    if (a.id === "all") {
+      if (vistas.has("matriz:all")) return;
+      vistas.add("matriz:all");
+      resultado.push({
+        tipo: "matriz",
+        id: "all",
+        formato: "excel",
+        etiqueta: "Base de datos de casos (todos)",
+        url: "/api/export/matriz/all",
+      });
+    } else {
+      const b = ctx.brotes.find((x) => x.id === a.id);
+      if (!b) return;
+      const clave = `matriz:${b.id}`;
+      if (vistas.has(clave)) return;
+      vistas.add(clave);
+      resultado.push({
+        tipo: "matriz",
+        id: b.id,
+        formato: "excel",
+        etiqueta: `Matriz Anexo 1 · ${b.codigo}`,
+        url: `/api/export/matriz/${b.id}`,
+      });
+    }
+  };
+
   for (const a of crudas.slice(0, 8)) {
     if (a.tipo === "sitrep" && (a.formato === "word" || a.formato === "pdf")) {
       const s = ctx.sitreps.find((x) => x.id === a.id);
@@ -413,56 +475,11 @@ export function validarAcciones(crudas: AccionCruda[], ctx: ContextoDatos): Acci
             : `/api/export/sitrep/${s.id}`,
       });
     } else if (a.tipo === "matriz" && a.formato === "excel") {
-      if (a.id === "all") {
-        if (vistas.has("matriz:all")) continue;
-        vistas.add("matriz:all");
-        resultado.push({
-          tipo: "matriz",
-          id: "all",
-          formato: "excel",
-          etiqueta: "Base de datos de casos (todos)",
-          url: "/api/export/matriz/all",
-        });
-      } else {
-        const b = ctx.brotes.find((x) => x.id === a.id);
-        if (!b) continue;
-        const clave = `matriz:${b.id}`;
-        if (vistas.has(clave)) continue;
-        vistas.add(clave);
-        resultado.push({
-          tipo: "matriz",
-          id: b.id,
-          formato: "excel",
-          etiqueta: `Matriz Anexo 1 · ${b.codigo}`,
-          url: `/api/export/matriz/${b.id}`,
-        });
-      }
+      agregarMatriz(a);
     } else if (a.tipo === "capsula" && a.formato === "word") {
-      const b = ctx.brotes.find((x) => x.id === a.id);
-      if (!b) continue;
-      const clave = `capsula:${b.id}`;
-      if (vistas.has(clave)) continue;
-      vistas.add(clave);
-      resultado.push({
-        tipo: "capsula",
-        id: b.id,
-        formato: "word",
-        etiqueta: `Cápsula de información · ${b.codigo}`,
-        url: `/api/export/capsula/${b.id}`,
-      });
+      agregarCapsula(a);
     } else if (a.tipo === "uda" && a.formato === "word") {
-      const u = ctx.udas.find((x) => x.id === a.id);
-      if (!u) continue;
-      const clave = `uda:${u.id}`;
-      if (vistas.has(clave)) continue;
-      vistas.add(clave);
-      resultado.push({
-        tipo: "uda",
-        id: u.id,
-        formato: "word",
-        etiqueta: `UDA · ${u.brote}`,
-        url: `/api/export/uda/${u.id}`,
-      });
+      agregarUda(a);
     }
   }
 

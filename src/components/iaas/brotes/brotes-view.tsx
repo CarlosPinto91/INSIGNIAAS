@@ -52,6 +52,7 @@ import {
   fmtPorcentaje,
   PageHeader,
   StatCard,
+  ColumnasIdentificacionBrote,
 } from "@/components/iaas/shared";
 import { useUiStore } from "@/hooks/ui-store";
 import { DialogoMotivo } from "@/components/iaas/dialogo-motivo";
@@ -327,6 +328,58 @@ function ListaBrotes() {
     />
   );
 
+  const renderListado = () =>
+    isLoading || !brotes ? (
+      <div className="rounded-lg border bg-card space-y-3 p-4">
+        {[...Array(5)].map((_, i) => (
+          <Skeleton key={i} className="h-12" />
+        ))}
+      </div>
+    ) : brotes.length === 0 ? (
+      <EmptyState
+        icono={<Biohazard className="h-8 w-8" />}
+        titulo={
+          hayFiltros ? "Ningún brote coincide con los filtros" : "Aún no hay brotes registrados"
+        }
+        descripcion={
+          hayFiltros
+            ? "Ajuste los filtros de estado, IPS o búsqueda para encontrar el brote."
+            : "Registre el primer brote del territorio o importe los casos del sistema de vigilancia para iniciar la vigilancia."
+        }
+        accion={
+          hayFiltros ? (
+            <Button variant="outline" onClick={limpiarFiltros}>
+              <RotateCcw className="mr-2 h-4 w-4" /> Limpiar filtros
+            </Button>
+          ) : (
+            <Button className="bg-teal-600 hover:bg-teal-700" onClick={() => setCreando(true)}>
+              <Plus className="mr-2 h-4 w-4" /> Registrar brote
+            </Button>
+          )
+        }
+      />
+    ) : (
+      <div className="rounded-lg border bg-card overflow-x-auto">
+        <Table>
+          <TableHeader>
+            <TableRow className="bg-muted/50">
+              <ColumnasIdentificacionBrote />
+
+              <TableHead className="text-center">Casos</TableHead>
+              <TableHead className="text-center hidden sm:table-cell">Tasa ataque</TableHead>
+              <TableHead className="text-center hidden lg:table-cell">Fallecidos</TableHead>
+              <TableHead className="hidden xl:table-cell">Checklist</TableHead>
+              <TableHead className="text-center hidden md:table-cell">SITREP</TableHead>
+              <TableHead>Estado</TableHead>
+              <TableHead className="hidden lg:table-cell">Identificado</TableHead>
+              <TableHead className="w-10" />
+            </TableRow>
+          </TableHeader>
+          {renderFilasBrotes(brotes)}
+        </Table>
+      </div>
+    );
+
   return (
     <div>
       <PageHeader
@@ -466,57 +519,7 @@ function ListaBrotes() {
       </div>
 
       {/* Tabla */}
-      {isLoading || !brotes ? (
-        <div className="rounded-lg border bg-card space-y-3 p-4">
-          {[...Array(5)].map((_, i) => (
-            <Skeleton key={i} className="h-12" />
-          ))}
-        </div>
-      ) : brotes.length === 0 ? (
-        <EmptyState
-          icono={<Biohazard className="h-8 w-8" />}
-          titulo={
-            hayFiltros ? "Ningún brote coincide con los filtros" : "Aún no hay brotes registrados"
-          }
-          descripcion={
-            hayFiltros
-              ? "Ajuste los filtros de estado, IPS o búsqueda para encontrar el brote."
-              : "Registre el primer brote del territorio o importe los casos del sistema de vigilancia para iniciar la vigilancia."
-          }
-          accion={
-            hayFiltros ? (
-              <Button variant="outline" onClick={limpiarFiltros}>
-                <RotateCcw className="mr-2 h-4 w-4" /> Limpiar filtros
-              </Button>
-            ) : (
-              <Button className="bg-teal-600 hover:bg-teal-700" onClick={() => setCreando(true)}>
-                <Plus className="mr-2 h-4 w-4" /> Registrar brote
-              </Button>
-            )
-          }
-        />
-      ) : (
-        <div className="rounded-lg border bg-card overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow className="bg-muted/50">
-                <TableHead>Código</TableHead>
-                <TableHead>IPS / Servicio</TableHead>
-                <TableHead className="hidden md:table-cell">Microorganismo</TableHead>
-                <TableHead className="text-center">Casos</TableHead>
-                <TableHead className="text-center hidden sm:table-cell">Tasa ataque</TableHead>
-                <TableHead className="text-center hidden lg:table-cell">Fallecidos</TableHead>
-                <TableHead className="hidden xl:table-cell">Checklist</TableHead>
-                <TableHead className="text-center hidden md:table-cell">SITREP</TableHead>
-                <TableHead>Estado</TableHead>
-                <TableHead className="hidden lg:table-cell">Identificado</TableHead>
-                <TableHead className="w-10" />
-              </TableRow>
-            </TableHeader>
-            {renderFilasBrotes(brotes)}
-          </Table>
-        </div>
-      )}
+      {renderListado()}
 
       {/* Crear brote (montaje condicional: estado inicial limpio) */}
       {creando && <BroteForm key="nuevo" open={creando} onOpenChange={setCreando} brote={null} />}

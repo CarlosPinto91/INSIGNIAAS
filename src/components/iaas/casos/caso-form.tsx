@@ -75,17 +75,7 @@ interface FormState extends SeguimientoCaso {
 function estadoInicial(caso: CasoListItem | null): FormState {
   const micro = caso?.microorganismo ?? "";
   const esOtro = micro !== "" && !catalogo.MICROORGANISMOS.includes(micro);
-  const datosPersonales = () => ({
-    nombres: caso?.nombres ?? "",
-    apellidos: caso?.apellidos ?? "",
-    tipoDocumento: caso?.tipoDocumento ?? "",
-    numeroDocumento: caso?.numeroDocumento ?? "",
-    fechaNacimiento: toInputFecha(caso?.fechaNacimiento),
-    edad: caso?.edad !== null && caso?.edad !== undefined ? String(caso.edad) : "",
-    unidadEdad: caso?.unidadEdad ?? "",
-    sexo: caso?.sexo ?? "",
-    grupoPoblacional: caso?.grupoPoblacional ?? "",
-    municipioResidencia: caso?.municipioResidencia ?? "",
+  const datosIngresoYOrigen = () => ({
     ipsId: caso?.ipsId ?? "",
     servicioDiagnostico: caso?.servicioDiagnostico ?? "",
     servicio48h: caso?.servicio48h ?? "",
@@ -98,10 +88,21 @@ function estadoInicial(caso: CasoListItem | null): FormState {
         : "",
     fuente: caso?.fuente ?? "MANUAL",
   });
-  return {
-    ...datosPersonales(),
-    diagnosticoBase: caso?.diagnosticoBase ?? "",
-    comorbilidades: caso?.comorbilidades ?? "",
+
+  const datosPersonales = () => ({
+    nombres: caso?.nombres ?? "",
+    apellidos: caso?.apellidos ?? "",
+    tipoDocumento: caso?.tipoDocumento ?? "",
+    numeroDocumento: caso?.numeroDocumento ?? "",
+    fechaNacimiento: toInputFecha(caso?.fechaNacimiento),
+    edad: caso?.edad !== null && caso?.edad !== undefined ? String(caso.edad) : "",
+    unidadEdad: caso?.unidadEdad ?? "",
+    sexo: caso?.sexo ?? "",
+    grupoPoblacional: caso?.grupoPoblacional ?? "",
+    municipioResidencia: caso?.municipioResidencia ?? "",
+    ...datosIngresoYOrigen(),
+  });
+  const muestraInicial = () => ({
     fechaInicioSintomas: toInputFecha(caso?.fechaInicioSintomas),
     fechaTomaMuestra: toInputFecha(caso?.fechaTomaMuestra),
     tipoMuestra: caso?.tipoMuestra ?? "",
@@ -109,6 +110,13 @@ function estadoInicial(caso: CasoListItem | null): FormState {
     otroMicro: esOtro ? micro : "",
     perfilResistencia: caso?.perfilResistencia ?? "",
     diagnosticoIaas: caso?.diagnosticoIaas ?? "",
+  });
+
+  return {
+    ...datosPersonales(),
+    diagnosticoBase: caso?.diagnosticoBase ?? "",
+    comorbilidades: caso?.comorbilidades ?? "",
+    ...muestraInicial(),
     tipoClasificacion: caso?.tipoClasificacion ?? "INFECCION",
     clasificacionIaas: caso?.clasificacionIaas ?? "",
     esCasoIndice: caso?.esCasoIndice ?? false,
@@ -546,16 +554,20 @@ function CasoFormCuerpo({
     />
   );
 
+  const renderCabecera = () => (
+    <DialogHeader className="text-left">
+      <DialogTitle>{caso ? "Editar caso" : "Nuevo caso IAAS"}</DialogTitle>
+      <DialogDescription>
+        {caso
+          ? "Actualice los datos del caso en la matriz de caracterización (Anexo 1 del protocolo)."
+          : "Complete la matriz de caracterización del caso (Anexo 1 del protocolo). Los campos con asterisco son obligatorios."}
+      </DialogDescription>
+    </DialogHeader>
+  );
+
   return (
     <>
-      <DialogHeader className="text-left">
-        <DialogTitle>{caso ? "Editar caso" : "Nuevo caso IAAS"}</DialogTitle>
-        <DialogDescription>
-          {caso
-            ? "Actualice los datos del caso en la matriz de caracterización (Anexo 1 del protocolo)."
-            : "Complete la matriz de caracterización del caso (Anexo 1 del protocolo). Los campos con asterisco son obligatorios."}
-        </DialogDescription>
-      </DialogHeader>
+      {renderCabecera()}
 
       <form onSubmit={manejarSubmit} className="space-y-6">
         {/* 1. Datos del paciente */}

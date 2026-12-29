@@ -36,7 +36,7 @@ export async function GET() {
     for (const b of brotes) {
       const tiposEnviados = new Set(b.sitreps.filter((s) => s.enviado).map((s) => s.tipo));
 
-      function comprobarNotificacionEInformes() {
+      const comprobarNotificacion = () => {
         // 1. Notificación al nivel departamental / INS (circular: inmediata, máx 24 h)
         if (!b.fechaNotificacion && b.fechaIdentificacion) {
           const limite = new Date(b.fechaIdentificacion);
@@ -56,6 +56,10 @@ export async function GET() {
             fechaLimite: limite.toISOString(),
           });
         }
+      };
+
+      function comprobarNotificacionEInformes() {
+        comprobarNotificacion();
 
         // 2. SITREP de 24 horas (solo un SITREP ENVIADO satisface la obligación)
         if (b.fechaIdentificacion && !tiposEnviados.has("SITREP_24H")) {
@@ -101,23 +105,7 @@ export async function GET() {
       }
       comprobarNotificacionEInformes();
 
-      function comprobarCierreYAnalisis() {
-        // 4. Elegibilidad de cierre: 4 semanas sin nuevos casos
-        const elegible = fechaElegibleCierre(b.fechaUltimoCaso);
-        if (elegible && ahora >= elegible) {
-          alertas.push({
-            id: `cie-${b.id}`,
-            severidad: "INFO",
-            categoria: "Cierre de brote",
-            titulo: `${b.codigo}: elegible para cierre`,
-            descripcion: `Han transcurrido ${DIAS_CIERRE_BROTE} días (4 semanas) desde el último caso del brote ${b.codigo} sin nuevos casos relacionados. Proceda al cierre y genere el SITREP final (máximo 4 semanas tras el cierre).`,
-            broteId: b.id,
-            broteCodigo: b.codigo,
-            ipsNombre: b.ips.nombre,
-            fechaLimite: elegible.toISOString(),
-          });
-        }
-
+      const revisarUnidadesDeAnalisis = () => {
         // 5. UDAs de casos fallecidos: plazo de 30 días para envío al INS
         for (const caso of b.casos) {
           if (!caso.fechaDefuncion) continue;
@@ -144,6 +132,26 @@ export async function GET() {
             fechaLimite: limite.toISOString(),
           });
         }
+      };
+
+      function comprobarCierreYAnalisis() {
+        // 4. Elegibilidad de cierre: 4 semanas sin nuevos casos
+        const elegible = fechaElegibleCierre(b.fechaUltimoCaso);
+        if (elegible && ahora >= elegible) {
+          alertas.push({
+            id: `cie-${b.id}`,
+            severidad: "INFO",
+            categoria: "Cierre de brote",
+            titulo: `${b.codigo}: elegible para cierre`,
+            descripcion: `Han transcurrido ${DIAS_CIERRE_BROTE} días (4 semanas) desde el último caso del brote ${b.codigo} sin nuevos casos relacionados. Proceda al cierre y genere el SITREP final (máximo 4 semanas tras el cierre).`,
+            broteId: b.id,
+            broteCodigo: b.codigo,
+            ipsNombre: b.ips.nombre,
+            fechaLimite: elegible.toISOString(),
+          });
+        }
+
+        revisarUnidadesDeAnalisis();
       }
       comprobarCierreYAnalisis();
     }
@@ -159,27 +167,7 @@ export async function GET() {
           casos: { where: { estadoPaciente: "FALLECIDO", anulado: false }, include: { uda: true } },
         },
       });
-      for (const b of cerrados) {
-        const cierreEnviado = b.sitreps.some((s) => s.tipo === "CIERRE" && s.enviado);
-        const cierreGeneradoSinEnvio = !cierreEnviado && b.sitreps.some((s) => s.tipo === "CIERRE");
-        if (!cierreEnviado) {
-          alertas.push({
-            id: `sfc-${b.id}`,
-            severidad: "ADVERTENCIA",
-            categoria: "SITREP",
-            titulo: `${b.codigo}: ${cierreGeneradoSinEnvio ? "SITREP de cierre sin envío" : "falta SITREP de cierre"}`,
-            descripcion: cierreGeneradoSinEnvio
-              ? `El brote ${b.codigo} está cerrado y el SITREP final está generado pero sin envío registrado. Debe enviarse máximo dentro de las 4 semanas siguientes al cierre.`
-              : `El brote ${b.codigo} está cerrado pero no se ha generado el SITREP final. Debe enviarse máximo dentro de las 4 semanas siguientes al cierre.`,
-            broteId: b.id,
-            broteCodigo: b.codigo,
-            ipsNombre: b.ips.nombre,
-            fechaLimite: b.fechaCierre
-              ? new Date(new Date(b.fechaCierre).getTime() + 28 * 86400000).toISOString()
-              : null,
-          });
-        }
-
+      const revisarUnidadesPendientes = (b: (typeof cerrados)[number]) => {
         // Casos fallecidos de brotes CERRADOS sin UDA enviada: el cierre no
         // exime de la unidad de análisis (plazo de 30 días desde la defunción).
         for (const caso of b.casos) {
@@ -202,6 +190,30 @@ export async function GET() {
             fechaLimite: limite.toISOString(),
           });
         }
+      };
+
+      for (const b of cerrados) {
+        const cierreEnviado = b.sitreps.some((s) => s.tipo === "CIERRE" && s.enviado);
+        const cierreGeneradoSinEnvio = !cierreEnviado && b.sitreps.some((s) => s.tipo === "CIERRE");
+        if (!cierreEnviado) {
+          alertas.push({
+            id: `sfc-${b.id}`,
+            severidad: "ADVERTENCIA",
+            categoria: "SITREP",
+            titulo: `${b.codigo}: ${cierreGeneradoSinEnvio ? "SITREP de cierre sin envío" : "falta SITREP de cierre"}`,
+            descripcion: cierreGeneradoSinEnvio
+              ? `El brote ${b.codigo} está cerrado y el SITREP final está generado pero sin envío registrado. Debe enviarse máximo dentro de las 4 semanas siguientes al cierre.`
+              : `El brote ${b.codigo} está cerrado pero no se ha generado el SITREP final. Debe enviarse máximo dentro de las 4 semanas siguientes al cierre.`,
+            broteId: b.id,
+            broteCodigo: b.codigo,
+            ipsNombre: b.ips.nombre,
+            fechaLimite: b.fechaCierre
+              ? new Date(new Date(b.fechaCierre).getTime() + 28 * 86400000).toISOString()
+              : null,
+          });
+        }
+
+        revisarUnidadesPendientes(b);
       }
     }
     await revisarBrotesCerrados();

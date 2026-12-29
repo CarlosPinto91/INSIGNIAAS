@@ -259,21 +259,27 @@ export async function ejecutarRestauracion(
           const genAnterior = metaTx?.generacion ?? 1;
           const genNueva = genAnterior + 1;
 
-          // Borrado en orden de dependencias (FK)
-          for (const entidad of [...ENTIDADES_DATOS].reverse()) {
-            await delegado(tx, entidad).deleteMany({});
-          }
+          const reemplazarEntidades = async () => {
+            // Borrado en orden de dependencias (FK)
+            for (const entidad of [...ENTIDADES_DATOS].reverse()) {
+              await delegado(tx, entidad).deleteMany({});
+            }
 
-          // Inserción en orden de restauración
-          for (const entidad of ENTIDADES_DATOS) {
-            const regs = (respaldo.datos[entidad] ?? []) as Record<string, unknown>[];
-            for (const reg of regs) {
-              await delegado(tx, entidad).create({ data: aRegistroPrisma(reg, entidad) });
-              if (opciones.simularFalla === "DURANTE_ESCRITURA" && entidad === "casos") {
-                throw new Error("[SIMULACIÓN] Excepción provocada durante la escritura de casos.");
+            // Inserción en orden de restauración
+            for (const entidad of ENTIDADES_DATOS) {
+              const regs = (respaldo.datos[entidad] ?? []) as Record<string, unknown>[];
+              for (const reg of regs) {
+                await delegado(tx, entidad).create({ data: aRegistroPrisma(reg, entidad) });
+                if (opciones.simularFalla === "DURANTE_ESCRITURA" && entidad === "casos") {
+                  throw new Error(
+                    "[SIMULACIÓN] Excepción provocada durante la escritura de casos.",
+                  );
+                }
               }
             }
-          }
+          };
+
+          await reemplazarEntidades();
 
           // El conjunto de datos toma la identidad del respaldo restaurado y
           // avanza de generación (las emisiones previas conservan la suya).
@@ -298,16 +304,20 @@ export async function ejecutarRestauracion(
             },
           });
 
-          // Verificación de conteos dentro de la transacción
-          for (const entidad of ENTIDADES_DATOS) {
-            const esperado = (respaldo.datos[entidad] ?? []).length;
-            const real = await delegado(tx, entidad).count({});
-            if (esperado !== real) {
-              throw new Error(
-                `Verificación posterior a la escritura: ${entidad} esperados ${esperado}, encontrados ${real}. Se revierte la restauración.`,
-              );
+          const verificarConteos = async () => {
+            // Verificación de conteos dentro de la transacción
+            for (const entidad of ENTIDADES_DATOS) {
+              const esperado = (respaldo.datos[entidad] ?? []).length;
+              const real = await delegado(tx, entidad).count({});
+              if (esperado !== real) {
+                throw new Error(
+                  `Verificación posterior a la escritura: ${entidad} esperados ${esperado}, encontrados ${real}. Se revierte la restauración.`,
+                );
+              }
             }
-          }
+          };
+
+          await verificarConteos();
 
           // Evento de auditoría DENTRO de la transacción (escritura coordinada)
           const entrada: EntradaAudit = {

@@ -410,6 +410,151 @@ export default function AsistenteIA() {
     setEntrada("");
   }
 
+  const renderConversacion = () => (
+    <div
+      ref={contRef}
+      role="log"
+      aria-live="polite"
+      aria-label="Conversación con el asistente"
+      className="insigniaas-scroll min-h-0 min-w-0 flex-1 space-y-3 overflow-y-auto px-4 py-4"
+    >
+      {mensajes.length === 0 ? (
+        <div className="space-y-4">
+          <div className="rounded-lg border border-teal-200 bg-teal-50/60 p-3 text-sm leading-relaxed text-teal-900">
+            Hola, soy el asistente de <strong>INSIGNIAAS</strong>. Puedo consultarte los datos del
+            sistema (sexo, grupos de edad, clasificación, estado vital, microorganismos, brotes,
+            SITREP y UDA), ofrecerte descargas en <strong>Word</strong>, <strong>PDF</strong> o{" "}
+            <strong>Excel</strong>, y explicarte el uso de la aplicación y el protocolo INS 2024.
+            Por protección de datos solo consulto agregados, nunca información personal de
+            pacientes.
+          </div>
+          <div className="space-y-2">
+            <p className="text-xs font-medium text-muted-foreground">Preguntas frecuentes:</p>
+            <div className="flex flex-col gap-2">
+              {PREGUNTAS_SUGERIDAS.map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => enviar(p)}
+                  className="min-h-[40px] rounded-lg border border-teal-200 bg-white px-3 py-2 text-left text-xs text-teal-900 transition-colors hover:border-teal-400 hover:bg-teal-50"
+                >
+                  {p}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : (
+        mensajes.map((m) => (
+          <div
+            key={m.id}
+            className={cn("flex", m.rol === "usuario" ? "justify-end" : "justify-start")}
+          >
+            <div
+              className={cn(
+                "min-w-0 max-w-[88%] break-words rounded-lg px-3 py-2 text-sm",
+                m.rol === "usuario"
+                  ? "bg-teal-600 text-white"
+                  : "border bg-white text-foreground shadow-xs",
+              )}
+            >
+              {m.rol === "asistente" ? (
+                <>
+                  <ContenidoMensaje texto={m.texto} />
+                  <BotonesDescarga acciones={m.acciones ?? []} />
+                </>
+              ) : (
+                <p className="whitespace-pre-wrap">{m.texto}</p>
+              )}
+            </div>
+          </div>
+        ))
+      )}
+
+      {cargando && (
+        <div className="flex justify-start">
+          <div
+            className="flex items-center gap-1 rounded-lg border bg-white px-3 py-2.5"
+            aria-label="El asistente está escribiendo una respuesta"
+          >
+            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-teal-600 [animation-delay:0ms]" />
+            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-teal-600 [animation-delay:150ms]" />
+            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-teal-600 [animation-delay:300ms]" />
+          </div>
+        </div>
+      )}
+
+      {error && (
+        <div
+          role="alert"
+          className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-900"
+        >
+          <p className="font-medium">No se pudo enviar la pregunta</p>
+          <p className="mt-0.5 text-xs leading-relaxed">{error}</p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={reintentar}
+            className="mt-2 h-8 gap-1.5 border-rose-300 px-2 text-xs text-rose-900 hover:bg-rose-100 hover:text-rose-900"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            Reintentar
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+
+  const renderControlAncho = () => (
+    <div
+      role="separator"
+      aria-label="Cambiar ancho del asistente"
+      aria-orientation="vertical"
+      aria-valuemin={360}
+      aria-valuemax={maximoAncho}
+      aria-valuenow={ancho}
+      aria-valuetext={`${ancho} píxeles de ancho`}
+      tabIndex={0}
+      title="Arrastra hacia la izquierda para ampliar. También puedes usar las flechas."
+      className="absolute inset-y-0 -left-1.5 z-10 hidden w-3 cursor-col-resize touch-none items-center justify-center outline-none sm:flex hover:bg-teal-100/70 focus-visible:bg-teal-100 focus-visible:ring-2 focus-visible:ring-teal-600"
+      onPointerDown={(e) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        e.currentTarget.focus();
+        arrastre.current = { x: e.clientX, ancho };
+        setArrastrando(true);
+        e.currentTarget.setPointerCapture(e.pointerId);
+      }}
+      onPointerMove={(e) => {
+        if (arrastre.current) cambiarAncho(arrastre.current.ancho + arrastre.current.x - e.clientX);
+      }}
+      onPointerUp={(e) => {
+        terminarArrastre();
+        if (e.currentTarget.hasPointerCapture(e.pointerId))
+          e.currentTarget.releasePointerCapture(e.pointerId);
+      }}
+      onPointerCancel={terminarArrastre}
+      onLostPointerCapture={terminarArrastre}
+      onDoubleClick={() => cambiarAncho(448)}
+      onKeyDown={(e) => {
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+        e.preventDefault();
+        cambiarAncho(
+          e.key === "Home"
+            ? 360
+            : e.key === "End"
+              ? maximoAncho
+              : ancho + (e.key === "ArrowLeft" ? 40 : -40),
+        );
+      }}
+    >
+      <span className="rounded border border-teal-200 bg-white py-3 text-teal-700 shadow-sm">
+        <GripVertical className="h-5 w-3" aria-hidden="true" />
+      </span>
+    </div>
+  );
+
   return (
     <>
       {/* Botón flotante */}
@@ -440,53 +585,7 @@ export default function AsistenteIA() {
           style={{ width: esMovil ? "100vw" : `min(100vw, ${ancho}px)`, maxWidth: "100vw" }}
           aria-describedby={undefined}
         >
-          <div
-            role="separator"
-            aria-label="Cambiar ancho del asistente"
-            aria-orientation="vertical"
-            aria-valuemin={360}
-            aria-valuemax={maximoAncho}
-            aria-valuenow={ancho}
-            aria-valuetext={`${ancho} píxeles de ancho`}
-            tabIndex={0}
-            title="Arrastra hacia la izquierda para ampliar. También puedes usar las flechas."
-            className="absolute inset-y-0 -left-1.5 z-10 hidden w-3 cursor-col-resize touch-none items-center justify-center outline-none sm:flex hover:bg-teal-100/70 focus-visible:bg-teal-100 focus-visible:ring-2 focus-visible:ring-teal-600"
-            onPointerDown={(e) => {
-              if (e.button !== 0) return;
-              e.preventDefault();
-              e.currentTarget.focus();
-              arrastre.current = { x: e.clientX, ancho };
-              setArrastrando(true);
-              e.currentTarget.setPointerCapture(e.pointerId);
-            }}
-            onPointerMove={(e) => {
-              if (arrastre.current)
-                cambiarAncho(arrastre.current.ancho + arrastre.current.x - e.clientX);
-            }}
-            onPointerUp={(e) => {
-              terminarArrastre();
-              if (e.currentTarget.hasPointerCapture(e.pointerId))
-                e.currentTarget.releasePointerCapture(e.pointerId);
-            }}
-            onPointerCancel={terminarArrastre}
-            onLostPointerCapture={terminarArrastre}
-            onDoubleClick={() => cambiarAncho(448)}
-            onKeyDown={(e) => {
-              if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
-              e.preventDefault();
-              cambiarAncho(
-                e.key === "Home"
-                  ? 360
-                  : e.key === "End"
-                    ? maximoAncho
-                    : ancho + (e.key === "ArrowLeft" ? 40 : -40),
-              );
-            }}
-          >
-            <span className="rounded border border-teal-200 bg-white py-3 text-teal-700 shadow-sm">
-              <GripVertical className="h-5 w-3" aria-hidden="true" />
-            </span>
-          </div>
+          {renderControlAncho()}
           <SheetHeader className="space-y-1.5 border-b px-4 py-3">
             <div className="flex items-center justify-between gap-2 pr-8">
               <SheetTitle className="flex min-w-0 items-center gap-2 text-base text-teal-800">
@@ -518,99 +617,7 @@ export default function AsistenteIA() {
           </SheetHeader>
 
           {/* Conversación */}
-          <div
-            ref={contRef}
-            role="log"
-            aria-live="polite"
-            aria-label="Conversación con el asistente"
-            className="insigniaas-scroll min-h-0 min-w-0 flex-1 space-y-3 overflow-y-auto px-4 py-4"
-          >
-            {mensajes.length === 0 ? (
-              <div className="space-y-4">
-                <div className="rounded-lg border border-teal-200 bg-teal-50/60 p-3 text-sm leading-relaxed text-teal-900">
-                  Hola, soy el asistente de <strong>INSIGNIAAS</strong>. Puedo consultarte los datos
-                  del sistema (sexo, grupos de edad, clasificación, estado vital, microorganismos,
-                  brotes, SITREP y UDA), ofrecerte descargas en <strong>Word</strong>,{" "}
-                  <strong>PDF</strong> o <strong>Excel</strong>, y explicarte el uso de la
-                  aplicación y el protocolo INS 2024. Por protección de datos solo consulto
-                  agregados, nunca información personal de pacientes.
-                </div>
-                <div className="space-y-2">
-                  <p className="text-xs font-medium text-muted-foreground">Preguntas frecuentes:</p>
-                  <div className="flex flex-col gap-2">
-                    {PREGUNTAS_SUGERIDAS.map((p) => (
-                      <button
-                        key={p}
-                        type="button"
-                        onClick={() => enviar(p)}
-                        className="min-h-[40px] rounded-lg border border-teal-200 bg-white px-3 py-2 text-left text-xs text-teal-900 transition-colors hover:border-teal-400 hover:bg-teal-50"
-                      >
-                        {p}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            ) : (
-              mensajes.map((m) => (
-                <div
-                  key={m.id}
-                  className={cn("flex", m.rol === "usuario" ? "justify-end" : "justify-start")}
-                >
-                  <div
-                    className={cn(
-                      "min-w-0 max-w-[88%] break-words rounded-lg px-3 py-2 text-sm",
-                      m.rol === "usuario"
-                        ? "bg-teal-600 text-white"
-                        : "border bg-white text-foreground shadow-xs",
-                    )}
-                  >
-                    {m.rol === "asistente" ? (
-                      <>
-                        <ContenidoMensaje texto={m.texto} />
-                        <BotonesDescarga acciones={m.acciones ?? []} />
-                      </>
-                    ) : (
-                      <p className="whitespace-pre-wrap">{m.texto}</p>
-                    )}
-                  </div>
-                </div>
-              ))
-            )}
-
-            {cargando && (
-              <div className="flex justify-start">
-                <div
-                  className="flex items-center gap-1 rounded-lg border bg-white px-3 py-2.5"
-                  aria-label="El asistente está escribiendo una respuesta"
-                >
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-teal-600 [animation-delay:0ms]" />
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-teal-600 [animation-delay:150ms]" />
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-teal-600 [animation-delay:300ms]" />
-                </div>
-              </div>
-            )}
-
-            {error && (
-              <div
-                role="alert"
-                className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-900"
-              >
-                <p className="font-medium">No se pudo enviar la pregunta</p>
-                <p className="mt-0.5 text-xs leading-relaxed">{error}</p>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={reintentar}
-                  className="mt-2 h-8 gap-1.5 border-rose-300 px-2 text-xs text-rose-900 hover:bg-rose-100 hover:text-rose-900"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                  Reintentar
-                </Button>
-              </div>
-            )}
-          </div>
+          {renderConversacion()}
 
           {/* Entrada */}
           <form

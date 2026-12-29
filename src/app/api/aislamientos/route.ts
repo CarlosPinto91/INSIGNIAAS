@@ -233,12 +233,16 @@ export async function POST(req: NextRequest) {
             notas: toStringOrNull(body.notas),
           },
         });
-        await registrarEvento(tx, {
-          entidad: "Aislamiento",
-          registroId: a.id,
+        const identificacionEvento = () => ({
           registroEtiqueta: `${a.microorganismo} · ${caso.nombres} ${caso.apellidos ?? ""}`.trim(),
           broteId: caso.brote?.id ?? null,
           broteCodigo: caso.brote?.codigo ?? null,
+        });
+
+        await registrarEvento(tx, {
+          entidad: "Aislamiento",
+          registroId: a.id,
+          ...identificacionEvento(),
           tipoOperacion: "CREACION",
           motivo: ctx.motivo,
           responsable: ctx.responsable,

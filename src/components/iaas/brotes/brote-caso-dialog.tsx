@@ -116,10 +116,7 @@ function estadoInicial(caso?: CasoBrote | null): FormState {
     fechaIngresoIps: fechaInput(caso?.fechaIngresoIps),
     fechaIngresoServicio: fechaInput(caso?.fechaIngresoServicio),
   });
-  return {
-    ...datosPersonales(),
-    diagnosticoBase: caso?.diagnosticoBase ?? "",
-    comorbilidades: caso?.comorbilidades ?? "",
+  const muestraInicial = () => ({
     fechaInicioSintomas: fechaInput(caso?.fechaInicioSintomas),
     fechaTomaMuestra: fechaInput(caso?.fechaTomaMuestra),
     tipoMuestra: caso?.tipoMuestra ?? SIN_VALOR,
@@ -131,6 +128,13 @@ function estadoInicial(caso?: CasoBrote | null): FormState {
     microorganismoOtro: caso?.microorganismo && !microConocido ? caso.microorganismo : "",
     perfilResistencia: caso?.perfilResistencia ?? SIN_VALOR,
     diagnosticoIaas: caso?.diagnosticoIaas ?? SIN_VALOR,
+  });
+
+  return {
+    ...datosPersonales(),
+    diagnosticoBase: caso?.diagnosticoBase ?? "",
+    comorbilidades: caso?.comorbilidades ?? "",
+    ...muestraInicial(),
     tipoClasificacion: caso?.tipoClasificacion ?? "INFECCION",
     clasificacionIaas: caso?.clasificacionIaas ?? SIN_VALOR,
     esCasoIndice: caso?.esCasoIndice ?? false,
@@ -171,6 +175,16 @@ export default function BroteCasoDialog({ open, onOpenChange, brote, caso }: Pro
 
   const guardar = useMutation({
     mutationFn: async (motivo?: string) => {
+      const datosIngreso = () => ({
+        servicioDiagnostico:
+          form.servicioDiagnostico === SIN_VALOR ? null : form.servicioDiagnostico,
+        servicio48h: form.servicio48h === SIN_VALOR ? null : form.servicio48h,
+        fechaIngresoIps: form.fechaIngresoIps || null,
+        fechaIngresoServicio: form.fechaIngresoServicio || null,
+        diagnosticoBase: form.diagnosticoBase || null,
+        comorbilidades: form.comorbilidades || null,
+      });
+
       const datosPaciente = () => ({
         nombres: form.nombres,
         apellidos: form.apellidos || null,
@@ -182,15 +196,9 @@ export default function BroteCasoDialog({ open, onOpenChange, brote, caso }: Pro
         sexo: form.sexo === SIN_VALOR ? null : form.sexo,
         grupoPoblacional: form.grupoPoblacional === SIN_VALOR ? null : form.grupoPoblacional,
         municipioResidencia: form.municipioResidencia || null,
-        servicioDiagnostico:
-          form.servicioDiagnostico === SIN_VALOR ? null : form.servicioDiagnostico,
-        servicio48h: form.servicio48h === SIN_VALOR ? null : form.servicio48h,
-        fechaIngresoIps: form.fechaIngresoIps || null,
-        fechaIngresoServicio: form.fechaIngresoServicio || null,
-        diagnosticoBase: form.diagnosticoBase || null,
-        comorbilidades: form.comorbilidades || null,
+        ...datosIngreso(),
       });
-      const datosClinicos = () => ({
+      const datosMuestra = () => ({
         fechaInicioSintomas: form.fechaInicioSintomas || null,
         fechaTomaMuestra: form.fechaTomaMuestra || null,
         tipoMuestra: form.tipoMuestra === SIN_VALOR ? null : form.tipoMuestra,
@@ -202,6 +210,10 @@ export default function BroteCasoDialog({ open, onOpenChange, brote, caso }: Pro
               : form.microorganismo,
         perfilResistencia: form.perfilResistencia === SIN_VALOR ? null : form.perfilResistencia,
         diagnosticoIaas: form.diagnosticoIaas === SIN_VALOR ? null : form.diagnosticoIaas,
+      });
+
+      const datosClinicos = () => ({
+        ...datosMuestra(),
         tipoClasificacion: form.tipoClasificacion,
         clasificacionIaas: form.clasificacionIaas === SIN_VALOR ? null : form.clasificacionIaas,
         esCasoIndice: form.esCasoIndice,

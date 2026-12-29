@@ -425,43 +425,54 @@ export function validarRespaldo(crudo: unknown): ResultadoValidacion {
   }
   const obj = crudo as Record<string, unknown>;
 
-  if (obj.formato === undefined || typeof obj.formato !== "object" || obj.formato === null) {
-    errores.push({ codigo: "FALTA_FORMATO", mensaje: "Falta el bloque 'formato' del contenedor." });
-    return resultado;
-  }
-  const formato = obj.formato as Record<string, unknown>;
-  if (formato.tipo !== "vigiaas-respaldo") {
-    errores.push({
-      codigo: "TIPO_FORMATO",
-      mensaje: `El tipo de contenedor '${String(formato.tipo)}' no es 'vigiaas-respaldo'.`,
-    });
-    return resultado;
-  }
-  const versionFormato = Number(formato.version);
-  if (!Number.isInteger(versionFormato) || versionFormato < 1) {
-    errores.push({
-      codigo: "VERSION_FORMATO_INVALIDA",
-      mensaje: "La versión del formato de respaldo no es un entero válido.",
-    });
-    return resultado;
-  }
+  const leerVersionFormato = () => {
+    if (obj.formato === undefined || typeof obj.formato !== "object" || obj.formato === null) {
+      errores.push({
+        codigo: "FALTA_FORMATO",
+        mensaje: "Falta el bloque 'formato' del contenedor.",
+      });
+      return null;
+    }
+    const formato = obj.formato as Record<string, unknown>;
+    if (formato.tipo !== "vigiaas-respaldo") {
+      errores.push({
+        codigo: "TIPO_FORMATO",
+        mensaje: `El tipo de contenedor '${String(formato.tipo)}' no es 'vigiaas-respaldo'.`,
+      });
+      return null;
+    }
+    const versionFormato = Number(formato.version);
+    if (!Number.isInteger(versionFormato) || versionFormato < 1) {
+      errores.push({
+        codigo: "VERSION_FORMATO_INVALIDA",
+        mensaje: "La versión del formato de respaldo no es un entero válido.",
+      });
+      return null;
+    }
 
-  // --- Versiones: futura incompatible, antigua con migración documentada ----
-  if (versionFormato > FORMATO_RESPALDO_VERSION) {
-    errores.push({
-      codigo: "VERSION_FUTURA",
-      mensaje: `El respaldo usa la versión ${versionFormato} del formato y esta aplicación solo comprende hasta la ${FORMATO_RESPALDO_VERSION}. La restauración se detiene SIN modificar la base.`,
-    });
-    return resultado;
-  }
-  if (versionFormato < FORMATO_RESPALDO_VERSION) {
-    // v1 es la primera versión: no existe ruta de migración documentada
-    errores.push({
-      codigo: "VERSION_ANTIGUA_SIN_MIGRACION",
-      mensaje: `El respaldo usa la versión ${versionFormato} del formato y no hay una migración documentada hacia la ${FORMATO_RESPALDO_VERSION}.`,
-    });
-    return resultado;
-  }
+    // --- Versiones: futura incompatible, antigua con migración documentada ----
+    if (versionFormato > FORMATO_RESPALDO_VERSION) {
+      errores.push({
+        codigo: "VERSION_FUTURA",
+        mensaje: `El respaldo usa la versión ${versionFormato} del formato y esta aplicación solo comprende hasta la ${FORMATO_RESPALDO_VERSION}. La restauración se detiene SIN modificar la base.`,
+      });
+      return null;
+    }
+    if (versionFormato < FORMATO_RESPALDO_VERSION) {
+      // v1 es la primera versión: no existe ruta de migración documentada
+      errores.push({
+        codigo: "VERSION_ANTIGUA_SIN_MIGRACION",
+        mensaje: `El respaldo usa la versión ${versionFormato} del formato y no hay una migración documentada hacia la ${FORMATO_RESPALDO_VERSION}.`,
+      });
+      return null;
+    }
+    return versionFormato;
+  };
+
+  const versionLeida = leerVersionFormato();
+  if (versionLeida === null) return resultado;
+  const versionFormato = versionLeida;
+
   resultado.compatibilidad = "COMPATIBLE";
 
   // --- Metadatos ------------------------------------------------------------
@@ -605,9 +616,7 @@ export function validarRespaldo(crudo: unknown): ResultadoValidacion {
       const espec = ESPEC_ENTIDADES[nombre];
       const conocidos = CAMPOS_CONOCIDOS[nombre];
       const desconocidosPorCampo = new Map<string, number>();
-      for (let i = 0; i < regs.length; i++) {
-        const reg = regs[i];
-        const etiqueta = `${ETIQUETA_ENTIDAD[nombre]} · registro ${i + 1}`;
+      const validarRegistro = (reg: Record<string, unknown>, etiqueta: string) => {
         for (const esp of espec) {
           const v = reg[esp.campo];
           if (v === null || v === undefined) {
@@ -620,45 +629,55 @@ export function validarRespaldo(crudo: unknown): ResultadoValidacion {
             }
             continue;
           }
-          switch (esp.tipo) {
-            case "string":
-              if (typeof v !== "string") {
-                errores.push({
-                  codigo: "TIPO_INVALIDO",
-                  entidad: nombre,
-                  mensaje: `${etiqueta}: el campo '${esp.campo}' debe ser texto y es ${typeof v}. No se convierten valores desconocidos.`,
-                });
-              }
-              break;
-            case "number":
-              if (typeof v !== "number" || !Number.isFinite(v)) {
-                errores.push({
-                  codigo: "TIPO_INVALIDO",
-                  entidad: nombre,
-                  mensaje: `${etiqueta}: el campo '${esp.campo}' debe ser numérico y es '${typeof v}'. No se convierte null en cero ni texto en número.`,
-                });
-              }
-              break;
-            case "boolean":
-              if (typeof v !== "boolean") {
-                errores.push({
-                  codigo: "TIPO_INVALIDO",
-                  entidad: nombre,
-                  mensaje: `${etiqueta}: el campo '${esp.campo}' debe ser booleano.`,
-                });
-              }
-              break;
-            case "fecha":
-              if (!esFechaValida(v)) {
-                errores.push({
-                  codigo: "FECHA_INVALIDA",
-                  entidad: nombre,
-                  mensaje: `${etiqueta}: el campo '${esp.campo}' no es una fecha ISO válida ('${String(v)}').`,
-                });
-              }
-              break;
-          }
+          validarTipoCampo(esp, v, etiqueta);
         }
+      };
+
+      const validarTipoCampo = (esp: (typeof espec)[number], v: unknown, etiqueta: string) => {
+        switch (esp.tipo) {
+          case "string":
+            if (typeof v !== "string") {
+              errores.push({
+                codigo: "TIPO_INVALIDO",
+                entidad: nombre,
+                mensaje: `${etiqueta}: el campo '${esp.campo}' debe ser texto y es ${typeof v}. No se convierten valores desconocidos.`,
+              });
+            }
+            break;
+          case "number":
+            if (typeof v !== "number" || !Number.isFinite(v)) {
+              errores.push({
+                codigo: "TIPO_INVALIDO",
+                entidad: nombre,
+                mensaje: `${etiqueta}: el campo '${esp.campo}' debe ser numérico y es '${typeof v}'. No se convierte null en cero ni texto en número.`,
+              });
+            }
+            break;
+          case "boolean":
+            if (typeof v !== "boolean") {
+              errores.push({
+                codigo: "TIPO_INVALIDO",
+                entidad: nombre,
+                mensaje: `${etiqueta}: el campo '${esp.campo}' debe ser booleano.`,
+              });
+            }
+            break;
+          case "fecha":
+            if (!esFechaValida(v)) {
+              errores.push({
+                codigo: "FECHA_INVALIDA",
+                entidad: nombre,
+                mensaje: `${etiqueta}: el campo '${esp.campo}' no es una fecha ISO válida ('${String(v)}').`,
+              });
+            }
+            break;
+        }
+      };
+
+      for (let i = 0; i < regs.length; i++) {
+        const reg = regs[i];
+        const etiqueta = `${ETIQUETA_ENTIDAD[nombre]} · registro ${i + 1}`;
+        validarRegistro(reg, etiqueta);
         for (const clave of Object.keys(reg)) {
           if (!conocidos.has(clave)) {
             desconocidosPorCampo.set(clave, (desconocidosPorCampo.get(clave) ?? 0) + 1);
@@ -702,28 +721,32 @@ export function validarRespaldo(crudo: unknown): ResultadoValidacion {
         }
         vistos.add(id);
       }
-      // Claves naturales únicas
-      const naturales = CLAVES_NATURALES_UNICAS[nombre];
-      if (naturales) {
-        for (const clave of naturales) {
-          const vistosClave = new Map<string, number>();
-          for (const reg of regs) {
-            const v = reg[clave];
-            if (typeof v === "string" && v !== "") {
-              vistosClave.set(v, (vistosClave.get(v) ?? 0) + 1);
+      const validarClavesNaturales = () => {
+        // Claves naturales únicas
+        const naturales = CLAVES_NATURALES_UNICAS[nombre];
+        if (naturales) {
+          for (const clave of naturales) {
+            const vistosClave = new Map<string, number>();
+            for (const reg of regs) {
+              const v = reg[clave];
+              if (typeof v === "string" && v !== "") {
+                vistosClave.set(v, (vistosClave.get(v) ?? 0) + 1);
+              }
             }
-          }
-          for (const [valor, n] of vistosClave) {
-            if (n > 1) {
-              errores.push({
-                codigo: "CLAVE_NATURAL_DUPLICADA",
-                entidad: nombre,
-                mensaje: `${ETIQUETA_ENTIDAD[nombre]}: la clave natural '${clave}' = '${valor}' aparece ${n} veces. El respaldo se rechaza.`,
-              });
+            for (const [valor, n] of vistosClave) {
+              if (n > 1) {
+                errores.push({
+                  codigo: "CLAVE_NATURAL_DUPLICADA",
+                  entidad: nombre,
+                  mensaje: `${ETIQUETA_ENTIDAD[nombre]}: la clave natural '${clave}' = '${valor}' aparece ${n} veces. El respaldo se rechaza.`,
+                });
+              }
             }
           }
         }
-      }
+      };
+
+      validarClavesNaturales();
     }
   }
   validarUnicidad();
@@ -787,24 +810,30 @@ export function validarRespaldo(crudo: unknown): ResultadoValidacion {
       });
     } else {
       const man = obj.manifiesto as Record<string, unknown>;
-      if (typeof man.conteos === "object" && man.conteos !== null) {
-        for (const [entidad, declarado] of Object.entries(man.conteos as Record<string, unknown>)) {
-          const real =
-            resultado.conteos[entidad] ??
-            (entidad === "archivos"
-              ? Array.isArray(obj.archivos)
-                ? obj.archivos.length
-                : 0
-              : undefined);
-          if (typeof declarado === "number" && typeof real === "number" && declarado !== real) {
-            errores.push({
-              codigo: "MANIFIESTO_CONTEO",
-              entidad,
-              mensaje: `El manifiesto declara ${declarado} registros de '${entidad}' pero el contenido trae ${real}.`,
-            });
+      const validarConteosManifiesto = () => {
+        if (typeof man.conteos === "object" && man.conteos !== null) {
+          for (const [entidad, declarado] of Object.entries(
+            man.conteos as Record<string, unknown>,
+          )) {
+            const real =
+              resultado.conteos[entidad] ??
+              (entidad === "archivos"
+                ? Array.isArray(obj.archivos)
+                  ? obj.archivos.length
+                  : 0
+                : undefined);
+            if (typeof declarado === "number" && typeof real === "number" && declarado !== real) {
+              errores.push({
+                codigo: "MANIFIESTO_CONTEO",
+                entidad,
+                mensaje: `El manifiesto declara ${declarado} registros de '${entidad}' pero el contenido trae ${real}.`,
+              });
+            }
           }
         }
-      }
+      };
+
+      validarConteosManifiesto();
       if (typeof man.checksumGlobalSha256 === "string" && man.checksumGlobalSha256 !== "") {
         const recalculado = sha256hex(JSON.stringify(datos));
         if (recalculado !== man.checksumGlobalSha256) {
@@ -833,29 +862,14 @@ export function validarRespaldo(crudo: unknown): ResultadoValidacion {
       resultado.archivos.total = archivosCrudos.length;
       const idsReportes = new Set(reportes.map((r) => String(r.id ?? "")));
       const idsArchivos = new Set<string>();
-      for (let i = 0; i < archivosCrudos.length; i++) {
-        const a = archivosCrudos[i] as Record<string, unknown>;
-        const id = String(a.id ?? "");
-        if (idsArchivos.has(id)) {
-          errores.push({
-            codigo: "ARCHIVO_DUPLICADO",
-            mensaje: `El bloque de archivos contiene el id '${id}' más de una vez.`,
-          });
-        }
-        idsArchivos.add(id);
-        if (!idsReportes.has(id)) {
-          advertencias.push({
-            codigo: "ARCHIVO_SIN_REPORTE",
-            mensaje: `El archivo '${String(a.nombreArchivo ?? id)}' no corresponde a ningún reporte emitido declarado.`,
-          });
-        }
+      const validarContenidoArchivo = (a: Record<string, unknown>, id: string) => {
         const b64 = typeof a.contenidoB64 === "string" ? a.contenidoB64 : "";
         if (b64 === "") {
           errores.push({
             codigo: "ARCHIVO_VACIO",
             mensaje: `El archivo '${String(a.nombreArchivo ?? id)}' está declarado sin contenido (no es un respaldo completo).`,
           });
-          continue;
+          return;
         }
         let bytes: Buffer;
         try {
@@ -865,7 +879,7 @@ export function validarRespaldo(crudo: unknown): ResultadoValidacion {
             codigo: "ARCHIVO_CORRUPTO",
             mensaje: `El archivo '${String(a.nombreArchivo ?? id)}' tiene una codificación base64 inválida.`,
           });
-          continue;
+          return;
         }
         resultado.archivos.bytesTotales += bytes.length;
         const checksum = sha256hex(bytes);
@@ -885,6 +899,25 @@ export function validarRespaldo(crudo: unknown): ResultadoValidacion {
             mensaje: `El archivo '${String(a.nombreArchivo ?? id)}' declara ${a.tamanoBytes} bytes pero contiene ${bytes.length}.`,
           });
         }
+      };
+
+      for (let i = 0; i < archivosCrudos.length; i++) {
+        const a = archivosCrudos[i] as Record<string, unknown>;
+        const id = String(a.id ?? "");
+        if (idsArchivos.has(id)) {
+          errores.push({
+            codigo: "ARCHIVO_DUPLICADO",
+            mensaje: `El bloque de archivos contiene el id '${id}' más de una vez.`,
+          });
+        }
+        idsArchivos.add(id);
+        if (!idsReportes.has(id)) {
+          advertencias.push({
+            codigo: "ARCHIVO_SIN_REPORTE",
+            mensaje: `El archivo '${String(a.nombreArchivo ?? id)}' no corresponde a ningún reporte emitido declarado.`,
+          });
+        }
+        validarContenidoArchivo(a, id);
       }
       function validarArchivosDeReportes() {
         // Todo reporte emitido debe tener su archivo incluido

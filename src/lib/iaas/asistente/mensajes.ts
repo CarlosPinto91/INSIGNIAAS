@@ -21,15 +21,20 @@ export function prepararMensajes(
   reducido = false,
 ): MensajeModelo[] {
   const maximo = reducido ? 10_000 : 14_000;
-  const ultimo = historial[historial.length - 1];
-  const anteriores: typeof historial = [];
-  let espacioHistorial = reducido ? 800 : 1800;
-  for (const m of historial.slice(0, -1).reverse()) {
-    if (m.texto.length > espacioHistorial) break;
-    anteriores.unshift(m);
-    espacioHistorial -= m.texto.length;
-  }
-  const conversacion = [...anteriores, ultimo];
+  const recortarHistorial = () => {
+    const ultimo = historial[historial.length - 1];
+    const anteriores: typeof historial = [];
+    let espacioHistorial = reducido ? 800 : 1800;
+    for (const m of historial.slice(0, -1).reverse()) {
+      if (m.texto.length > espacioHistorial) break;
+      anteriores.unshift(m);
+      espacioHistorial -= m.texto.length;
+    }
+    const conversacion = [...anteriores, ultimo];
+    return conversacion;
+  };
+
+  const conversacion = recortarHistorial();
   const texto = conversacion
     .filter((m) => m.rol === "usuario")
     .map((m) => m.texto)

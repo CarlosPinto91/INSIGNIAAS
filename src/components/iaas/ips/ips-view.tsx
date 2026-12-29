@@ -250,6 +250,25 @@ export default function IpsView() {
     </div>
   );
 
+  const renderCambioEstado = () => (
+    <DialogoMotivo
+      open={ipsEstado !== null}
+      onOpenChange={(o) => !o && setIpsEstado(null)}
+      titulo={ipsEstado?.activo ? "Desactivar la IPS" : "Activar la IPS"}
+      descripcion={
+        ipsEstado?.activo
+          ? "La IPS saldrá de la vigilancia activa. El histórico de brotes y casos asociados se conserva íntegro."
+          : "La IPS volverá a la vigilancia activa del territorio."
+      }
+      textoBoton={ipsEstado?.activo ? "Desactivar IPS" : "Activar IPS"}
+      cargando={cambiarEstadoMut.isPending}
+      onConfirmar={(motivo) => {
+        if (ipsEstado)
+          cambiarEstadoMut.mutate({ ips: ipsEstado, activo: !ipsEstado.activo, motivo });
+      }}
+    />
+  );
+
   return (
     <div>
       <PageHeader
@@ -336,22 +355,7 @@ export default function IpsView() {
       />
 
       {/* Cambio de estado (campo sensible): motivo antes del envío */}
-      <DialogoMotivo
-        open={ipsEstado !== null}
-        onOpenChange={(o) => !o && setIpsEstado(null)}
-        titulo={ipsEstado?.activo ? "Desactivar la IPS" : "Activar la IPS"}
-        descripcion={
-          ipsEstado?.activo
-            ? "La IPS saldrá de la vigilancia activa. El histórico de brotes y casos asociados se conserva íntegro."
-            : "La IPS volverá a la vigilancia activa del territorio."
-        }
-        textoBoton={ipsEstado?.activo ? "Desactivar IPS" : "Activar IPS"}
-        cargando={cambiarEstadoMut.isPending}
-        onConfirmar={(motivo) => {
-          if (ipsEstado)
-            cambiarEstadoMut.mutate({ ips: ipsEstado, activo: !ipsEstado.activo, motivo });
-        }}
-      />
+      {renderCambioEstado()}
 
       {/* Baja de la IPS: motivo obligatorio */}
       <DialogoMotivo

@@ -903,6 +903,17 @@ export async function generarSitrepPdf(
     }
   }
   escribirActividades();
+  const escribirFirmas = () => {
+    // 6. Revisión y aprobación
+    pdf.seccion("6. Revisión y aprobación");
+    pdf.parrafo(`Revisado por: ${c.revisadoPor || "________________________________"}`);
+    pdf.parrafo(`Fecha y hora: ${c.revisadoFechaHora || "________________________________"}`);
+    pdf.parrafo(`Cargo: ${c.revisadoCargo || "________________________________"}`);
+    pdf.parrafo(`Aprobado por: ${c.aprobadoPor || "________________________________"}`);
+    pdf.parrafo(`Fecha y hora: ${c.aprobadoFechaHora || "________________________________"}`);
+    pdf.parrafo(`Cargo: ${c.aprobadoCargo || "________________________________"}`);
+  };
+
   function escribirCierre() {
     // D. Pendientes
     pdf.subseccion("D. Pendientes:");
@@ -958,14 +969,7 @@ export async function generarSitrepPdf(
         pdf.vineta(`${m.descripcion}${m.responsable ? ` (${m.responsable})` : ""}`);
     }
 
-    // 6. Revisión y aprobación
-    pdf.seccion("6. Revisión y aprobación");
-    pdf.parrafo(`Revisado por: ${c.revisadoPor || "________________________________"}`);
-    pdf.parrafo(`Fecha y hora: ${c.revisadoFechaHora || "________________________________"}`);
-    pdf.parrafo(`Cargo: ${c.revisadoCargo || "________________________________"}`);
-    pdf.parrafo(`Aprobado por: ${c.aprobadoPor || "________________________________"}`);
-    pdf.parrafo(`Fecha y hora: ${c.aprobadoFechaHora || "________________________________"}`);
-    pdf.parrafo(`Cargo: ${c.aprobadoCargo || "________________________________"}`);
+    escribirFirmas();
   }
   escribirCierre();
   // Etiqueta de salida operativa/preliminar (espejo del Word) + pie de flujo

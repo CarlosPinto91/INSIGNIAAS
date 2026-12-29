@@ -140,6 +140,42 @@ export default function BroteDetail({ broteId }: { broteId: string }) {
     (c) => c.value === brote.criterioConfirmacion,
   )?.label;
 
+  const renderAgenteYPoblacion = () => (
+    <Card>
+      <CardContent className="p-4 sm:p-5">
+        <p className="text-sm font-semibold mb-2">Agente, servicio y población</p>
+        <dl>
+          <Par etiqueta="Microorganismo" valor={brote.microorganismo ?? "En estudio"} />
+          <Par
+            etiqueta="Tipo de microorganismo"
+            valor={
+              brote.tipoMicroorganismo
+                ? (TIPOS_MICRO[brote.tipoMicroorganismo] ?? brote.tipoMicroorganismo)
+                : "—"
+            }
+          />
+          <Par etiqueta="Perfil de resistencia" valor={brote.perfilResistencia ?? "—"} />
+          <Par etiqueta="Tipo de muestra" valor={brote.tipoMuestra ?? "—"} />
+          <Par etiqueta="Servicio principal" valor={brote.servicioPrincipal ?? "—"} />
+          <Par
+            etiqueta="Servicios afectados"
+            valor={
+              brote.serviciosAfectadosArr.length > 0 ? brote.serviciosAfectadosArr.join(", ") : "—"
+            }
+          />
+          <Par etiqueta="Tipo de brote" valor={labelTipoBrote(brote.tipoBrote) || "—"} />
+          <Par etiqueta="Criterio de confirmación" valor={criterio ?? "Sin definir"} />
+          <Par
+            etiqueta="Grupo poblacional"
+            valor={labelGrupoPoblacional(brote.grupoPoblacional) || "—"}
+          />
+          <Par etiqueta="Número de expuestos" valor={brote.numeroExpuestos ?? "Sin dato"} />
+          <Par etiqueta="Pseudobrote" valor={brote.esPseudobrote ? "Sí" : "No"} />
+        </dl>
+      </CardContent>
+    </Card>
+  );
+
   const renderResumenBrote = () => (
     <TabsContent value="resumen" className="mt-4 space-y-4">
       <div className="grid gap-4 lg:grid-cols-2">
@@ -174,41 +210,7 @@ export default function BroteDetail({ broteId }: { broteId: string }) {
             </dl>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="p-4 sm:p-5">
-            <p className="text-sm font-semibold mb-2">Agente, servicio y población</p>
-            <dl>
-              <Par etiqueta="Microorganismo" valor={brote.microorganismo ?? "En estudio"} />
-              <Par
-                etiqueta="Tipo de microorganismo"
-                valor={
-                  brote.tipoMicroorganismo
-                    ? (TIPOS_MICRO[brote.tipoMicroorganismo] ?? brote.tipoMicroorganismo)
-                    : "—"
-                }
-              />
-              <Par etiqueta="Perfil de resistencia" valor={brote.perfilResistencia ?? "—"} />
-              <Par etiqueta="Tipo de muestra" valor={brote.tipoMuestra ?? "—"} />
-              <Par etiqueta="Servicio principal" valor={brote.servicioPrincipal ?? "—"} />
-              <Par
-                etiqueta="Servicios afectados"
-                valor={
-                  brote.serviciosAfectadosArr.length > 0
-                    ? brote.serviciosAfectadosArr.join(", ")
-                    : "—"
-                }
-              />
-              <Par etiqueta="Tipo de brote" valor={labelTipoBrote(brote.tipoBrote) || "—"} />
-              <Par etiqueta="Criterio de confirmación" valor={criterio ?? "Sin definir"} />
-              <Par
-                etiqueta="Grupo poblacional"
-                valor={labelGrupoPoblacional(brote.grupoPoblacional) || "—"}
-              />
-              <Par etiqueta="Número de expuestos" valor={brote.numeroExpuestos ?? "Sin dato"} />
-              <Par etiqueta="Pseudobrote" valor={brote.esPseudobrote ? "Sí" : "No"} />
-            </dl>
-          </CardContent>
-        </Card>
+        {renderAgenteYPoblacion()}
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
@@ -310,56 +312,60 @@ export default function BroteDetail({ broteId }: { broteId: string }) {
     </div>
   );
 
+  const renderCabeceraBrote = () => (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
+        <div className="flex items-start gap-3 min-w-0">
+          <Button
+            variant="outline"
+            size="icon"
+            className="shrink-0"
+            onClick={cerrarBroteDetalle}
+            aria-label="Volver a la lista de brotes"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-2xl font-semibold tracking-tight font-mono text-teal-800">
+                {brote.codigo}
+              </h1>
+              <BadgeEstadoBrote estado={brote.estado} />
+              {brote.esPseudobrote && (
+                <span className="text-xs font-medium text-zinc-600 border border-zinc-300 bg-zinc-100 rounded-full px-2 py-0.5">
+                  Pseudobrote
+                </span>
+              )}
+            </div>
+            <p className="text-sm text-muted-foreground mt-1">
+              {brote.ips.nombre} · {brote.ips.municipio}
+              {brote.servicioPrincipal ? ` · ${brote.servicioPrincipal}` : ""}
+              {brote.microorganismo ? ` · ${brote.microorganismo}` : " · Agente en estudio"}
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <Button variant="outline" onClick={() => setEditando(true)}>
+            Editar
+          </Button>
+          <Button variant="outline" onClick={() => window.open(`/api/export/matriz/${brote.id}`)}>
+            <FileSpreadsheet className="mr-2 h-4 w-4" /> Matriz Excel
+          </Button>
+          <Button
+            className="bg-teal-600 hover:bg-teal-700"
+            onClick={() => window.open(`/api/export/capsula/${brote.id}`)}
+          >
+            <FileText className="mr-2 h-4 w-4" /> Cápsula Word
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <div className="space-y-5">
       {/* Cabecera */}
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
-          <div className="flex items-start gap-3 min-w-0">
-            <Button
-              variant="outline"
-              size="icon"
-              className="shrink-0"
-              onClick={cerrarBroteDetalle}
-              aria-label="Volver a la lista de brotes"
-            >
-              <ArrowLeft className="h-4 w-4" />
-            </Button>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl font-semibold tracking-tight font-mono text-teal-800">
-                  {brote.codigo}
-                </h1>
-                <BadgeEstadoBrote estado={brote.estado} />
-                {brote.esPseudobrote && (
-                  <span className="text-xs font-medium text-zinc-600 border border-zinc-300 bg-zinc-100 rounded-full px-2 py-0.5">
-                    Pseudobrote
-                  </span>
-                )}
-              </div>
-              <p className="text-sm text-muted-foreground mt-1">
-                {brote.ips.nombre} · {brote.ips.municipio}
-                {brote.servicioPrincipal ? ` · ${brote.servicioPrincipal}` : ""}
-                {brote.microorganismo ? ` · ${brote.microorganismo}` : " · Agente en estudio"}
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <Button variant="outline" onClick={() => setEditando(true)}>
-              Editar
-            </Button>
-            <Button variant="outline" onClick={() => window.open(`/api/export/matriz/${brote.id}`)}>
-              <FileSpreadsheet className="mr-2 h-4 w-4" /> Matriz Excel
-            </Button>
-            <Button
-              className="bg-teal-600 hover:bg-teal-700"
-              onClick={() => window.open(`/api/export/capsula/${brote.id}`)}
-            >
-              <FileText className="mr-2 h-4 w-4" /> Cápsula Word
-            </Button>
-          </div>
-        </div>
-      </div>
+      {renderCabeceraBrote()}
 
       {/* Indicadores */}
       {renderEstadisticas()}

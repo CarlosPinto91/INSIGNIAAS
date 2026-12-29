@@ -62,6 +62,22 @@ function fechaCalendario(s: string, anio: number, mes: number, dia: number): Fec
   return { estado: "ok", fecha: new Date(Date.UTC(anio, mes - 1, dia)) };
 }
 
+// Número de serie de Excel (fechas en celdas numéricas): los componentes se
+// calculan en UTC y se reconstruyen como medianoche UTC (día intacto).
+function parsearSerieExcel(value: number): FechaParseo {
+  if (value > 20000 && value < 80000) {
+    const ms = Math.round((value - 25569) * 86400000);
+    const d = new Date(ms);
+    if (isNaN(d.getTime()))
+      return { estado: "invalida", razon: "número de serie de fecha inválido" };
+    return {
+      estado: "ok",
+      fecha: new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())),
+    };
+  }
+  return { estado: "invalida", razon: `valor numérico no interpretable como fecha (${value})` };
+}
+
 /** Parseo estricto de fechas: distingue vacía de inválida y valida el calendario. */
 export function parsearFecha(value: unknown): FechaParseo {
   if (value === null || value === undefined || value === "") return { estado: "vacia" };
@@ -70,21 +86,7 @@ export function parsearFecha(value: unknown): FechaParseo {
       ? { estado: "invalida", razon: "fecha inválida" }
       : { estado: "ok", fecha: value };
   }
-  // Número de serie de Excel (fechas en celdas numéricas): los componentes se
-  // calculan en UTC y se reconstruyen como medianoche UTC (día intacto).
-  if (typeof value === "number") {
-    if (value > 20000 && value < 80000) {
-      const ms = Math.round((value - 25569) * 86400000);
-      const d = new Date(ms);
-      if (isNaN(d.getTime()))
-        return { estado: "invalida", razon: "número de serie de fecha inválido" };
-      return {
-        estado: "ok",
-        fecha: new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())),
-      };
-    }
-    return { estado: "invalida", razon: `valor numérico no interpretable como fecha (${value})` };
-  }
+  if (typeof value === "number") return parsearSerieExcel(value);
   const s = String(value).trim();
   if (!s) return { estado: "vacia" };
 

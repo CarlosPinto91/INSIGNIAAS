@@ -101,6 +101,43 @@ export default function TabRecuperacion() {
 
   const puntos = meta?.puntosRecuperacion ?? [];
 
+  const renderFilasRecuperacion = () => (
+    <TableBody>
+      {puntos.map((p) => (
+        <TableRow key={p.puntoId}>
+          <TableCell className="whitespace-nowrap text-xs">{fmtFechaHora(p.fecha)}</TableCell>
+          <TableCell>
+            <Badge variant="outline" className="bg-zinc-100 text-zinc-700">
+              {p.generacion !== null ? `G${p.generacion}` : "—"}
+            </Badge>
+          </TableCell>
+          <TableCell className="text-xs">{fmtBytes(p.tamanoBytes)}</TableCell>
+          <TableCell className="text-xs">
+            {p.creadoPor
+              ? (ETIQUETAS_CREADO_POR[p.creadoPor] ?? etiquetaOperacion(p.creadoPor))
+              : "—"}
+          </TableCell>
+          <TableCell className="text-right">
+            <Button
+              variant="outline"
+              className="h-11 text-teal-700"
+              disabled={previsualizarMut.isPending}
+              onClick={() => previsualizarMut.mutate(p.puntoId)}
+              aria-label={`Previsualizar el punto de recuperación del ${fmtFechaHora(p.fecha)}`}
+            >
+              {previsualizarMut.isPending && previsualizarMut.variables === p.puntoId ? (
+                <Loader2 className="mr-1 h-4 w-4 animate-spin" />
+              ) : (
+                <Eye className="mr-1 h-4 w-4" />
+              )}
+              Previsualizar
+            </Button>
+          </TableCell>
+        </TableRow>
+      ))}
+    </TableBody>
+  );
+
   return (
     <div className="space-y-4">
       {/* ---------- Qué es cada cosa ---------- */}
@@ -198,43 +235,7 @@ export default function TabRecuperacion() {
                       <TableHead className="text-right">Acción</TableHead>
                     </TableRow>
                   </TableHeader>
-                  <TableBody>
-                    {puntos.map((p) => (
-                      <TableRow key={p.puntoId}>
-                        <TableCell className="whitespace-nowrap text-xs">
-                          {fmtFechaHora(p.fecha)}
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant="outline" className="bg-zinc-100 text-zinc-700">
-                            {p.generacion !== null ? `G${p.generacion}` : "—"}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-xs">{fmtBytes(p.tamanoBytes)}</TableCell>
-                        <TableCell className="text-xs">
-                          {p.creadoPor
-                            ? (ETIQUETAS_CREADO_POR[p.creadoPor] ?? etiquetaOperacion(p.creadoPor))
-                            : "—"}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <Button
-                            variant="outline"
-                            className="h-11 text-teal-700"
-                            disabled={previsualizarMut.isPending}
-                            onClick={() => previsualizarMut.mutate(p.puntoId)}
-                            aria-label={`Previsualizar el punto de recuperación del ${fmtFechaHora(p.fecha)}`}
-                          >
-                            {previsualizarMut.isPending &&
-                            previsualizarMut.variables === p.puntoId ? (
-                              <Loader2 className="mr-1 h-4 w-4 animate-spin" />
-                            ) : (
-                              <Eye className="mr-1 h-4 w-4" />
-                            )}
-                            Previsualizar
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
+                  {renderFilasRecuperacion()}
                 </Table>
               </div>
             </div>

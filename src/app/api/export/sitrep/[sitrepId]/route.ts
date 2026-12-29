@@ -291,24 +291,14 @@ export async function generarSitrepDoc(sitrepId: string, opts?: { responsable?: 
     // 1. Detalles de la situación
     // ------------------------------------------------------------------
     hijos.push(seccion("1. Detalles de la situación"));
-    hijos.push(
+    const contacto = (etiqueta: string, valor?: string | null) =>
       parrafo(
-        `Elaborado por: ${c.elaboradoPor || "Pendiente"}`,
-        c.elaboradoPor ? {} : { italics: true, color: "92400E" },
-      ),
-    );
-    hijos.push(
-      parrafo(
-        `Teléfono de contacto: ${c.telefonoContacto || "Pendiente"}`,
-        c.telefonoContacto ? {} : { italics: true, color: "92400E" },
-      ),
-    );
-    hijos.push(
-      parrafo(
-        `Correo electrónico: ${c.correoContacto || "Pendiente"}`,
-        c.correoContacto ? {} : { italics: true, color: "92400E" },
-      ),
-    );
+        `${etiqueta}: ${valor || "Pendiente"}`,
+        valor ? {} : { italics: true, color: "92400E" },
+      );
+    hijos.push(contacto("Elaborado por", c.elaboradoPor));
+    hijos.push(contacto("Teléfono de contacto", c.telefonoContacto));
+    hijos.push(contacto("Correo electrónico", c.correoContacto));
 
     // ------------------------------------------------------------------
     // 2. Situación
@@ -660,6 +650,24 @@ export async function generarSitrepDoc(sitrepId: string, opts?: { responsable?: 
       }
     }
     escribirActividades();
+    const escribirFirmas = () => {
+      // ------------------------------------------------------------------
+      // 6. Revisión y aprobación
+      // ------------------------------------------------------------------
+      hijos.push(seccion("6. Revisión y aprobación"));
+      hijos.push(parrafo(`Revisado por: ${c.revisadoPor || "________________________________"}`));
+      hijos.push(
+        parrafo(`Fecha y hora: ${c.revisadoFechaHora || "________________________________"}`),
+      );
+      hijos.push(parrafo(`Cargo: ${c.revisadoCargo || "________________________________"}`));
+      hijos.push(vacio());
+      hijos.push(parrafo(`Aprobado por: ${c.aprobadoPor || "________________________________"}`));
+      hijos.push(
+        parrafo(`Fecha y hora: ${c.aprobadoFechaHora || "________________________________"}`),
+      );
+      hijos.push(parrafo(`Cargo: ${c.aprobadoCargo || "________________________________"}`));
+    };
+
     function escribirCierre() {
       // --- D. Pendientes ---
       hijos.push(subseccion("D. Pendientes:"));
@@ -733,21 +741,7 @@ export async function generarSitrepDoc(sitrepId: string, opts?: { responsable?: 
           hijos.push(vineta(`${m.descripcion}${m.responsable ? ` (${m.responsable})` : ""}`));
       }
 
-      // ------------------------------------------------------------------
-      // 6. Revisión y aprobación
-      // ------------------------------------------------------------------
-      hijos.push(seccion("6. Revisión y aprobación"));
-      hijos.push(parrafo(`Revisado por: ${c.revisadoPor || "________________________________"}`));
-      hijos.push(
-        parrafo(`Fecha y hora: ${c.revisadoFechaHora || "________________________________"}`),
-      );
-      hijos.push(parrafo(`Cargo: ${c.revisadoCargo || "________________________________"}`));
-      hijos.push(vacio());
-      hijos.push(parrafo(`Aprobado por: ${c.aprobadoPor || "________________________________"}`));
-      hijos.push(
-        parrafo(`Fecha y hora: ${c.aprobadoFechaHora || "________________________________"}`),
-      );
-      hijos.push(parrafo(`Cargo: ${c.aprobadoCargo || "________________________________"}`));
+      escribirFirmas();
 
       // Etiqueta de salida operativa/preliminar (cierre MVP)
       hijos.push(

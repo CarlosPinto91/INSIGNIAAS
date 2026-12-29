@@ -549,6 +549,21 @@ export default function ImportView() {
     </div>
   );
 
+  const renderAvisoBrote = () =>
+    broteId &&
+    broteId !== VACIO && (
+      <div className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+        <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+        <p>
+          Vinculará <strong>TODOS</strong> los casos importados al brote{" "}
+          <span className="font-mono font-semibold">
+            {brotes?.find((b) => b.id === broteId)?.codigo ?? ""}
+          </span>
+          . Verifique que los casos del archivo pertenezcan efectivamente a esta investigación.
+        </p>
+      </div>
+    );
+
   const renderPasoDestino = (preview: PreviewResp) => (
     <div className="space-y-4">
       <InformeCalidadArchivo
@@ -609,19 +624,7 @@ export default function ImportView() {
             </div>
           </div>
 
-          {broteId && broteId !== VACIO && (
-            <div className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-              <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
-              <p>
-                Vinculará <strong>TODOS</strong> los casos importados al brote{" "}
-                <span className="font-mono font-semibold">
-                  {brotes?.find((b) => b.id === broteId)?.codigo ?? ""}
-                </span>
-                . Verifique que los casos del archivo pertenezcan efectivamente a esta
-                investigación.
-              </p>
-            </div>
-          )}
+          {renderAvisoBrote()}
 
           <div className="space-y-2">
             <Label>Clasificación por defecto</Label>

@@ -30,6 +30,17 @@ export const FILTROS_VACIOS: FiltrosIndicadores = {
   ipsId: "",
 };
 
+function validarFiltroEdad(f: FiltrosIndicadores) {
+  for (const valor of [f.edadMin, f.edadMax]) {
+    if (valor && (!/^\d+$/.test(valor) || Number(valor) > 150))
+      throw new Error("Las edades deben estar entre 0 y 150 años cumplidos (números enteros).");
+  }
+  if (f.edadMin && f.edadMax && Number(f.edadMin) > Number(f.edadMax))
+    throw new Error("La edad mínima no puede superar la máxima.");
+  if (f.grupoEdad === "SIN_DATO" && (f.edadMin || f.edadMax))
+    throw new Error("Para buscar edades desconocidas, retire el rango de edad.");
+}
+
 export function leerFiltrosIndicadores(params: URLSearchParams): FiltrosIndicadores {
   const f = { ...FILTROS_VACIOS };
   for (const k of Object.keys(f) as (keyof FiltrosIndicadores)[]) {
@@ -44,14 +55,7 @@ export function leerFiltrosIndicadores(params: URLSearchParams): FiltrosIndicado
     if (valor && !opciones.includes(valor))
       throw new Error("Seleccione una opción válida para el filtro.");
   }
-  for (const valor of [f.edadMin, f.edadMax]) {
-    if (valor && (!/^\d+$/.test(valor) || Number(valor) > 150))
-      throw new Error("Las edades deben estar entre 0 y 150 años cumplidos (números enteros).");
-  }
-  if (f.edadMin && f.edadMax && Number(f.edadMin) > Number(f.edadMax))
-    throw new Error("La edad mínima no puede superar la máxima.");
-  if (f.grupoEdad === "SIN_DATO" && (f.edadMin || f.edadMax))
-    throw new Error("Para buscar edades desconocidas, retire el rango de edad.");
+  validarFiltroEdad(f);
   return f;
 }
 

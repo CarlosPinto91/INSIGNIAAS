@@ -37,6 +37,97 @@ export default function InformeCalidadArchivo({
   archivo: string;
   desactualizado?: boolean;
 }) {
+  const renderHallazgos = () =>
+    informe.hallazgos.length ? (
+      <div className="max-h-[640px] overflow-y-auto rounded-lg border divide-y">
+        {informe.hallazgos.map((h, i) => (
+          <article
+            key={`${h.fila}-${i}`}
+            className="space-y-3 p-4"
+            aria-label={`Fila ${h.fila}: ${h.variables.map((v) => v.etiqueta).join(" y ")}`}
+          >
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-semibold text-sm">Fila {h.fila} del archivo</span>
+              <Badge
+                variant="outline"
+                className={
+                  h.nivel === "ERROR"
+                    ? "border-rose-200 text-rose-800"
+                    : "border-amber-200 text-amber-800"
+                }
+              >
+                {h.nivel === "ERROR" ? "Corregir para incluir la fila" : "Revisión humana"}
+              </Badge>
+            </div>
+            <div className="grid gap-4 lg:grid-cols-3">
+              <div className="space-y-3 min-w-0">
+                <p className="text-xs font-semibold uppercase tracking-wide text-teal-800">
+                  Variable y dato leído
+                </p>
+                {h.variables.map((v) => (
+                  <div
+                    key={v.campo}
+                    className="rounded-md bg-muted/40 p-2.5 text-xs space-y-1 break-words"
+                  >
+                    <p className="font-semibold text-sm">{v.etiqueta}</p>
+                    <p>
+                      <span className="text-muted-foreground">Tipo de dato:</span> {v.tipo}
+                    </p>
+                    <p>
+                      <span className="text-muted-foreground">Columna del archivo:</span>{" "}
+                      <span className="font-mono">
+                        {v.generado
+                          ? "Generado con el prefijo de Opciones"
+                          : (v.columna ?? "Sin columna asignada")}
+                      </span>
+                    </p>
+                    <p>
+                      <span className="text-muted-foreground">Valor encontrado:</span>{" "}
+                      <span className="font-medium">{v.valor}</span>
+                    </p>
+                    {v.fechaInterpretada && (
+                      <p>
+                        <span className="text-muted-foreground">Fecha interpretada:</span>{" "}
+                        <span className="font-medium">{v.fechaInterpretada}</span> (día/mes/año)
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+              <div className="min-w-0 space-y-2">
+                <p className="text-xs font-semibold uppercase tracking-wide text-teal-800">
+                  Qué se encontró
+                </p>
+                <p className="text-sm leading-relaxed break-words">{h.mensaje}</p>
+              </div>
+              <div className="min-w-0 space-y-2">
+                <p className="text-xs font-semibold uppercase tracking-wide text-teal-800">
+                  Decisión para continuar
+                </p>
+                <p className="text-sm leading-relaxed">{h.accion}</p>
+                <p
+                  className={`rounded-md p-2.5 text-xs leading-relaxed ${h.filaSeOmitira ? "bg-rose-50 text-rose-900" : "bg-amber-50 text-amber-900"}`}
+                >
+                  <strong>Si continúa: </strong>
+                  {h.filaSeOmitira
+                    ? h.nivel === "ERROR"
+                      ? "esta fila no se registrará mientras permanezca el error o duplicado."
+                      : "otra incidencia de esta fila impide registrarla. Revise todos sus hallazgos."
+                    : h.categoria === "CLASIFICACION"
+                      ? "el caso se registrará como Pendiente de revisión. No se asignará Infección o Colonización automáticamente."
+                      : "esta advertencia no impide registrar la fila. El dato se conservará sin corregirlo automáticamente."}
+                </p>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    ) : (
+      <p className="flex items-center gap-2 text-sm text-emerald-800">
+        <CheckCircle2 className="h-4 w-4" /> No se encontraron incidencias en los campos evaluados.
+      </p>
+    );
+
   return (
     <Card className="min-w-0 border-teal-200" aria-label="Informe de calidad del archivo">
       <CardHeader>
@@ -120,96 +211,7 @@ export default function InformeCalidadArchivo({
             </p>
           </div>
         )}
-        {informe.hallazgos.length ? (
-          <div className="max-h-[640px] overflow-y-auto rounded-lg border divide-y">
-            {informe.hallazgos.map((h, i) => (
-              <article
-                key={`${h.fila}-${i}`}
-                className="space-y-3 p-4"
-                aria-label={`Fila ${h.fila}: ${h.variables.map((v) => v.etiqueta).join(" y ")}`}
-              >
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-semibold text-sm">Fila {h.fila} del archivo</span>
-                  <Badge
-                    variant="outline"
-                    className={
-                      h.nivel === "ERROR"
-                        ? "border-rose-200 text-rose-800"
-                        : "border-amber-200 text-amber-800"
-                    }
-                  >
-                    {h.nivel === "ERROR" ? "Corregir para incluir la fila" : "Revisión humana"}
-                  </Badge>
-                </div>
-                <div className="grid gap-4 lg:grid-cols-3">
-                  <div className="space-y-3 min-w-0">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-teal-800">
-                      Variable y dato leído
-                    </p>
-                    {h.variables.map((v) => (
-                      <div
-                        key={v.campo}
-                        className="rounded-md bg-muted/40 p-2.5 text-xs space-y-1 break-words"
-                      >
-                        <p className="font-semibold text-sm">{v.etiqueta}</p>
-                        <p>
-                          <span className="text-muted-foreground">Tipo de dato:</span> {v.tipo}
-                        </p>
-                        <p>
-                          <span className="text-muted-foreground">Columna del archivo:</span>{" "}
-                          <span className="font-mono">
-                            {v.generado
-                              ? "Generado con el prefijo de Opciones"
-                              : (v.columna ?? "Sin columna asignada")}
-                          </span>
-                        </p>
-                        <p>
-                          <span className="text-muted-foreground">Valor encontrado:</span>{" "}
-                          <span className="font-medium">{v.valor}</span>
-                        </p>
-                        {v.fechaInterpretada && (
-                          <p>
-                            <span className="text-muted-foreground">Fecha interpretada:</span>{" "}
-                            <span className="font-medium">{v.fechaInterpretada}</span> (día/mes/año)
-                          </p>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                  <div className="min-w-0 space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-teal-800">
-                      Qué se encontró
-                    </p>
-                    <p className="text-sm leading-relaxed break-words">{h.mensaje}</p>
-                  </div>
-                  <div className="min-w-0 space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-teal-800">
-                      Decisión para continuar
-                    </p>
-                    <p className="text-sm leading-relaxed">{h.accion}</p>
-                    <p
-                      className={`rounded-md p-2.5 text-xs leading-relaxed ${h.filaSeOmitira ? "bg-rose-50 text-rose-900" : "bg-amber-50 text-amber-900"}`}
-                    >
-                      <strong>Si continúa: </strong>
-                      {h.filaSeOmitira
-                        ? h.nivel === "ERROR"
-                          ? "esta fila no se registrará mientras permanezca el error o duplicado."
-                          : "otra incidencia de esta fila impide registrarla. Revise todos sus hallazgos."
-                        : h.categoria === "CLASIFICACION"
-                          ? "el caso se registrará como Pendiente de revisión. No se asignará Infección o Colonización automáticamente."
-                          : "esta advertencia no impide registrar la fila. El dato se conservará sin corregirlo automáticamente."}
-                    </p>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        ) : (
-          <p className="flex items-center gap-2 text-sm text-emerald-800">
-            <CheckCircle2 className="h-4 w-4" /> No se encontraron incidencias en los campos
-            evaluados.
-          </p>
-        )}
+        {renderHallazgos()}
         {informe.totalHallazgos > informe.hallazgos.length && (
           <p className="text-xs text-muted-foreground">
             Se muestran los primeros {informe.hallazgos.length} de {informe.totalHallazgos}{" "}

@@ -203,23 +203,53 @@ export async function GET(req: NextRequest) {
     }
     const { brotesSinDenominador, tasasGlobalesCalculables, notaTasas } = comprobarDenominadores();
 
-    // Brotes por mes del año analizado
-    const porMes = Array.from({ length: 12 }, (_, i) => ({ mes: i + 1, brotes: 0 }));
-    for (const b of brotes) {
-      if (b.fechaIdentificacion) {
-        const m = new Date(b.fechaIdentificacion).getUTCMonth();
-        porMes[m].brotes += 1;
+    const agruparBrotes = () => {
+      // Brotes por mes del año analizado
+      const porMes = Array.from({ length: 12 }, (_, i) => ({ mes: i + 1, brotes: 0 }));
+      for (const b of brotes) {
+        if (b.fechaIdentificacion) {
+          const m = new Date(b.fechaIdentificacion).getUTCMonth();
+          porMes[m].brotes += 1;
+        }
       }
-    }
 
-    // Brotes por IPS
-    const porIps = new Map<string, { ips: string; brotes: number; casos: number }>();
-    for (const b of brotes) {
-      const entry = porIps.get(b.ips.nombre) ?? { ips: b.ips.nombre, brotes: 0, casos: 0 };
-      entry.brotes += 1;
-      entry.casos += b.casos.length;
-      porIps.set(b.ips.nombre, entry);
-    }
+      // Brotes por IPS
+      const porIps = new Map<string, { ips: string; brotes: number; casos: number }>();
+      for (const b of brotes) {
+        const entry = porIps.get(b.ips.nombre) ?? { ips: b.ips.nombre, brotes: 0, casos: 0 };
+        entry.brotes += 1;
+        entry.casos += b.casos.length;
+        porIps.set(b.ips.nombre, entry);
+      }
+      return { porMes, porIps };
+    };
+
+    const { porMes, porIps } = agruparBrotes();
+
+    const resumenGlobal = () => ({
+      totalBrotes,
+      brotesActivos: brotes.filter(
+        (b) =>
+          b.estado === "SOSPECHA" || b.estado === "EN_INVESTIGACION" || b.estado === "EN_CONTROL",
+      ).length,
+      totalInfectados,
+      totalColonizados,
+      totalExpuestos: filtroDeCasos ? null : totalExpuestos,
+      totalFallecidos,
+      totalMuertesAsociadas,
+      totalMuertesAtribuibles,
+      tasaAtaqueGlobal: tasasGlobalesCalculables ? (totalInfectados / totalExpuestos) * 100 : null,
+      mortalidadGlobal: tasasGlobalesCalculables
+        ? (totalMuertesAsociadas / totalExpuestos) * 100
+        : null,
+      letalidadGlobal:
+        tasasGlobalesCalculables && totalInfectados > 0
+          ? (totalMuertesAtribuibles / totalInfectados) * 100
+          : null,
+      brotesSinDenominador,
+      notaTasas,
+      oportunidadNotificacion,
+    });
 
     return ok({
       anio,
@@ -231,32 +261,7 @@ export async function GET(req: NextRequest) {
         brotes: brotes.length,
         brotesDelAnio: universo.length,
       },
-      global: {
-        totalBrotes,
-        brotesActivos: brotes.filter(
-          (b) =>
-            b.estado === "SOSPECHA" || b.estado === "EN_INVESTIGACION" || b.estado === "EN_CONTROL",
-        ).length,
-        totalInfectados,
-        totalColonizados,
-        totalExpuestos: filtroDeCasos ? null : totalExpuestos,
-        totalFallecidos,
-        totalMuertesAsociadas,
-        totalMuertesAtribuibles,
-        tasaAtaqueGlobal: tasasGlobalesCalculables
-          ? (totalInfectados / totalExpuestos) * 100
-          : null,
-        mortalidadGlobal: tasasGlobalesCalculables
-          ? (totalMuertesAsociadas / totalExpuestos) * 100
-          : null,
-        letalidadGlobal:
-          tasasGlobalesCalculables && totalInfectados > 0
-            ? (totalMuertesAtribuibles / totalInfectados) * 100
-            : null,
-        brotesSinDenominador,
-        notaTasas,
-        oportunidadNotificacion,
-      },
+      global: resumenGlobal(),
       porBrote,
       microorganismos,
       servicios,

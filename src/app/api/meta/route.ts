@@ -32,22 +32,27 @@ export async function GET(_req: NextRequest) {
     const dirPuntos = path.join(dirRespaldo(), "recuperaciones");
     const archivos = await fs.readdir(dirPuntos).catch(() => [] as string[]);
     const journal = await leerJournal();
-    const puntos = archivos
-      .filter((f) => f.endsWith(".db"))
-      .map((f) => {
-        const puntoId = f.replace(/\.db$/, "");
-        const entrada = [...journal]
-          .reverse()
-          .find((e) => e.tipo === "PUNTO_RECUPERACION" && e.datos.puntoId === puntoId);
-        return {
-          puntoId,
-          fecha: entrada?.fecha ?? null,
-          generacion: (entrada?.datos.generacion as number | undefined) ?? null,
-          tamanoBytes: (entrada?.datos.tamanoBytes as number | undefined) ?? null,
-          creadoPor: (entrada?.datos.creadoPor as string | undefined) ?? null,
-        };
-      })
-      .sort((a, b) => (b.fecha ?? "").localeCompare(a.fecha ?? ""));
+    const listarPuntos = () => {
+      const puntos = archivos
+        .filter((f) => f.endsWith(".db"))
+        .map((f) => {
+          const puntoId = f.replace(/\.db$/, "");
+          const entrada = [...journal]
+            .reverse()
+            .find((e) => e.tipo === "PUNTO_RECUPERACION" && e.datos.puntoId === puntoId);
+          return {
+            puntoId,
+            fecha: entrada?.fecha ?? null,
+            generacion: (entrada?.datos.generacion as number | undefined) ?? null,
+            tamanoBytes: (entrada?.datos.tamanoBytes as number | undefined) ?? null,
+            creadoPor: (entrada?.datos.creadoPor as string | undefined) ?? null,
+          };
+        })
+        .sort((a, b) => (b.fecha ?? "").localeCompare(a.fecha ?? ""));
+      return puntos;
+    };
+
+    const puntos = listarPuntos();
 
     return ok({
       dataset: {

@@ -105,11 +105,12 @@ export async function PUT(req: NextRequest, { params }: RutaPorId) {
       const { registroEnvioValor, esEnvio, esRetiroEnvio } = validarEnvioResultado;
 
       // --- Sub-acción: remisión por investigación de brote (motivo manual) ---
-      let remisionPorBroteValor: string | null | undefined;
-      if (body.remisionPorBrote !== undefined) {
+      const serializarRemision = () => {
+        if (body.remisionPorBrote === undefined) return undefined;
         const saneada = sanearRemisionPorBrote(body.remisionPorBrote);
-        remisionPorBroteValor = saneada ? JSON.stringify(saneada) : null;
-      }
+        return saneada ? JSON.stringify(saneada) : null;
+      };
+      const remisionPorBroteValor = serializarRemision();
 
       // --- Datos técnicos (re-evaluación determinista si cambian) ---
       const validarEdicion = () => {
@@ -155,21 +156,21 @@ export async function PUT(req: NextRequest, { params }: RutaPorId) {
           ? toStringOrNull(body.mecanismoResistencia)
           : existente.mecanismoResistencia;
 
-      const evaluarCambios = () => {
-        const cambianDatosTecnicos =
-          (microorganismo !== undefined && microorganismo !== existente.microorganismo) ||
-          susceptibilidad !== undefined ||
-          pruebasDocumentadas !== undefined ||
-          (tipoMuestra !== undefined && tipoMuestra !== existente.tipoMuestra) ||
-          fechaToma !== null ||
-          (mecanismoResistencia !== undefined &&
-            mecanismoResistencia !== existente.mecanismoResistencia);
+      const hayCambiosTecnicos = () =>
+        (microorganismo !== undefined && microorganismo !== existente.microorganismo) ||
+        susceptibilidad !== undefined ||
+        pruebasDocumentadas !== undefined ||
+        (tipoMuestra !== undefined && tipoMuestra !== existente.tipoMuestra) ||
+        fechaToma !== null ||
+        (mecanismoResistencia !== undefined &&
+          mecanismoResistencia !== existente.mecanismoResistencia);
 
+      const evaluarCambios = () => {
         // Evaluación (re-evaluada si cambian datos técnicos; si no, se conserva).
         // Los resultados NO enviados conservan los valores existentes (no se
         // mezclan aislamientos ni se convierten pruebas no enviadas en vacías).
         let evaluacion: ReturnType<typeof evaluarRemisionIns> | null = null;
-        if (cambianDatosTecnicos) {
+        if (hayCambiosTecnicos()) {
           const susParaEvaluar = susceptibilidad ?? presentarAislamiento(existente).susceptibilidad;
           const pruebasParaEvaluar =
             pruebasDocumentadas ?? presentarAislamiento(existente).pruebasDocumentadas;
@@ -197,24 +198,28 @@ export async function PUT(req: NextRequest, { params }: RutaPorId) {
       };
       const evaluacion = evaluarCambios();
 
+      const datosMuestra = () => ({
+        ...(microorganismo !== undefined ? { microorganismo } : {}),
+        ...(body.metodoIdentificacion !== undefined
+          ? { metodoIdentificacion: toStringOrNull(body.metodoIdentificacion) }
+          : {}),
+        ...(tipoMuestra !== undefined ? { tipoMuestra } : {}),
+        ...(fechaToma
+          ? { fechaTomaMuestra: fechaToma.estado === "ok" ? fechaToma.fecha : null }
+          : {}),
+        ...(body.servicio !== undefined ? { servicio: toStringOrNull(body.servicio) } : {}),
+        ...(body.numeroAislamiento !== undefined
+          ? { numeroAislamiento: toStringOrNull(body.numeroAislamiento) }
+          : {}),
+      });
+
       async function actualizarDatos() {
         const actualizado = await conCandado(() =>
           db.$transaction(async (tx) => {
             const a = await tx.aislamiento.update({
               where: { id },
               data: {
-                ...(microorganismo !== undefined ? { microorganismo } : {}),
-                ...(body.metodoIdentificacion !== undefined
-                  ? { metodoIdentificacion: toStringOrNull(body.metodoIdentificacion) }
-                  : {}),
-                ...(tipoMuestra !== undefined ? { tipoMuestra } : {}),
-                ...(fechaToma
-                  ? { fechaTomaMuestra: fechaToma.estado === "ok" ? fechaToma.fecha : null }
-                  : {}),
-                ...(body.servicio !== undefined ? { servicio: toStringOrNull(body.servicio) } : {}),
-                ...(body.numeroAislamiento !== undefined
-                  ? { numeroAislamiento: toStringOrNull(body.numeroAislamiento) }
-                  : {}),
+                ...datosMuestra(),
                 ...(susceptibilidad !== undefined
                   ? { susceptibilidad: JSON.stringify(susceptibilidad) }
                   : {}),

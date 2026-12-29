@@ -88,16 +88,7 @@ function estadoInicial(brote?: BroteDetalle | null): FormState {
   const microConocido = brote?.microorganismo
     ? MICROORGANISMOS.includes(brote.microorganismo)
     : false;
-  return {
-    ipsId: brote?.ipsId ?? "",
-    estado: brote?.estado ?? "SOSPECHA",
-    fechaIdentificacion: fechaInput(brote?.fechaIdentificacion),
-    fechaNotificacion: fechaInput(brote?.fechaNotificacion),
-    fechaInicio: fechaInput(brote?.fechaInicio),
-    fechaUltimoCaso: fechaInput(brote?.fechaUltimoCaso),
-    fechaCierre: fechaInput(brote?.fechaCierre),
-    criterioConfirmacion: brote?.criterioConfirmacion ?? SIN_VALOR,
-    esPseudobrote: brote?.esPseudobrote ?? false,
+  const agenteYServiciosIniciales = () => ({
     microorganismo: brote?.microorganismo
       ? microConocido
         ? brote.microorganismo
@@ -109,6 +100,19 @@ function estadoInicial(brote?: BroteDetalle | null): FormState {
     tipoMuestra: brote?.tipoMuestra ?? SIN_VALOR,
     servicioPrincipal: brote?.servicioPrincipal ?? SIN_VALOR,
     serviciosAfectados: brote?.serviciosAfectadosArr ?? [],
+  });
+
+  return {
+    ipsId: brote?.ipsId ?? "",
+    estado: brote?.estado ?? "SOSPECHA",
+    fechaIdentificacion: fechaInput(brote?.fechaIdentificacion),
+    fechaNotificacion: fechaInput(brote?.fechaNotificacion),
+    fechaInicio: fechaInput(brote?.fechaInicio),
+    fechaUltimoCaso: fechaInput(brote?.fechaUltimoCaso),
+    fechaCierre: fechaInput(brote?.fechaCierre),
+    criterioConfirmacion: brote?.criterioConfirmacion ?? SIN_VALOR,
+    esPseudobrote: brote?.esPseudobrote ?? false,
+    ...agenteYServiciosIniciales(),
     tipoBrote: brote?.tipoBrote ?? SIN_VALOR,
     grupoPoblacional: brote?.grupoPoblacional ?? SIN_VALOR,
     numeroExpuestos: brote?.numeroExpuestos != null ? String(brote.numeroExpuestos) : "",
@@ -173,8 +177,7 @@ export default function BroteForm({ open, onOpenChange, brote, onGuardado }: Bro
           form.criterioConfirmacion === SIN_VALOR ? null : form.criterioConfirmacion,
         esPseudobrote: form.esPseudobrote,
       });
-      const body = {
-        ...fechasBrote(),
+      const datosAgenteYServicios = () => ({
         microorganismo:
           form.microorganismo === SIN_VALOR
             ? null
@@ -186,6 +189,11 @@ export default function BroteForm({ open, onOpenChange, brote, onGuardado }: Bro
         tipoMuestra: form.tipoMuestra === SIN_VALOR ? null : form.tipoMuestra,
         servicioPrincipal: form.servicioPrincipal === SIN_VALOR ? null : form.servicioPrincipal,
         serviciosAfectados: form.serviciosAfectados,
+      });
+
+      const body = {
+        ...fechasBrote(),
+        ...datosAgenteYServicios(),
         tipoBrote: form.tipoBrote === SIN_VALOR ? null : form.tipoBrote,
         grupoPoblacional: form.grupoPoblacional === SIN_VALOR ? null : form.grupoPoblacional,
         numeroExpuestos: form.numeroExpuestos === "" ? null : Number(form.numeroExpuestos),

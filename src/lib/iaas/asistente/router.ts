@@ -71,6 +71,15 @@ export function crearRouter(proveedores: ProveedorIA[], opciones: OpcionesRouter
     opciones.registrar?.({ proveedor: p.nombre, estado });
   }
 
+  const usaRazonamiento = (p: (typeof proveedores)[number]) =>
+    p.nombre === "cerebras" || p.nombre === "groq" || p.nombre === "cloudflare";
+
+  const endpointDisponible = (p: (typeof proveedores)[number]) => {
+    if (!p.apiKey.trim() || (pausaHasta.get(p.nombre) ?? 0) > ahora() || enPrueba.has(p.nombre))
+      return null;
+    return endpoint(p);
+  };
+
   return async function consultar(
     mensajes: MensajeModelo[],
     signal?: AbortSignal,
@@ -78,9 +87,7 @@ export function crearRouter(proveedores: ProveedorIA[], opciones: OpcionesRouter
   ): Promise<string> {
     for (const p of proveedores) {
       signal?.throwIfAborted();
-      if (!p.apiKey.trim() || (pausaHasta.get(p.nombre) ?? 0) > ahora() || enPrueba.has(p.nombre))
-        continue;
-      const url = endpoint(p);
+      const url = endpointDisponible(p);
       if (!url) continue;
       // Tras una pausa, solo una solicitud prueba la recuperación del proveedor.
       const recuperando = pausaHasta.has(p.nombre);
@@ -90,8 +97,7 @@ export function crearRouter(proveedores: ProveedorIA[], opciones: OpcionesRouter
       const cancelar = () => limite.abort();
       signal?.addEventListener("abort", cancelar, { once: true });
       try {
-        const razonamiento =
-          p.nombre === "cerebras" || p.nombre === "groq" || p.nombre === "cloudflare";
+        const razonamiento = usaRazonamiento(p);
         const enviar = (contenido: MensajeModelo[]) =>
           solicitar(url, {
             method: "POST",

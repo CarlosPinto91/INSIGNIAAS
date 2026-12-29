@@ -565,13 +565,21 @@ export function descripcionSociodemograficaAuto(casos: CasoInstrumento[]): strin
   if (casos.length === 0) return "Sin casos vinculados al brote en el corte del reporte.";
   const partes: string[] = [];
 
-  const conSexo = casos.filter((c) => c.sexo === "M" || c.sexo === "F");
-  if (conSexo.length > 0) {
-    const m = conSexo.filter((c) => c.sexo === "M").length;
-    const f = conSexo.length - m;
-    partes.push(
-      `Sexo y edad de los casos: ${plural(casos.length, "caso")} (${plural(m, "hombre")} / ${plural(f, "mujer")}${conSexo.length < casos.length ? "; " + plural(casos.length - conSexo.length, "caso") + " sin sexo registrado" : ""}).`,
-    );
+  const describirIngresos = () => {
+    const ingresos = new Map<string, number>();
+    for (const c of casos) {
+      const dx = (c.diagnosticoBase ?? "").trim();
+      if (dx) ingresos.set(dx, (ingresos.get(dx) ?? 0) + 1);
+    }
+    const dxTop = [...ingresos.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
+    if (dxTop.length > 0) {
+      partes.push(
+        `Diagnóstico de ingreso al servicio más frecuente: ${dxTop.map(([dx, n]) => `${dx} (${n})`).join(", ")}.`,
+      );
+    }
+  };
+
+  const describirEdades = () => {
     const anos = casos
       .filter(
         (c) => c.edad !== null && c.edad !== undefined && (c.unidadEdad ?? "ANIOS") === "ANIOS",
@@ -593,6 +601,16 @@ export function descripcionSociodemograficaAuto(casos: CasoInstrumento[]): strin
         `${plural(otrasUnidades.length, "caso")} con edad en ${unidad} (rango ${Math.min(...valores)}–${Math.max(...valores)}).`,
       );
     }
+  };
+
+  const conSexo = casos.filter((c) => c.sexo === "M" || c.sexo === "F");
+  if (conSexo.length > 0) {
+    const m = conSexo.filter((c) => c.sexo === "M").length;
+    const f = conSexo.length - m;
+    partes.push(
+      `Sexo y edad de los casos: ${plural(casos.length, "caso")} (${plural(m, "hombre")} / ${plural(f, "mujer")}${conSexo.length < casos.length ? "; " + plural(casos.length - conSexo.length, "caso") + " sin sexo registrado" : ""}).`,
+    );
+    describirEdades();
   }
 
   const infectados = casos.filter((c) => c.tipoClasificacion === "INFECCION");
@@ -603,17 +621,7 @@ export function descripcionSociodemograficaAuto(casos: CasoInstrumento[]): strin
     );
   }
 
-  const ingresos = new Map<string, number>();
-  for (const c of casos) {
-    const dx = (c.diagnosticoBase ?? "").trim();
-    if (dx) ingresos.set(dx, (ingresos.get(dx) ?? 0) + 1);
-  }
-  const dxTop = [...ingresos.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
-  if (dxTop.length > 0) {
-    partes.push(
-      `Diagnóstico de ingreso al servicio más frecuente: ${dxTop.map(([dx, n]) => `${dx} (${n})`).join(", ")}.`,
-    );
-  }
+  describirIngresos();
 
   const conteoDispositivos = new Map<string, number>();
   for (const c of casos) {
@@ -666,13 +674,17 @@ export function pendientesDetectados(
   }
   const sinClasificar = ind.sinClasificar ?? 0;
   if (sinClasificar > 0) pend.push(`${sinClasificar} caso(s) con clasificación pendiente.`);
-  if (ind.expuestos === null || ind.expuestos === 0)
-    pend.push("Número de expuestos sin dato: tasas de ataque y mortalidad sin denominador.");
-  if (!brote.definicionCaso?.trim()) pend.push("Definición de caso del brote sin documentar.");
-  if (!brote.hipotesis?.trim()) pend.push("Hipótesis de brote sin formular.");
-  if (!brote.fechaIdentificacion) pend.push("Fecha de identificación del brote sin registrar.");
-  if (!brote.fechaNotificacion)
-    pend.push("Fecha de notificación a la Entidad Territorial sin registrar.");
+  const revisarDatosBrote = () => {
+    if (ind.expuestos === null || ind.expuestos === 0)
+      pend.push("Número de expuestos sin dato: tasas de ataque y mortalidad sin denominador.");
+    if (!brote.definicionCaso?.trim()) pend.push("Definición de caso del brote sin documentar.");
+    if (!brote.hipotesis?.trim()) pend.push("Hipótesis de brote sin formular.");
+    if (!brote.fechaIdentificacion) pend.push("Fecha de identificación del brote sin registrar.");
+    if (!brote.fechaNotificacion)
+      pend.push("Fecha de notificación a la Entidad Territorial sin registrar.");
+  };
+
+  revisarDatosBrote();
   if (brote.medidas.length === 0)
     pend.push("Sin medidas de prevención y control registradas en el expediente.");
   else {
@@ -751,10 +763,15 @@ export function filasCapsula(
   const tiposInfeccion = resumenTiposInfeccion(brote.casos);
   const expuestos = brote.numeroExpuestos;
 
-  const servicioTexto =
-    servicios.length <= 1
-      ? (brote.servicioPrincipal ?? servicios[0]?.servicio ?? "Sin dato")
-      : `${brote.servicioPrincipal ?? "Varios servicios"} — casos por servicio: ${servicios.map((s) => `${s.servicio}: ${s.total} (${s.infectados} infectados, ${s.colonizados} colonizados)`).join("; ")}`;
+  const describirServicios = () => {
+    const servicioTexto =
+      servicios.length <= 1
+        ? (brote.servicioPrincipal ?? servicios[0]?.servicio ?? "Sin dato")
+        : `${brote.servicioPrincipal ?? "Varios servicios"} — casos por servicio: ${servicios.map((s) => `${s.servicio}: ${s.total} (${s.infectados} infectados, ${s.colonizados} colonizados)`).join("; ")}`;
+    return servicioTexto;
+  };
+
+  const servicioTexto = describirServicios();
 
   const infectadosTexto =
     tiposInfeccion.length <= 1

@@ -81,19 +81,21 @@ export async function generarUdaDoc(udaId: string, opts?: { version?: number }) 
       ["Fecha de envío al INS", fmtDate(uda.fechaEnvio)],
     ]);
 
+  const textoDiligenciado = (valor: string | null | undefined) =>
+    parrafo(valor || "Pendiente de diligenciar.");
   const hijos = [
     tituloDoc("INSTITUTO NACIONAL DE SALUD - SISTEMA DE VIGILANCIA EN SALUD PÚBLICA"),
     subtituloDoc("UNIDAD DE ANÁLISIS DE MUERTE EN BROTE DE IAAS"),
     datosIniciales(),
     seccion("a. Descripción del cuadro clínico"),
-    parrafo(uda.cuadroClinico || "Pendiente de diligenciar."),
+    textoDiligenciado(uda.cuadroClinico),
     seccion("b. Información relacionada con la hipótesis de trabajo"),
     parrafo(`Fecha probable de exposición: ${fmtDate(uda.fechaProbableExposicion)}`),
     parrafo(`Hipótesis del brote: ${b.hipotesis || "Pendiente de formular."}`),
     seccion("c. Resumen de aislamientos microbiológicos"),
-    parrafo(uda.aislamientos || "Pendiente de diligenciar."),
+    textoDiligenciado(uda.aislamientos),
     seccion("d. Antibiograma / fungigrama"),
-    parrafo(uda.antibiograma || "Pendiente de diligenciar."),
+    textoDiligenciado(uda.antibiograma),
     seccion("e. Antibióticos relacionados con la infección"),
     parrafo(
       `${uda.antibioticosDetalle || "Sin detalle"} (inicio: ${fmtDate(uda.antibioticoInicio)}${
@@ -107,9 +109,9 @@ export async function generarUdaDoc(udaId: string, opts?: { version?: number }) 
         : "No se ha realizado el envío del aislamiento al INS.",
     ),
     seccion("g. Certificado de defunción (cadena de causas)"),
-    parrafo(uda.causasDefuncion || "Pendiente de diligenciar."),
+    textoDiligenciado(uda.causasDefuncion),
     seccion("Análisis y conclusiones"),
-    parrafo(uda.analisis || "Pendiente de diligenciar."),
+    textoDiligenciado(uda.analisis),
     vacio(),
     parrafo(
       `Plazo de envío: 30 días desde la ocurrencia de la muerte (${fmtDate(caso.fechaDefuncion)} → ${fmtDate(

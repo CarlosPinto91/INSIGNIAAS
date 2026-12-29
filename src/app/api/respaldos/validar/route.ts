@@ -59,21 +59,13 @@ export async function POST(req: NextRequest) {
       db.reporteEmitido.findMany({ select: { id: true, titulo: true } }),
     ]);
 
+    const ids = (filas?: unknown[]) =>
+      new Set((filas ?? []).map((r) => String((r as Record<string, unknown>).id)));
     const idsRespaldo = {
-      ips: new Set(
-        (respaldo.datos?.ips ?? []).map((r) => String((r as Record<string, unknown>).id)),
-      ),
-      brotes: new Set(
-        (respaldo.datos?.brotes ?? []).map((r) => String((r as Record<string, unknown>).id)),
-      ),
-      casos: new Set(
-        (respaldo.datos?.casos ?? []).map((r) => String((r as Record<string, unknown>).id)),
-      ),
-      reportes: new Set(
-        (respaldo.datos?.reportesEmitidos ?? []).map((r) =>
-          String((r as Record<string, unknown>).id),
-        ),
-      ),
+      ips: ids(respaldo.datos?.ips),
+      brotes: ids(respaldo.datos?.brotes),
+      casos: ids(respaldo.datos?.casos),
+      reportes: ids(respaldo.datos?.reportesEmitidos),
     };
 
     const efecto = {

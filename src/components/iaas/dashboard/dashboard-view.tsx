@@ -41,6 +41,7 @@ import {
   fmtFecha,
   fmtPorcentaje,
   EmptyState,
+  ColumnasIdentificacionBrote,
 } from "@/components/iaas/shared";
 
 interface DashboardData {
@@ -99,6 +100,96 @@ export default function DashboardView() {
   }
 
   const k = data?.kpis;
+
+  const renderBrotesRecientes = () =>
+    isLoading || !data ? (
+      <div className="p-6 space-y-3">
+        {[...Array(3)].map((_, i) => (
+          <Skeleton key={i} className="h-12" />
+        ))}
+      </div>
+    ) : data.brotesRecientes.length === 0 ? (
+      <div className="p-6">
+        <EmptyState
+          titulo="Aún no hay brotes registrados"
+          descripcion="Cree el primer brote o importe los casos del sistema de vigilancia para iniciar la vigilancia."
+          accion={
+            <Button className="bg-teal-600 hover:bg-teal-700" onClick={() => setVista("brotes")}>
+              <Biohazard className="mr-2 h-4 w-4" /> Registrar brote
+            </Button>
+          }
+        />
+      </div>
+    ) : (
+      <div className="overflow-x-auto">
+        <Table>
+          <TableHeader>
+            <TableRow className="bg-muted/50">
+              <ColumnasIdentificacionBrote />
+
+              <TableHead className="text-center">Casos (inf./colon.)</TableHead>
+              <TableHead className="text-center hidden sm:table-cell">Tasa ataque</TableHead>
+              <TableHead className="hidden lg:table-cell">Identificado</TableHead>
+              <TableHead>Estado</TableHead>
+              <TableHead className="text-right">Acción</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {data.brotesRecientes.map((b) => (
+              <TableRow
+                key={b.id}
+                className="cursor-pointer hover:bg-teal-50/40"
+                onClick={() => abrirBrote(b.id)}
+              >
+                <TableCell className="font-mono text-xs font-semibold text-teal-800">
+                  {b.codigo}
+                </TableCell>
+                <TableCell>
+                  <p className="font-medium text-sm truncate max-w-[200px]">{b.ips}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {b.servicioPrincipal ?? "Servicio sin definir"}
+                  </p>
+                </TableCell>
+                <TableCell className="hidden md:table-cell text-sm">
+                  {b.microorganismo ?? "En estudio"}
+                  {b.fallecidos > 0 && (
+                    <span className="ml-2 text-xs text-rose-700 font-medium">
+                      ({b.fallecidos} fallecidos)
+                    </span>
+                  )}
+                </TableCell>
+                <TableCell className="text-center text-sm">
+                  <span className="font-semibold text-rose-700">{b.infectados}</span>
+                  <span className="text-muted-foreground"> / {b.colonizados}</span>
+                </TableCell>
+                <TableCell className="text-center text-sm hidden sm:table-cell">
+                  {fmtPorcentaje(b.tasaAtaque)}
+                </TableCell>
+                <TableCell className="hidden lg:table-cell text-sm">
+                  {fmtFecha(b.fechaIdentificacion)}
+                </TableCell>
+                <TableCell>
+                  <BadgeEstadoBrote estado={b.estado} />
+                </TableCell>
+                <TableCell className="text-right">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-teal-700 hover:text-teal-800 hover:bg-teal-50 h-8"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      abrirBrote(b.id);
+                    }}
+                  >
+                    Investigar <ArrowRight className="ml-1 h-3.5 w-3.5" />
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    );
 
   return (
     <div>
@@ -263,100 +354,7 @@ export default function DashboardView() {
             </Button>
           </div>
         </CardHeader>
-        <CardContent className="p-0">
-          {isLoading || !data ? (
-            <div className="p-6 space-y-3">
-              {[...Array(3)].map((_, i) => (
-                <Skeleton key={i} className="h-12" />
-              ))}
-            </div>
-          ) : data.brotesRecientes.length === 0 ? (
-            <div className="p-6">
-              <EmptyState
-                titulo="Aún no hay brotes registrados"
-                descripcion="Cree el primer brote o importe los casos del sistema de vigilancia para iniciar la vigilancia."
-                accion={
-                  <Button
-                    className="bg-teal-600 hover:bg-teal-700"
-                    onClick={() => setVista("brotes")}
-                  >
-                    <Biohazard className="mr-2 h-4 w-4" /> Registrar brote
-                  </Button>
-                }
-              />
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow className="bg-muted/50">
-                    <TableHead>Código</TableHead>
-                    <TableHead>IPS / Servicio</TableHead>
-                    <TableHead className="hidden md:table-cell">Microorganismo</TableHead>
-                    <TableHead className="text-center">Casos (inf./colon.)</TableHead>
-                    <TableHead className="text-center hidden sm:table-cell">Tasa ataque</TableHead>
-                    <TableHead className="hidden lg:table-cell">Identificado</TableHead>
-                    <TableHead>Estado</TableHead>
-                    <TableHead className="text-right">Acción</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {data.brotesRecientes.map((b) => (
-                    <TableRow
-                      key={b.id}
-                      className="cursor-pointer hover:bg-teal-50/40"
-                      onClick={() => abrirBrote(b.id)}
-                    >
-                      <TableCell className="font-mono text-xs font-semibold text-teal-800">
-                        {b.codigo}
-                      </TableCell>
-                      <TableCell>
-                        <p className="font-medium text-sm truncate max-w-[200px]">{b.ips}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {b.servicioPrincipal ?? "Servicio sin definir"}
-                        </p>
-                      </TableCell>
-                      <TableCell className="hidden md:table-cell text-sm">
-                        {b.microorganismo ?? "En estudio"}
-                        {b.fallecidos > 0 && (
-                          <span className="ml-2 text-xs text-rose-700 font-medium">
-                            ({b.fallecidos} fallecidos)
-                          </span>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-center text-sm">
-                        <span className="font-semibold text-rose-700">{b.infectados}</span>
-                        <span className="text-muted-foreground"> / {b.colonizados}</span>
-                      </TableCell>
-                      <TableCell className="text-center text-sm hidden sm:table-cell">
-                        {fmtPorcentaje(b.tasaAtaque)}
-                      </TableCell>
-                      <TableCell className="hidden lg:table-cell text-sm">
-                        {fmtFecha(b.fechaIdentificacion)}
-                      </TableCell>
-                      <TableCell>
-                        <BadgeEstadoBrote estado={b.estado} />
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-teal-700 hover:text-teal-800 hover:bg-teal-50 h-8"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            abrirBrote(b.id);
-                          }}
-                        >
-                          Investigar <ArrowRight className="ml-1 h-3.5 w-3.5" />
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          )}
-        </CardContent>
+        <CardContent className="p-0">{renderBrotesRecientes()}</CardContent>
       </Card>
 
       {/* Accesos rápidos */}

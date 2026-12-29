@@ -25,6 +25,16 @@ export async function GET(req: NextRequest) {
     const pagina = Math.max(1, Number(sp.get("pagina") ?? 1));
     const porPagina = Math.min(100, Math.max(10, Number(sp.get("porPagina") ?? 30)));
 
+    const filtroPorFecha = () =>
+      desde || hasta
+        ? {
+            createdAt: {
+              ...(desde ? { gte: new Date(desde) } : {}),
+              ...(hasta ? { lte: new Date(`${hasta}T23:59:59.999`) } : {}),
+            },
+          }
+        : {};
+
     const where = {
       ...(entidad ? { entidad } : {}),
       ...(tipoOperacion ? { tipoOperacion } : {}),
@@ -33,14 +43,7 @@ export async function GET(req: NextRequest) {
       ...(broteId ? { OR: [{ broteId }, { registroId: broteId }] } : {}),
       ...(registroId ? { registroId } : {}),
       ...(operacionId ? { operacionId } : {}),
-      ...(desde || hasta
-        ? {
-            createdAt: {
-              ...(desde ? { gte: new Date(desde) } : {}),
-              ...(hasta ? { lte: new Date(`${hasta}T23:59:59.999`) } : {}),
-            },
-          }
-        : {}),
+      ...filtroPorFecha(),
       ...(q
         ? {
             OR: [

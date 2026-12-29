@@ -123,6 +123,15 @@ interface MensajeEntrada {
   texto?: unknown;
 }
 
+const esCuerpoValido = (valor: unknown) =>
+  !!valor && typeof valor === "object" && !Array.isArray(valor);
+const esMensaje = (m: MensajeEntrada): m is { rol: "usuario" | "asistente"; texto: string } =>
+  !!m &&
+  typeof m === "object" &&
+  (m.rol === "usuario" || m.rol === "asistente") &&
+  typeof m.texto === "string" &&
+  m.texto.trim().length > 0;
+
 export async function POST(req: Request) {
   let cuerpo: { mensajes?: unknown; vista?: unknown };
   try {
@@ -130,7 +139,7 @@ export async function POST(req: Request) {
   } catch {
     return NextResponse.json({ error: "Cuerpo de la solicitud inválido" }, { status: 400 });
   }
-  if (!cuerpo || typeof cuerpo !== "object" || Array.isArray(cuerpo)) {
+  if (!esCuerpoValido(cuerpo)) {
     return NextResponse.json({ error: "Cuerpo de la solicitud inválido" }, { status: 400 });
   }
 
@@ -138,14 +147,7 @@ export async function POST(req: Request) {
     ? (cuerpo.mensajes as MensajeEntrada[])
     : [];
   const historial = entrantes
-    .filter(
-      (m): m is { rol: "usuario" | "asistente"; texto: string } =>
-        !!m &&
-        typeof m === "object" &&
-        (m.rol === "usuario" || m.rol === "asistente") &&
-        typeof m.texto === "string" &&
-        m.texto.trim().length > 0,
-    )
+    .filter(esMensaje)
     .map((m) => ({ rol: m.rol, texto: m.texto.slice(0, MAX_CARACTERES) }))
     .slice(-MAX_MENSAJES);
 

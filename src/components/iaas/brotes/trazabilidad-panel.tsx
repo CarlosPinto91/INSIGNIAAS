@@ -151,6 +151,66 @@ export default function TrazabilidadPanel({
     guardar.mutate();
   };
 
+  const renderFilasTrazabilidad = () => (
+    <TableBody>
+      {trazabilidades.map((t) => {
+        const meta = TIPOS_TRAZABILIDAD.find((x) => x.value === t.tipo);
+        return (
+          <TableRow key={t.id}>
+            <TableCell>
+              <Badge variant="outline" className={meta?.tono ?? ""}>
+                {meta?.label ?? t.tipo}
+              </Badge>
+            </TableCell>
+            <TableCell className="text-sm font-medium">
+              {t.nombre}
+              {t.observaciones && (
+                <p className="text-xs text-muted-foreground font-normal max-w-[220px] truncate">
+                  {t.observaciones}
+                </p>
+              )}
+            </TableCell>
+            <TableCell className="hidden md:table-cell font-mono text-xs">
+              {t.lote ?? "—"}
+            </TableCell>
+            <TableCell className="hidden lg:table-cell text-sm">
+              {t.marcaFabricante ?? "—"}
+            </TableCell>
+            <TableCell className="hidden lg:table-cell text-sm">
+              {fmtFecha(t.fechaVencimiento)}
+            </TableCell>
+            <TableCell className="hidden xl:table-cell text-sm">{t.proveedor ?? "—"}</TableCell>
+            <TableCell className="hidden md:table-cell text-sm text-muted-foreground max-w-[240px]">
+              <span className="line-clamp-2">{t.casosReciben ?? "—"}</span>
+            </TableCell>
+            <TableCell className="text-right">
+              <div className="flex items-center justify-end gap-1">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 text-teal-700 hover:text-teal-800 hover:bg-teal-50"
+                  onClick={() => abrirEditar(t)}
+                  aria-label="Editar registro de trazabilidad"
+                >
+                  <Pencil className="h-4 w-4" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 text-rose-700 hover:text-rose-800 hover:bg-rose-50"
+                  onClick={() => setEliminando(t)}
+                  aria-label="Eliminar registro de trazabilidad"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
+            </TableCell>
+          </TableRow>
+        );
+      })}
+    </TableBody>
+  );
+
   return (
     <div className="space-y-4">
       <Card className="border-teal-200 bg-teal-50/50">
@@ -203,65 +263,7 @@ export default function TrazabilidadPanel({
                 <TableHead className="text-right">Acciones</TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
-              {trazabilidades.map((t) => {
-                const meta = TIPOS_TRAZABILIDAD.find((x) => x.value === t.tipo);
-                return (
-                  <TableRow key={t.id}>
-                    <TableCell>
-                      <Badge variant="outline" className={meta?.tono ?? ""}>
-                        {meta?.label ?? t.tipo}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-sm font-medium">
-                      {t.nombre}
-                      {t.observaciones && (
-                        <p className="text-xs text-muted-foreground font-normal max-w-[220px] truncate">
-                          {t.observaciones}
-                        </p>
-                      )}
-                    </TableCell>
-                    <TableCell className="hidden md:table-cell font-mono text-xs">
-                      {t.lote ?? "—"}
-                    </TableCell>
-                    <TableCell className="hidden lg:table-cell text-sm">
-                      {t.marcaFabricante ?? "—"}
-                    </TableCell>
-                    <TableCell className="hidden lg:table-cell text-sm">
-                      {fmtFecha(t.fechaVencimiento)}
-                    </TableCell>
-                    <TableCell className="hidden xl:table-cell text-sm">
-                      {t.proveedor ?? "—"}
-                    </TableCell>
-                    <TableCell className="hidden md:table-cell text-sm text-muted-foreground max-w-[240px]">
-                      <span className="line-clamp-2">{t.casosReciben ?? "—"}</span>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex items-center justify-end gap-1">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 text-teal-700 hover:text-teal-800 hover:bg-teal-50"
-                          onClick={() => abrirEditar(t)}
-                          aria-label="Editar registro de trazabilidad"
-                        >
-                          <Pencil className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 text-rose-700 hover:text-rose-800 hover:bg-rose-50"
-                          onClick={() => setEliminando(t)}
-                          aria-label="Eliminar registro de trazabilidad"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
+            {renderFilasTrazabilidad()}
           </Table>
         </div>
       )}

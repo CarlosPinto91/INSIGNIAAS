@@ -201,7 +201,7 @@ export default function IndicadoresView() {
   const g = data?.global;
   const sinDatos = !isLoading && !!data && data.global.totalBrotes === 0;
 
-  const tonoOportunidad =
+  const obtenerTonoOportunidad = () =>
     g?.oportunidadNotificacion === null || g?.oportunidadNotificacion === undefined
       ? "zinc"
       : g.oportunidadNotificacion >= 80
@@ -210,14 +210,21 @@ export default function IndicadoresView() {
           ? "amber"
           : "rose";
 
-  const datosMes = (data?.porMes ?? []).map((m) => ({
-    mes: MESES_CORTOS[m.mes - 1] ?? String(m.mes),
-    brotes: m.brotes,
-  }));
+  const tonoOportunidad = obtenerTonoOportunidad();
 
-  const servicios = data?.servicios ?? [];
-  const porIps = data?.porIps ?? [];
-  const maxBrotesIps = porIps.length > 0 ? Math.max(...porIps.map((i) => i.brotes)) : 0;
+  const datosGraficos = () => {
+    const datosMes = (data?.porMes ?? []).map((m) => ({
+      mes: MESES_CORTOS[m.mes - 1] ?? String(m.mes),
+      brotes: m.brotes,
+    }));
+
+    const servicios = data?.servicios ?? [];
+    const porIps = data?.porIps ?? [];
+    const maxBrotesIps = porIps.length > 0 ? Math.max(...porIps.map((i) => i.brotes)) : 0;
+    return { datosMes, servicios, porIps, maxBrotesIps };
+  };
+
+  const { datosMes, servicios, porIps, maxBrotesIps } = datosGraficos();
 
   const renderResumenIndicadores = () => (
     <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 mb-4">

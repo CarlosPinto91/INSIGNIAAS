@@ -237,28 +237,32 @@ export default function AlertasView() {
     </div>
   );
 
+  const renderCabecera = () => (
+    <PageHeader
+      title="Alertas"
+      description="Plazos del protocolo que requieren acción: SITREP, notificaciones, cierre de brotes y unidades de análisis."
+    >
+      {resumen && resumen.criticas > 0 && (
+        <Badge className="bg-rose-600 hover:bg-rose-600 border-rose-600 text-white">
+          {resumen.criticas} {resumen.criticas === 1 ? "crítica" : "críticas"}
+        </Badge>
+      )}
+      <Button
+        variant="outline"
+        onClick={() => refetch()}
+        disabled={isFetching}
+        aria-label="Actualizar alertas"
+        className="border-teal-200 text-teal-800 hover:bg-teal-50"
+      >
+        <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />
+        Actualizar
+      </Button>
+    </PageHeader>
+  );
+
   return (
     <div>
-      <PageHeader
-        title="Alertas"
-        description="Plazos del protocolo que requieren acción: SITREP, notificaciones, cierre de brotes y unidades de análisis."
-      >
-        {resumen && resumen.criticas > 0 && (
-          <Badge className="bg-rose-600 hover:bg-rose-600 border-rose-600 text-white">
-            {resumen.criticas} {resumen.criticas === 1 ? "crítica" : "críticas"}
-          </Badge>
-        )}
-        <Button
-          variant="outline"
-          onClick={() => refetch()}
-          disabled={isFetching}
-          aria-label="Actualizar alertas"
-          className="border-teal-200 text-teal-800 hover:bg-teal-50"
-        >
-          <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />
-          Actualizar
-        </Button>
-      </PageHeader>
+      {renderCabecera()}
 
       {/* Resumen por severidad */}
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-3 mb-4">

@@ -81,13 +81,12 @@ export function MapaBrotes({
   const trazados = useMemo(() => proyectarZonas(zonas), [zonas]);
   function resumirZonas() {
     const cantidades = municipal ? grupos.porMunicipio : grupos.porDepartamento;
-    const ubicados = zonas.reduce((total, zona) => total + (cantidades.get(zona.codigo) ?? 0), 0);
+    const cantidad = (codigo: string) => cantidades.get(codigo) ?? 0;
+    const ubicados = zonas.reduce((total, zona) => total + cantidad(zona.codigo), 0);
     const activos = zonas
-      .filter((z) => (cantidades.get(z.codigo) ?? 0) > 0)
+      .filter((z) => cantidad(z.codigo) > 0)
       .sort(
-        (a, b) =>
-          (cantidades.get(b.codigo) ?? 0) - (cantidades.get(a.codigo) ?? 0) ||
-          a.nombre.localeCompare(b.nombre, "es"),
+        (a, b) => cantidad(b.codigo) - cantidad(a.codigo) || a.nombre.localeCompare(b.nombre, "es"),
       );
     const zona = zonas.find((z) => z.codigo === zonaActiva);
     const territorio = municipal

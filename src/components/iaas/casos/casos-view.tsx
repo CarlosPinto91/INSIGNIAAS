@@ -244,6 +244,27 @@ export default function CasosView() {
     setPagina(1);
   }
 
+  const renderFiltroBrote = () =>
+    filtroBrote !== "TODOS" && (
+      <Badge variant="outline" className="bg-teal-50 text-teal-700 border-teal-200">
+        {filtroBrote === "SIN"
+          ? "Sin brote"
+          : filtroBrote === "CON"
+            ? "Con brote"
+            : `Brote ${broteDelFiltro?.codigo ?? ""}`}
+      </Badge>
+    );
+
+  const hayFiltrosActivos = () =>
+    q !== "" ||
+    filtroBrote !== "TODOS" ||
+    filtroIps !== "TODAS" ||
+    filtroFuente !== "TODAS" ||
+    filtroClasif !== "TODAS" ||
+    filtroEstado !== "TODOS" ||
+    filtroEtiquetaIns !== "TODAS" ||
+    mostrarAnulados;
+
   const renderFiltrosActivos = () => (
     <div className="mt-3 flex flex-wrap items-center gap-2">
       <span className="text-xs text-muted-foreground">Filtros activos:</span>
@@ -252,15 +273,7 @@ export default function CasosView() {
           Búsqueda: “{q}”
         </Badge>
       )}
-      {filtroBrote !== "TODOS" && (
-        <Badge variant="outline" className="bg-teal-50 text-teal-700 border-teal-200">
-          {filtroBrote === "SIN"
-            ? "Sin brote"
-            : filtroBrote === "CON"
-              ? "Con brote"
-              : `Brote ${broteDelFiltro?.codigo ?? ""}`}
-        </Badge>
-      )}
+      {renderFiltroBrote()}
       {filtroIps !== "TODAS" && (
         <Badge variant="outline" className="bg-teal-50 text-teal-700 border-teal-200">
           IPS: {ipsActivas?.find((i) => i.id === filtroIps)?.nombre ?? ""}
@@ -317,6 +330,51 @@ export default function CasosView() {
     </div>
   );
 
+  const renderDatosCaso = (c: (typeof casosPagina)[number]) => (
+    <>
+      <TableCell>
+        <p className="font-medium text-sm leading-tight">{nombrePaciente(c)}</p>
+        <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
+          <p className="text-xs text-muted-foreground font-mono">
+            {documentoTexto(c) || "Sin documento"}
+          </p>
+          {c.anulado && (
+            <Badge variant="outline" className="bg-zinc-100 text-zinc-600 border-zinc-300">
+              Anulado
+            </Badge>
+          )}
+        </div>
+      </TableCell>
+      <TableCell className="text-sm whitespace-nowrap">
+        {edadTexto(c) || "—"}
+        {c.sexo && <span className="text-muted-foreground"> · {c.sexo}</span>}
+      </TableCell>
+      <TableCell className="hidden sm:table-cell">
+        <p className="text-sm truncate max-w-[150px]">{c.ips?.nombre ?? "—"}</p>
+        <p className="text-xs text-muted-foreground">{c.ips?.municipio ?? ""}</p>
+      </TableCell>
+      <TableCell className="hidden lg:table-cell text-sm">{c.servicioDiagnostico ?? "—"}</TableCell>
+      <TableCell className="hidden md:table-cell">
+        <p className="text-sm">{c.microorganismo ?? "—"}</p>
+        {c.perfilResistencia && (
+          <p className="text-xs text-muted-foreground truncate max-w-[170px]">
+            {c.perfilResistencia}
+          </p>
+        )}
+      </TableCell>
+      <TableCell className="hidden lg:table-cell">
+        {c.aislamientos && c.aislamientos.length > 0 ? (
+          <BadgeEvaluacionIns estado={etiquetaPeorEstado(c.aislamientos) ?? ""} corto />
+        ) : (
+          <span className="text-sm text-muted-foreground">—</span>
+        )}
+      </TableCell>
+      <TableCell className="hidden lg:table-cell text-sm">
+        {labelDiagnosticoIaas(c.diagnosticoIaas) || "—"}
+      </TableCell>
+    </>
+  );
+
   const renderTablaCasos = () => (
     <CardContent className="p-0">
       <div className="overflow-auto max-h-[600px] relative">
@@ -349,51 +407,7 @@ export default function CasosView() {
                 className={`cursor-pointer hover:bg-teal-50/40 ${c.anulado ? "opacity-60" : ""}`}
                 onClick={() => setCasoVerId(c.id)}
               >
-                <TableCell>
-                  <p className="font-medium text-sm leading-tight">{nombrePaciente(c)}</p>
-                  <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
-                    <p className="text-xs text-muted-foreground font-mono">
-                      {documentoTexto(c) || "Sin documento"}
-                    </p>
-                    {c.anulado && (
-                      <Badge
-                        variant="outline"
-                        className="bg-zinc-100 text-zinc-600 border-zinc-300"
-                      >
-                        Anulado
-                      </Badge>
-                    )}
-                  </div>
-                </TableCell>
-                <TableCell className="text-sm whitespace-nowrap">
-                  {edadTexto(c) || "—"}
-                  {c.sexo && <span className="text-muted-foreground"> · {c.sexo}</span>}
-                </TableCell>
-                <TableCell className="hidden sm:table-cell">
-                  <p className="text-sm truncate max-w-[150px]">{c.ips?.nombre ?? "—"}</p>
-                  <p className="text-xs text-muted-foreground">{c.ips?.municipio ?? ""}</p>
-                </TableCell>
-                <TableCell className="hidden lg:table-cell text-sm">
-                  {c.servicioDiagnostico ?? "—"}
-                </TableCell>
-                <TableCell className="hidden md:table-cell">
-                  <p className="text-sm">{c.microorganismo ?? "—"}</p>
-                  {c.perfilResistencia && (
-                    <p className="text-xs text-muted-foreground truncate max-w-[170px]">
-                      {c.perfilResistencia}
-                    </p>
-                  )}
-                </TableCell>
-                <TableCell className="hidden lg:table-cell">
-                  {c.aislamientos && c.aislamientos.length > 0 ? (
-                    <BadgeEvaluacionIns estado={etiquetaPeorEstado(c.aislamientos) ?? ""} corto />
-                  ) : (
-                    <span className="text-sm text-muted-foreground">—</span>
-                  )}
-                </TableCell>
-                <TableCell className="hidden lg:table-cell text-sm">
-                  {labelDiagnosticoIaas(c.diagnosticoIaas) || "—"}
-                </TableCell>
+                {renderDatosCaso(c)}
                 <TableCell>
                   <BadgeClasificacion tipo={c.tipoClasificacion} />
                 </TableCell>
@@ -525,6 +539,21 @@ export default function CasosView() {
     </CardContent>
   );
 
+  const renderAvisoVinculacion = () => (
+    <>
+      {casoVincular?.brote && broteDestino !== casoVincular.brote.id && broteDestino !== VACIO && (
+        <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-md p-2.5">
+          El caso cambiará del brote {casoVincular.brote.codigo} al brote seleccionado.
+        </p>
+      )}
+      {casoVincular?.brote && broteDestino === VACIO && (
+        <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-md p-2.5">
+          El caso quedará como caso individual, desvinculado del brote {casoVincular.brote.codigo}.
+        </p>
+      )}
+    </>
+  );
+
   const renderVincularCaso = () => (
     <Dialog
       open={!!casoVincular}
@@ -558,19 +587,7 @@ export default function CasosView() {
               ))}
             </SelectContent>
           </Select>
-          {casoVincular?.brote &&
-            broteDestino !== casoVincular.brote.id &&
-            broteDestino !== VACIO && (
-              <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-md p-2.5">
-                El caso cambiará del brote {casoVincular.brote.codigo} al brote seleccionado.
-              </p>
-            )}
-          {casoVincular?.brote && broteDestino === VACIO && (
-            <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-md p-2.5">
-              El caso quedará como caso individual, desvinculado del brote{" "}
-              {casoVincular.brote.codigo}.
-            </p>
-          )}
+          {renderAvisoVinculacion()}
         </div>
         <DialogFooter>
           <Button
@@ -762,15 +779,7 @@ export default function CasosView() {
               </Select>
             </div>
           </div>
-          {(q !== "" ||
-            filtroBrote !== "TODOS" ||
-            filtroIps !== "TODAS" ||
-            filtroFuente !== "TODAS" ||
-            filtroClasif !== "TODAS" ||
-            filtroEstado !== "TODOS" ||
-            filtroEtiquetaIns !== "TODAS" ||
-            mostrarAnulados) &&
-            renderFiltrosActivos()}
+          {hayFiltrosActivos() && renderFiltrosActivos()}
 
           {/* Bajas lógicas: mostrar u ocultar los casos anulados */}
           <div className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-zinc-200 bg-zinc-50/50 px-3 py-2">

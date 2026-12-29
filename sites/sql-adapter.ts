@@ -49,7 +49,7 @@ export class SqliteAdapter {
     }
     let statement: any;
     try {
-      const args = query.args.map((arg: any, i: number) => {
+      const adaptarParametro = (arg: any, i: number) => {
         const type = query.argTypes?.[i]?.scalarType;
         if (arg === null) return null;
         if (type === "datetime") return new Date(arg).getTime();
@@ -59,7 +59,8 @@ export class SqliteAdapter {
         if (typeof arg === "bigint" || ["int", "float", "decimal", "bigint"].includes(type))
           return Number(arg);
         return arg;
-      });
+      };
+      const args = query.args.map(adaptarParametro);
       statement = this.sqlite.prepare(query.sql);
       statement.bind(args);
       const columnNames = statement.getColumnNames();

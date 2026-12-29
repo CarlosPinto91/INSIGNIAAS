@@ -166,8 +166,7 @@ export default function UdaPanel({ brote }: { brote: BroteDetalle }) {
 
   const guardar = useMutation({
     mutationFn: async (motivo?: string) => {
-      const body = {
-        clasificacion: form.clasificacion,
+      const datosClinicos = () => ({
         cuadroClinico: form.cuadroClinico || null,
         fechaProbableExposicion: form.fechaProbableExposicion || null,
         aislamientos: form.aislamientos || null,
@@ -175,6 +174,11 @@ export default function UdaPanel({ brote }: { brote: BroteDetalle }) {
         antibioticosDetalle: form.antibioticosDetalle || null,
         antibioticoInicio: form.antibioticoInicio || null,
         antibioticoFin: form.antibioticoFin || null,
+      });
+
+      const body = {
+        clasificacion: form.clasificacion,
+        ...datosClinicos(),
         envioAislamientoIns: form.envioAislamientoIns,
         causasDefuncion: form.causasDefuncion || null,
         analisis: form.analisis || null,
@@ -242,6 +246,21 @@ export default function UdaPanel({ brote }: { brote: BroteDetalle }) {
     );
   }
 
+  const renderPlazoPendiente = (restantes: number | null) => (
+    <Badge
+      variant="outline"
+      className={
+        restantes !== null && restantes < 0
+          ? "bg-rose-100 text-rose-800 border-rose-300"
+          : "bg-amber-50 text-amber-700 border-amber-300"
+      }
+    >
+      {restantes !== null && restantes < 0
+        ? `Plazo vencido (${Math.abs(restantes)} días)`
+        : `Pendiente de envío · ${restantes ?? "?"} días restantes`}
+    </Badge>
+  );
+
   const renderListaUnidades = () => (
     <div className="space-y-3">
       {fallecidos.map((caso) => {
@@ -273,18 +292,7 @@ export default function UdaPanel({ brote }: { brote: BroteDetalle }) {
                           Enviada al INS · {fmtFecha(uda.fechaEnvio)}
                         </Badge>
                       ) : (
-                        <Badge
-                          variant="outline"
-                          className={
-                            restantes !== null && restantes < 0
-                              ? "bg-rose-100 text-rose-800 border-rose-300"
-                              : "bg-amber-50 text-amber-700 border-amber-300"
-                          }
-                        >
-                          {restantes !== null && restantes < 0
-                            ? `Plazo vencido (${Math.abs(restantes)} días)`
-                            : `Pendiente de envío · ${restantes ?? "?"} días restantes`}
-                        </Badge>
+                        renderPlazoPendiente(restantes)
                       )}
                     </div>
                   ) : (

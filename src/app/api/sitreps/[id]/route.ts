@@ -16,21 +16,26 @@ export async function PUT(req: NextRequest, { params }: RutaPorId) {
     const data: Record<string, unknown> = {};
     if (body.notas !== undefined) data.notas = toStringOrNull(body.notas);
     if (body.destinatario !== undefined) data.destinatario = toStringOrNull(body.destinatario);
-    if (body.contenido !== undefined) {
-      // Instrumento Anexo 2: saneado con blanquealista de claves
-      if (
-        body.contenido !== null &&
-        (typeof body.contenido !== "object" || Array.isArray(body.contenido))
-      ) {
-        return bad(
-          "El contenido del SITREP debe ser un objeto con los campos del instrumento del Anexo 2",
-        );
+    const actualizarContenido = () => {
+      if (body.contenido !== undefined) {
+        // Instrumento Anexo 2: saneado con blanquealista de claves
+        if (
+          body.contenido !== null &&
+          (typeof body.contenido !== "object" || Array.isArray(body.contenido))
+        ) {
+          return bad(
+            "El contenido del SITREP debe ser un objeto con los campos del instrumento del Anexo 2",
+          );
+        }
+        data.contenido =
+          body.contenido === null
+            ? null
+            : JSON.stringify(parseContenidoSitrep(JSON.stringify(body.contenido)));
       }
-      data.contenido =
-        body.contenido === null
-          ? null
-          : JSON.stringify(parseContenidoSitrep(JSON.stringify(body.contenido)));
-    }
+    };
+
+    const errorContenido = actualizarContenido();
+    if (errorContenido) return errorContenido;
     if (body.enviado !== undefined) {
       data.enviado = Boolean(body.enviado);
       data.fechaEnvio = body.enviado ? (toDate(body.fechaEnvio) ?? new Date()) : null;

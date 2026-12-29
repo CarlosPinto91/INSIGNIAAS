@@ -122,11 +122,16 @@ export async function generarCapsulaDoc(broteId: string, opts?: { version?: numb
 
   const buffer = await empaquetarDocx(hijos);
 
-  const advertencias: string[] = [];
-  if (b.numeroExpuestos === null || b.numeroExpuestos === 0)
-    advertencias.push("Población expuesta sin dato: indicadores con denominador incompleto.");
-  if (oportuna === false) advertencias.push("Notificación fuera del plazo de 24 horas.");
-  if (ind.notasProvisional.length > 0) advertencias.push(...ind.notasProvisional);
+  const advertenciasCapsula = () => {
+    const advertencias: string[] = [];
+    if (b.numeroExpuestos === null || b.numeroExpuestos === 0)
+      advertencias.push("Población expuesta sin dato: indicadores con denominador incompleto.");
+    if (oportuna === false) advertencias.push("Notificación fuera del plazo de 24 horas.");
+    if (ind.notasProvisional.length > 0) advertencias.push(...ind.notasProvisional);
+    return advertencias;
+  };
+
+  const advertencias = advertenciasCapsula();
 
   return {
     tipo: "CAPSULA" as const,

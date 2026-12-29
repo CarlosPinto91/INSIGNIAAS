@@ -399,63 +399,103 @@ function CardRestaurar() {
     if (inputArchivoRef.current) inputArchivoRef.current.value = "";
   };
 
-  const encabezadoArchivo = validado ? (
-    <div className="rounded-lg border bg-muted/30 p-3 text-sm">
-      <dl className="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
-        <div>
-          <dt className="text-xs uppercase tracking-wide text-muted-foreground">Archivo</dt>
-          <dd className="break-all font-medium">{validado.nombreArchivo}</dd>
+  const renderEncabezadoArchivo = () =>
+    validado ? (
+      <div className="rounded-lg border bg-muted/30 p-3 text-sm">
+        <dl className="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
+          <div>
+            <dt className="text-xs uppercase tracking-wide text-muted-foreground">Archivo</dt>
+            <dd className="break-all font-medium">{validado.nombreArchivo}</dd>
+          </div>
+          <div>
+            <dt className="text-xs uppercase tracking-wide text-muted-foreground">Tamaño</dt>
+            <dd className="font-medium">{fmtBytes(validado.tamanoBytes)}</dd>
+          </div>
+          <div>
+            <dt className="text-xs uppercase tracking-wide text-muted-foreground">
+              Fecha de generación
+            </dt>
+            <dd className="font-medium">
+              {validado.validacion.metadatos.fechaGeneracion
+                ? fmtFechaHora(validado.validacion.metadatos.fechaGeneracion)
+                : "—"}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-xs uppercase tracking-wide text-muted-foreground">Versiones</dt>
+            <dd className="font-mono text-xs">
+              app {validado.validacion.metadatos.appVersionGeneradora ?? "—"} · esquema v
+              {validado.validacion.metadatos.esquemaVersion ?? "—"} · formato v
+              {validado.validacion.metadatos.formatoVersion ?? "—"}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-xs uppercase tracking-wide text-muted-foreground">backupId</dt>
+            <dd className="break-all font-mono text-xs">
+              {validado.validacion.metadatos.backupId ?? "—"}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-xs uppercase tracking-wide text-muted-foreground">
+              datasetId de origen
+            </dt>
+            <dd className="break-all font-mono text-xs">
+              {validado.validacion.metadatos.datasetIdOrigen ?? "—"}
+            </dd>
+          </div>
+          <div className="sm:col-span-2">
+            <dt className="text-xs uppercase tracking-wide text-muted-foreground">
+              Checksum del contenido validado (SHA-256)
+            </dt>
+            <dd
+              className="break-all font-mono text-[11px] text-muted-foreground"
+              title={validado.checksumSha256}
+            >
+              {validado.checksumSha256}
+            </dd>
+          </div>
+        </dl>
+      </div>
+    ) : null;
+
+  const encabezadoArchivo = renderEncabezadoArchivo();
+
+  const renderSeleccionArchivo = () =>
+    paso === 1 && (
+      <div className="space-y-3">
+        <div className="space-y-1.5">
+          <Label htmlFor="respaldo-archivo">Archivo de respaldo (.json)</Label>
+          <Input
+            ref={inputArchivoRef}
+            id="respaldo-archivo"
+            type="file"
+            accept=".json,application/json"
+            className="h-11 cursor-pointer"
+            disabled={validarMut.isPending}
+            onChange={(e) => {
+              const archivo = e.target.files?.[0];
+              if (archivo) validarMut.mutate(archivo);
+            }}
+          />
         </div>
-        <div>
-          <dt className="text-xs uppercase tracking-wide text-muted-foreground">Tamaño</dt>
-          <dd className="font-medium">{fmtBytes(validado.tamanoBytes)}</dd>
-        </div>
-        <div>
-          <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-            Fecha de generación
-          </dt>
-          <dd className="font-medium">
-            {validado.validacion.metadatos.fechaGeneracion
-              ? fmtFechaHora(validado.validacion.metadatos.fechaGeneracion)
-              : "—"}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-xs uppercase tracking-wide text-muted-foreground">Versiones</dt>
-          <dd className="font-mono text-xs">
-            app {validado.validacion.metadatos.appVersionGeneradora ?? "—"} · esquema v
-            {validado.validacion.metadatos.esquemaVersion ?? "—"} · formato v
-            {validado.validacion.metadatos.formatoVersion ?? "—"}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-xs uppercase tracking-wide text-muted-foreground">backupId</dt>
-          <dd className="break-all font-mono text-xs">
-            {validado.validacion.metadatos.backupId ?? "—"}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-            datasetId de origen
-          </dt>
-          <dd className="break-all font-mono text-xs">
-            {validado.validacion.metadatos.datasetIdOrigen ?? "—"}
-          </dd>
-        </div>
-        <div className="sm:col-span-2">
-          <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-            Checksum del contenido validado (SHA-256)
-          </dt>
-          <dd
-            className="break-all font-mono text-[11px] text-muted-foreground"
-            title={validado.checksumSha256}
-          >
-            {validado.checksumSha256}
-          </dd>
-        </div>
-      </dl>
-    </div>
-  ) : null;
+        {validarMut.isPending && (
+          <p className="flex items-center gap-2 text-sm text-muted-foreground" aria-live="polite">
+            <Loader2 className="h-4 w-4 animate-spin" /> Validando sin modificar la base…
+          </p>
+        )}
+        {errorValidar && (
+          <Alert variant="destructive">
+            <AlertTitle>El archivo no pasó la validación</AlertTitle>
+            <AlertDescription>{errorValidar}</AlertDescription>
+          </Alert>
+        )}
+        <p className="text-xs text-muted-foreground">
+          El archivo se trata como una entrada no confiable: la validación es completa (estructura,
+          identificadores, relaciones, manifiesto y archivos embebidos) y no escribe nada en la base
+          de datos.
+        </p>
+      </div>
+    );
 
   return (
     <Card className="border shadow-sm">
@@ -477,44 +517,7 @@ function CardRestaurar() {
         </Alert>
 
         {/* ---------- Paso 1: seleccionar y validar ---------- */}
-        {paso === 1 && (
-          <div className="space-y-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="respaldo-archivo">Archivo de respaldo (.json)</Label>
-              <Input
-                ref={inputArchivoRef}
-                id="respaldo-archivo"
-                type="file"
-                accept=".json,application/json"
-                className="h-11 cursor-pointer"
-                disabled={validarMut.isPending}
-                onChange={(e) => {
-                  const archivo = e.target.files?.[0];
-                  if (archivo) validarMut.mutate(archivo);
-                }}
-              />
-            </div>
-            {validarMut.isPending && (
-              <p
-                className="flex items-center gap-2 text-sm text-muted-foreground"
-                aria-live="polite"
-              >
-                <Loader2 className="h-4 w-4 animate-spin" /> Validando sin modificar la base…
-              </p>
-            )}
-            {errorValidar && (
-              <Alert variant="destructive">
-                <AlertTitle>El archivo no pasó la validación</AlertTitle>
-                <AlertDescription>{errorValidar}</AlertDescription>
-              </Alert>
-            )}
-            <p className="text-xs text-muted-foreground">
-              El archivo se trata como una entrada no confiable: la validación es completa
-              (estructura, identificadores, relaciones, manifiesto y archivos embebidos) y no
-              escribe nada en la base de datos.
-            </p>
-          </div>
-        )}
+        {renderSeleccionArchivo()}
 
         {/* ---------- Paso 2: vista previa ---------- */}
         {paso === 2 && validado && (

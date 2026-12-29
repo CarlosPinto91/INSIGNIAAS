@@ -142,8 +142,8 @@ export async function POST(req: NextRequest) {
     const headers = Object.keys(filas[0]);
     const vistaPrevia = filas.slice(0, 8);
     const sugerido = sugerirMapeo(headers);
-    let mapeo = sugerido;
-    if (formData.has("mapeo")) {
+    const leerMapeo = () => {
+      if (!formData.has("mapeo")) return sugerido;
       try {
         const recibido: unknown = JSON.parse(String(formData.get("mapeo")));
         if (!recibido || typeof recibido !== "object" || Array.isArray(recibido))
@@ -154,11 +154,13 @@ export async function POST(req: NextRequest) {
           )
         )
           return bad("El mapeo contiene columnas desconocidas");
-        mapeo = recibido as Record<string, string>;
+        return recibido as Record<string, string>;
       } catch {
         return bad("Mapeo inválido");
       }
-    }
+    };
+    const mapeo = leerMapeo();
+    if (mapeo instanceof Response) return mapeo;
     const existentes = await casosParaConciliar();
     const calidad = analizarCalidad(filas, mapeo, existentes, {
       clasificacionDefault: String(formData.get("clasificacionDefault") ?? "PENDIENTE"),

@@ -4,6 +4,7 @@
 import { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { TableHead } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ESTADOS_BROTE, TIPOS_SITREP } from "@/lib/iaas/constants";
 
@@ -280,5 +281,15 @@ export function VistaCargando() {
       </div>
       <Skeleton className="h-72" />
     </div>
+  );
+}
+
+export function ColumnasIdentificacionBrote() {
+  return (
+    <>
+      <TableHead>Código</TableHead>
+      <TableHead>IPS / Servicio</TableHead>
+      <TableHead className="hidden md:table-cell">Microorganismo</TableHead>
+    </>
   );
 }

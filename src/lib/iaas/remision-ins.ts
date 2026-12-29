@@ -873,7 +873,7 @@ export function evaluarRemisionIns(entrada: EntradaEvaluacion): ResultadoEvaluac
     }
   }
   revisarReglasComplementarias();
-  function registrarRequisitosPendientes() {
+  const revisarPendientesApb = () => {
     if (edta.negativo && cefazAvi === "R" && blee.negativo && !apb.negativo && !apb.positivo) {
       requisitos.push(
         "Falta el resultado de APB para ubicar la columna del flujograma 8 (EDTA/SMA negativo con ceftazidima-avibactam resistente y BLEE negativa: columna 3 si APB −, columna 4 si APB +).",
@@ -884,6 +884,9 @@ export function evaluarRemisionIns(entrada: EntradaEvaluacion): ResultadoEvaluac
         "EDTA/SMA positivo sin resultado de APB: regístrelo para ubicar la columna del flujograma 8 (columna 1 si APB + → co-productor; columna 2 si APB − con aztreonam R y BLEE − → sospechoso).",
       );
     }
+  };
+
+  const revisarPendientesAztreonam = () => {
     if (edta.positivo && apb.negativo && aztreonam === null) {
       requisitos.push(
         "EDTA/SMA positivo con APB negativo: registre el resultado de aztreonam y de BLEE (criterios CLSI) para evaluar la sospecha de co-producción serina y MBL (flujograma 8, columna 2).",
@@ -899,6 +902,11 @@ export function evaluarRemisionIns(entrada: EntradaEvaluacion): ResultadoEvaluac
         "Aztreonam resistente con EDTA/SMA positivo y APB negativo: registre BLEE (criterios CLSI) para completar la evaluación de co-producción (flujograma 8, columna 2).",
       );
     }
+  };
+
+  function registrarRequisitosPendientes() {
+    revisarPendientesApb();
+    revisarPendientesAztreonam();
     if (
       edta.negativo &&
       cefazAvi === "R" &&
@@ -930,7 +938,7 @@ export function evaluarRemisionIns(entrada: EntradaEvaluacion): ResultadoEvaluac
     };
   }
 
-  function comprobarDatosFaltantes() {
+  const comprobarResultados = () => {
     // Sin reglas activadas: ¿está la información completa para el alcance?
     if (conResultados.length === 0 && entrada.pruebasDocumentadas.length === 0 && !mecanismo) {
       requisitos.push(
@@ -952,6 +960,10 @@ export function evaluarRemisionIns(entrada: EntradaEvaluacion): ResultadoEvaluac
         "I/R a carbapenémicos con cefalosporinas de 3ª/4ª intermedias: el flujograma 7 documenta las vías para cefalosporinas resistentes (vía principal) o sensibles (hidrólisis baja); este perfil requiere revisión manual con el LSP.",
       );
     }
+  };
+
+  function comprobarDatosFaltantes() {
+    comprobarResultados();
     if (carbNoSusceptible && cefalosTodasSensibles && (edta.positivo || apb.positivo)) {
       requisitos.push(
         "Aislamiento sensible a cefalosporinas de 3ª/4ª con I/R a carbapenémicos e inhibidor positivo: perfil fuera de las cajas documentadas del flujograma 7 (la vía de hidrólisis baja exige EDTA/SMA y APB negativos). Revisión manual con el LSP.",
@@ -977,36 +989,40 @@ export function evaluarRemisionIns(entrada: EntradaEvaluacion): ResultadoEvaluac
   }
   comprobarDatosFaltantes();
   const pruebasNegativas = entrada.pruebasDocumentadas.filter((p) => p.resultado === "NEGATIVO");
-  if (pruebasNegativas.length > 0 && conResultados.length === 0) {
-    requisitos.push(
-      `Pruebas documentadas NEGATIVAS (${pruebasNegativas.map((p) => p.prueba).join(", ")}) sin resultados de susceptibilidad a carbapenémicos: complete la información del antibiograma.`,
-    );
-  }
+  const resultadoSinReglas = (): ResultadoEvaluacion => {
+    if (pruebasNegativas.length > 0 && conResultados.length === 0) {
+      requisitos.push(
+        `Pruebas documentadas NEGATIVAS (${pruebasNegativas.map((p) => p.prueba).join(", ")}) sin resultados de susceptibilidad a carbapenémicos: complete la información del antibiograma.`,
+      );
+    }
 
-  if (requisitos.length > 0) {
+    if (requisitos.length > 0) {
+      return {
+        estado: "EVALUACION_INCOMPLETA",
+        reglasActivadas: [],
+        requisitosPendientes: requisitos,
+        advertencias,
+        versionReglas: VERSION_REGLAS,
+      };
+    }
+    // Información completa para el alcance automatizado y sin coincidencias:
+    // NO se afirma que el aislamiento no requiera envío.
+    advertenciasBase();
+    if (pruebasNegativas.length > 0) {
+      advertencias.push(
+        `Pruebas documentadas negativas: ${pruebasNegativas.map((p) => p.prueba).join(", ")}. La negatividad de las pruebas implementadas no descarta otros criterios del documento fuente.`,
+      );
+    }
     return {
-      estado: "EVALUACION_INCOMPLETA",
+      estado: "SIN_CRITERIO",
       reglasActivadas: [],
-      requisitosPendientes: requisitos,
+      requisitosPendientes: [],
       advertencias,
       versionReglas: VERSION_REGLAS,
     };
-  }
-  // Información completa para el alcance automatizado y sin coincidencias:
-  // NO se afirma que el aislamiento no requiera envío.
-  advertenciasBase();
-  if (pruebasNegativas.length > 0) {
-    advertencias.push(
-      `Pruebas documentadas negativas: ${pruebasNegativas.map((p) => p.prueba).join(", ")}. La negatividad de las pruebas implementadas no descarta otros criterios del documento fuente.`,
-    );
-  }
-  return {
-    estado: "SIN_CRITERIO",
-    reglasActivadas: [],
-    requisitosPendientes: [],
-    advertencias,
-    versionReglas: VERSION_REGLAS,
   };
+
+  return resultadoSinReglas();
 }
 
 /** Resumen por caso (para listado y filtro): la peor etiqueta de sus aislamientos. */

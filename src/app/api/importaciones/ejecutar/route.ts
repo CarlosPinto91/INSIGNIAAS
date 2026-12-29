@@ -39,12 +39,16 @@ export async function POST(req: NextRequest) {
     if (!(file instanceof File)) return bad("Debe adjuntar el archivo");
     if (file.size > 10 * 1024 * 1024) return bad("El archivo supera el tamaño máximo de 10 MB");
 
-    responsable = responsableRegistrado(
-      toStringOrNull(formData.get("responsable")) ??
-        decodificarCabecera(req.headers.get("x-responsable")),
-    );
-    const motivoCrudo = toStringOrNull(formData.get("motivo")) ?? req.headers.get("x-motivo");
-    motivo = motivoCrudo && motivoCrudo.trim() !== "" ? motivoCrudo.trim() : null;
+    const leerResponsableYMotivo = () => {
+      responsable = responsableRegistrado(
+        toStringOrNull(formData.get("responsable")) ??
+          decodificarCabecera(req.headers.get("x-responsable")),
+      );
+      const motivoCrudo = toStringOrNull(formData.get("motivo")) ?? req.headers.get("x-motivo");
+      motivo = motivoCrudo && motivoCrudo.trim() !== "" ? motivoCrudo.trim() : null;
+    };
+
+    leerResponsableYMotivo();
 
     let mapeo: Mapeo = {};
     try {
@@ -121,15 +125,19 @@ export async function POST(req: NextRequest) {
       const yaRegistrados = await casosParaConciliar();
       const sivigilaIdsRegistrados = new Set<string>();
       const clavesRegistradas = new Set<string>();
-      for (const c of yaRegistrados) {
-        if (c.sivigilaId) sivigilaIdsRegistrados.add(c.sivigilaId.trim().toLowerCase());
-        // La clave compuesta solo cuenta con número de documento presente
-        if (c.fuente === "SIVIGILA" && c.numeroDocumento && c.numeroDocumento.trim() !== "") {
-          clavesRegistradas.add(
-            claveCompuesta(c.numeroDocumento, c.fechaInicioSintomas, c.microorganismo),
-          );
+      const indexarRegistrados = () => {
+        for (const c of yaRegistrados) {
+          if (c.sivigilaId) sivigilaIdsRegistrados.add(c.sivigilaId.trim().toLowerCase());
+          // La clave compuesta solo cuenta con número de documento presente
+          if (c.fuente === "SIVIGILA" && c.numeroDocumento && c.numeroDocumento.trim() !== "") {
+            clavesRegistradas.add(
+              claveCompuesta(c.numeroDocumento, c.fechaInicioSintomas, c.microorganismo),
+            );
+          }
         }
-      }
+      };
+
+      indexarRegistrados();
       // Claves ya vistas DENTRO del archivo (no duplicar en el mismo lote)
       const clavesVistasEnArchivo = new Set<string>();
 
@@ -225,27 +233,34 @@ export async function POST(req: NextRequest) {
         }
         const { sivigilaIdNorm, compuesta, legible, clave } = identificarFila();
 
-        if (clave !== null && clavesVistasEnArchivo.has(clave)) {
-          omitidos++;
-          duplicadosConciliados++;
-          errores.push(
-            `Fila ${filaExcel}: registro duplicado dentro del archivo (identificador estable ${sivigilaIdNorm ? `ID del sistema de vigilancia ${sivigalaId}` : legible}), omitido para no duplicar casos`,
-          );
-          return;
-        }
-        const existePorSivigila =
-          sivigilaIdNorm !== null && sivigilaIdsRegistrados.has(sivigilaIdNorm);
-        const existePorCompuesta = compuesta !== null && clavesRegistradas.has(compuesta);
-        if (existePorSivigila || existePorCompuesta) {
-          omitidos++;
-          duplicadosConciliados++;
-          errores.push(
-            `Fila ${filaExcel}: ya existe un caso registrado con el mismo identificador (${existePorSivigila ? `ID del sistema de vigilancia ${sivigalaId}` : legible}); conciliado sin duplicar`,
-          );
-          return;
-        }
+        const omitirDuplicado = () => {
+          if (clave !== null && clavesVistasEnArchivo.has(clave)) {
+            omitidos++;
+            duplicadosConciliados++;
+            errores.push(
+              `Fila ${filaExcel}: registro duplicado dentro del archivo (identificador estable ${sivigilaIdNorm ? `ID del sistema de vigilancia ${sivigalaId}` : legible}), omitido para no duplicar casos`,
+            );
+            return true;
+          }
+          const existePorSivigila =
+            sivigilaIdNorm !== null && sivigilaIdsRegistrados.has(sivigilaIdNorm);
+          const existePorCompuesta = compuesta !== null && clavesRegistradas.has(compuesta);
+          if (existePorSivigila || existePorCompuesta) {
+            omitidos++;
+            duplicadosConciliados++;
+            errores.push(
+              `Fila ${filaExcel}: ya existe un caso registrado con el mismo identificador (${existePorSivigila ? `ID del sistema de vigilancia ${sivigalaId}` : legible}); conciliado sin duplicar`,
+            );
+            return true;
+          }
+          return false;
+        };
+
+        if (omitirDuplicado()) return;
 
         try {
+          const enteroOpcional = (valor: unknown) =>
+            !valor || isNaN(Number(valor)) ? null : Math.round(Number(valor));
           async function registrarFila() {
             // Registro + evento de auditoría por fila EN LA MISMA transacción
             const creado = await db.$transaction(async (tx) => {
@@ -256,11 +271,7 @@ export async function POST(req: NextRequest) {
                   tipoDocumento: toStringOrNull(val("tipoDocumento")),
                   numeroDocumento,
                   fechaNacimiento: fechas["fechaNacimiento"] ?? null,
-                  edad: val("edad")
-                    ? isNaN(Number(val("edad")))
-                      ? null
-                      : Math.round(Number(val("edad")))
-                    : null,
+                  edad: enteroOpcional(val("edad")),
                   unidadEdad: toStringOrNull(val("unidadEdad")) ?? "ANIOS",
                   sexo,
                   grupoPoblacional: toStringOrNull(val("grupoPoblacional")),
@@ -284,11 +295,7 @@ export async function POST(req: NextRequest) {
                   estadoPaciente: normalizarEstadoPaciente(toStringOrNull(val("estadoPaciente"))),
                   fechaDefuncion: fechas["fechaDefuncion"] ?? null,
                   sivigilaId: sivigalaId,
-                  semanaEpidemiologica: val("semanaEpidemiologica")
-                    ? isNaN(Number(val("semanaEpidemiologica")))
-                      ? null
-                      : Math.round(Number(val("semanaEpidemiologica")))
-                    : null,
+                  semanaEpidemiologica: enteroOpcional(val("semanaEpidemiologica")),
                   fuente: "SIVIGILA",
                   ipsId,
                   broteId,

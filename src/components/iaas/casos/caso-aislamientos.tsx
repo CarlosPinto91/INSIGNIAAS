@@ -167,6 +167,13 @@ const COMPAT_PRUEBAS: Record<string, string> = {
 function formularioDesde(a: AislamientoCaso): FormularioAislamiento {
   const mecanismoNormalizado = (a.mecanismoResistencia ?? "").trim();
   const conocido = MECANISMOS_CARBAPENEMASA.find((m) => m === mecanismoNormalizado);
+  const remisionInicial = () => ({
+    conRemisionBrote: !!a.remisionPorBrote,
+    remisionMotivo: a.remisionPorBrote?.motivo ?? "",
+    remisionEvidencia: a.remisionPorBrote?.evidencia ?? "",
+    remisionFuente: a.remisionPorBrote?.fuente ?? "",
+  });
+
   return {
     microorganismo: a.microorganismo,
     metodoIdentificacion: a.metodoIdentificacion ?? "",
@@ -186,10 +193,7 @@ function formularioDesde(a: AislamientoCaso): FormularioAislamiento {
     })),
     mecanismo: conocido ? mecanismoNormalizado : mecanismoNormalizado ? "OTRO" : "",
     mecanismoOtro: conocido ? "" : mecanismoNormalizado,
-    conRemisionBrote: !!a.remisionPorBrote,
-    remisionMotivo: a.remisionPorBrote?.motivo ?? "",
-    remisionEvidencia: a.remisionPorBrote?.evidencia ?? "",
-    remisionFuente: a.remisionPorBrote?.fuente ?? "",
+    ...remisionInicial(),
     notas: a.notas ?? "",
     motivo: "",
   };
@@ -237,7 +241,16 @@ function DialogoAislamiento({
           resultado: p.resultado,
           ...(p.detalle.trim() ? { detalle: p.detalle.trim() } : {}),
         }));
-      const body = {
+      const remisionPorBrote = () =>
+        f.conRemisionBrote && f.remisionMotivo.trim()
+          ? {
+              motivo: f.remisionMotivo.trim(),
+              ...(f.remisionEvidencia.trim() ? { evidencia: f.remisionEvidencia.trim() } : {}),
+              ...(f.remisionFuente.trim() ? { fuente: f.remisionFuente.trim() } : {}),
+            }
+          : null;
+
+      const datosMuestra = () => ({
         casoId,
         microorganismo: f.microorganismo.trim(),
         metodoIdentificacion: f.metodoIdentificacion.trim() || null,
@@ -245,6 +258,10 @@ function DialogoAislamiento({
         fechaTomaMuestra: f.fechaTomaMuestra || null,
         servicio: f.servicio || null,
         numeroAislamiento: f.numeroAislamiento.trim() || null,
+      });
+
+      const body = {
+        ...datosMuestra(),
         susceptibilidad,
         pruebasDocumentadas: pruebas,
         mecanismoResistencia:
@@ -253,14 +270,7 @@ function DialogoAislamiento({
             : f.mecanismo
               ? f.mecanismo
               : null,
-        remisionPorBrote:
-          f.conRemisionBrote && f.remisionMotivo.trim()
-            ? {
-                motivo: f.remisionMotivo.trim(),
-                ...(f.remisionEvidencia.trim() ? { evidencia: f.remisionEvidencia.trim() } : {}),
-                ...(f.remisionFuente.trim() ? { fuente: f.remisionFuente.trim() } : {}),
-              }
-            : null,
+        remisionPorBrote: remisionPorBrote(),
         notas: f.notas.trim() || null,
       };
       const r = await fetchAudit(
@@ -287,10 +297,15 @@ function DialogoAislamiento({
       toast.error("No se pudo guardar el aislamiento", { description: e.message }),
   });
 
-  const faltan: string[] = [];
-  if (f.microorganismo.trim() === "") faltan.push("identificar el microorganismo");
-  if (f.motivo.trim().length < 5)
-    faltan.push("el motivo del registro (mínimo 5 caracteres, queda en la auditoría)");
+  const datosFaltantes = () => {
+    const faltan: string[] = [];
+    if (f.microorganismo.trim() === "") faltan.push("identificar el microorganismo");
+    if (f.motivo.trim().length < 5)
+      faltan.push("el motivo del registro (mínimo 5 caracteres, queda en la auditoría)");
+    return faltan;
+  };
+
+  const faltan = datosFaltantes();
   const valido = faltan.length === 0;
 
   const renderCamposSusceptibilidad = () => (
@@ -915,6 +930,52 @@ export function CasoAislamientos({ caso, onCambio }: { caso: CasoDetalle; onCamb
     </>
   );
 
+  const renderResultados = (a: (typeof orden)[number]) => (
+    <>
+      {a.susceptibilidad.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {a.susceptibilidad.map((s, i) => (
+            <span
+              key={i}
+              className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs ${
+                s.resultado === "R"
+                  ? "border-rose-200 bg-rose-50 text-rose-800"
+                  : s.resultado === "I"
+                    ? "border-amber-200 bg-amber-50 text-amber-800"
+                    : "border-emerald-200 bg-emerald-50 text-emerald-800"
+              }`}
+            >
+              {s.antibiotico}: <strong>{s.resultado}</strong>
+              {s.cim ? <span className="text-muted-foreground">({s.cim})</span> : null}
+            </span>
+          ))}
+        </div>
+      )}
+      {a.pruebasDocumentadas.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {a.pruebasDocumentadas.map((p, i) => (
+            <span
+              key={i}
+              className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs ${
+                p.resultado === "POSITIVO"
+                  ? "border-amber-200 bg-amber-50 text-amber-800"
+                  : "border-zinc-200 bg-zinc-50 text-zinc-600"
+              }`}
+            >
+              {p.prueba}: <strong>{p.resultado}</strong>
+              {p.detalle ? <span className="text-muted-foreground">({p.detalle})</span> : null}
+            </span>
+          ))}
+        </div>
+      )}
+      {a.mecanismoResistencia && (
+        <p className="text-xs text-muted-foreground">
+          Mecanismo documentado: <strong>{a.mecanismoResistencia}</strong>
+        </p>
+      )}
+    </>
+  );
+
   const renderListaAislamientos = () => (
     <div className="grid gap-3">
       {orden.map((a) => (
@@ -996,49 +1057,7 @@ export function CasoAislamientos({ caso, onCambio }: { caso: CasoDetalle; onCamb
             </div>
 
             <div className="mt-3 grid gap-2">
-              {a.susceptibilidad.length > 0 && (
-                <div className="flex flex-wrap gap-1.5">
-                  {a.susceptibilidad.map((s, i) => (
-                    <span
-                      key={i}
-                      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs ${
-                        s.resultado === "R"
-                          ? "border-rose-200 bg-rose-50 text-rose-800"
-                          : s.resultado === "I"
-                            ? "border-amber-200 bg-amber-50 text-amber-800"
-                            : "border-emerald-200 bg-emerald-50 text-emerald-800"
-                      }`}
-                    >
-                      {s.antibiotico}: <strong>{s.resultado}</strong>
-                      {s.cim ? <span className="text-muted-foreground">({s.cim})</span> : null}
-                    </span>
-                  ))}
-                </div>
-              )}
-              {a.pruebasDocumentadas.length > 0 && (
-                <div className="flex flex-wrap gap-1.5">
-                  {a.pruebasDocumentadas.map((p, i) => (
-                    <span
-                      key={i}
-                      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs ${
-                        p.resultado === "POSITIVO"
-                          ? "border-amber-200 bg-amber-50 text-amber-800"
-                          : "border-zinc-200 bg-zinc-50 text-zinc-600"
-                      }`}
-                    >
-                      {p.prueba}: <strong>{p.resultado}</strong>
-                      {p.detalle ? (
-                        <span className="text-muted-foreground">({p.detalle})</span>
-                      ) : null}
-                    </span>
-                  ))}
-                </div>
-              )}
-              {a.mecanismoResistencia && (
-                <p className="text-xs text-muted-foreground">
-                  Mecanismo documentado: <strong>{a.mecanismoResistencia}</strong>
-                </p>
-              )}
+              {renderResultados(a)}
 
               {a.estadoEvaluacion === "POSIBLE_REMISION" && a.reglasActivadas.length > 0 && (
                 <div className="rounded-md bg-amber-50/70 border border-amber-200 p-2.5">

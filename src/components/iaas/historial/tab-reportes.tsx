@@ -486,6 +486,21 @@ export default function TabReportes() {
     </Sheet>
   );
 
+  const renderAnulacion = () => (
+    <DialogoMotivo
+      open={anularObjetivo !== null}
+      onOpenChange={(o) => !o && setAnularObjetivo(null)}
+      titulo="¿Por qué anula esta emisión?"
+      descripcion={`La emisión «${anularObjetivo?.titulo ?? ""}» quedará marcada como ANULADA. El documento histórico y su instantánea se conservan íntegros.`}
+      textoBoton="Anular emisión"
+      tonoBoton="destructive"
+      cargando={anularMut.isPending}
+      onConfirmar={(motivo) => {
+        if (anularObjetivo) anularMut.mutate({ id: anularObjetivo.id, motivo });
+      }}
+    />
+  );
+
   return (
     <div className="space-y-4">
       {/* ---------- Filtros ---------- */}
@@ -597,18 +612,7 @@ export default function TabReportes() {
       {renderDetalleReporte()}
 
       {/* ---------- Diálogos de motivo ---------- */}
-      <DialogoMotivo
-        open={anularObjetivo !== null}
-        onOpenChange={(o) => !o && setAnularObjetivo(null)}
-        titulo="¿Por qué anula esta emisión?"
-        descripcion={`La emisión «${anularObjetivo?.titulo ?? ""}» quedará marcada como ANULADA. El documento histórico y su instantánea se conservan íntegros.`}
-        textoBoton="Anular emisión"
-        tonoBoton="destructive"
-        cargando={anularMut.isPending}
-        onConfirmar={(motivo) => {
-          if (anularObjetivo) anularMut.mutate({ id: anularObjetivo.id, motivo });
-        }}
-      />
+      {renderAnulacion()}
 
       <DialogoMotivo
         open={rectificarObjetivo !== null}
