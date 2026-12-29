@@ -26,13 +26,28 @@ El último comando sirve el cliente y la API del Worker en [127.0.0.1:8787](http
 | [Contexto del asistente](../sites/assistant-limits.test.ts) | 6 | Reducción del contexto tras un 413, cancelación, límites de uso y conservación de la pregunta. |
 | [Descargas y caché](../sites/assistant-performance.test.ts) | 4 | Exportaciones, límites de tamaño, aislamiento de copias y cambio de versión. |
 | [Selección de proveedores](../sites/nvidia-router.test.ts) | 2 | Conmutación ante fallos y pausa cuando se agota una cuota. |
-| **Total** | **33** | **Cinco archivos de pruebas.** |
+| [Regresiones de formularios, importación y respaldos](../sites/regresiones.test.ts) | 8 | Campos omitidos, fechas, codificaciones, motivos de cambios, validación de respaldos y aislamiento de copias SQLite. |
+| **Total** | **41** | **Seis archivos de pruebas.** |
 
-En la revisión con Node.js 24 se ejecutaron las 33 pruebas tanto en el código de origen como en la copia pública. Las dos ejecuciones terminaron sin fallos. También se completaron la comprobación de tipos y la compilación del cliente y del Worker de esta copia.
+## Regresión tras las correcciones de Archify
+
+En la revisión [`5fe5188`](https://github.com/CarlosPinto91/INSIGNIAAS/commit/5fe518872b0e639d159660c3960e36376d4b28bd) pasaron las **41 pruebas** con Node.js 24.13.1, sin fallos ni omisiones. También pasaron la comprobación de tipos y la compilación del cliente y del Worker. [Ver el diagnóstico de Archify](diagnostico/README.md).
+
+Se realizaron aparte **43 solicitudes** al Worker compilado en una instancia aislada con datos ficticios. Se comprobaron tanto respuestas satisfactorias como rechazos esperados.
+
+| Recorrido | Resultado observado |
+| --- | --- |
+| Crear y editar registros | El servidor rechazó fechas inválidas, conservó los valores previos al editar y exigió un motivo en las bajas comprobadas. |
+| Importar un CSV de dos filas | La vista previa conservó el número de casos. La ejecución importó una fila y omitió la otra. |
+| Descargar documentos | Se verificó la firma del PDF y la estructura de los documentos Word y Excel. Una nueva descarga del mismo SITREP en Word devolvió los mismos bytes. |
+| Restaurar una copia | Se generó, descargó y validó el respaldo. La restauración sin motivo se rechazó. Tras editar una nota, la restauración con motivo recuperó el valor anterior. |
+| Navegar en Chrome | Se abrieron las ocho vistas, el formulario de un nuevo brote y las pestañas de casos, curva, medidas y SITREP. No se registraron errores de consola ni respuestas de error de la API durante el recorrido. |
+
+El servidor de prueba utilizó almacenamiento aislado. No se consultaron datos de producción ni proveedores externos de IA.
 
 ## Comprobaciones con una instalación vacía
 
-Estas comprobaciones ejercitan el servidor local y la interfaz. Se realizan aparte de las 33 pruebas automatizadas.
+Estas comprobaciones ejercitan el servidor local y la interfaz. Se realizan aparte de las 41 pruebas automatizadas.
 
 1. Abre **Panel principal**. Comprueba que los recuentos empiezan en cero y que la tasa aparece sin dato.
 2. Recorre **Brotes**, **Casos IAAS**, **Importar del sistema de vigilancia**, **Alertas**, **Indicadores**, **IPS** e **Historial y respaldos**. Comprueba que cargan sin errores del servidor.

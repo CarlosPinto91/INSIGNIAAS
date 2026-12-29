@@ -61,14 +61,14 @@ Puedes abrir el mismo expediente desde **Brotes**, la tabla del **Panel principa
 
 ### Diagnóstico del código con Archify
 
-El mapa radial conecta **174 archivos** de **36 módulos**. El árbol 3D muestra dónde se agrupan las **989 funciones**. Pulsa cada imagen para ampliar el mapa o girar el modelo en GitHub.
+Archify registró **0 errores y 0 advertencias**. El mapa radial conecta **188 archivos** de **39 módulos**. El árbol 3D muestra dónde se agrupan las **1120 funciones**. Pulsa cada imagen para ampliar el mapa o girar el modelo en GitHub.
 
 <p align="center">
-  <a href="docs/diagnostico/radial.svg"><img src="docs/diagnostico/radial.svg" width="53%" alt="Mapa radial de INSIGNIAAS con los 36 módulos y sus dependencias"></a>
+  <a href="docs/diagnostico/radial.svg"><img src="docs/diagnostico/radial.svg" width="53%" alt="Mapa radial de INSIGNIAAS con los 39 módulos y sus dependencias"></a>
   <a href="docs/diagnostico/arbol.stl"><img src="docs/diagnostico/atlas-3d.gif" width="43.4%" alt="Modelo de las dependencias de INSIGNIAAS en Atlas 3D"></a>
 </p>
 
-[**Leer el diagnóstico**](docs/diagnostico/README.md) · [Mapa radial](docs/diagnostico/radial.svg) · [Modelo 3D](docs/diagnostico/arbol.stl) · [211 hallazgos con enlaces al código](docs/diagnostico/hallazgos.md)
+[**Leer el diagnóstico**](docs/diagnostico/README.md) · [Mapa radial](docs/diagnostico/radial.svg) · [Modelo 3D](docs/diagnostico/arbol.stl) · [96 observaciones informativas con enlaces al código](docs/diagnostico/hallazgos.md)
 
 ## Ejecutar en local
 

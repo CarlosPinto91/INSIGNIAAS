@@ -32,11 +32,11 @@ El [menú de la aplicación](../src/app/page.tsx#L26-L57) cambia la vista dentro
 
 ## Expediente de brote
 
-Al crear el brote, el servidor comprueba la IPS y [crea los catorce componentes](../src/app/api/brotes/route.ts#L96-L157). Al abrirlo, [una consulta](../src/app/api/brotes/%5Bid%5D/route.ts#L9-L43) reúne los registros vinculados y calcula la curva y los indicadores. La cabecera permite [descargar la matriz o la cápsula](../src/components/iaas/brotes/brote-detail.tsx#L165-L180).
+Al crear el brote, el servidor comprueba la IPS y [crea los catorce componentes](../src/app/api/brotes/route.ts#L99-L154). Al abrirlo, [una consulta](../src/app/api/brotes/%5Bid%5D/route.ts#L11-L57) reúne los registros vinculados y calcula la curva y los indicadores. La cabecera permite [descargar la matriz o la cápsula](../src/components/iaas/brotes/brote-detail.tsx#L323-L328).
 
 | Pestaña | Función | Datos principales |
 | --- | --- | --- |
-| [Resumen](../src/components/iaas/brotes/brote-detail.tsx#L298-L405) | Revisar institución, fechas, agente, servicio, expuestos, definición de caso e hipótesis. | `Brote`, `Ips` |
+| [Resumen](../src/components/iaas/brotes/brote-detail.tsx#L135-L243) | Revisar institución, fechas, agente, servicio, expuestos, definición de caso e hipótesis. | `Brote`, `Ips` |
 | [Componentes](../src/components/iaas/brotes/checklist-panel.tsx) | Marcar el avance y guardar notas para cada componente. | `ChecklistItem` |
 | [Casos](../src/components/iaas/brotes/casos-brote-panel.tsx) | [Crear o editar](../src/components/iaas/brotes/brote-caso-dialog.tsx) un caso, vincularlo al brote o retirarlo de ese expediente. | `Caso` |
 | [Curva epidémica](../src/components/iaas/brotes/curva-epidemica.tsx) | Ver infecciones y colonizaciones por inicio de síntomas. Consultar los registros excluidos por falta de fecha o clasificación. | `Caso` |
@@ -100,7 +100,7 @@ El signo `?` indica que el campo admite un valor nulo. Las líneas representan l
 
 ## Diagramas de Archify
 
-Para seguir las dependencias del código, abre el [diagnóstico de INSIGNIAAS](diagnostico/README.md), el [mapa radial](diagnostico/radial.svg), el [modelo 3D](diagnostico/arbol.stl) o los [211 hallazgos](diagnostico/hallazgos.md).
+Para seguir las dependencias del código, abre el [diagnóstico de INSIGNIAAS](diagnostico/README.md), el [mapa radial](diagnostico/radial.svg), el [modelo 3D](diagnostico/arbol.stl) o las [96 observaciones informativas](diagnostico/hallazgos.md).
 
 Para ver un diagrama aquí, usa la columna **Ver en GitHub**. Para buscar elementos y seguir conexiones, abre el archivo de la columna **Visor interactivo**, pulsa el botón de descarga de GitHub (↓ **Download raw file**) y abre el HTML en tu navegador. El visor funciona sin conexión. Los enlaces al código abren GitHub.
 

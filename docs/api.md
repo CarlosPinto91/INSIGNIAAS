@@ -25,57 +25,57 @@ El [proceso de compilación](../sites/build.mjs#L6-L14) genera el [registro de r
 | Ruta | Métodos | Comportamiento |
 | --- | --- | --- |
 | `/api/ips` | [`GET`](../src/app/api/ips/route.ts#L8) · [`POST`](../src/app/api/ips/route.ts#L23) | Lista las IPS o crea una con código único. El filtro `soloActivas` limita la selección. |
-| `/api/ips/[id]` | [`PUT`](../src/app/api/ips/%5Bid%5D/route.ts#L8) · [`DELETE`](../src/app/api/ips/%5Bid%5D/route.ts#L61) | Edita la IPS. Al darle de baja, la desactiva si tiene casos o brotes asociados. Sin vínculos puede eliminarla. |
-| `/api/brotes` | [`GET`](../src/app/api/brotes/route.ts#L10) · [`POST`](../src/app/api/brotes/route.ts#L96) | Busca brotes o crea un expediente con IPS, código y catorce componentes de investigación. |
-| `/api/brotes/[id]` | [`GET`](../src/app/api/brotes/%5Bid%5D/route.ts#L9) · [`PUT`](../src/app/api/brotes/%5Bid%5D/route.ts#L60) · [`DELETE`](../src/app/api/brotes/%5Bid%5D/route.ts#L143) | Lee el expediente con curva e indicadores, lo actualiza o tramita su baja. Con registros dependientes conserva la investigación mediante anulación. |
+| `/api/ips/[id]` | [`PUT`](../src/app/api/ips/%5Bid%5D/route.ts#L9) · [`DELETE`](../src/app/api/ips/%5Bid%5D/route.ts#L45) | Edita la IPS. Al darle de baja, la desactiva si tiene casos o brotes asociados. Sin vínculos puede eliminarla. |
+| `/api/brotes` | [`GET`](../src/app/api/brotes/route.ts#L13) · [`POST`](../src/app/api/brotes/route.ts#L99) | Busca brotes o crea un expediente con IPS, código y catorce componentes de investigación. |
+| `/api/brotes/[id]` | [`GET`](../src/app/api/brotes/%5Bid%5D/route.ts#L11) · [`PUT`](../src/app/api/brotes/%5Bid%5D/route.ts#L62) · [`DELETE`](../src/app/api/brotes/%5Bid%5D/route.ts#L107) | Lee el expediente con curva e indicadores, lo actualiza o tramita su baja. Con registros dependientes conserva la investigación mediante anulación. |
 | `/api/checklist/[id]` | [`PUT`](../src/app/api/checklist/%5Bid%5D/route.ts#L8) | Actualiza la marca de avance o las notas de un componente del brote. |
 
 ## Casos y laboratorio
 
 | Ruta | Métodos | Comportamiento |
 | --- | --- | --- |
-| `/api/casos` | [`GET`](../src/app/api/casos/route.ts#L42) · [`POST`](../src/app/api/casos/route.ts#L93) | Filtra la matriz o registra un caso. La búsqueda admite casos sin brote. |
-| `/api/casos/[id]` | [`GET`](../src/app/api/casos/%5Bid%5D/route.ts#L40) · [`PUT`](../src/app/api/casos/%5Bid%5D/route.ts#L70) · [`DELETE`](../src/app/api/casos/%5Bid%5D/route.ts#L177) | Consulta la ficha, edita sus datos o el vínculo con un brote, o anula el caso con motivo. |
-| `/api/aislamientos` | [`POST`](../src/app/api/aislamientos/route.ts#L172) | Registra un hallazgo de un caso y evalúa los criterios de remisión. |
-| `/api/aislamientos/[id]` | [`PUT`](../src/app/api/aislamientos/%5Bid%5D/route.ts#L27) · [`DELETE`](../src/app/api/aislamientos/%5Bid%5D/route.ts#L225) | Modifica el hallazgo, registra la remisión o el envío, o elimina el aislamiento con motivo. |
+| `/api/casos` | [`GET`](../src/app/api/casos/route.ts#L14) · [`POST`](../src/app/api/casos/route.ts#L65) | Filtra la matriz o registra un caso. La búsqueda admite casos sin brote. |
+| `/api/casos/[id]` | [`GET`](../src/app/api/casos/%5Bid%5D/route.ts#L11) · [`PUT`](../src/app/api/casos/%5Bid%5D/route.ts#L41) · [`DELETE`](../src/app/api/casos/%5Bid%5D/route.ts#L95) | Consulta la ficha, edita sus datos o el vínculo con un brote, o anula el caso con motivo. |
+| `/api/aislamientos` | [`POST`](../src/app/api/aislamientos/route.ts#L143) | Registra un hallazgo de un caso y evalúa los criterios de remisión. |
+| `/api/aislamientos/[id]` | [`PUT`](../src/app/api/aislamientos/%5Bid%5D/route.ts#L38) · [`DELETE`](../src/app/api/aislamientos/%5Bid%5D/route.ts#L230) | Modifica el hallazgo, registra la remisión o el envío, o elimina el aislamiento con motivo. |
 
 ## Importación
 
 | Ruta | Métodos | Comportamiento |
 | --- | --- | --- |
-| `/api/importaciones/preview` | [`POST`](../src/app/api/importaciones/preview/route.ts#L55) | Lee la primera hoja o archivo de texto. Sugiere columnas, devuelve hasta ocho filas de muestra y evalúa la calidad. |
-| `/api/importaciones/ejecutar` | [`POST`](../src/app/api/importaciones/ejecutar/route.ts#L20) | Comprueba los destinos, concilia duplicados, incorpora los casos admitidos y registra el resumen de la carga. |
+| `/api/importaciones/preview` | [`POST`](../src/app/api/importaciones/preview/route.ts#L56) | Lee la primera hoja o archivo de texto. Sugiere columnas, devuelve hasta ocho filas de muestra y evalúa la calidad. |
+| `/api/importaciones/ejecutar` | [`POST`](../src/app/api/importaciones/ejecutar/route.ts#L21) | Comprueba los destinos, concilia duplicados, incorpora los casos admitidos y registra el resumen de la carga. |
 
 ## Seguimiento del brote
 
 | Ruta | Métodos | Comportamiento |
 | --- | --- | --- |
 | `/api/medidas` | [`POST`](../src/app/api/medidas/route.ts#L8) | Añade una medida de control al brote. |
-| `/api/medidas/[id]` | [`PUT`](../src/app/api/medidas/%5Bid%5D/route.ts#L8) · [`DELETE`](../src/app/api/medidas/%5Bid%5D/route.ts#L64) | Actualiza el seguimiento de una medida o la elimina. |
+| `/api/medidas/[id]` | [`PUT`](../src/app/api/medidas/%5Bid%5D/route.ts#L8) · [`DELETE`](../src/app/api/medidas/%5Bid%5D/route.ts#L48) | Actualiza el seguimiento de una medida o la elimina. |
 | `/api/sitreps` | [`POST`](../src/app/api/sitreps/route.ts#L9) | Guarda el tipo y el contenido de un informe de situación. El envío se registra después. |
-| `/api/sitreps/[id]` | [`PUT`](../src/app/api/sitreps/%5Bid%5D/route.ts#L10) · [`DELETE`](../src/app/api/sitreps/%5Bid%5D/route.ts#L75) | Actualiza el informe y el estado de envío o elimina el registro de trabajo. |
-| `/api/udas` | [`POST`](../src/app/api/udas/route.ts#L8) | Crea una unidad de análisis para un caso fallecido, vinculado a un brote y sin otra UDA. |
-| `/api/udas/[id]` | [`PUT`](../src/app/api/udas/%5Bid%5D/route.ts#L9) · [`DELETE`](../src/app/api/udas/%5Bid%5D/route.ts#L72) | Actualiza la clasificación y el análisis o elimina la unidad. |
-| `/api/trazabilidades` | [`POST`](../src/app/api/trazabilidades/route.ts#L8) | Registra el medicamento o insumo investigado en el brote. |
-| `/api/trazabilidades/[id]` | [`PUT`](../src/app/api/trazabilidades/%5Bid%5D/route.ts#L8) · [`DELETE`](../src/app/api/trazabilidades/%5Bid%5D/route.ts#L62) | Edita los datos del producto y los casos receptores o elimina el registro. |
+| `/api/sitreps/[id]` | [`PUT`](../src/app/api/sitreps/%5Bid%5D/route.ts#L10) · [`DELETE`](../src/app/api/sitreps/%5Bid%5D/route.ts#L63) | Actualiza el informe y el estado de envío o elimina el registro de trabajo. |
+| `/api/udas` | [`POST`](../src/app/api/udas/route.ts#L11) | Crea una unidad de análisis para un caso fallecido, vinculado a un brote y sin otra UDA. |
+| `/api/udas/[id]` | [`PUT`](../src/app/api/udas/%5Bid%5D/route.ts#L12) · [`DELETE`](../src/app/api/udas/%5Bid%5D/route.ts#L45) | Actualiza la clasificación y el análisis o elimina la unidad. |
+| `/api/trazabilidades` | [`POST`](../src/app/api/trazabilidades/route.ts#L11) | Registra el medicamento o insumo investigado en el brote. |
+| `/api/trazabilidades/[id]` | [`PUT`](../src/app/api/trazabilidades/%5Bid%5D/route.ts#L11) · [`DELETE`](../src/app/api/trazabilidades/%5Bid%5D/route.ts#L44) | Edita los datos del producto y los casos receptores o elimina el registro. |
 
 ## Exportaciones
 
 | Ruta | Métodos | Comportamiento |
 | --- | --- | --- |
-| `/api/export/capsula/[broteId]` | [`GET`](../src/app/api/export/capsula/%5BbroteId%5D/route.ts#L26) | Entrega la cápsula de Word. Genera otra versión si la huella del brote ya no coincide con la emisión activa. |
-| `/api/export/matriz/[broteId]` | [`GET`](../src/app/api/export/matriz/%5BbroteId%5D/route.ts#L111) | Genera la matriz de Excel. Por brote contrasta la huella y conserva versiones. El valor `all` descarga la matriz global. |
-| `/api/export/sitrep/[sitrepId]` | [`GET`](../src/app/api/export/sitrep/%5BsitrepId%5D/route.ts#L60) | Entrega el Word archivado o crea la emisión si falta. Con `?formato=pdf` genera una copia de trabajo actual. |
-| `/api/export/uda/[udaId]` | [`GET`](../src/app/api/export/uda/%5BudaId%5D/route.ts#L19) | Recupera el documento de Word de la UDA o guarda la primera emisión disponible. |
+| `/api/export/capsula/[broteId]` | [`GET`](../src/app/api/export/capsula/%5BbroteId%5D/route.ts#L30) | Entrega la cápsula de Word. Genera otra versión si la huella del brote ya no coincide con la emisión activa. |
+| `/api/export/matriz/[broteId]` | [`GET`](../src/app/api/export/matriz/%5BbroteId%5D/route.ts#L103) | Genera la matriz de Excel. Por brote contrasta la huella y conserva versiones. El valor `all` descarga la matriz global. |
+| `/api/export/sitrep/[sitrepId]` | [`GET`](../src/app/api/export/sitrep/%5BsitrepId%5D/route.ts#L44) | Entrega el Word archivado o crea la emisión si falta. Con `?formato=pdf` genera una copia de trabajo actual. |
+| `/api/export/uda/[udaId]` | [`GET`](../src/app/api/export/uda/%5BudaId%5D/route.ts#L23) | Recupera el documento de Word de la UDA o guarda la primera emisión disponible. |
 
 ## Emisiones y auditoría
 
 | Ruta | Métodos | Comportamiento |
 | --- | --- | --- |
 | `/api/reportes-emitidos` | [`GET`](../src/app/api/reportes-emitidos/route.ts#L7) | Lista las emisiones con filtros y paginación. |
-| `/api/reportes-emitidos/[id]/descargar` | [`GET`](../src/app/api/reportes-emitidos/%5Bid%5D/descargar/route.ts#L9) | Comprueba la huella SHA-256 y entrega los bytes conservados de la versión seleccionada. |
+| `/api/reportes-emitidos/[id]/descargar` | [`GET`](../src/app/api/reportes-emitidos/%5Bid%5D/descargar/route.ts#L10) | Comprueba la huella SHA-256 y entrega los bytes conservados de la versión seleccionada. |
 | `/api/reportes-emitidos/[id]/rectificar` | [`POST`](../src/app/api/reportes-emitidos/%5Bid%5D/rectificar/route.ts#L11) | Regenera el documento y enlaza la versión nueva con la rectificada. |
-| `/api/reportes-emitidos/[id]/anular` | [`POST`](../src/app/api/reportes-emitidos/%5Bid%5D/anular/route.ts#L10) | Marca la emisión como anulada y registra el motivo sin borrar el archivo histórico. |
+| `/api/reportes-emitidos/[id]/anular` | [`POST`](../src/app/api/reportes-emitidos/%5Bid%5D/anular/route.ts#L13) | Marca la emisión como anulada y registra el motivo sin borrar el archivo histórico. |
 | `/api/auditoria` | [`GET`](../src/app/api/auditoria/route.ts#L9) | Consulta el historial de operaciones con filtros y paginación. |
 
 ## Respaldos y recuperación
@@ -87,7 +87,7 @@ El [proceso de compilación](../sites/build.mjs#L6-L14) genera el [registro de r
 | `/api/respaldos/[id]/descargar` | [`GET`](../src/app/api/respaldos/%5Bid%5D/descargar/route.ts#L11) | Recupera el archivo de respaldo y registra el inicio de la descarga. |
 | `/api/respaldos/validar` | [`POST`](../src/app/api/respaldos/validar/route.ts#L13) | Evalúa el contenido y su efecto sobre los registros actuales. Prepara el archivo y calcula su huella. |
 | `/api/respaldos/restaurar` | [`POST`](../src/app/api/respaldos/restaurar/route.ts#L16) | Verifica la huella confirmada y el motivo antes de aplicar el respaldo validado. |
-| `/api/respaldos/recuperar` | [`GET`](../src/app/api/respaldos/recuperar/route.ts#L92) · [`POST`](../src/app/api/respaldos/recuperar/route.ts#L17) | Lista los puntos guardados. La misma ruta admite la consulta previa y la recuperación con confirmación y motivo. |
+| `/api/respaldos/recuperar` | [`GET`](../src/app/api/respaldos/recuperar/route.ts#L91) · [`POST`](../src/app/api/respaldos/recuperar/route.ts#L16) | Lista los puntos guardados. La misma ruta admite la consulta previa y la recuperación con confirmación y motivo. |
 
 ## Respuestas del Worker
 
