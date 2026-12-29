@@ -2,7 +2,15 @@
 
 import { create } from "zustand";
 
-export type Vista = "dashboard" | "brotes" | "casos" | "importar" | "alertas" | "indicadores" | "ips" | "historial";
+export type Vista =
+  | "dashboard"
+  | "brotes"
+  | "casos"
+  | "importar"
+  | "alertas"
+  | "indicadores"
+  | "ips"
+  | "historial";
 
 interface UiState {
   vista: Vista;

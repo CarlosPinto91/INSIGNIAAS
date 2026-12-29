@@ -92,16 +92,25 @@ export function BadgeOperacion({ tipo, fallido }: { tipo: string; fallido?: bool
   return (
     <Badge
       variant="outline"
-      className={cn("whitespace-nowrap", CLASES_OPERACION[tipo] ?? "bg-zinc-100 text-zinc-700 border-zinc-300")}
+      className={cn(
+        "whitespace-nowrap",
+        CLASES_OPERACION[tipo] ?? "bg-zinc-100 text-zinc-700 border-zinc-300",
+      )}
     >
-      {esFallido && tipo !== "INTENTO_FALLIDO" ? `${etiquetaOperacion(tipo)} (fallido)` : etiquetaOperacion(tipo)}
+      {esFallido && tipo !== "INTENTO_FALLIDO"
+        ? `${etiquetaOperacion(tipo)} (fallido)`
+        : etiquetaOperacion(tipo)}
     </Badge>
   );
 }
 
 // ---------- Badge de procedencia ----------
 export function BadgeProcedencia({ procedencia }: { procedencia: string }) {
-  return <Badge variant="outline" className="whitespace-nowrap">{procedencia}</Badge>;
+  return (
+    <Badge variant="outline" className="whitespace-nowrap">
+      {procedencia}
+    </Badge>
+  );
 }
 
 // ---------- Tamaño legible ----------
@@ -188,4 +197,5 @@ export function idCorto(id: string | null | undefined): string {
 }
 
 /** Scrollbar sutil reutilizable (misma convención del resto de la app) */
-export const CLASES_SCROLL = "[&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-muted-foreground/25";
+export const CLASES_SCROLL =
+  "[&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-muted-foreground/25";

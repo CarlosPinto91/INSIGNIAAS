@@ -4,7 +4,6 @@ import { leerRespaldoGenerado } from "@/lib/iaas/respaldo/generar";
 import { anotar } from "@/lib/iaas/respaldo/journal";
 import { decodificarCabecera, responsableRegistrado } from "@/lib/iaas/auditoria";
 
-
 // GET /api/respaldos/[id]/descargar — descarga un respaldo generado.
 // Sirve exactamente los bytes persistidos (no se regenera).
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -15,8 +14,14 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     const leido = await leerRespaldoGenerado(id);
     if (!leido) return notFound("Respaldo no encontrado");
 
-    const responsable = responsableRegistrado(decodificarCabecera(req.headers.get("x-responsable")));
-    await anotar("DESCARGA_INICIADA", { backupId: id, tamanoBytes: leido.buffer.length }, responsable);
+    const responsable = responsableRegistrado(
+      decodificarCabecera(req.headers.get("x-responsable")),
+    );
+    await anotar(
+      "DESCARGA_INICIADA",
+      { backupId: id, tamanoBytes: leido.buffer.length },
+      responsable,
+    );
 
     return new Response(new Uint8Array(leido.buffer), {
       headers: {

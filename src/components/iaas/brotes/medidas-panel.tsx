@@ -13,8 +13,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
-  DialogDescription, DialogHeader,
-  DialogTitle
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/ui/dialog";
 import {
   DropdownMenu,
@@ -24,13 +25,16 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Select
-} from "@/components/ui/select";
+import { Select } from "@/components/ui/select";
 import { CATEGORIAS_MEDIDA, ESTADOS_MEDIDA, labelCategoriaMedida } from "@/lib/iaas/constants";
 import { EmptyState, fmtFecha } from "@/components/iaas/shared";
 import { DialogoMotivo } from "@/components/iaas/dialogo-motivo";
-import { leerConfirmacion, cabecerasAudit, fetchAudit, useResponsableStore } from "@/hooks/cliente-audit";
+import {
+  leerConfirmacion,
+  cabecerasAudit,
+  fetchAudit,
+  useResponsableStore,
+} from "@/hooks/cliente-audit";
 import { fechaInput, SIN_VALOR, type Medida } from "./tipos";
 
 const CLASES_ESTADO: Record<string, string> = {
@@ -120,7 +124,10 @@ export default function MedidasPanel({ broteId, medidas }: { broteId: string; me
       });
       return leerConfirmacion(r);
     },
-    ...alGuardarEnBrote(qc, clave, setDialogoAbierto,
+    ...alGuardarEnBrote(
+      qc,
+      clave,
+      setDialogoAbierto,
       editando ? "Medida actualizada" : "Medida registrada",
     ),
   });
@@ -152,7 +159,8 @@ export default function MedidasPanel({ broteId, medidas }: { broteId: string; me
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
-          Registre e implemente los bundles de prevención y control (componente 3 de la investigación).
+          Registre e implemente los bundles de prevención y control (componente 3 de la
+          investigación).
         </p>
         <Button className="bg-teal-600 hover:bg-teal-700 shrink-0" onClick={abrirCrear}>
           <Plus className="mr-2 h-4 w-4" /> Nueva medida
@@ -176,12 +184,20 @@ export default function MedidasPanel({ broteId, medidas }: { broteId: string; me
             <Card key={m.id} className="border shadow-sm">
               <CardContent className="p-4">
                 <div className="flex items-start justify-between gap-2">
-                  <Badge variant="outline" className="bg-teal-50 text-teal-800 border-teal-300 whitespace-normal text-left">
+                  <Badge
+                    variant="outline"
+                    className="bg-teal-50 text-teal-800 border-teal-300 whitespace-normal text-left"
+                  >
                     {labelCategoriaMedida(m.categoria)}
                   </Badge>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" aria-label="Acciones de la medida">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 shrink-0"
+                        aria-label="Acciones de la medida"
+                      >
                         <MoreVertical className="h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>
@@ -189,7 +205,10 @@ export default function MedidasPanel({ broteId, medidas }: { broteId: string; me
                       <DropdownMenuItem onClick={() => abrirEditar(m)}>
                         <Pencil className="mr-2 h-4 w-4" /> Editar
                       </DropdownMenuItem>
-                      <DropdownMenuItem className="text-rose-700 focus:text-rose-700" onClick={() => setEliminando(m)}>
+                      <DropdownMenuItem
+                        className="text-rose-700 focus:text-rose-700"
+                        onClick={() => setEliminando(m)}
+                      >
                         <Trash2 className="mr-2 h-4 w-4" /> Eliminar
                       </DropdownMenuItem>
                     </DropdownMenuContent>
@@ -199,11 +218,13 @@ export default function MedidasPanel({ broteId, medidas }: { broteId: string; me
                 <div className="mt-3 space-y-1 text-xs text-muted-foreground">
                   {m.responsable && (
                     <p>
-                      <span className="font-medium text-foreground">Responsable:</span> {m.responsable}
+                      <span className="font-medium text-foreground">Responsable:</span>{" "}
+                      {m.responsable}
                     </p>
                   )}
                   <p>
-                    <span className="font-medium text-foreground">Fechas:</span> {fmtFecha(m.fechaInicio)} — {fmtFecha(m.fechaFin)}
+                    <span className="font-medium text-foreground">Fechas:</span>{" "}
+                    {fmtFecha(m.fechaInicio)} — {fmtFecha(m.fechaFin)}
                   </p>
                   {m.efectividad && (
                     <p>
@@ -227,13 +248,23 @@ export default function MedidasPanel({ broteId, medidas }: { broteId: string; me
       <Dialog open={dialogoAbierto} onOpenChange={setDialogoAbierto}>
         <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{editando ? "Editar medida de control" : "Nueva medida de control"}</DialogTitle>
-            <DialogDescription>Medidas de prevención y control de la transmisión en el brote.</DialogDescription>
+            <DialogTitle>
+              {editando ? "Editar medida de control" : "Nueva medida de control"}
+            </DialogTitle>
+            <DialogDescription>
+              Medidas de prevención y control de la transmisión en el brote.
+            </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 sm:grid-cols-2">
             <Campo label="Categoría" requerido className="sm:col-span-2">
               <Select value={form.categoria} onValueChange={(v) => set("categoria", v)}>
-                <Opciones etiqueta="Categoría" opciones={CATEGORIAS_MEDIDA} vacio={SIN_VALOR} textoVacio="— Sin definir —" placeholder="Seleccione la categoría" />
+                <Opciones
+                  etiqueta="Categoría"
+                  opciones={CATEGORIAS_MEDIDA}
+                  vacio={SIN_VALOR}
+                  textoVacio="— Sin definir —"
+                  placeholder="Seleccione la categoría"
+                />
               </Select>
             </Campo>
             <Campo label="Descripción" requerido className="sm:col-span-2">
@@ -245,7 +276,11 @@ export default function MedidasPanel({ broteId, medidas }: { broteId: string; me
               />
             </Campo>
             <Campo label="Responsable">
-              <Input value={form.responsable} onChange={(e) => set("responsable", e.target.value)} placeholder="Cargo o persona" />
+              <Input
+                value={form.responsable}
+                onChange={(e) => set("responsable", e.target.value)}
+                placeholder="Cargo o persona"
+              />
             </Campo>
             <Campo label="Estado">
               <Select value={form.estado} onValueChange={(v) => set("estado", v)}>
@@ -253,20 +288,35 @@ export default function MedidasPanel({ broteId, medidas }: { broteId: string; me
               </Select>
             </Campo>
             <Campo label="Fecha de inicio">
-              <Input type="date" value={form.fechaInicio} onChange={(e) => set("fechaInicio", e.target.value)} />
+              <Input
+                type="date"
+                value={form.fechaInicio}
+                onChange={(e) => set("fechaInicio", e.target.value)}
+              />
             </Campo>
             <Campo label="Fecha de fin">
-              <Input type="date" value={form.fechaFin} onChange={(e) => set("fechaFin", e.target.value)} />
+              <Input
+                type="date"
+                value={form.fechaFin}
+                onChange={(e) => set("fechaFin", e.target.value)}
+              />
             </Campo>
             <Campo label="Efectividad" className="sm:col-span-2">
               <Select value={form.efectividad} onValueChange={(v) => set("efectividad", v)}>
-                <Opciones etiqueta="Efectividad" opciones={EFECTIVIDADES} vacio={SIN_VALOR} textoVacio="— Sin evaluar —" placeholder="Sin evaluar" />
+                <Opciones
+                  etiqueta="Efectividad"
+                  opciones={EFECTIVIDADES}
+                  vacio={SIN_VALOR}
+                  textoVacio="— Sin evaluar —"
+                  placeholder="Sin evaluar"
+                />
               </Select>
             </Campo>
           </div>
           <PieFormulario
             cancelar={() => setDialogoAbierto(false)}
-            enviar={enviar} guardando={guardar.isPending}
+            enviar={enviar}
+            guardando={guardar.isPending}
             accion={editando ? "Guardar cambios" : "Registrar medida"}
           />
         </DialogContent>

@@ -2,8 +2,13 @@ import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { ok, notFound, bad, toStringOrNull } from "@/lib/iaas/api-helpers";
 import {
-  conTransaccion, actualizarRegistro, darDeBaja, type RutaPorId,
-  cambioFormulario, registrarEvento, calcularDiff,
+  conTransaccion,
+  actualizarRegistro,
+  darDeBaja,
+  type RutaPorId,
+  cambioFormulario,
+  registrarEvento,
+  calcularDiff,
 } from "../../mutaciones";
 import { camposTrazabilidad } from "../campos";
 
@@ -44,7 +49,8 @@ export async function PUT(req: NextRequest, { params }: RutaPorId) {
 export async function DELETE(req: NextRequest, { params }: RutaPorId) {
   const { id } = await params;
   return darDeBaja(req, id, "Trazabilidad", "BAJA_FISICA", async (ctx) => {
-    if (!ctx.motivo) return bad("La baja de un registro de trazabilidad exige un motivo explícito.");
+    if (!ctx.motivo)
+      return bad("La baja de un registro de trazabilidad exige un motivo explícito.");
 
     const existente = await db.trazabilidad.findUnique({ where: { id }, include: { brote: true } });
     if (!existente) return notFound("Registro de trazabilidad no encontrado");

@@ -1,7 +1,12 @@
 "use client";
 
 import {
-  Button, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Button,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/controles";
 import { CargaIndicadores } from "../carga";
 import { useState } from "react";
@@ -23,15 +28,7 @@ import {
   UsersRound,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -96,7 +93,11 @@ function TarjetaFormula({
           </div>
           <p className="text-sm font-semibold text-foreground">{titulo}</p>
         </div>
-        <p className={`text-3xl font-semibold mt-3 ${sinCalcular ? "text-amber-700" : "text-foreground"}`}>{valor}</p>
+        <p
+          className={`text-3xl font-semibold mt-3 ${sinCalcular ? "text-amber-700" : "text-foreground"}`}
+        >
+          {valor}
+        </p>
         <p className="text-xs text-muted-foreground mt-2">{formula}</p>
         <p className="text-xs font-mono text-muted-foreground/80 mt-1">{valores}</p>
       </CardContent>
@@ -108,12 +109,18 @@ function TarjetaFormula({
 function BadgeNotificacion({ oportuna }: { oportuna: boolean | null }) {
   if (oportuna === null)
     return (
-      <Badge variant="outline" className="bg-zinc-100 text-zinc-600 border-zinc-300 whitespace-nowrap">
+      <Badge
+        variant="outline"
+        className="bg-zinc-100 text-zinc-600 border-zinc-300 whitespace-nowrap"
+      >
         —
       </Badge>
     );
   return oportuna ? (
-    <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-300 whitespace-nowrap">
+    <Badge
+      variant="outline"
+      className="bg-emerald-50 text-emerald-700 border-emerald-300 whitespace-nowrap"
+    >
       Oportuna
     </Badge>
   ) : (
@@ -132,7 +139,7 @@ function construirInterpretacion(d: IndicadoresData): string[] {
       g.brotesActivos > 0
         ? `, de los cuales ${g.brotesActivos} ${g.brotesActivos === 1 ? "permanece activo" : "permanecen activos"}`
         : ""
-    }.`
+    }.`,
   );
 
   const partes: string[] = [];
@@ -142,21 +149,32 @@ function construirInterpretacion(d: IndicadoresData): string[] {
     partes.push(
       `el microorganismo más frecuente fue ${topMicro.microorganismo} (${topMicro.brotes} ${
         topMicro.brotes === 1 ? "brote" : "brotes"
-      })`
+      })`,
     );
   }
   if (topServ && topServ.cantidad > 0) {
-    partes.push(`el servicio más afectado fue ${topServ.servicio} (${topServ.porcentaje.toFixed(0)} % de los brotes)`);
+    partes.push(
+      `el servicio más afectado fue ${topServ.servicio} (${topServ.porcentaje.toFixed(0)} % de los brotes)`,
+    );
   }
   if (partes.length > 0) frases.push(`En cuanto a la distribución, ${partes.join(" y ")}.`);
 
   if (g.oportunidadNotificacion !== null) {
     const valor = `La oportunidad en la notificación fue del ${g.oportunidadNotificacion.toFixed(1)} %`;
-    if (g.oportunidadNotificacion >= 80) frases.push(`${valor}, dentro del estándar del protocolo.`);
-    else if (g.oportunidadNotificacion >= 50) frases.push(`${valor}; se recomienda reforzar la notificación dentro de las primeras 24 horas.`);
-    else frases.push(`${valor}; requiere acción correctiva inmediata sobre el proceso de notificación.`);
+    if (g.oportunidadNotificacion >= 80)
+      frases.push(`${valor}, dentro del estándar del protocolo.`);
+    else if (g.oportunidadNotificacion >= 50)
+      frases.push(
+        `${valor}; se recomienda reforzar la notificación dentro de las primeras 24 horas.`,
+      );
+    else
+      frases.push(
+        `${valor}; requiere acción correctiva inmediata sobre el proceso de notificación.`,
+      );
   } else {
-    frases.push("No hay información suficiente para evaluar la oportunidad en la notificación (faltan fechas de notificación registradas).");
+    frases.push(
+      "No hay información suficiente para evaluar la oportunidad en la notificación (faltan fechas de notificación registradas).",
+    );
   }
 
   return frases;
@@ -166,7 +184,7 @@ export default function IndicadoresView() {
   const setVista = useUiStore((s) => s.setVista);
   const abrirBrote = useUiStore((s) => s.abrirBrote);
   const [anio, setAnio] = useState(ANIO_ACTUAL);
-  const [filtros, setFiltros] = useState<FiltrosIndicadores>({...FILTROS_VACIOS});
+  const [filtros, setFiltros] = useState<FiltrosIndicadores>({ ...FILTROS_VACIOS });
 
   const { data, isPending, isFetching, error, refetch } = useQuery<IndicadoresData>({
     queryKey: ["indicadores", anio, filtros],
@@ -231,7 +249,9 @@ export default function IndicadoresView() {
           <StatCard
             titulo="Expuestos"
             valor={g.totalExpuestos ?? "—"}
-            detalle={data?.filtroDeCasos ? "Sin desglose para este grupo" : "Población expuesta en brotes"}
+            detalle={
+              data?.filtroDeCasos ? "Sin desglose para este grupo" : "Población expuesta en brotes"
+            }
             icono={<UsersRound className="h-5 w-5" />}
             tono="zinc"
           />
@@ -246,11 +266,12 @@ export default function IndicadoresView() {
                     <p className="text-lg sm:text-xl font-semibold mt-1 leading-snug text-amber-700">
                       No calculable para esta selección
                     </p>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      {g.notaTasas}
-                    </p>
+                    <p className="text-xs text-muted-foreground mt-1">{g.notaTasas}</p>
                   </div>
-                  <div className={`rounded-lg border p-2 shrink-0 ${ACENTOS.amber}`} aria-hidden="true">
+                  <div
+                    className={`rounded-lg border p-2 shrink-0 ${ACENTOS.amber}`}
+                    aria-hidden="true"
+                  >
                     <TrendingUp className="h-5 w-5" />
                   </div>
                 </div>
@@ -320,7 +341,9 @@ export default function IndicadoresView() {
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-base">Brotes por mes</CardTitle>
-          <CardDescription>Distribución mensual según la fecha de identificación del brote</CardDescription>
+          <CardDescription>
+            Distribución mensual según la fecha de identificación del brote
+          </CardDescription>
         </CardHeader>
         <CardContent className="h-[240px]">
           {isLoading || !data ? (
@@ -356,7 +379,11 @@ export default function IndicadoresView() {
             </div>
           ) : (
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={servicios} layout="vertical" margin={{ top: 4, right: 16, left: 8, bottom: 4 }}>
+              <BarChart
+                data={servicios}
+                layout="vertical"
+                margin={{ top: 4, right: 16, left: 8, bottom: 4 }}
+              >
                 <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" />
                 <XAxis
                   type="number"
@@ -434,8 +461,8 @@ export default function IndicadoresView() {
             </TableBody>
           </Table>
           <p className="text-xs text-muted-foreground px-4 py-3 border-t">
-            La tasa de ataque por microorganismo se calcula sumando los casos de los brotes por el mismo
-            microorganismo / total de expuestos (sección 6.1 del protocolo).
+            La tasa de ataque por microorganismo se calcula sumando los casos de los brotes por el
+            mismo microorganismo / total de expuestos (sección 6.1 del protocolo).
           </p>
         </div>
       )}
@@ -473,7 +500,9 @@ export default function IndicadoresView() {
                       >
                         <div
                           className="h-full rounded-full bg-teal-600"
-                          style={{ width: `${maxBrotesIps > 0 ? (i.brotes / maxBrotesIps) * 100 : 0}%` }}
+                          style={{
+                            width: `${maxBrotesIps > 0 ? (i.brotes / maxBrotesIps) * 100 : 0}%`,
+                          }}
                         />
                       </div>
                       <span className="text-xs text-muted-foreground whitespace-nowrap w-16">
@@ -531,13 +560,21 @@ export default function IndicadoresView() {
                     </button>
                   </TableCell>
                   <TableCell className="whitespace-nowrap text-sm">{b.ips}</TableCell>
-                  <TableCell className="whitespace-nowrap text-sm">{b.microorganismo ?? "En estudio"}</TableCell>
-                  <TableCell className="whitespace-nowrap text-sm">{b.servicioPrincipal ?? "—"}</TableCell>
+                  <TableCell className="whitespace-nowrap text-sm">
+                    {b.microorganismo ?? "En estudio"}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap text-sm">
+                    {b.servicioPrincipal ?? "—"}
+                  </TableCell>
                   <TableCell>
                     <BadgeEstadoBrote estado={b.estado} />
                   </TableCell>
-                  <TableCell className="whitespace-nowrap text-sm">{fmtFecha(b.fechaInicio)}</TableCell>
-                  <TableCell className="whitespace-nowrap text-sm">{fmtFecha(b.fechaUltimoCaso)}</TableCell>
+                  <TableCell className="whitespace-nowrap text-sm">
+                    {fmtFecha(b.fechaInicio)}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap text-sm">
+                    {fmtFecha(b.fechaUltimoCaso)}
+                  </TableCell>
                   <TableCell className="text-center text-sm whitespace-nowrap">
                     {b.duracionDias !== null ? `${b.duracionDias} días` : "—"}
                   </TableCell>
@@ -556,8 +593,12 @@ export default function IndicadoresView() {
                       b.fallecidos
                     )}
                   </TableCell>
-                  <TableCell className="text-center text-sm whitespace-nowrap">{fmtPorcentaje(b.tasaAtaque)}</TableCell>
-                  <TableCell className="text-center text-sm whitespace-nowrap">{fmtPorcentaje(b.mortalidad)}</TableCell>
+                  <TableCell className="text-center text-sm whitespace-nowrap">
+                    {fmtPorcentaje(b.tasaAtaque)}
+                  </TableCell>
+                  <TableCell className="text-center text-sm whitespace-nowrap">
+                    {fmtPorcentaje(b.mortalidad)}
+                  </TableCell>
                   <TableCell className="text-center text-sm whitespace-nowrap">
                     {fmtPorcentaje(b.letalidadAtribuible)}
                   </TableCell>
@@ -570,7 +611,8 @@ export default function IndicadoresView() {
           </Table>
           {data.porBrote.some((b) => (b.fallecidosPendientesClasificacion ?? 0) > 0) && (
             <p className="text-xs text-muted-foreground px-4 py-3 border-t">
-              * incluye fallecidos pendientes de clasificación en unidad de análisis (indicadores provisionales)
+              * incluye fallecidos pendientes de clasificación en unidad de análisis (indicadores
+              provisionales)
             </p>
           )}
         </div>
@@ -584,7 +626,13 @@ export default function IndicadoresView() {
         title="Indicadores"
         description="Indicadores de magnitud, oportunidad y riesgo de morir en brotes de IAAS (Tabla 5 del protocolo INS 2024)."
       >
-        <Select value={String(anio)} onValueChange={(v) => { setAnio(Number(v)); setFiltros({...FILTROS_VACIOS}); }}>
+        <Select
+          value={String(anio)}
+          onValueChange={(v) => {
+            setAnio(Number(v));
+            setFiltros({ ...FILTROS_VACIOS });
+          }}
+        >
           <SelectTrigger className="w-[130px]" aria-label="Año de análisis">
             <CalendarDays className="h-4 w-4 text-teal-700" aria-hidden="true" />
             <SelectValue />
@@ -599,9 +647,33 @@ export default function IndicadoresView() {
         </Select>
       </PageHeader>
 
-      <FiltrosIndicadoresPanel key={anio} aplicados={filtros} opciones={data?.opciones} cargando={isFetching} onAplicar={setFiltros} />
-      {!isLoading && data && <p role="status" className="text-sm text-muted-foreground mb-4"><strong>{data.seleccion.casos} {data.seleccion.casos === 1 ? "caso" : "casos"}</strong> en <strong>{data.seleccion.brotes} {data.seleccion.brotes === 1 ? "brote" : "brotes"}</strong> en la selección. Incluye casos pendientes de clasificación. Universo del año: {data.seleccion.brotesDelAnio} brotes no anulados.</p>}
-      {error ? <EmptyState titulo="No fue posible cargar los indicadores" descripcion="Intente de nuevo o limpie los filtros." accion={<Button onClick={() => refetch()}>Reintentar</Button>} /> : sinDatos ? (
+      <FiltrosIndicadoresPanel
+        key={anio}
+        aplicados={filtros}
+        opciones={data?.opciones}
+        cargando={isFetching}
+        onAplicar={setFiltros}
+      />
+      {!isLoading && data && (
+        <p role="status" className="text-sm text-muted-foreground mb-4">
+          <strong>
+            {data.seleccion.casos} {data.seleccion.casos === 1 ? "caso" : "casos"}
+          </strong>{" "}
+          en{" "}
+          <strong>
+            {data.seleccion.brotes} {data.seleccion.brotes === 1 ? "brote" : "brotes"}
+          </strong>{" "}
+          en la selección. Incluye casos pendientes de clasificación. Universo del año:{" "}
+          {data.seleccion.brotesDelAnio} brotes no anulados.
+        </p>
+      )}
+      {error ? (
+        <EmptyState
+          titulo="No fue posible cargar los indicadores"
+          descripcion="Intente de nuevo o limpie los filtros."
+          accion={<Button onClick={() => refetch()}>Reintentar</Button>}
+        />
+      ) : sinDatos ? (
         <EmptyState
           titulo={`Sin resultados para la selección de ${anio}`}
           descripcion="No hay brotes o casos que coincidan con todos los filtros. Limpie los filtros o seleccione otro año."
@@ -627,18 +699,27 @@ export default function IndicadoresView() {
           <Card className="mb-4">
             <CardHeader className="pb-3">
               <CardTitle className="text-base">Tasa de ataque por microorganismo</CardTitle>
-              <CardDescription>Agregación de casos y expuestos de los brotes por el mismo agente</CardDescription>
+              <CardDescription>
+                Agregación de casos y expuestos de los brotes por el mismo agente
+              </CardDescription>
             </CardHeader>
             {renderTablaMicroorganismos()}
           </Card>
 
-          <MapaBrotes key={JSON.stringify({ anio, ...filtros })} brotes={data?.porBrote ?? []} anio={anio} cargando={isLoading} />
+          <MapaBrotes
+            key={JSON.stringify({ anio, ...filtros })}
+            brotes={data?.porBrote ?? []}
+            anio={anio}
+            cargando={isLoading}
+          />
 
           {/* Brotes por IPS */}
           <Card className="mb-4">
             <CardHeader className="pb-3">
               <CardTitle className="text-base">Brotes por IPS</CardTitle>
-              <CardDescription>Instituciones prestadoras de servicios de salud del territorio</CardDescription>
+              <CardDescription>
+                Instituciones prestadoras de servicios de salud del territorio
+              </CardDescription>
             </CardHeader>
             {renderTablaServicios()}
           </Card>
@@ -648,8 +729,8 @@ export default function IndicadoresView() {
             <CardHeader className="pb-3">
               <CardTitle className="text-base">Detalle por brote</CardTitle>
               <CardDescription>
-                Indicadores de los brotes y casos seleccionados en {anio} — haga clic en el código para abrir la
-                investigación
+                Indicadores de los brotes y casos seleccionados en {anio} — haga clic en el código
+                para abrir la investigación
               </CardDescription>
             </CardHeader>
             {renderTablaBrotes()}

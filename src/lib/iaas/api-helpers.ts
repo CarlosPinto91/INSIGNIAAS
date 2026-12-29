@@ -38,7 +38,20 @@ export type FechaParseo =
 function diaValido(anio: number, mes: number, dia: number): boolean {
   if (mes < 1 || mes > 12) return false;
   if (dia < 1 || dia > 31) return false;
-  const diasPorMes = [31, (anio % 4 === 0 && anio % 100 !== 0) || anio % 400 === 0 ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  const diasPorMes = [
+    31,
+    (anio % 4 === 0 && anio % 100 !== 0) || anio % 400 === 0 ? 29 : 28,
+    31,
+    30,
+    31,
+    30,
+    31,
+    31,
+    30,
+    31,
+    30,
+    31,
+  ];
   return dia <= diasPorMes[mes - 1];
 }
 
@@ -53,7 +66,9 @@ function fechaCalendario(s: string, anio: number, mes: number, dia: number): Fec
 export function parsearFecha(value: unknown): FechaParseo {
   if (value === null || value === undefined || value === "") return { estado: "vacia" };
   if (value instanceof Date) {
-    return isNaN(value.getTime()) ? { estado: "invalida", razon: "fecha inválida" } : { estado: "ok", fecha: value };
+    return isNaN(value.getTime())
+      ? { estado: "invalida", razon: "fecha inválida" }
+      : { estado: "ok", fecha: value };
   }
   // Número de serie de Excel (fechas en celdas numéricas): los componentes se
   // calculan en UTC y se reconstruyen como medianoche UTC (día intacto).
@@ -61,8 +76,12 @@ export function parsearFecha(value: unknown): FechaParseo {
     if (value > 20000 && value < 80000) {
       const ms = Math.round((value - 25569) * 86400000);
       const d = new Date(ms);
-      if (isNaN(d.getTime())) return { estado: "invalida", razon: "número de serie de fecha inválido" };
-      return { estado: "ok", fecha: new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())) };
+      if (isNaN(d.getTime()))
+        return { estado: "invalida", razon: "número de serie de fecha inválido" };
+      return {
+        estado: "ok",
+        fecha: new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())),
+      };
     }
     return { estado: "invalida", razon: `valor numérico no interpretable como fecha (${value})` };
   }
@@ -84,16 +103,22 @@ export function parsearFecha(value: unknown): FechaParseo {
   // conservar el INSTANTE (no se pierde la hora).
   const isoHora = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})T(\d{1,2}):(\d{1,2})/);
   if (isoHora) {
-    const anio = Number(isoHora[1]), mes = Number(isoHora[2]), dia = Number(isoHora[3]);
+    const anio = Number(isoHora[1]),
+      mes = Number(isoHora[2]),
+      dia = Number(isoHora[3]);
     if (!diaValido(anio, mes, dia)) {
       return { estado: "invalida", razon: `${s}: la fecha no existe en el calendario` };
     }
     const d = new Date(s);
-    return isNaN(d.getTime()) ? { estado: "invalida", razon: `${s}: hora inválida` } : { estado: "ok", fecha: d };
+    return isNaN(d.getTime())
+      ? { estado: "invalida", razon: `${s}: hora inválida` }
+      : { estado: "ok", fecha: d };
   }
   // Último recurso: parser nativo (p. ej. "September 12, 2026")
   const d = new Date(s);
-  return isNaN(d.getTime()) ? { estado: "invalida", razon: `${s}: formato de fecha no reconocido` } : { estado: "ok", fecha: d };
+  return isNaN(d.getTime())
+    ? { estado: "invalida", razon: `${s}: formato de fecha no reconocido` }
+    : { estado: "ok", fecha: d };
 }
 
 /** Fecha-hora con hora preservada: rechaza fechas imposibles, acepta instantes ISO. */

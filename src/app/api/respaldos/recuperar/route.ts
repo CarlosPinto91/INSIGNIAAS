@@ -9,7 +9,6 @@ import { validarRespaldo } from "@/lib/iaas/respaldo/validar";
 import { dirRespaldo } from "@/lib/iaas/respaldo/constantes";
 import { autorYMotivo, registrarIntentoFallido } from "@/lib/iaas/auditoria";
 
-
 // POST /api/respaldos/recuperar
 //   { puntoId }                      → VISTA PREVIA del punto (solo lectura)
 //   { puntoId, confirmar: true, ...} → EJECUTA la recuperación (mismo flujo validado)
@@ -38,7 +37,9 @@ export async function POST(req: NextRequest) {
     const clientePunto = await abrirPunto(rutaPunto);
     let respaldo;
     try {
-      const integridad = (await clientePunto.$queryRawUnsafe("PRAGMA quick_check;")) as { quick_check?: string }[];
+      const integridad = (await clientePunto.$queryRawUnsafe("PRAGMA quick_check;")) as {
+        quick_check?: string;
+      }[];
       if (integridad[0]?.quick_check !== "ok") {
         return bad("El punto de recuperación no superó la verificación de integridad");
       }
@@ -50,7 +51,12 @@ export async function POST(req: NextRequest) {
     // Mismo flujo validado que la restauración
     const validacion = validarRespaldo(respaldo);
     if (!validacion.valido) {
-      return bad(`El punto de recuperación no superó la validación: ${validacion.errores.slice(0, 3).map((e) => e.mensaje).join(" | ")}`);
+      return bad(
+        `El punto de recuperación no superó la validación: ${validacion.errores
+          .slice(0, 3)
+          .map((e) => e.mensaje)
+          .join(" | ")}`,
+      );
     }
 
     if (!confirmar) {
@@ -79,7 +85,8 @@ export async function POST(req: NextRequest) {
     const resultado = await recuperarPunto(puntoId, { responsable, motivo });
     return ok({
       resultado,
-      aviso: "El estado anterior al punto indicado fue restaurado. El conjunto sustituido quedó como nuevo punto de recuperación.",
+      aviso:
+        "El estado anterior al punto indicado fue restaurado. El conjunto sustituido quedó como nuevo punto de recuperación.",
     });
   } catch (e) {
     await registrarIntentoFallido(entrada, e);
@@ -97,7 +104,11 @@ export async function GET(_req: NextRequest) {
         .filter((f) => f.endsWith(".db"))
         .map(async (f) => {
           const st = await fs.stat(path.join(dirPuntos, f));
-          return { puntoId: f.replace(/\.db$/, ""), tamanoBytes: st.size, fecha: st.mtime.toISOString() };
+          return {
+            puntoId: f.replace(/\.db$/, ""),
+            tamanoBytes: st.size,
+            fecha: st.mtime.toISOString(),
+          };
         }),
     );
     puntos.sort((a, b) => b.fecha.localeCompare(a.fecha));

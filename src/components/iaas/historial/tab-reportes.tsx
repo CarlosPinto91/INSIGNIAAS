@@ -8,13 +8,29 @@
 // rectificar crea una versión nueva desde los datos actuales.
 
 import {
-  Button, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Button,
+  Input,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/controles";
 import { CargaHistorial } from "../carga";
 import { useMemo, useState } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Download, FileDown, FileText, Loader2, MoreHorizontal, RotateCcw, SearchX, Ban } from "lucide-react";
+import {
+  Download,
+  FileDown,
+  FileText,
+  Loader2,
+  MoreHorizontal,
+  RotateCcw,
+  SearchX,
+  Ban,
+} from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -26,8 +42,21 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { fetchAudit, leerError, useResponsableStore } from "@/hooks/cliente-audit";
 import { DialogoMotivo } from "@/components/iaas/dialogo-motivo";
 import { EmptyState, fmtFechaHora } from "@/components/iaas/shared";
@@ -49,7 +78,10 @@ const CLASES_TIPO: Record<string, string> = {
 
 function BadgeTipoReporte({ tipo }: { tipo: string }) {
   return (
-    <Badge variant="outline" className={CLASES_TIPO[tipo] ?? "bg-zinc-100 text-zinc-700 border-zinc-300"}>
+    <Badge
+      variant="outline"
+      className={CLASES_TIPO[tipo] ?? "bg-zinc-100 text-zinc-700 border-zinc-300"}
+    >
       {tipo}
     </Badge>
   );
@@ -98,7 +130,8 @@ function esPrimitivo(v: unknown): boolean {
 function HojaValor({ v }: { v: unknown }) {
   if (v === null || v === undefined)
     return <span className="font-mono text-xs text-zinc-400 italic">null</span>;
-  if (typeof v === "boolean" || typeof v === "number") return <span className="font-mono text-xs">{String(v)}</span>;
+  if (typeof v === "boolean" || typeof v === "number")
+    return <span className="font-mono text-xs">{String(v)}</span>;
   const s = String(v);
   if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s)) return <span>{fmtFechaHora(s)}</span>;
   if (s === "") return <span className="font-mono text-xs">&quot;&quot;</span>;
@@ -114,8 +147,12 @@ function TablaPares({ datos, nivel = 0 }: { datos: Record<string, unknown>; nive
     >
       {Object.entries(datos).map(([k, v]) => (
         <div key={k} className="grid grid-cols-1 gap-1 px-3 py-2 sm:grid-cols-[190px_1fr] sm:gap-3">
-          <dt className="text-xs font-medium text-muted-foreground">{ETIQUETAS_CLAVE_INSTANTANEA[k] ?? k}</dt>
-          <dd className="min-w-0 text-sm"><ValorNodo v={v} nivel={nivel + 1} /></dd>
+          <dt className="text-xs font-medium text-muted-foreground">
+            {ETIQUETAS_CLAVE_INSTANTANEA[k] ?? k}
+          </dt>
+          <dd className="min-w-0 text-sm">
+            <ValorNodo v={v} nivel={nivel + 1} />
+          </dd>
         </div>
       ))}
     </dl>
@@ -124,7 +161,11 @@ function TablaPares({ datos, nivel = 0 }: { datos: Record<string, unknown>; nive
 
 function ValorNodo({ v, nivel }: { v: unknown; nivel: number }) {
   if (nivel > 3 && !esPrimitivo(v)) {
-    return <pre className="overflow-x-auto rounded bg-muted/40 p-2 font-mono text-[11px]">{JSON.stringify(v, null, 2)}</pre>;
+    return (
+      <pre className="overflow-x-auto rounded bg-muted/40 p-2 font-mono text-[11px]">
+        {JSON.stringify(v, null, 2)}
+      </pre>
+    );
   }
   if (esPrimitivo(v)) return <HojaValor v={v} />;
   if (Array.isArray(v)) {
@@ -143,7 +184,9 @@ function ValorNodo({ v, nivel }: { v: unknown; nivel: number }) {
       <div className="space-y-2">
         {v.map((el, i) => (
           <div key={i} className="rounded-md border border-zinc-200 bg-muted/10 p-2">
-            <p className="mb-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Elemento {i + 1}</p>
+            <p className="mb-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+              Elemento {i + 1}
+            </p>
             {esPrimitivo(el) ? (
               <HojaValor v={el} />
             ) : (
@@ -201,11 +244,15 @@ export default function TabReportes() {
 
   const reportes = useMemo(() => data?.reportes ?? [], [data]);
 
-  const descargarNuevaVersion = (id: string) => window.open(`/api/reportes-emitidos/${id}/descargar`, "_blank");
+  const descargarNuevaVersion = (id: string) =>
+    window.open(`/api/reportes-emitidos/${id}/descargar`, "_blank");
 
   const anularMut = useMutation({
     mutationFn: async ({ id, motivo }: { id: string; motivo: string }) => {
-      const r = await fetchAudit(`/api/reportes-emitidos/${id}/anular`, "POST", { responsable: normalizarNombreResponsable(responsable), body: { motivo } });
+      const r = await fetchAudit(`/api/reportes-emitidos/${id}/anular`, "POST", {
+        responsable: normalizarNombreResponsable(responsable),
+        body: { motivo },
+      });
       if (!r.ok) throw new Error(await leerError(r));
       return r.json();
     },
@@ -213,7 +260,8 @@ export default function TabReportes() {
       setAnularObjetivo(null);
       setErrorAccion(null);
       toast.success("Emisión anulada", {
-        description: "El documento histórico se conserva con su estado y el fundamento de la anulación.",
+        description:
+          "El documento histórico se conserva con su estado y el fundamento de la anulación.",
       });
       // Si la vista previa abierta era del reporte anulado, refrescarla
       if (instantaneaReporte?.id === vars.id) setInstantaneaReporte(null);
@@ -225,7 +273,10 @@ export default function TabReportes() {
 
   const rectificarMut = useMutation({
     mutationFn: async ({ id, motivo }: { id: string; motivo: string }) => {
-      const r = await fetchAudit(`/api/reportes-emitidos/${id}/rectificar`, "POST", { responsable: normalizarNombreResponsable(responsable), body: { motivo } });
+      const r = await fetchAudit(`/api/reportes-emitidos/${id}/rectificar`, "POST", {
+        responsable: normalizarNombreResponsable(responsable),
+        body: { motivo },
+      });
       if (!r.ok) throw new Error(await leerError(r));
       return r.json() as Promise<RespuestaRectificar>;
     },
@@ -243,7 +294,8 @@ export default function TabReportes() {
       queryClient.invalidateQueries({ queryKey: ["reportes-emitidos"] });
       queryClient.invalidateQueries({ queryKey: ["auditoria"] });
     },
-    onError: (e) => setErrorAccion(e instanceof Error ? e.message : "Error rectificando la emisión"),
+    onError: (e) =>
+      setErrorAccion(e instanceof Error ? e.message : "Error rectificando la emisión"),
   });
 
   const instantanea = parseInstantanea(instantaneaReporte?.instantanea ?? null);
@@ -253,7 +305,9 @@ export default function TabReportes() {
       <div className={`max-h-[600px] overflow-y-auto ${CLASES_SCROLL}`}>
         <div className="min-w-[1050px]">
           <Table>
-            <caption className="sr-only">Reportes emitidos con archivo e instantánea conservados</caption>
+            <caption className="sr-only">
+              Reportes emitidos con archivo e instantánea conservados
+            </caption>
             <TableHeader>
               <TableRow className="sticky top-0 z-10 bg-background shadow-[0_1px_0_0_var(--border)]">
                 <TableHead className="w-[150px]">Fecha emisión</TableHead>
@@ -281,18 +335,28 @@ export default function TabReportes() {
                 </TableRow>
               ) : (
                 reportes.map((r) => {
-                  const vinculado = r.rectificaAId ? reportes.find((x) => x.id === r.rectificaAId) : null;
+                  const vinculado = r.rectificaAId
+                    ? reportes.find((x) => x.id === r.rectificaAId)
+                    : null;
                   return (
                     <TableRow key={r.id}>
-                      <TableCell className="whitespace-nowrap text-xs">{fmtFechaHora(r.createdAt)}</TableCell>
+                      <TableCell className="whitespace-nowrap text-xs">
+                        {fmtFechaHora(r.createdAt)}
+                      </TableCell>
                       <TableCell>
                         <BadgeTipoReporte tipo={r.tipo} />
                       </TableCell>
                       <TableCell>
-                        <span className="block max-w-[260px] truncate text-xs font-medium" title={r.titulo}>
+                        <span
+                          className="block max-w-[260px] truncate text-xs font-medium"
+                          title={r.titulo}
+                        >
                           {r.titulo}
                         </span>
-                        <span className="block max-w-[260px] truncate text-[11px] text-muted-foreground" title={r.nombreArchivo}>
+                        <span
+                          className="block max-w-[260px] truncate text-[11px] text-muted-foreground"
+                          title={r.nombreArchivo}
+                        >
                           {r.nombreArchivo}
                         </span>
                       </TableCell>
@@ -318,7 +382,9 @@ export default function TabReportes() {
                           G{r.generacion}
                         </Badge>
                       </TableCell>
-                      <TableCell className="whitespace-nowrap text-xs">{fmtBytes(r.tamanoBytes)}</TableCell>
+                      <TableCell className="whitespace-nowrap text-xs">
+                        {fmtBytes(r.tamanoBytes)}
+                      </TableCell>
                       <TableCell className="text-right">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
@@ -333,7 +399,11 @@ export default function TabReportes() {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end" className="w-64">
                             <DropdownMenuLabel>Acciones sobre la emisión</DropdownMenuLabel>
-                            <DropdownMenuItem onClick={() => window.open(`/api/reportes-emitidos/${r.id}/descargar`, "_blank")}>
+                            <DropdownMenuItem
+                              onClick={() =>
+                                window.open(`/api/reportes-emitidos/${r.id}/descargar`, "_blank")
+                              }
+                            >
                               <FileDown className="mr-2 h-4 w-4" /> Descargar (bytes conservados)
                             </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => setInstantaneaReporte(r)}>
@@ -351,7 +421,8 @@ export default function TabReportes() {
                               disabled={r.estado === "ANULADO"}
                               onClick={() => setRectificarObjetivo(r)}
                             >
-                              <RotateCcw className="mr-2 h-4 w-4" /> Rectificar (nueva versión desde datos actuales)…
+                              <RotateCcw className="mr-2 h-4 w-4" /> Rectificar (nueva versión desde
+                              datos actuales)…
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -365,7 +436,10 @@ export default function TabReportes() {
         </div>
       </div>
       {isFetching && (
-        <p className="flex items-center gap-2 border-t p-2 text-xs text-muted-foreground" aria-live="polite">
+        <p
+          className="flex items-center gap-2 border-t p-2 text-xs text-muted-foreground"
+          aria-live="polite"
+        >
           <Loader2 className="h-3 w-3 animate-spin" /> Actualizando…
         </p>
       )}
@@ -373,7 +447,10 @@ export default function TabReportes() {
   );
 
   const renderDetalleReporte = () => (
-    <Sheet open={instantaneaReporte !== null} onOpenChange={(o) => !o && setInstantaneaReporte(null)}>
+    <Sheet
+      open={instantaneaReporte !== null}
+      onOpenChange={(o) => !o && setInstantaneaReporte(null)}
+    >
       <SheetContent side="right" className={`w-full sm:max-w-lg overflow-y-auto ${CLASES_SCROLL}`}>
         {instantaneaReporte && (
           <>
@@ -391,11 +468,14 @@ export default function TabReportes() {
               {instantanea ? (
                 <TablaPares datos={instantanea} />
               ) : (
-                <p className="text-sm text-muted-foreground">Este reporte no conserva una instantánea legible.</p>
+                <p className="text-sm text-muted-foreground">
+                  Este reporte no conserva una instantánea legible.
+                </p>
               )}
               <p className="rounded-md border bg-muted/40 p-3 text-xs text-muted-foreground">
-                La instantánea documenta el universo, el corte y los indicadores con los que se generó el documento. El
-                archivo descargable sirve los bytes exactos conservados al emitir (checksum verificado en lectura).
+                La instantánea documenta el universo, el corte y los indicadores con los que se
+                generó el documento. El archivo descargable sirve los bytes exactos conservados al
+                emitir (checksum verificado en lectura).
               </p>
             </div>
           </>
@@ -413,7 +493,11 @@ export default function TabReportes() {
             <div className="space-y-1.5">
               <Label htmlFor="reportes-tipo">Tipo</Label>
               <Select value={tipo} onValueChange={setTipo}>
-                <SelectTrigger id="reportes-tipo" className="h-11 w-full" aria-label="Filtrar por tipo de reporte">
+                <SelectTrigger
+                  id="reportes-tipo"
+                  className="h-11 w-full"
+                  aria-label="Filtrar por tipo de reporte"
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -429,7 +513,11 @@ export default function TabReportes() {
             <div className="space-y-1.5">
               <Label htmlFor="reportes-estado">Estado</Label>
               <Select value={estado} onValueChange={setEstado}>
-                <SelectTrigger id="reportes-estado" className="h-11 w-full" aria-label="Filtrar por estado de la emisión">
+                <SelectTrigger
+                  id="reportes-estado"
+                  className="h-11 w-full"
+                  aria-label="Filtrar por estado de la emisión"
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -460,7 +548,9 @@ export default function TabReportes() {
       {isError && (
         <Alert variant="destructive">
           <AlertTitle>No fue posible consultar los reportes emitidos</AlertTitle>
-          <AlertDescription>{error instanceof Error ? error.message : "Error desconocido"}</AlertDescription>
+          <AlertDescription>
+            {error instanceof Error ? error.message : "Error desconocido"}
+          </AlertDescription>
         </Alert>
       )}
 
@@ -471,7 +561,11 @@ export default function TabReportes() {
           <AlertTitle>Versión rectificada emitida (v{rectificado.versionNueva})</AlertTitle>
           <AlertDescription className="text-emerald-800">
             <p>{rectificado.aviso}</p>
-            <Button asChild variant="outline" className="mt-2 h-11 border-emerald-300 text-emerald-800 hover:bg-emerald-50">
+            <Button
+              asChild
+              variant="outline"
+              className="mt-2 h-11 border-emerald-300 text-emerald-800 hover:bg-emerald-50"
+            >
               <a href={rectificado.urlDescarga} download>
                 <Download className="mr-2 h-4 w-4" /> Descargar la nueva versión
               </a>
@@ -492,14 +586,13 @@ export default function TabReportes() {
       {isLoading ? (
         <CargaHistorial />
       ) : (
-        <Card className="border shadow-sm">
-          {renderListadoReportes()}
-        </Card>
+        <Card className="border shadow-sm">{renderListadoReportes()}</Card>
       )}
 
       <p className="text-xs text-muted-foreground">
-        Las cifras de cada reporte provienen de la instantánea conservada al emitirlo, no de los datos actuales. La
-        anulación, reclasificación o eliminación posterior de casos NO modifica ni elimina estos documentos.
+        Las cifras de cada reporte provienen de la instantánea conservada al emitirlo, no de los
+        datos actuales. La anulación, reclasificación o eliminación posterior de casos NO modifica
+        ni elimina estos documentos.
       </p>
 
       {/* ---------- Sheet: instantánea ---------- */}

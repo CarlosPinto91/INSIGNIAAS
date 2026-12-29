@@ -28,11 +28,20 @@ function normalizarClasificacionCaso(v: unknown, fallback: string): string {
 function normalizarEstadoCaso(v: unknown, fallback: string): string {
   const s = toStringOrNull(v);
   if (s === null) return fallback;
-  return s === "HOSPITALIZADO" || s === "EGRESADO" || s === "FALLECIDO" || s === "PENDIENTE" ? s : "PENDIENTE";
+  return s === "HOSPITALIZADO" || s === "EGRESADO" || s === "FALLECIDO" || s === "PENDIENTE"
+    ? s
+    : "PENDIENTE";
 }
 
-
-export function camposCaso(body: Record<string, unknown>, previo?: { tipoClasificacion: string; estadoPaciente: string; esCasoIndice: boolean; esCasoPrimario: boolean }) {
+export function camposCaso(
+  body: Record<string, unknown>,
+  previo?: {
+    tipoClasificacion: string;
+    estadoPaciente: string;
+    esCasoIndice: boolean;
+    esCasoPrimario: boolean;
+  },
+) {
   return {
     apellidos: toStringOrNull(body.apellidos),
     tipoDocumento: toStringOrNull(body.tipoDocumento),
@@ -53,19 +62,31 @@ export function camposCaso(body: Record<string, unknown>, previo?: { tipoClasifi
     microorganismo: toStringOrNull(body.microorganismo),
     tipoMuestra: toStringOrNull(body.tipoMuestra),
     diagnosticoIaas: toStringOrNull(body.diagnosticoIaas),
-    tipoClasificacion: normalizarClasificacionCaso(body.tipoClasificacion, previo ? previo.tipoClasificacion : "PENDIENTE"),
+    tipoClasificacion: normalizarClasificacionCaso(
+      body.tipoClasificacion,
+      previo ? previo.tipoClasificacion : "PENDIENTE",
+    ),
     clasificacionIaas: toStringOrNull(body.clasificacionIaas),
-    esCasoIndice: previo && body.esCasoIndice === undefined ? previo.esCasoIndice : Boolean(body.esCasoIndice),
-    esCasoPrimario: previo && body.esCasoPrimario === undefined ? previo.esCasoPrimario : Boolean(body.esCasoPrimario),
+    esCasoIndice:
+      previo && body.esCasoIndice === undefined ? previo.esCasoIndice : Boolean(body.esCasoIndice),
+    esCasoPrimario:
+      previo && body.esCasoPrimario === undefined
+        ? previo.esCasoPrimario
+        : Boolean(body.esCasoPrimario),
     perfilResistencia: toStringOrNull(body.perfilResistencia),
     procedimientosInvasivos: Array.isArray(body.procedimientosInvasivos)
       ? JSON.stringify(body.procedimientosInvasivos)
       : toStringOrNull(body.procedimientosInvasivos),
-    dispositivos: Array.isArray(body.dispositivos) ? JSON.stringify(body.dispositivos) : toStringOrNull(body.dispositivos),
+    dispositivos: Array.isArray(body.dispositivos)
+      ? JSON.stringify(body.dispositivos)
+      : toStringOrNull(body.dispositivos),
     medicamentosComunes: toStringOrNull(body.medicamentosComunes),
     antibioticos: toStringOrNull(body.antibioticos),
     comorbilidades: toStringOrNull(body.comorbilidades),
-    estadoPaciente: normalizarEstadoCaso(body.estadoPaciente, previo ? previo.estadoPaciente : "PENDIENTE"),
+    estadoPaciente: normalizarEstadoCaso(
+      body.estadoPaciente,
+      previo ? previo.estadoPaciente : "PENDIENTE",
+    ),
     fechaDefuncion: toDate(body.fechaDefuncion),
     notas: toStringOrNull(body.notas),
   };

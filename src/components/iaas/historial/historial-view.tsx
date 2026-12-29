@@ -74,8 +74,8 @@ export default function HistorialView() {
                 <UserRound className="h-4 w-4 text-teal-700" /> Responsable registrado
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                Nombre declarado por quien usa la aplicación. La aplicación local NO autentica identidades: este campo no
-                constituye firma digital.
+                Nombre declarado por quien usa la aplicación. La aplicación local NO autentica
+                identidades: este campo no constituye firma digital.
               </p>
               <div className="mt-2 flex items-center gap-2">
                 <span className="text-xs text-muted-foreground">Nombre actual:</span>
@@ -97,11 +97,15 @@ export default function HistorialView() {
                   aria-describedby="responsable-nombre-ayuda"
                 />
                 <p id="responsable-nombre-ayuda" className="text-[11px] text-muted-foreground">
-                  Los acentos del español se conservan; rayas largas, comillas tipográficas y emojis se ajustan al guardar
-                  (limitación de las cabeceras HTTP).
+                  Los acentos del español se conservan; rayas largas, comillas tipográficas y emojis
+                  se ajustan al guardar (limitación de las cabeceras HTTP).
                 </p>
               </div>
-              <Button type="submit" variant="outline" className="h-11 shrink-0 border-teal-300 text-teal-800 hover:bg-teal-50">
+              <Button
+                type="submit"
+                variant="outline"
+                className="h-11 shrink-0 border-teal-300 text-teal-800 hover:bg-teal-50"
+              >
                 <Save className="mr-1 h-4 w-4" /> Guardar
               </Button>
             </form>
@@ -116,10 +120,13 @@ export default function HistorialView() {
             <ShieldAlert />
             <AlertTitle>Preparación de restauración interrumpida</AlertTitle>
             <AlertDescription>
-              Se detectó una preparación de restauración interrumpida el {fmtFechaHora(p.fecha)}. El conjunto de datos quedó
-              completo (la transacción nunca se confirmó). Revísela antes de restaurar.
+              Se detectó una preparación de restauración interrumpida el {fmtFechaHora(p.fecha)}. El
+              conjunto de datos quedó completo (la transacción nunca se confirmó). Revísela antes de
+              restaurar.
               {p.restauracionId && (
-                <span className="mt-1 block font-mono text-[11px] opacity-80">restauracionId: {p.restauracionId}</span>
+                <span className="mt-1 block font-mono text-[11px] opacity-80">
+                  restauracionId: {p.restauracionId}
+                </span>
               )}
             </AlertDescription>
           </Alert>

@@ -46,7 +46,12 @@ async function leerTodo(): Promise<EntradaJournal[]> {
 }
 
 /** Anexa una entrada al journal con escritura atómica (tmp + rename) */
-export async function anotar(tipo: EntradaJournal["tipo"], datos: Record<string, unknown>, responsable = "sistema", fase?: FaseRestauracion): Promise<EntradaJournal> {
+export async function anotar(
+  tipo: EntradaJournal["tipo"],
+  datos: Record<string, unknown>,
+  responsable = "sistema",
+  fase?: FaseRestauracion,
+): Promise<EntradaJournal> {
   const entrada: EntradaJournal = {
     id: randomUUID(),
     tipo,
@@ -108,7 +113,12 @@ export async function preparacionesInterrumpidas(): Promise<EntradaJournal[]> {
 export async function registrarInterrupcionesDetectadas(): Promise<EntradaJournal[]> {
   const pendientes = await preparacionesInterrumpidas();
   for (const p of pendientes) {
-    await anotar(p.tipo, { ...p.datos, detectadaEn: new Date().toISOString() }, "sistema", "ABORTADA_POR_REINICIO");
+    await anotar(
+      p.tipo,
+      { ...p.datos, detectadaEn: new Date().toISOString() },
+      "sistema",
+      "ABORTADA_POR_REINICIO",
+    );
   }
   return pendientes;
 }

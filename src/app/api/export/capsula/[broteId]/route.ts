@@ -4,8 +4,14 @@ import { notFound, serverError } from "@/lib/iaas/api-helpers";
 import { calcularIndicadoresBrote, esNotificacionOportuna } from "@/lib/iaas/indicadores";
 import { labelEstadoBrote, labelGrupoPoblacional } from "@/lib/iaas/constants";
 import {
-  empaquetarDocx, tituloDoc, subtituloDoc, seccion,
-  parrafo, fmtDate, tablaDatos, pieDoc,
+  empaquetarDocx,
+  tituloDoc,
+  subtituloDoc,
+  seccion,
+  parrafo,
+  fmtDate,
+  tablaDatos,
+  pieDoc,
   notaOperativa,
 } from "@/lib/iaas/docx-helpers";
 import { decodificarCabecera } from "@/lib/iaas/auditoria";
@@ -18,7 +24,6 @@ import {
   respuestaEmision,
   siguienteVersionEmision,
 } from "@/lib/iaas/emisiones";
-
 
 // GET /api/export/capsula/[broteId] — cápsula de información en Word.
 // CIERRE MVP — descarga operativa vs histórica: sirve la EMISIÓN CONSERVADA si
@@ -74,7 +79,9 @@ export async function generarCapsulaDoc(broteId: string, opts?: { version?: numb
   const oportuna = esNotificacionOportuna(b.fechaIdentificacion, b.fechaNotificacion);
   const medidasTexto =
     b.medidas.length > 0
-      ? b.medidas.map((m) => `- ${m.descripcion}${m.responsable ? ` (${m.responsable})` : ""}`).join("\n")
+      ? b.medidas
+          .map((m) => `- ${m.descripcion}${m.responsable ? ` (${m.responsable})` : ""}`)
+          .join("\n")
       : "Medidas en instalación.";
 
   const hijos = [
@@ -103,15 +110,21 @@ export async function generarCapsulaDoc(broteId: string, opts?: { version?: numb
     parrafo(b.hipotesis || "Pendiente de formular."),
     seccion("Medidas de control implementadas"),
     parrafo(medidasTexto),
-    parrafo("Este documento debe remitirse junto con el SITREP de 24 horas y la matriz de caracterización del brote por el canal institucional establecido.", { italics: true, size: 18 }),
-    notaOperativa(`Salida operativa/preliminar — MVP de demostración con datos sintéticos. Corte: ${corte} · Versión ${version}`),
+    parrafo(
+      "Este documento debe remitirse junto con el SITREP de 24 horas y la matriz de caracterización del brote por el canal institucional establecido.",
+      { italics: true, size: 18 },
+    ),
+    notaOperativa(
+      `Salida operativa/preliminar — MVP de demostración con datos sintéticos. Corte: ${corte} · Versión ${version}`,
+    ),
     pieDoc(),
   ];
 
   const buffer = await empaquetarDocx(hijos);
 
   const advertencias: string[] = [];
-  if (b.numeroExpuestos === null || b.numeroExpuestos === 0) advertencias.push("Población expuesta sin dato: indicadores con denominador incompleto.");
+  if (b.numeroExpuestos === null || b.numeroExpuestos === 0)
+    advertencias.push("Población expuesta sin dato: indicadores con denominador incompleto.");
   if (oportuna === false) advertencias.push("Notificación fuera del plazo de 24 horas.");
   if (ind.notasProvisional.length > 0) advertencias.push(...ind.notasProvisional);
 
@@ -138,7 +151,11 @@ export async function generarCapsulaDoc(broteId: string, opts?: { version?: numb
         muertesAtribuibles: ind.muertesAtribuibles,
         numeroExpuestos: b.numeroExpuestos,
       },
-      indicadores: { tasaAtaque: ind.tasaAtaque, mortalidad: ind.mortalidad, letalidadAtribuible: ind.letalidadAtribuible },
+      indicadores: {
+        tasaAtaque: ind.tasaAtaque,
+        mortalidad: ind.mortalidad,
+        letalidadAtribuible: ind.letalidadAtribuible,
+      },
       notificacionOportuna: oportuna,
       advertencias,
       huellaConjunto: huella,

@@ -32,16 +32,24 @@ function TooltipCurva({ active, payload, etiqueta }: TooltipPersonalizadoProps) 
       <p className="font-semibold text-foreground mb-1">{etiqueta}</p>
       <p className="text-rose-700">Infectados: {infectados}</p>
       <p className="text-teal-700">Colonizados: {colonizados}</p>
-      <p className="text-muted-foreground mt-1 border-t pt-1">Total del día: {infectados + colonizados}</p>
+      <p className="text-muted-foreground mt-1 border-t pt-1">
+        Total del día: {infectados + colonizados}
+      </p>
     </div>
   );
 }
 
 /** Nota honesta: cuántos casos se graficaron y por cuántos se excluyó (solo términos con valor > 0) */
-function construirNotaCurva(graficados: number, excluidosSinFecha: number, excluidosClasificacion: number): string {
+function construirNotaCurva(
+  graficados: number,
+  excluidosSinFecha: number,
+  excluidosClasificacion: number,
+): string {
   const partes = [`${graficados} ${graficados === 1 ? "caso graficado" : "casos graficados"}`];
   if (excluidosSinFecha > 0)
-    partes.push(`${excluidosSinFecha} sin fecha de inicio de síntomas (excluido${excluidosSinFecha === 1 ? "" : "s"})`);
+    partes.push(
+      `${excluidosSinFecha} sin fecha de inicio de síntomas (excluido${excluidosSinFecha === 1 ? "" : "s"})`,
+    );
   if (excluidosClasificacion > 0)
     partes.push(
       `${excluidosClasificacion} con clasificación pendiente o desconocida (excluido${excluidosClasificacion === 1 ? "" : "s"})`,
@@ -67,7 +75,9 @@ export default function CurvaEpidemica({
     // Distinguir los dos motivos de exclusión antes de decir que "no hay fechas"
     const motivos: string[] = [];
     if (excluidosSinFecha > 0)
-      motivos.push(`${excluidosSinFecha} ${excluidosSinFecha === 1 ? "caso sin" : "casos sin"} fecha de inicio de síntomas`);
+      motivos.push(
+        `${excluidosSinFecha} ${excluidosSinFecha === 1 ? "caso sin" : "casos sin"} fecha de inicio de síntomas`,
+      );
     if (excluidosClasificacion > 0)
       motivos.push(
         `${excluidosClasificacion} ${excluidosClasificacion === 1 ? "caso con" : "casos con"} clasificación pendiente o desconocida`,
@@ -75,7 +85,9 @@ export default function CurvaEpidemica({
     return (
       <EmptyState
         titulo={
-          motivos.length > 0 ? "No es posible construir la curva epidémica" : "No hay fechas de inicio de síntomas registradas"
+          motivos.length > 0
+            ? "No es posible construir la curva epidémica"
+            : "No hay fechas de inicio de síntomas registradas"
         }
         descripcion={
           motivos.length > 0
@@ -102,10 +114,12 @@ export default function CurvaEpidemica({
             {/* Leyenda personalizada */}
             <div className="flex items-center gap-4 text-xs text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-rose-600" aria-hidden="true" /> Infectados
+                <span className="h-2.5 w-2.5 rounded-full bg-rose-600" aria-hidden="true" />{" "}
+                Infectados
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-teal-600" aria-hidden="true" /> Colonizados
+                <span className="h-2.5 w-2.5 rounded-full bg-teal-600" aria-hidden="true" />{" "}
+                Colonizados
               </span>
             </div>
           </div>
@@ -128,8 +142,9 @@ export default function CurvaEpidemica({
             </ResponsiveContainer>
           </div>
           <p className="text-xs text-muted-foreground mt-3 leading-relaxed">
-            Curva epidémica por fecha de inicio de síntomas. Gráfico tipo histograma según protocolo INS (infectados en rojo,
-            colonizados en azul-verde). Los días sin casos también se grafican desde el caso índice.
+            Curva epidémica por fecha de inicio de síntomas. Gráfico tipo histograma según protocolo
+            INS (infectados en rojo, colonizados en azul-verde). Los días sin casos también se
+            grafican desde el caso índice.
           </p>
         </CardContent>
       </Card>
@@ -153,7 +168,8 @@ export default function CurvaEpidemica({
       </div>
       <p className="text-xs text-muted-foreground">
         {totalInfectados} {totalInfectados === 1 ? "infectado" : "infectados"} y {totalColonizados}{" "}
-        {totalColonizados === 1 ? "colonizado" : "colonizados"} con fecha de síntomas en el periodo graficado.
+        {totalColonizados === 1 ? "colonizado" : "colonizados"} con fecha de síntomas en el periodo
+        graficado.
       </p>
       {/* Nota honesta de la curva: graficados y excluidos por motivo */}
       <p className="text-xs text-zinc-500 flex items-start gap-1.5">

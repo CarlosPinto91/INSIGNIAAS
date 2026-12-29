@@ -87,7 +87,8 @@ function FormularioMotivo({
           <div>
             {descripcion ??
               "Esta operación modifica información sensible del expediente y deja registro en el historial de cambios."}{" "}
-            El motivo se conserva junto con la fecha, el responsable y los valores anteriores y posteriores.
+            El motivo se conserva junto con la fecha, el responsable y los valores anteriores y
+            posteriores.
           </div>
         </DialogDescription>
       </DialogHeader>
@@ -112,7 +113,8 @@ function FormularioMotivo({
             aria-describedby="dialogo-motivo-ayuda"
           />
           <p id="dialogo-motivo-ayuda" className="text-xs text-muted-foreground">
-            Mínimo 5 caracteres. El historial es de solo lectura: una corrección se registra como un evento nuevo.
+            Mínimo 5 caracteres. El historial es de solo lectura: una corrección se registra como un
+            evento nuevo.
           </p>
         </div>
       </div>

@@ -14,10 +14,20 @@ import { Card, CardContent } from "@/components/ui/card";
 import { CLASES_SCROLL, etiquetaConteo } from "./formato";
 import type { EfectoRestauracion, ResultadoValidacion } from "./tipos";
 
-function ListaConteos({ titulo, conteos, tono }: { titulo: string; conteos: Record<string, number>; tono: "teal" | "zinc" }) {
+function ListaConteos({
+  titulo,
+  conteos,
+  tono,
+}: {
+  titulo: string;
+  conteos: Record<string, number>;
+  tono: "teal" | "zinc";
+}) {
   const entradas = Object.entries(conteos);
   return (
-    <div className={`rounded-lg border p-3 ${tono === "teal" ? "border-teal-200 bg-teal-50/40" : "border-zinc-200 bg-zinc-50"}`}>
+    <div
+      className={`rounded-lg border p-3 ${tono === "teal" ? "border-teal-200 bg-teal-50/40" : "border-zinc-200 bg-zinc-50"}`}
+    >
       <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-foreground">{titulo}</p>
       {entradas.length === 0 ? (
         <p className="text-xs text-muted-foreground">Sin registros.</p>
@@ -35,9 +45,16 @@ function ListaConteos({ titulo, conteos, tono }: { titulo: string; conteos: Reco
   );
 }
 
-function ListaDejaranDeAparecer({ lista }: { lista: { brotes: string[]; casos: string[]; reportesEmitidos: string[]; ips: string[] } }) {
+function ListaDejaranDeAparecer({
+  lista,
+}: {
+  lista: { brotes: string[]; casos: string[]; reportesEmitidos: string[]; ips: string[] };
+}) {
   const vacia =
-    lista.brotes.length === 0 && lista.casos.length === 0 && lista.reportesEmitidos.length === 0 && lista.ips.length === 0;
+    lista.brotes.length === 0 &&
+    lista.casos.length === 0 &&
+    lista.reportesEmitidos.length === 0 &&
+    lista.ips.length === 0;
   if (vacia) {
     return <p className="text-sm">No hay registros que dejarán de aparecer.</p>;
   }
@@ -54,13 +71,18 @@ function ListaDejaranDeAparecer({ lista }: { lista: { brotes: string[]; casos: s
           <p className="text-xs font-semibold">
             {g.etiqueta} que dejarían de aparecer ({g.items.length})
           </p>
-          <ul className={`mt-1 max-h-32 space-y-0.5 overflow-y-auto pl-4 text-xs ${CLASES_SCROLL}`} style={{ listStyleType: "disc" }}>
+          <ul
+            className={`mt-1 max-h-32 space-y-0.5 overflow-y-auto pl-4 text-xs ${CLASES_SCROLL}`}
+            style={{ listStyleType: "disc" }}
+          >
             {g.items.slice(0, 50).map((it, i) => (
               <li key={`${g.etiqueta}-${i}`} className="break-words">
                 {it}
               </li>
             ))}
-            {g.items.length > 50 && <li className="text-muted-foreground">… y {g.items.length - 50} más</li>}
+            {g.items.length > 50 && (
+              <li className="text-muted-foreground">… y {g.items.length - 50} más</li>
+            )}
           </ul>
         </div>
       ))}
@@ -84,7 +106,11 @@ export function VistaPreviaRestauracion({
       {/* ---------- Conteo del respaldo vs conjunto activo ---------- */}
       <div className="grid gap-3 md:grid-cols-2">
         <ListaConteos titulo="Contenido del respaldo" conteos={validacion.conteos} tono="teal" />
-        <ListaConteos titulo="Conjunto activo actual" conteos={efecto.conteosActuales} tono="zinc" />
+        <ListaConteos
+          titulo="Conjunto activo actual"
+          conteos={efecto.conteosActuales}
+          tono="zinc"
+        />
       </div>
 
       {/* ---------- Estado de las verificaciones ---------- */}
@@ -95,7 +121,8 @@ export function VistaPreviaRestauracion({
             <CheckCircle2 className="text-emerald-600" />
             <AlertTitle>Respaldo verificado</AlertTitle>
             <AlertDescription className="text-emerald-800">
-              El respaldo superó todas las verificaciones de estructura, identificadores, relaciones, manifiesto y archivos.
+              El respaldo superó todas las verificaciones de estructura, identificadores,
+              relaciones, manifiesto y archivos.
             </AlertDescription>
           </Alert>
         ) : (
@@ -106,9 +133,18 @@ export function VistaPreviaRestauracion({
               <p>Los errores de integridad impiden continuar.</p>
               <ul className="mt-2 w-full space-y-1">
                 {validacion.errores.map((err, i) => (
-                  <li key={`${err.codigo}-${i}`} className="rounded border border-rose-200 bg-rose-50/60 px-2 py-1 text-xs">
+                  <li
+                    key={`${err.codigo}-${i}`}
+                    className="rounded border border-rose-200 bg-rose-50/60 px-2 py-1 text-xs"
+                  >
                     <span className="font-mono font-semibold">{err.codigo}</span>
-                    {err.entidad && <span className="text-muted-foreground"> ({err.entidad}{err.registroId ? ` · ${err.registroId}` : ""})</span>}
+                    {err.entidad && (
+                      <span className="text-muted-foreground">
+                        {" "}
+                        ({err.entidad}
+                        {err.registroId ? ` · ${err.registroId}` : ""})
+                      </span>
+                    )}
                     <span className="block">{err.mensaje}</span>
                   </li>
                 ))}
@@ -127,7 +163,10 @@ export function VistaPreviaRestauracion({
             <p>Las advertencias explican su efecto y permiten continuar bajo responsabilidad.</p>
             <ul className="mt-2 w-full space-y-1">
               {validacion.advertencias.map((adv, i) => (
-                <li key={`${adv.codigo}-${i}`} className="rounded border border-amber-200 bg-amber-50/60 px-2 py-1 text-xs">
+                <li
+                  key={`${adv.codigo}-${i}`}
+                  className="rounded border border-amber-200 bg-amber-50/60 px-2 py-1 text-xs"
+                >
                   <span className="font-mono font-semibold">{adv.codigo}</span>
                   <span className="block">{adv.mensaje}</span>
                 </li>
@@ -147,13 +186,16 @@ export function VistaPreviaRestauracion({
             <ul className="space-y-1.5">
               {validacion.migraciones.map((m, i) => (
                 <li key={`${m.desde}-${m.hacia}-${i}`} className="text-sm">
-                  <span className="font-mono text-xs">v{m.desde} → v{m.hacia}</span>
+                  <span className="font-mono text-xs">
+                    v{m.desde} → v{m.hacia}
+                  </span>
                   <span className="ml-2 text-muted-foreground">{m.descripcion}</span>
                 </li>
               ))}
             </ul>
             <p className="text-xs text-muted-foreground">
-              Las migraciones se ejecutan sobre una copia de trabajo; el archivo original se conserva.
+              Las migraciones se ejecutan sobre una copia de trabajo; el archivo original se
+              conserva.
             </p>
           </CardContent>
         </Card>
@@ -170,7 +212,9 @@ export function VistaPreviaRestauracion({
               <ListaDejaranDeAparecer lista={efecto.dejaranDeAparecer} />
             </div>
           ) : (
-            <p className="mt-1">Los registros del conjunto activo que no estén en este contenido dejarán de aparecer.</p>
+            <p className="mt-1">
+              Los registros del conjunto activo que no estén en este contenido dejarán de aparecer.
+            </p>
           )}
           {efecto.mismoConjunto === false && (
             <p className="mt-2 rounded border border-amber-400 bg-amber-100/70 px-2 py-1 text-xs font-medium">
@@ -182,9 +226,10 @@ export function VistaPreviaRestauracion({
 
       {/* ---------- Diferenciación explícita ---------- */}
       <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
-        Esta operación <strong>REEMPLAZA el conjunto activo completo</strong>. No es una importación acumulativa: los datos
-        actuales que no estén en el respaldo dejarán de aparecer en el conjunto activo (quedarán recuperables mediante el
-        punto de recuperación que se crea antes de sustituir).
+        Esta operación <strong>REEMPLAZA el conjunto activo completo</strong>. No es una importación
+        acumulativa: los datos actuales que no estén en el respaldo dejarán de aparecer en el
+        conjunto activo (quedarán recuperables mediante el punto de recuperación que se crea antes
+        de sustituir).
       </p>
     </div>
   );

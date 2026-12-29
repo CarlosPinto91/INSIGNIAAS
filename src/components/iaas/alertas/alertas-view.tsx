@@ -21,11 +21,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useUiStore } from "@/hooks/ui-store";
-import {
-  DIAS_CIERRE_BROTE,
-  DIAS_PLAZO_UDA,
-  HORAS_NOTIFICACION,
-} from "@/lib/iaas/constants";
+import { DIAS_CIERRE_BROTE, DIAS_PLAZO_UDA, HORAS_NOTIFICACION } from "@/lib/iaas/constants";
 import {
   BadgeSeveridad,
   EmptyState,
@@ -61,9 +57,27 @@ const GRUPOS: {
   borde: string;
   texto: string;
 }[] = [
-  { valor: "CRITICA", etiqueta: "Críticas", icono: AlertOctagon, borde: "border-l-rose-500", texto: "text-rose-700" },
-  { valor: "ADVERTENCIA", etiqueta: "Advertencias", icono: TriangleAlert, borde: "border-l-amber-500", texto: "text-amber-700" },
-  { valor: "INFO", etiqueta: "Informativas", icono: Info, borde: "border-l-teal-600", texto: "text-teal-700" },
+  {
+    valor: "CRITICA",
+    etiqueta: "Críticas",
+    icono: AlertOctagon,
+    borde: "border-l-rose-500",
+    texto: "text-rose-700",
+  },
+  {
+    valor: "ADVERTENCIA",
+    etiqueta: "Advertencias",
+    icono: TriangleAlert,
+    borde: "border-l-amber-500",
+    texto: "text-amber-700",
+  },
+  {
+    valor: "INFO",
+    etiqueta: "Informativas",
+    icono: Info,
+    borde: "border-l-teal-600",
+    texto: "text-teal-700",
+  },
 ];
 
 const PLAZOS: { titulo: string; descripcion: string; icono: LucideIcon }[] = [
@@ -164,7 +178,9 @@ export default function AlertasView() {
             </div>
             <div className="space-y-3">
               {delGrupo.map((a) => {
-                const vencida = a.fechaLimite ? Date.now() > new Date(a.fechaLimite).getTime() : false;
+                const vencida = a.fechaLimite
+                  ? Date.now() > new Date(a.fechaLimite).getTime()
+                  : false;
                 const dias = diasVencida(a.fechaLimite);
                 return (
                   <Card key={a.id} className={`border border-l-4 ${grupo.borde} shadow-sm`}>
@@ -180,7 +196,9 @@ export default function AlertasView() {
                       <div className="flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t">
                         <div className="text-xs text-muted-foreground min-w-0">
                           {a.broteCodigo && (
-                            <span className="font-mono font-semibold text-teal-800">{a.broteCodigo}</span>
+                            <span className="font-mono font-semibold text-teal-800">
+                              {a.broteCodigo}
+                            </span>
                           )}
                           {a.ipsNombre && <span className="ml-1">· {a.ipsNombre}</span>}
                           {a.fechaLimite && (
@@ -281,7 +299,10 @@ export default function AlertasView() {
           </p>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {PLAZOS.map((p) => (
-              <div key={p.titulo} className="flex items-start gap-2.5 rounded-lg border bg-card p-3">
+              <div
+                key={p.titulo}
+                className="flex items-start gap-2.5 rounded-lg border bg-card p-3"
+              >
                 <p.icono className="h-4 w-4 mt-0.5 text-teal-700 shrink-0" aria-hidden="true" />
                 <div className="min-w-0">
                   <p className="text-xs font-semibold text-foreground">{p.titulo}</p>
@@ -298,7 +319,11 @@ export default function AlertasView() {
 
       {/* Filtro por severidad */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mb-4">
-        <Tabs value={filtro} onValueChange={(v) => setFiltro(v as Filtro)} className="w-full sm:w-auto">
+        <Tabs
+          value={filtro}
+          onValueChange={(v) => setFiltro(v as Filtro)}
+          className="w-full sm:w-auto"
+        >
           <TabsList className="grid w-full grid-cols-4 sm:w-auto">
             <TabsTrigger value="todas" className="text-xs sm:text-sm px-2 sm:px-4">
               Todas
@@ -310,11 +335,15 @@ export default function AlertasView() {
             </TabsTrigger>
             <TabsTrigger value="ADVERTENCIA" className="text-xs sm:text-sm px-2 sm:px-4">
               Advertencias
-              {resumen && <span className="ml-1.5 text-muted-foreground">{resumen.advertencias}</span>}
+              {resumen && (
+                <span className="ml-1.5 text-muted-foreground">{resumen.advertencias}</span>
+              )}
             </TabsTrigger>
             <TabsTrigger value="INFO" className="text-xs sm:text-sm px-2 sm:px-4">
               Informativas
-              {resumen && <span className="ml-1.5 text-muted-foreground">{resumen.informativas}</span>}
+              {resumen && (
+                <span className="ml-1.5 text-muted-foreground">{resumen.informativas}</span>
+              )}
             </TabsTrigger>
           </TabsList>
         </Tabs>

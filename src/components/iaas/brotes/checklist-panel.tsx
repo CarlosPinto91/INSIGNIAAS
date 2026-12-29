@@ -16,7 +16,13 @@ import { fmtFechaHora } from "@/components/iaas/shared";
 import { leerConfirmacion, fetchAudit, useResponsableStore } from "@/hooks/cliente-audit";
 import type { BroteDetalle, ChecklistItem } from "./tipos";
 
-export default function ChecklistPanel({ broteId, items }: { broteId: string; items: ChecklistItem[] }) {
+export default function ChecklistPanel({
+  broteId,
+  items,
+}: {
+  broteId: string;
+  items: ChecklistItem[];
+}) {
   const qc = useQueryClient();
   const { responsable } = useResponsableStore();
   const [notas, setNotas] = useState<Record<string, string>>({});
@@ -46,7 +52,7 @@ export default function ChecklistPanel({ broteId, items }: { broteId: string; it
                   completado: !c.completado,
                   fechaCompletado: !c.completado ? new Date().toISOString() : null,
                 }
-              : c
+              : c,
           ),
         });
       }
@@ -132,12 +138,20 @@ export default function ChecklistPanel({ broteId, items }: { broteId: string; it
                       >
                         {String(meta.n).padStart(2, "0")}
                       </span>
-                      <p className={`font-semibold text-sm ${item.completado ? "text-teal-900" : ""}`}>{meta.titulo}</p>
+                      <p
+                        className={`font-semibold text-sm ${item.completado ? "text-teal-900" : ""}`}
+                      >
+                        {meta.titulo}
+                      </p>
                       {item.completado && item.fechaCompletado && (
-                        <span className="text-xs text-muted-foreground">Completado el {fmtFechaHora(item.fechaCompletado)}</span>
+                        <span className="text-xs text-muted-foreground">
+                          Completado el {fmtFechaHora(item.fechaCompletado)}
+                        </span>
                       )}
                     </div>
-                    <p className="text-sm text-muted-foreground mt-1 leading-relaxed">{meta.desc}</p>
+                    <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
+                      {meta.desc}
+                    </p>
                     <div className="mt-2 flex items-start gap-2">
                       <Textarea
                         rows={2}
@@ -155,7 +169,7 @@ export default function ChecklistPanel({ broteId, items }: { broteId: string; it
                           setGuardandoNota(item.id);
                           guardarNota.mutate(
                             { item, texto: notaActual(item) },
-                            { onSettled: () => setGuardandoNota(null) }
+                            { onSettled: () => setGuardandoNota(null) },
                           );
                         }}
                       >

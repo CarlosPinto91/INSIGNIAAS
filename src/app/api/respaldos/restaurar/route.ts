@@ -9,7 +9,6 @@ import type { RespaldoV1 } from "@/lib/iaas/respaldo/formato";
 import { sha256hex } from "@/lib/iaas/respaldo/formato";
 import { autorYMotivo, registrarIntentoFallido } from "@/lib/iaas/auditoria";
 
-
 // POST /api/respaldos/restaurar — ejecuta la restauración ATÓMICA del archivo
 // previamente validado. La confirmación se aplica EXACTAMENTE al contenido
 // validado: si el archivo cambió, se rechaza y hay que volver a validarlo.
@@ -43,7 +42,10 @@ export async function POST(req: NextRequest) {
     // La confirmación aplica exactamente al contenido validado
     const checksumActual = sha256hex(buffer);
     if (checksumActual !== checksumConfirmado) {
-      return bad("El archivo cambió respecto al contenido validado. La restauración NO se ejecutó: valide nuevamente el archivo.", 409);
+      return bad(
+        "El archivo cambió respecto al contenido validado. La restauración NO se ejecutó: valide nuevamente el archivo.",
+        409,
+      );
     }
 
     let objeto: RespaldoV1;
@@ -56,7 +58,13 @@ export async function POST(req: NextRequest) {
     // Re-validación inmediata antes de escribir
     const validacion = validarRespaldo(objeto);
     if (!validacion.valido) {
-      return bad(`El respaldo no superó la re-validación: ${validacion.errores.slice(0, 3).map((e) => e.mensaje).join(" | ")}`, 409);
+      return bad(
+        `El respaldo no superó la re-validación: ${validacion.errores
+          .slice(0, 3)
+          .map((e) => e.mensaje)
+          .join(" | ")}`,
+        409,
+      );
     }
 
     const resultado = await ejecutarRestauracion(objeto, {
@@ -72,7 +80,8 @@ export async function POST(req: NextRequest) {
 
     return ok({
       resultado,
-      aviso: "El conjunto activo fue REEMPLAZADO por el contenido del respaldo. El estado anterior quedó como punto de recuperación.",
+      aviso:
+        "El conjunto activo fue REEMPLAZADO por el contenido del respaldo. El estado anterior quedó como punto de recuperación.",
     });
   } catch (e) {
     await registrarIntentoFallido(entrada, e);

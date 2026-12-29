@@ -2,8 +2,17 @@ import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { ok, serverError } from "@/lib/iaas/api-helpers";
 import { asegurarDataset, asegurarLineaBase } from "@/lib/iaas/auditoria";
-import { APP_VERSION, ESQUEMA_DATOS_VERSION, FORMATO_RESPALDO_VERSION, dirRespaldo } from "@/lib/iaas/respaldo/constantes";
-import { leerJournal, ultimoRespaldo, preparacionesInterrumpidas } from "@/lib/iaas/respaldo/journal";
+import {
+  APP_VERSION,
+  ESQUEMA_DATOS_VERSION,
+  FORMATO_RESPALDO_VERSION,
+  dirRespaldo,
+} from "@/lib/iaas/respaldo/constantes";
+import {
+  leerJournal,
+  ultimoRespaldo,
+  preparacionesInterrumpidas,
+} from "@/lib/iaas/respaldo/journal";
 import { verificarIntegridad } from "@/lib/iaas/respaldo/restaurar";
 import { promises as fs } from "@/../sites/files";
 import path from "node:path";
@@ -27,7 +36,9 @@ export async function GET(_req: NextRequest) {
       .filter((f) => f.endsWith(".db"))
       .map((f) => {
         const puntoId = f.replace(/\.db$/, "");
-        const entrada = [...journal].reverse().find((e) => e.tipo === "PUNTO_RECUPERACION" && e.datos.puntoId === puntoId);
+        const entrada = [...journal]
+          .reverse()
+          .find((e) => e.tipo === "PUNTO_RECUPERACION" && e.datos.puntoId === puntoId);
         return {
           puntoId,
           fecha: entrada?.fecha ?? null,
@@ -58,7 +69,9 @@ export async function GET(_req: NextRequest) {
             alcance: ultimo.datos.alcance ?? null,
             conteos: ultimo.datos.conteos ?? null,
             // La aplicación solo inició una descarga: NO afirma custodia externa
-            descargaIniciada: journal.some((e) => e.tipo === "DESCARGA_INICIADA" && e.datos.backupId === ultimo.datos.backupId),
+            descargaIniciada: journal.some(
+              (e) => e.tipo === "DESCARGA_INICIADA" && e.datos.backupId === ultimo.datos.backupId,
+            ),
           }
         : null,
       puntosRecuperacion: puntos,

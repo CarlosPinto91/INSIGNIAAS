@@ -10,12 +10,14 @@
 import { calcularIndicadoresBrote, construirCurvaEpidemicaDetallada } from "@/lib/iaas/indicadores";
 import { generarGraficaPng } from "@/lib/iaas/curva-chart";
 import {
-  encabezadoTipoSitrep, parseContenidoSitrep,
+  encabezadoTipoSitrep,
+  parseContenidoSitrep,
   pendientesDetectados,
-  resumenServicios, construirVerificarAntesDeEmitir,
+  resumenServicios,
+  construirVerificarAntesDeEmitir,
   notaCurvaEpidemica,
   resumirAnexosDisponibles,
-  type SitrepContenido
+  type SitrepContenido,
 } from "@/lib/iaas/sitrep-instrumento";
 import { db } from "@/lib/db";
 import { sha256hex } from "@/lib/iaas/respaldo/formato";
@@ -44,7 +46,7 @@ function contenidoEmision(
         generacion,
         emitidoPor: responsable,
         fechaEmision: new Date().toISOString(),
-            ...(rectificaA ? { rectificaA } : {}),
+        ...(rectificaA ? { rectificaA } : {}),
       },
     }),
     estado: "EMITIDO",
@@ -91,7 +93,12 @@ export async function calcularHuellaBrote(broteId: string): Promise<HuellaConjun
     select: { updatedAt: true, casos: { select: { anulado: true, updatedAt: true } } },
   });
   if (!brote) {
-    return { casosActivos: 0, casosAnulados: 0, ultimaModificacionCasos: null, broteUpdatedAt: new Date(0).toISOString() };
+    return {
+      casosActivos: 0,
+      casosAnulados: 0,
+      ultimaModificacionCasos: null,
+      broteUpdatedAt: new Date(0).toISOString(),
+    };
   }
   const activos = brote.casos.filter((c) => !c.anulado);
   const ultima = brote.casos.reduce<string | null>((max, c) => {
@@ -115,7 +122,8 @@ export function huellaDeEmision(reporte: { instantanea: string }): HuellaConjunt
     return {
       casosActivos: Number(h.casosActivos ?? 0),
       casosAnulados: Number(h.casosAnulados ?? 0),
-      ultimaModificacionCasos: typeof h.ultimaModificacionCasos === "string" ? h.ultimaModificacionCasos : null,
+      ultimaModificacionCasos:
+        typeof h.ultimaModificacionCasos === "string" ? h.ultimaModificacionCasos : null,
       broteUpdatedAt: typeof h.broteUpdatedAt === "string" ? h.broteUpdatedAt : "",
     };
   } catch {
@@ -149,7 +157,10 @@ export async function obtenerEmisionActiva(tipo: TipoEmision, referenciaId: stri
 /**
  * Siguiente versión disponible para una referencia (máxima existente + 1).
  */
-export async function siguienteVersionEmision(tipo: TipoEmision, referenciaId: string): Promise<number> {
+export async function siguienteVersionEmision(
+  tipo: TipoEmision,
+  referenciaId: string,
+): Promise<number> {
   return siguienteVersionEmisionTx(db, tipo, referenciaId);
 }
 
@@ -165,7 +176,8 @@ export async function archivarEmision(params: ParamsEmision) {
   return conCandado(async () => {
     return db.$transaction(async (tx) => {
       const meta = await tx.metaDataset.findUnique({ where: { id: "dataset" } });
-      const version = params.version ?? (await siguienteVersionEmisionTx(tx, params.tipo, params.referenciaId));
+      const version =
+        params.version ?? (await siguienteVersionEmisionTx(tx, params.tipo, params.referenciaId));
       // La emisión EMITIDO previa (si existe) queda marcada: una sola activa
       await tx.reporteEmitido.updateMany({
         where: { tipo: params.tipo, referenciaId: params.referenciaId, estado: "EMITIDO" },
@@ -193,11 +205,26 @@ export async function archivarEmision(params: ParamsEmision) {
         procedencia: "FORMULARIO",
         campos: [
           { campo: "tipo", anterior: null, posterior: emision.tipo, sensible: false },
-          { campo: "nombreArchivo", anterior: null, posterior: emision.nombreArchivo, sensible: false },
+          {
+            campo: "nombreArchivo",
+            anterior: null,
+            posterior: emision.nombreArchivo,
+            sensible: false,
+          },
           { campo: "version", anterior: null, posterior: version, sensible: false },
           { campo: "tamanoBytes", anterior: null, posterior: emision.tamanoBytes, sensible: false },
-          { campo: "checksumSha256", anterior: null, posterior: emision.checksumSha256, sensible: false },
-          { campo: "referencia", anterior: null, posterior: `${emision.referenciaTipo}:${emision.referenciaId}`, sensible: false },
+          {
+            campo: "checksumSha256",
+            anterior: null,
+            posterior: emision.checksumSha256,
+            sensible: false,
+          },
+          {
+            campo: "referencia",
+            anterior: null,
+            posterior: `${emision.referenciaTipo}:${emision.referenciaId}`,
+            sensible: false,
+          },
         ],
       });
       return emision;
@@ -225,19 +252,26 @@ async function siguienteVersionEmisionTx(
  */
 export async function rectificarEmision(
   emisionOriginalId: string,
-  params: Omit<ParamsEmision, "tipo" | "referenciaId" | "referenciaTipo" | "referenciaEtiqueta" | "broteCodigo"> & { motivo: string },
+  params: Omit<
+    ParamsEmision,
+    "tipo" | "referenciaId" | "referenciaTipo" | "referenciaEtiqueta" | "broteCodigo"
+  > & { motivo: string },
 ) {
   const responsable = responsableRegistrado(params.responsable);
   return conCandado(async () => {
     return db.$transaction(async (tx) => {
       const original = await tx.reporteEmitido.findUnique({ where: { id: emisionOriginalId } });
       if (!original) throw new Error("Reporte emitido no encontrado");
-      if (original.estado === "ANULADO") throw new Error("No se puede rectificar un reporte anulado");
+      if (original.estado === "ANULADO")
+        throw new Error("No se puede rectificar un reporte anulado");
       const version = original.version + 1;
       const meta = await tx.metaDataset.findUnique({ where: { id: "dataset" } });
 
       // El original conserva sus bytes; cambia de estado con trazabilidad
-      await tx.reporteEmitido.update({ where: { id: original.id }, data: { estado: "RECTIFICADO" } });
+      await tx.reporteEmitido.update({
+        where: { id: original.id },
+        data: { estado: "RECTIFICADO" },
+      });
 
       const nueva = await tx.reporteEmitido.create({
         data: {
@@ -247,7 +281,9 @@ export async function rectificarEmision(
           referenciaEtiqueta: original.referenciaEtiqueta,
           broteCodigo: original.broteCodigo,
           ...contenidoEmision(params, responsable, meta?.generacion ?? 1, {
-            id: original.id, version: original.version, checksum: original.checksumSha256,
+            id: original.id,
+            version: original.version,
+            checksum: original.checksumSha256,
           }),
           version,
           rectificaAId: original.id,
@@ -265,10 +301,25 @@ export async function rectificarEmision(
         motivo: params.motivo,
         campos: [
           { campo: "rectificaAId", anterior: null, posterior: original.id, sensible: false },
-          { campo: "versionOriginal", anterior: null, posterior: original.version, sensible: false },
+          {
+            campo: "versionOriginal",
+            anterior: null,
+            posterior: original.version,
+            sensible: false,
+          },
           { campo: "versionNueva", anterior: null, posterior: version, sensible: false },
-          { campo: "checksumOriginal", anterior: null, posterior: original.checksumSha256, sensible: false },
-          { campo: "checksumNuevo", anterior: null, posterior: nueva.checksumSha256, sensible: false },
+          {
+            campo: "checksumOriginal",
+            anterior: null,
+            posterior: original.checksumSha256,
+            sensible: false,
+          },
+          {
+            campo: "checksumNuevo",
+            anterior: null,
+            posterior: nueva.checksumSha256,
+            sensible: false,
+          },
         ],
       });
       return { original, nueva };
@@ -277,12 +328,22 @@ export async function rectificarEmision(
 }
 
 /** Construye la respuesta HTTP con los bytes CONSERVADOS de una emisión */
-export function respuestaEmision(reporte: { contenidoB64: string; mimeType: string; nombreArchivo: string; generacion: number; checksumSha256: string; estado: string }): Response {
+export function respuestaEmision(reporte: {
+  contenidoB64: string;
+  mimeType: string;
+  nombreArchivo: string;
+  generacion: number;
+  checksumSha256: string;
+  estado: string;
+}): Response {
   const bytes = Buffer.from(reporte.contenidoB64, "base64");
   const checksum = sha256hex(bytes);
   if (checksum !== reporte.checksumSha256) {
     return Response.json(
-      { error: "El contenido almacenado de este reporte no coincide con su resumen: posible alteración. Se rechaza la descarga." },
+      {
+        error:
+          "El contenido almacenado de este reporte no coincide con su resumen: posible alteración. Se rechaza la descarga.",
+      },
       { status: 409 },
     );
   }
@@ -342,7 +403,9 @@ export async function cargarSitrep(sitrepId: string) {
 
   async function verificarEmision(responsable?: string | null) {
     const casosAnulados = await db.caso.count({ where: { broteId: b.id, anulado: true } });
-    const fechasInvalidas = b.casos.filter((x) => x.fechaInicioSintomas && isNaN(new Date(x.fechaInicioSintomas).getTime())).length;
+    const fechasInvalidas = b.casos.filter(
+      (x) => x.fechaInicioSintomas && isNaN(new Date(x.fechaInicioSintomas).getTime()),
+    ).length;
     const emisionesBrote = await db.reporteEmitido.findMany({
       where: { broteCodigo: b.codigo, estado: "EMITIDO" },
       select: { tipo: true, nombreArchivo: true, version: true },
@@ -384,6 +447,19 @@ export async function cargarSitrep(sitrepId: string) {
     ["Muertes atribuidas", String(ind.muertesAtribuibles)],
     ["Total de fallecidos", String(ind.fallecidos)],
   ];
-  return { sitrep, b, ind, c, tipoEncabezado, curvaDetalle, curva, notaCurva, servicios,
-    pendientesDatos, verificarEmision, graficas, totales };
+  return {
+    sitrep,
+    b,
+    ind,
+    c,
+    tipoEncabezado,
+    curvaDetalle,
+    curva,
+    notaCurva,
+    servicios,
+    pendientesDatos,
+    verificarEmision,
+    graficas,
+    totales,
+  };
 }

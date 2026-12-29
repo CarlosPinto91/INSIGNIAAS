@@ -4,7 +4,18 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Check, Circle, CircleAlert, Download, FileText, Loader2, MailCheck, Plus, Send, Trash2 } from "lucide-react";
+import {
+  Check,
+  Circle,
+  CircleAlert,
+  Download,
+  FileText,
+  Loader2,
+  MailCheck,
+  Plus,
+  Send,
+  Trash2,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -25,12 +36,22 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { TIPOS_SITREP } from "@/lib/iaas/constants";
 import { BadgeTipoSitrep, EmptyState, fmtFechaHora } from "@/components/iaas/shared";
 import { DialogoMotivo } from "@/components/iaas/dialogo-motivo";
 import {
-  leerConfirmacion, bajaConAviso, fetchAudit, leerError,
+  leerConfirmacion,
+  bajaConAviso,
+  fetchAudit,
+  leerError,
   useResponsableStore,
 } from "@/hooks/cliente-audit";
 import { SIN_VALOR, type BroteDetalle, type Sitrep } from "./tipos";
@@ -41,17 +62,22 @@ type IndicadoresConPendientes = BroteDetalle["indicadores"] & {
 };
 
 /** Brote del detalle con indicadores extendidos (campos opcionales del cierre) */
-type BroteConIndicadores = Omit<BroteDetalle, "indicadores"> & { indicadores: IndicadoresConPendientes };
+type BroteConIndicadores = Omit<BroteDetalle, "indicadores"> & {
+  indicadores: IndicadoresConPendientes;
+};
 
 function EstadoSitrepObligatorio({ brote }: { brote: BroteDetalle }) {
   const generados = brote.sitreps.map((s) => s.tipo);
   const ahora = Date.now();
-  const identificacion = brote.fechaIdentificacion ? new Date(brote.fechaIdentificacion).getTime() : null;
+  const identificacion = brote.fechaIdentificacion
+    ? new Date(brote.fechaIdentificacion).getTime()
+    : null;
 
   const evaluaciones = (["SITREP_24H", "SITREP_72H"] as const).map((tipo) => {
     const horas = tipo === "SITREP_24H" ? 24 : 72;
     const generado = generados.includes(tipo);
-    const vencido = !generado && identificacion !== null && ahora > identificacion + horas * 3600 * 1000;
+    const vencido =
+      !generado && identificacion !== null && ahora > identificacion + horas * 3600 * 1000;
     return { tipo, horas, generado, vencido };
   });
 
@@ -179,15 +205,16 @@ export default function SitrepsPanel({ brote }: { brote: BroteConIndicadores }) 
       <li className="flex items-start gap-2">
         <Check className="h-4 w-4 shrink-0 text-emerald-600 mt-0.5" aria-hidden="true" />
         <span>
-          {brote.casos.length} {brote.casos.length === 1 ? "caso incluido" : "casos incluidos"} en los conteos del
-          brote
+          {brote.casos.length} {brote.casos.length === 1 ? "caso incluido" : "casos incluidos"} en
+          los conteos del brote
         </span>
       </li>
       {anulados > 0 && (
         <li className="flex items-start gap-2">
           <CircleAlert className="h-4 w-4 shrink-0 text-amber-600 mt-0.5" aria-hidden="true" />
           <span>
-            {anulados} {anulados === 1 ? "anulado excluido" : "anulados excluidos"} de los conteos — conservado
+            {anulados} {anulados === 1 ? "anulado excluido" : "anulados excluidos"} de los conteos —
+            conservado
             {anulados === 1 ? "" : "s"} en el historial
           </span>
         </li>
@@ -201,7 +228,9 @@ export default function SitrepsPanel({ brote }: { brote: BroteConIndicadores }) 
         ) : (
           <>
             <CircleAlert className="h-4 w-4 shrink-0 text-amber-600 mt-0.5" aria-hidden="true" />
-            <span className="text-amber-700">Número de expuestos sin registrar — tasas no calculables</span>
+            <span className="text-amber-700">
+              Número de expuestos sin registrar — tasas no calculables
+            </span>
           </>
         )}
       </li>
@@ -218,7 +247,8 @@ export default function SitrepsPanel({ brote }: { brote: BroteConIndicadores }) 
         <li className="flex items-start gap-2">
           <CircleAlert className="h-4 w-4 shrink-0 text-amber-600 mt-0.5" aria-hidden="true" />
           <span className="text-amber-700">
-            {sinFechaSintomas} caso{sinFechaSintomas === 1 ? "" : "s"} sin fecha de inicio de síntomas — excluido
+            {sinFechaSintomas} caso{sinFechaSintomas === 1 ? "" : "s"} sin fecha de inicio de
+            síntomas — excluido
             {sinFechaSintomas === 1 ? "" : "s"} de la curva epidémica
           </span>
         </li>
@@ -259,10 +289,14 @@ export default function SitrepsPanel({ brote }: { brote: BroteConIndicadores }) 
             <div>
               <p className="text-sm font-semibold">Flujo de reportes de situación</p>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Reportes obligatorios al INS — Anexo 2 del protocolo. Los SITREP de 24 y 72 horas son de carácter inmediato.
+                Reportes obligatorios al INS — Anexo 2 del protocolo. Los SITREP de 24 y 72 horas
+                son de carácter inmediato.
               </p>
             </div>
-            <Button className="bg-teal-600 hover:bg-teal-700 shrink-0" onClick={() => setDialogoAbierto(true)}>
+            <Button
+              className="bg-teal-600 hover:bg-teal-700 shrink-0"
+              onClick={() => setDialogoAbierto(true)}
+            >
               <Plus className="mr-2 h-4 w-4" /> Generar SITREP
             </Button>
           </div>
@@ -305,7 +339,10 @@ export default function SitrepsPanel({ brote }: { brote: BroteConIndicadores }) 
           titulo="Aún no se han generado reportes"
           descripcion="Genere la cápsula de información con la notificación inmediata y los SITREP de 24 y 72 horas según los plazos del protocolo."
           accion={
-            <Button className="bg-teal-600 hover:bg-teal-700" onClick={() => setDialogoAbierto(true)}>
+            <Button
+              className="bg-teal-600 hover:bg-teal-700"
+              onClick={() => setDialogoAbierto(true)}
+            >
               <Plus className="mr-2 h-4 w-4" /> Generar SITREP
             </Button>
           }
@@ -331,11 +368,17 @@ export default function SitrepsPanel({ brote }: { brote: BroteConIndicadores }) 
                   <TableCell className="text-sm">{fmtFechaHora(s.fechaGenerado)}</TableCell>
                   <TableCell>
                     {s.enviado ? (
-                      <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-300 whitespace-normal text-left">
+                      <Badge
+                        variant="outline"
+                        className="bg-emerald-50 text-emerald-700 border-emerald-300 whitespace-normal text-left"
+                      >
                         Enviado {fmtFechaHora(s.fechaEnvio)}
                       </Badge>
                     ) : (
-                      <Badge variant="outline" className="bg-zinc-100 text-zinc-600 border-zinc-300">
+                      <Badge
+                        variant="outline"
+                        className="bg-zinc-100 text-zinc-600 border-zinc-300"
+                      >
                         Borrador
                       </Badge>
                     )}
@@ -393,7 +436,8 @@ export default function SitrepsPanel({ brote }: { brote: BroteConIndicadores }) 
           <DialogHeader>
             <DialogTitle>Generar SITREP</DialogTitle>
             <DialogDescription>
-              El documento de Word se genera con los datos actuales del brote ({brote.codigo}) y se descarga automáticamente.
+              El documento de Word se genera con los datos actuales del brote ({brote.codigo}) y se
+              descarga automáticamente.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
@@ -414,11 +458,15 @@ export default function SitrepsPanel({ brote }: { brote: BroteConIndicadores }) 
                 </SelectContent>
               </Select>
               <p className="text-xs text-muted-foreground">
-                {tipo !== SIN_VALOR ? TIPOS_SITREP.find((t) => t.value === tipo)?.desc : "Plazo y contenido dependen del tipo de reporte."}
+                {tipo !== SIN_VALOR
+                  ? TIPOS_SITREP.find((t) => t.value === tipo)?.desc
+                  : "Plazo y contenido dependen del tipo de reporte."}
               </p>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="notas-sitrep" className="text-xs font-medium text-muted-foreground">Notas</Label>
+              <Label htmlFor="notas-sitrep" className="text-xs font-medium text-muted-foreground">
+                Notas
+              </Label>
               <Textarea
                 id="notas-sitrep"
                 rows={3}
@@ -429,10 +477,18 @@ export default function SitrepsPanel({ brote }: { brote: BroteConIndicadores }) 
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDialogoAbierto(false)} disabled={generar.isPending}>
+            <Button
+              variant="outline"
+              onClick={() => setDialogoAbierto(false)}
+              disabled={generar.isPending}
+            >
               Cancelar
             </Button>
-            <Button className="bg-teal-600 hover:bg-teal-700" onClick={enviarGenerar} disabled={generar.isPending}>
+            <Button
+              className="bg-teal-600 hover:bg-teal-700"
+              onClick={enviarGenerar}
+              disabled={generar.isPending}
+            >
               {generar.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Generar y descargar
             </Button>

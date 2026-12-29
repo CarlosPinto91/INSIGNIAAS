@@ -2,7 +2,12 @@ import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { notFound, serverError } from "@/lib/iaas/api-helpers";
 import { calcularIndicadoresBrote, esNotificacionOportuna } from "@/lib/iaas/indicadores";
-import { labelEstadoBrote, labelDiagnosticoIaas, labelGrupoPoblacional, labelTipoBrote } from "@/lib/iaas/constants";
+import {
+  labelEstadoBrote,
+  labelDiagnosticoIaas,
+  labelGrupoPoblacional,
+  labelTipoBrote,
+} from "@/lib/iaas/constants";
 import { decodificarCabecera } from "@/lib/iaas/auditoria";
 import {
   archivarEmision,
@@ -15,7 +20,9 @@ import {
   type HuellaConjunto,
 } from "@/lib/iaas/emisiones";
 import {
-  parsearJsonObjeto as safeParseObj, etiquetaEstadoEvaluacion, resumenEstadosAislamientos,
+  parsearJsonObjeto as safeParseObj,
+  etiquetaEstadoEvaluacion,
+  resumenEstadosAislamientos,
 } from "@/lib/iaas/remision-ins";
 
 import ExcelJS from "exceljs";
@@ -24,7 +31,12 @@ function fmtDate(d?: Date | string | null): string {
   if (!d) return "";
   // Las fechas de calendario se guardan a medianoche UTC: se formatean en
   // UTC para que el día no se desplace según la zona del servidor.
-  return new Date(d).toLocaleDateString("es-CO", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: "UTC" });
+  return new Date(d).toLocaleDateString("es-CO", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    timeZone: "UTC",
+  });
 }
 
 function safeParseArr(s?: string | null): string[] {
@@ -37,14 +49,15 @@ function safeParseArr(s?: string | null): string[] {
   }
 }
 
-
 /** Parseo seguro de un JSON arreglo de objetos (p. ej. reglas activadas). */
 function safeParseObjArr(s?: string | null): Record<string, unknown>[] {
   if (!s) return [];
   try {
     const v = JSON.parse(s);
     if (!Array.isArray(v)) return [];
-    return v.filter((x): x is Record<string, unknown> => !!x && typeof x === "object" && !Array.isArray(x));
+    return v.filter(
+      (x): x is Record<string, unknown> => !!x && typeof x === "object" && !Array.isArray(x),
+    );
   } catch {
     return [];
   }
@@ -75,7 +88,9 @@ function detalleRemisionIns(aislamientos: AislamientoMatriz[]): string {
       !partes.some((p) => p.startsWith("Remisión por investigación de brote"))
     ) {
       const fuente = typeof rb.fuente === "string" && rb.fuente.trim() !== "" ? rb.fuente : "";
-      partes.push(`Remisión por investigación de brote: ${rb.motivo}${fuente ? ` (fuente: ${fuente})` : ""}`);
+      partes.push(
+        `Remisión por investigación de brote: ${rb.motivo}${fuente ? ` (fuente: ${fuente})` : ""}`,
+      );
     }
     const reglas = safeParseObjArr(a.reglasActivadas);
     for (const r of reglas) {
@@ -84,7 +99,9 @@ function detalleRemisionIns(aislamientos: AislamientoMatriz[]): string {
       if (!descripcion) continue;
       const flujograma = typeof r.flujograma === "string" ? r.flujograma : "";
       const evidencia = typeof r.evidencia === "string" ? r.evidencia : "";
-      partes.push(`Flujograma ${flujograma}: ${descripcion}${evidencia ? ` — evidencia: ${evidencia}` : ""}`);
+      partes.push(
+        `Flujograma ${flujograma}: ${descripcion}${evidencia ? ` — evidencia: ${evidencia}` : ""}`,
+      );
     }
   }
   return partes.join(" | ");
@@ -139,7 +156,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ brot
               include: {
                 uda: true,
                 brote: { select: { codigo: true } },
-                aislamientos: { select: { estadoEvaluacion: true, reglasActivadas: true, remisionPorBrote: true } },
+                aislamientos: {
+                  select: { estadoEvaluacion: true, reglasActivadas: true, remisionPorBrote: true },
+                },
               },
             },
             udas: true,
@@ -155,7 +174,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ brot
             ips: true,
             brote: true,
             uda: true,
-            aislamientos: { select: { estadoEvaluacion: true, reglasActivadas: true, remisionPorBrote: true } },
+            aislamientos: {
+              select: { estadoEvaluacion: true, reglasActivadas: true, remisionPorBrote: true },
+            },
           },
           orderBy: { createdAt: "desc" },
         })
@@ -241,7 +262,10 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ brot
       cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0F766E" } };
       cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
       cell.border = {
-        top: { style: "thin" }, bottom: { style: "thin" }, left: { style: "thin" }, right: { style: "thin" },
+        top: { style: "thin" },
+        bottom: { style: "thin" },
+        left: { style: "thin" },
+        right: { style: "thin" },
       };
     });
     headerRow.height = 32;
@@ -286,7 +310,12 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ brot
           : c.tipoClasificacion === "COLONIZACION"
             ? "Colonización"
             : "Pendiente",
-      iaasTipo: c.clasificacionIaas === "REINCIDENTE" ? "Reincidente" : c.clasificacionIaas === "PRIMARIA" ? "Primaria" : "",
+      iaasTipo:
+        c.clasificacionIaas === "REINCIDENTE"
+          ? "Reincidente"
+          : c.clasificacionIaas === "PRIMARIA"
+            ? "Primaria"
+            : "",
       casoIndice: c.esCasoIndice ? "Sí" : "",
       casoPrimario: c.esCasoPrimario ? "Sí" : "",
       dispositivos: safeParseArr(c.dispositivos).join(", "),
@@ -348,23 +377,26 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ brot
         ["INDICADORES", ""],
         ["Número de afectados (infectados)", String(ind.infectados)],
         ["Número de colonizados", String(ind.colonizados)],
-        ["Número de expuestos", brote.numeroExpuestos !== null ? String(brote.numeroExpuestos) : "Sin dato"],
+        [
+          "Número de expuestos",
+          brote.numeroExpuestos !== null ? String(brote.numeroExpuestos) : "Sin dato",
+        ],
         ["Muertes totales", String(ind.fallecidos)],
         ["Muertes asociadas", String(ind.muertesAsociadas)],
         ["Muertes atribuibles", String(ind.muertesAtribuibles)],
         ["Tasa de ataque", ind.tasaAtaque !== null ? `${ind.tasaAtaque.toFixed(1)} %` : "Sin dato"],
         ["Mortalidad", ind.mortalidad !== null ? `${ind.mortalidad.toFixed(1)} %` : "Sin dato"],
-        ["Letalidad atribuible", ind.letalidadAtribuible !== null ? `${ind.letalidadAtribuible.toFixed(1)} %` : "Sin dato"],
+        [
+          "Letalidad atribuible",
+          ind.letalidadAtribuible !== null ? `${ind.letalidadAtribuible.toFixed(1)} %` : "Sin dato",
+        ],
         ["", ""],
         ["HIPÓTESIS Y MEDIDAS", ""],
         ["Hipótesis de contagio", brote.hipotesis ?? ""],
         ["Estado de la hipótesis", brote.hipotesisEstado ?? ""],
         ["Definición de caso", brote.definicionCaso ?? ""],
       ];
-      const datos: [string, string][] = [
-        ...datosDelBrote(),
-        ...indicadoresDelBrote(),
-      ];
+      const datos: [string, string][] = [...datosDelBrote(), ...indicadoresDelBrote()];
 
       ws2.columns = [{ width: 38 }, { width: 70 }];
       datos.forEach(([k, v]) => {
@@ -379,7 +411,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ brot
     }
 
     const buffer = await wb.xlsx.writeBuffer();
-    const nombre = esGlobal ? "matriz_casos_IAAS.xlsx" : `matriz_brote_${brote!.codigo}_${corte}_v${version}.xlsx`;
+    const nombre = esGlobal
+      ? "matriz_casos_IAAS.xlsx"
+      : `matriz_brote_${brote!.codigo}_${corte}_v${version}.xlsx`;
 
     if (esGlobal) {
       // Exportación de trabajo (todos los casos activos): no es una emisión de expediente
@@ -396,7 +430,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ brot
       const ind = calcularIndicadoresBrote(brote!.casos, brote!.numeroExpuestos, brote!.udas);
       const oportuna = esNotificacionOportuna(brote!.fechaIdentificacion, brote!.fechaNotificacion);
       const advertencias: string[] = [];
-      if (brote!.numeroExpuestos === null || brote!.numeroExpuestos === 0) advertencias.push("Población expuesta sin dato: indicadores con denominador incompleto.");
+      if (brote!.numeroExpuestos === null || brote!.numeroExpuestos === 0)
+        advertencias.push("Población expuesta sin dato: indicadores con denominador incompleto.");
       if (oportuna === false) advertencias.push("Notificación fuera del plazo de 24 horas.");
       if (ind.notasProvisional.length > 0) advertencias.push(...ind.notasProvisional);
       return { ind, advertencias };
@@ -417,7 +452,12 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ brot
       motivo: motivoRegeneracion,
       version: version ?? undefined,
       instantanea: {
-        universo: { broteId: brote!.id, codigo: brote!.codigo, ips: brote!.ips.nombre, estado: brote!.estado },
+        universo: {
+          broteId: brote!.id,
+          codigo: brote!.codigo,
+          ips: brote!.ips.nombre,
+          estado: brote!.estado,
+        },
         corte: new Date().toISOString(),
         clasificacionesUtilizadas: {
           casosEnMatriz: brote!.casos.length,
@@ -430,7 +470,11 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ brot
           notasProvisional: ind.notasProvisional,
           numeroExpuestos: brote!.numeroExpuestos,
         },
-        indicadores: { tasaAtaque: ind.tasaAtaque, mortalidad: ind.mortalidad, letalidadAtribuible: ind.letalidadAtribuible },
+        indicadores: {
+          tasaAtaque: ind.tasaAtaque,
+          mortalidad: ind.mortalidad,
+          letalidadAtribuible: ind.letalidadAtribuible,
+        },
         advertencias,
         huellaConjunto: huella!,
       },

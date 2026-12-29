@@ -8,7 +8,10 @@ import { cambioFormulario, registrarEvento, calcularDiff } from "@/lib/iaas/audi
 export async function PUT(req: NextRequest, { params }: RutaPorId) {
   const { id } = await params;
   return actualizarRegistro(req, id, "MedidaControl", async (body, ctx) => {
-    const existente = await db.medidaControl.findUnique({ where: { id }, include: { brote: true } });
+    const existente = await db.medidaControl.findUnique({
+      where: { id },
+      include: { brote: true },
+    });
     if (!existente) return notFound("Medida no encontrada");
 
     const medida = await conTransaccion(async (tx) => {
@@ -24,7 +27,8 @@ export async function PUT(req: NextRequest, { params }: RutaPorId) {
           efectividad: toStringOrNull(body.efectividad),
           // Anexo 2 SITREP — apartado 2.C
           metodoVerificacion: toStringOrNull(body.metodoVerificacion),
-          cumplido: body.cumplido === undefined || body.cumplido === null ? null : Boolean(body.cumplido),
+          cumplido:
+            body.cumplido === undefined || body.cumplido === null ? null : Boolean(body.cumplido),
         },
       });
       const diff = calcularDiff(existente, actualizada);
@@ -50,7 +54,10 @@ export async function DELETE(req: NextRequest, { params }: RutaPorId) {
   return darDeBaja(req, id, "MedidaControl", "BAJA_FISICA", async (ctx) => {
     if (!ctx.motivo) return bad("La baja de una medida de control exige un motivo explícito.");
 
-    const existente = await db.medidaControl.findUnique({ where: { id }, include: { brote: true } });
+    const existente = await db.medidaControl.findUnique({
+      where: { id },
+      include: { brote: true },
+    });
     if (!existente) return notFound("Medida no encontrada");
 
     await conTransaccion(async (tx) => {
@@ -65,7 +72,14 @@ export async function DELETE(req: NextRequest, { params }: RutaPorId) {
         motivo: ctx.motivo,
         responsable: ctx.responsable,
         procedencia: "FORMULARIO",
-        campos: [{ campo: "descripcion", anterior: existente.descripcion, posterior: null, sensible: false }],
+        campos: [
+          {
+            campo: "descripcion",
+            anterior: existente.descripcion,
+            posterior: null,
+            sensible: false,
+          },
+        ],
       });
     });
     return ok({ eliminado: true });

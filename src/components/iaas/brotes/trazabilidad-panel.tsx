@@ -14,15 +14,21 @@ import { Card, CardContent } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
-  DialogDescription, DialogHeader,
-  DialogTitle
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Select } from "@/components/ui/select";
 import {
-  Select
-} from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { EmptyState, fmtFecha } from "@/components/iaas/shared";
 import { DialogoMotivo } from "@/components/iaas/dialogo-motivo";
 import { leerConfirmacion, fetchAudit, useResponsableStore } from "@/hooks/cliente-audit";
@@ -32,7 +38,11 @@ const TIPOS_TRAZABILIDAD = [
   { value: "MEDICAMENTO", label: "Medicamento", tono: "bg-teal-50 text-teal-700 border-teal-300" },
   { value: "INSUMO", label: "Insumo", tono: "bg-amber-50 text-amber-700 border-amber-300" },
   { value: "SOLUCION", label: "Solución", tono: "bg-lime-50 text-lime-700 border-lime-300" },
-  { value: "DESINFECTANTE", label: "Desinfectante", tono: "bg-zinc-100 text-zinc-700 border-zinc-300" },
+  {
+    value: "DESINFECTANTE",
+    label: "Desinfectante",
+    tono: "bg-zinc-100 text-zinc-700 border-zinc-300",
+  },
 ];
 
 interface FormState {
@@ -57,7 +67,13 @@ const VACIO: FormState = {
   observaciones: "",
 };
 
-export default function TrazabilidadPanel({ broteId, trazabilidades }: { broteId: string; trazabilidades: Trazabilidad[] }) {
+export default function TrazabilidadPanel({
+  broteId,
+  trazabilidades,
+}: {
+  broteId: string;
+  trazabilidades: Trazabilidad[];
+}) {
   const qc = useQueryClient();
   const { responsable } = useResponsableStore();
   const clave = ["brote", broteId] as const;
@@ -104,7 +120,10 @@ export default function TrazabilidadPanel({ broteId, trazabilidades }: { broteId
       const r = await fetchAudit(url, editando ? "PUT" : "POST", { responsable, body });
       return leerConfirmacion(r);
     },
-    ...alGuardarEnBrote(qc, clave, setDialogoAbierto,
+    ...alGuardarEnBrote(
+      qc,
+      clave,
+      setDialogoAbierto,
       editando ? "Registro de trazabilidad actualizado" : "Registro de trazabilidad creado",
     ),
   });
@@ -139,9 +158,9 @@ export default function TrazabilidadPanel({ broteId, trazabilidades }: { broteId
           <div className="flex items-start gap-3">
             <FlaskConical className="h-5 w-5 text-teal-700 shrink-0 mt-0.5" />
             <p className="text-sm text-teal-900 leading-relaxed">
-              <span className="font-semibold">Anexo 3 del protocolo</span> — cuando se sospeche transmisión por fuente común
-              (medicamento o insumo posiblemente contaminado), registre la trazabilidad y analice el uso común en los casos del
-              brote.
+              <span className="font-semibold">Anexo 3 del protocolo</span> — cuando se sospeche
+              transmisión por fuente común (medicamento o insumo posiblemente contaminado), registre
+              la trazabilidad y analice el uso común en los casos del brote.
             </p>
           </div>
         </CardContent>
@@ -197,13 +216,23 @@ export default function TrazabilidadPanel({ broteId, trazabilidades }: { broteId
                     <TableCell className="text-sm font-medium">
                       {t.nombre}
                       {t.observaciones && (
-                        <p className="text-xs text-muted-foreground font-normal max-w-[220px] truncate">{t.observaciones}</p>
+                        <p className="text-xs text-muted-foreground font-normal max-w-[220px] truncate">
+                          {t.observaciones}
+                        </p>
                       )}
                     </TableCell>
-                    <TableCell className="hidden md:table-cell font-mono text-xs">{t.lote ?? "—"}</TableCell>
-                    <TableCell className="hidden lg:table-cell text-sm">{t.marcaFabricante ?? "—"}</TableCell>
-                    <TableCell className="hidden lg:table-cell text-sm">{fmtFecha(t.fechaVencimiento)}</TableCell>
-                    <TableCell className="hidden xl:table-cell text-sm">{t.proveedor ?? "—"}</TableCell>
+                    <TableCell className="hidden md:table-cell font-mono text-xs">
+                      {t.lote ?? "—"}
+                    </TableCell>
+                    <TableCell className="hidden lg:table-cell text-sm">
+                      {t.marcaFabricante ?? "—"}
+                    </TableCell>
+                    <TableCell className="hidden lg:table-cell text-sm">
+                      {fmtFecha(t.fechaVencimiento)}
+                    </TableCell>
+                    <TableCell className="hidden xl:table-cell text-sm">
+                      {t.proveedor ?? "—"}
+                    </TableCell>
                     <TableCell className="hidden md:table-cell text-sm text-muted-foreground max-w-[240px]">
                       <span className="line-clamp-2">{t.casosReciben ?? "—"}</span>
                     </TableCell>
@@ -241,9 +270,12 @@ export default function TrazabilidadPanel({ broteId, trazabilidades }: { broteId
       <Dialog open={dialogoAbierto} onOpenChange={setDialogoAbierto}>
         <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{editando ? "Editar registro de trazabilidad" : "Registrar medicamento/insumo"}</DialogTitle>
+            <DialogTitle>
+              {editando ? "Editar registro de trazabilidad" : "Registrar medicamento/insumo"}
+            </DialogTitle>
             <DialogDescription>
-              Trazabilidad de medicamentos e insumos posiblemente contaminados (Anexo 3 del protocolo).
+              Trazabilidad de medicamentos e insumos posiblemente contaminados (Anexo 3 del
+              protocolo).
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -253,16 +285,31 @@ export default function TrazabilidadPanel({ broteId, trazabilidades }: { broteId
               </Select>
             </Campo>
             <Campo label="Nombre" requerido>
-              <Input value={form.nombre} onChange={(e) => set("nombre", e.target.value)} placeholder="Nombre del producto" />
+              <Input
+                value={form.nombre}
+                onChange={(e) => set("nombre", e.target.value)}
+                placeholder="Nombre del producto"
+              />
             </Campo>
             <Campo label="Lote">
-              <Input value={form.lote} onChange={(e) => set("lote", e.target.value)} className="font-mono" />
+              <Input
+                value={form.lote}
+                onChange={(e) => set("lote", e.target.value)}
+                className="font-mono"
+              />
             </Campo>
             <Campo label="Marca / fabricante">
-              <Input value={form.marcaFabricante} onChange={(e) => set("marcaFabricante", e.target.value)} />
+              <Input
+                value={form.marcaFabricante}
+                onChange={(e) => set("marcaFabricante", e.target.value)}
+              />
             </Campo>
             <Campo label="Fecha de vencimiento">
-              <Input type="date" value={form.fechaVencimiento} onChange={(e) => set("fechaVencimiento", e.target.value)} />
+              <Input
+                type="date"
+                value={form.fechaVencimiento}
+                onChange={(e) => set("fechaVencimiento", e.target.value)}
+              />
             </Campo>
             <Campo label="Proveedor">
               <Input value={form.proveedor} onChange={(e) => set("proveedor", e.target.value)} />
@@ -276,12 +323,17 @@ export default function TrazabilidadPanel({ broteId, trazabilidades }: { broteId
               />
             </Campo>
             <Campo label="Observaciones" className="sm:col-span-2">
-              <Textarea rows={2} value={form.observaciones} onChange={(e) => set("observaciones", e.target.value)} />
+              <Textarea
+                rows={2}
+                value={form.observaciones}
+                onChange={(e) => set("observaciones", e.target.value)}
+              />
             </Campo>
           </div>
           <PieFormulario
             cancelar={() => setDialogoAbierto(false)}
-            enviar={enviar} guardando={guardar.isPending}
+            enviar={enviar}
+            guardando={guardar.isPending}
             accion={editando ? "Guardar cambios" : "Registrar"}
           />
         </DialogContent>

@@ -26,7 +26,12 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { EmptyState, fmtFecha } from "@/components/iaas/shared";
 import { DIAS_PLAZO_UDA } from "@/lib/iaas/constants";
 import { DialogoMotivo } from "@/components/iaas/dialogo-motivo";
-import { leerConfirmacion, bajaConAviso, fetchAudit, useResponsableStore } from "@/hooks/cliente-audit";
+import {
+  leerConfirmacion,
+  bajaConAviso,
+  fetchAudit,
+  useResponsableStore,
+} from "@/hooks/cliente-audit";
 import { fechaInput, type BroteDetalle, type CasoBrote, type Uda } from "./tipos";
 
 const CLASIFICACIONES_UDA = [
@@ -117,7 +122,9 @@ function Campo({
   const id = useId();
   return (
     <div className={`space-y-1.5 ${className ?? ""}`}>
-      <Label htmlFor={id} className="text-xs font-medium text-muted-foreground">{label}</Label>
+      <Label htmlFor={id} className="text-xs font-medium text-muted-foreground">
+        {label}
+      </Label>
       {isValidElement(children)
         ? cloneElement(children as React.ReactElement<{ id?: string }>, { id })
         : children}
@@ -250,7 +257,8 @@ export default function UdaPanel({ brote }: { brote: BroteDetalle }) {
                     {caso.nombres} {caso.apellidos ?? ""}
                   </p>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    {caso.numeroDocumento ? `Doc. ${caso.numeroDocumento} · ` : ""}Falleció el {fmtFecha(caso.fechaDefuncion)}
+                    {caso.numeroDocumento ? `Doc. ${caso.numeroDocumento} · ` : ""}Falleció el{" "}
+                    {fmtFecha(caso.fechaDefuncion)}
                   </p>
                   {uda ? (
                     <div className="flex flex-wrap items-center gap-2 mt-2">
@@ -258,7 +266,10 @@ export default function UdaPanel({ brote }: { brote: BroteDetalle }) {
                         {metaClasif?.label ?? uda.clasificacion}
                       </Badge>
                       {uda.fechaEnvio ? (
-                        <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-300">
+                        <Badge
+                          variant="outline"
+                          className="bg-emerald-50 text-emerald-700 border-emerald-300"
+                        >
                           Enviada al INS · {fmtFecha(uda.fechaEnvio)}
                         </Badge>
                       ) : (
@@ -278,7 +289,10 @@ export default function UdaPanel({ brote }: { brote: BroteDetalle }) {
                     </div>
                   ) : (
                     <div className="mt-2">
-                      <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-300">
+                      <Badge
+                        variant="outline"
+                        className="bg-amber-50 text-amber-700 border-amber-300"
+                      >
                         Sin unidad de análisis registrada
                       </Badge>
                     </div>
@@ -286,7 +300,11 @@ export default function UdaPanel({ brote }: { brote: BroteDetalle }) {
                 </div>
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                   {!uda && (
-                    <Button className="bg-teal-600 hover:bg-teal-700" size="sm" onClick={() => abrirCrear(caso)}>
+                    <Button
+                      className="bg-teal-600 hover:bg-teal-700"
+                      size="sm"
+                      onClick={() => abrirCrear(caso)}
+                    >
                       <Plus className="mr-2 h-4 w-4" /> Crear unidad de análisis
                     </Button>
                   )}
@@ -295,7 +313,11 @@ export default function UdaPanel({ brote }: { brote: BroteDetalle }) {
                       <Button variant="outline" size="sm" onClick={() => abrirEditar(caso, uda)}>
                         <Pencil className="mr-2 h-4 w-4" /> Editar UDA
                       </Button>
-                      <Button variant="outline" size="sm" onClick={() => window.open(`/api/export/uda/${uda.id}`)}>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => window.open(`/api/export/uda/${uda.id}`)}
+                      >
                         <Download className="mr-2 h-4 w-4" /> Word
                       </Button>
                       <Button
@@ -337,15 +359,24 @@ export default function UdaPanel({ brote }: { brote: BroteDetalle }) {
               {udaEditando ? "Editar unidad de análisis" : "Nueva unidad de análisis"}
             </DialogTitle>
             <DialogDescription>
-              {casoActivo ? `${casoActivo.nombres} ${casoActivo.apellidos ?? ""} — Anexo 4 del protocolo INS.` : ""} Plazo de{" "}
-              {DIAS_PLAZO_UDA} días desde la defunción; se remite con el SITREP de cierre.
+              {casoActivo
+                ? `${casoActivo.nombres} ${casoActivo.apellidos ?? ""} — Anexo 4 del protocolo INS.`
+                : ""}{" "}
+              Plazo de {DIAS_PLAZO_UDA} días desde la defunción; se remite con el SITREP de cierre.
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-muted-foreground">Clasificación de la muerte</Label>
-              <RadioGroup value={form.clasificacion} onValueChange={(v) => set("clasificacion", v)} aria-label="Clasificación de la muerte" className="space-y-2">
+              <Label className="text-xs font-medium text-muted-foreground">
+                Clasificación de la muerte
+              </Label>
+              <RadioGroup
+                value={form.clasificacion}
+                onValueChange={(v) => set("clasificacion", v)}
+                aria-label="Clasificación de la muerte"
+                className="space-y-2"
+              >
                 {CLASIFICACIONES_UDA.map((c) => (
                   <label
                     key={c.value}
@@ -384,7 +415,9 @@ export default function UdaPanel({ brote }: { brote: BroteDetalle }) {
                     onCheckedChange={(v) => set("envioAislamientoIns", v)}
                     aria-label="Aislamiento enviado al INS"
                   />
-                  <span className="text-sm">{form.envioAislamientoIns ? "Enviado" : "No enviado"}</span>
+                  <span className="text-sm">
+                    {form.envioAislamientoIns ? "Enviado" : "No enviado"}
+                  </span>
                 </label>
               </Campo>
             </div>
@@ -414,10 +447,18 @@ export default function UdaPanel({ brote }: { brote: BroteDetalle }) {
                 />
               </Campo>
               <Campo label="Inicio de antibióticos">
-                <Input type="date" value={form.antibioticoInicio} onChange={(e) => set("antibioticoInicio", e.target.value)} />
+                <Input
+                  type="date"
+                  value={form.antibioticoInicio}
+                  onChange={(e) => set("antibioticoInicio", e.target.value)}
+                />
               </Campo>
               <Campo label="Fin de antibióticos">
-                <Input type="date" value={form.antibioticoFin} onChange={(e) => set("antibioticoFin", e.target.value)} />
+                <Input
+                  type="date"
+                  value={form.antibioticoFin}
+                  onChange={(e) => set("antibioticoFin", e.target.value)}
+                />
               </Campo>
             </div>
             <Campo label="g) Cadena de causas de defunción (certificado)">
@@ -438,7 +479,11 @@ export default function UdaPanel({ brote }: { brote: BroteDetalle }) {
             </Campo>
             <div className="grid gap-4 sm:grid-cols-2">
               <Campo label="Fecha de envío al INS">
-                <Input type="date" value={form.fechaEnvio} onChange={(e) => set("fechaEnvio", e.target.value)} />
+                <Input
+                  type="date"
+                  value={form.fechaEnvio}
+                  onChange={(e) => set("fechaEnvio", e.target.value)}
+                />
               </Campo>
             </div>
 
@@ -459,7 +504,11 @@ export default function UdaPanel({ brote }: { brote: BroteDetalle }) {
           </div>
 
           <DialogFooter className="border-t pt-4">
-            <Button variant="outline" onClick={() => setDialogoAbierto(false)} disabled={guardar.isPending}>
+            <Button
+              variant="outline"
+              onClick={() => setDialogoAbierto(false)}
+              disabled={guardar.isPending}
+            >
               Cancelar
             </Button>
             <Button
@@ -505,7 +554,11 @@ export default function UdaPanel({ brote }: { brote: BroteDetalle }) {
           setDialogoMotivoAbierto(o);
           if (!o) setErrorMotivo(null);
         }}
-        titulo={udaEditando ? "Motivo de la edición de la unidad de análisis" : "Motivo del registro de la unidad de análisis"}
+        titulo={
+          udaEditando
+            ? "Motivo de la edición de la unidad de análisis"
+            : "Motivo del registro de la unidad de análisis"
+        }
         descripcion={
           (errorMotivo ? `${errorMotivo} ` : "") +
           "La clasificación de la muerte (atribuible / no atribuible / no asociada) es información sensible y exige un motivo explícito."

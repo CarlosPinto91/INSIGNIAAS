@@ -16,7 +16,9 @@ export function CargaHistorial() {
 export function CargaIndicadores() {
   return (
     <div className="p-6 space-y-3">
-      {Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-10" />)}
+      {Array.from({ length: 3 }, (_, i) => (
+        <Skeleton key={i} className="h-10" />
+      ))}
     </div>
   );
 }

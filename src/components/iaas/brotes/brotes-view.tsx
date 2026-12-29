@@ -36,7 +36,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { ESTADOS_BROTE } from "@/lib/iaas/constants";
 import {
   BadgeEstadoBrote,
@@ -98,9 +105,15 @@ function ListaBrotes() {
     return () => clearTimeout(t);
   }, [busqueda]);
 
-  const hayFiltros = estado !== TODAS || ipsId !== TODAS_IPS || busquedaDebounce !== "" || anio !== TODOS_ANIOS;
+  const hayFiltros =
+    estado !== TODAS || ipsId !== TODAS_IPS || busquedaDebounce !== "" || anio !== TODOS_ANIOS;
 
-  const { data: brotes, isLoading, error, refetch } = useQuery<BroteLista[]>({
+  const {
+    data: brotes,
+    isLoading,
+    error,
+    refetch,
+  } = useQuery<BroteLista[]>({
     queryKey: ["brotes", estado, ipsId, busquedaDebounce, anio, mostrarAnulados],
     queryFn: () => {
       const sp = new URLSearchParams();
@@ -128,9 +141,14 @@ function ListaBrotes() {
       return (await r.json()) as { anulado?: boolean; eliminado?: boolean; aviso?: string };
     },
     onSuccess: (data, vars) => {
-      toast.success(data?.anulado ? `Brote ${vars.brote.codigo} anulado (baja lógica)` : `Brote ${vars.brote.codigo} eliminado`, {
-        description: data?.aviso,
-      });
+      toast.success(
+        data?.anulado
+          ? `Brote ${vars.brote.codigo} anulado (baja lógica)`
+          : `Brote ${vars.brote.codigo} eliminado`,
+        {
+          description: data?.aviso,
+        },
+      );
       qc.invalidateQueries({ queryKey: ["brotes"] });
       qc.invalidateQueries({ queryKey: ["dashboard"] });
       qc.invalidateQueries({ queryKey: ["alertas"] });
@@ -154,7 +172,9 @@ function ListaBrotes() {
     const lista = brotes ?? [];
     const activos = lista.filter((b) => b.estado !== "CERRADO" && b.estado !== "DESCARTADO");
     const infectados = lista.reduce((a, b) => a + b.indicadores.infectados, 0);
-    const tasas = activos.map((b) => b.indicadores.tasaAtaque).filter((t): t is number => t !== null);
+    const tasas = activos
+      .map((b) => b.indicadores.tasaAtaque)
+      .filter((t): t is number => t !== null);
     const tasaPromedio = tasas.length > 0 ? tasas.reduce((a, t) => a + t, 0) / tasas.length : null;
     return {
       activos: activos.length,
@@ -167,7 +187,10 @@ function ListaBrotes() {
   if (error) {
     return (
       <div>
-        <PageHeader title="Brotes" description="Gestión e investigación de brotes de IAAS según los componentes del protocolo INS 2024." />
+        <PageHeader
+          title="Brotes"
+          description="Gestión e investigación de brotes de IAAS según los componentes del protocolo INS 2024."
+        />
         <EmptyState
           titulo="No fue posible cargar los brotes"
           descripcion="Verifique que el servidor esté respondiendo e intente de nuevo."
@@ -180,7 +203,8 @@ function ListaBrotes() {
   const renderFilasBrotes = (brotes: BroteLista[]) => (
     <TableBody>
       {brotes.map((b) => {
-        const pctChecklist = b.checklistTotal > 0 ? (b.checklistCompletados / b.checklistTotal) * 100 : 0;
+        const pctChecklist =
+          b.checklistTotal > 0 ? (b.checklistCompletados / b.checklistTotal) * 100 : 0;
         return (
           <TableRow
             key={b.id}
@@ -191,7 +215,10 @@ function ListaBrotes() {
               <span className="inline-flex items-center gap-1.5">
                 {b.codigo}
                 {b.anulado && (
-                  <Badge variant="outline" className="bg-zinc-100 text-zinc-600 border-zinc-300 font-sans">
+                  <Badge
+                    variant="outline"
+                    className="bg-zinc-100 text-zinc-600 border-zinc-300 font-sans"
+                  >
                     Anulado
                   </Badge>
                 )}
@@ -199,12 +226,17 @@ function ListaBrotes() {
             </TableCell>
             <TableCell>
               <p className="font-medium text-sm truncate max-w-[220px]">{b.ips.nombre}</p>
-              <p className="text-xs text-muted-foreground">{b.servicioPrincipal ?? "Servicio sin definir"}</p>
+              <p className="text-xs text-muted-foreground">
+                {b.servicioPrincipal ?? "Servicio sin definir"}
+              </p>
             </TableCell>
             <TableCell className="hidden md:table-cell">
               <p className="text-sm">{b.microorganismo ?? "En estudio"}</p>
               {b.perfilResistencia && (
-                <p className="text-xs text-muted-foreground truncate max-w-[200px]" title={b.perfilResistencia}>
+                <p
+                  className="text-xs text-muted-foreground truncate max-w-[200px]"
+                  title={b.perfilResistencia}
+                >
                   {perfilCorto(b.perfilResistencia)}
                 </p>
               )}
@@ -213,7 +245,9 @@ function ListaBrotes() {
               <span className="font-semibold text-rose-700">{b.indicadores.infectados}</span>
               <span className="text-muted-foreground"> / {b.indicadores.colonizados}</span>
             </TableCell>
-            <TableCell className="text-center text-sm hidden sm:table-cell">{fmtPorcentaje(b.indicadores.tasaAtaque)}</TableCell>
+            <TableCell className="text-center text-sm hidden sm:table-cell">
+              {fmtPorcentaje(b.indicadores.tasaAtaque)}
+            </TableCell>
             <TableCell className="text-center text-sm hidden lg:table-cell">
               {b.indicadores.fallecidos > 0 ? (
                 <span className="font-semibold text-rose-700">{b.indicadores.fallecidos}</span>
@@ -226,7 +260,10 @@ function ListaBrotes() {
                 <span className="text-xs font-medium tabular-nums whitespace-nowrap">
                   {b.checklistCompletados}/{b.checklistTotal}
                 </span>
-                <div className="h-1.5 w-14 rounded-full bg-zinc-200 overflow-hidden" aria-hidden="true">
+                <div
+                  className="h-1.5 w-14 rounded-full bg-zinc-200 overflow-hidden"
+                  aria-hidden="true"
+                >
                   <div className="h-full bg-teal-600" style={{ width: `${pctChecklist}%` }} />
                 </div>
               </div>
@@ -239,16 +276,25 @@ function ListaBrotes() {
             <TableCell>
               <BadgeEstadoBrote estado={b.estado} />
             </TableCell>
-            <TableCell className="hidden lg:table-cell text-sm whitespace-nowrap">{fmtFecha(b.fechaIdentificacion)}</TableCell>
+            <TableCell className="hidden lg:table-cell text-sm whitespace-nowrap">
+              {fmtFecha(b.fechaIdentificacion)}
+            </TableCell>
             <TableCell onClick={(e) => e.stopPropagation()}>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={`Acciones del brote ${b.codigo}`}>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    aria-label={`Acciones del brote ${b.codigo}`}
+                  >
                     <MoreVertical className="h-4 w-4" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={() => abrirBrote(b.id)}>Investigar brote</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => abrirBrote(b.id)}>
+                    Investigar brote
+                  </DropdownMenuItem>
                   <DropdownMenuItem
                     className="text-rose-700 focus:text-rose-700"
                     onClick={() => setAnulando(b)}
@@ -388,7 +434,11 @@ function ListaBrotes() {
             </SelectContent>
           </Select>
           {hayFiltros && (
-            <Button variant="ghost" onClick={limpiarFiltros} className="text-teal-700 hover:text-teal-800 hover:bg-teal-50">
+            <Button
+              variant="ghost"
+              onClick={limpiarFiltros}
+              className="text-teal-700 hover:text-teal-800 hover:bg-teal-50"
+            >
               <RotateCcw className="mr-2 h-4 w-4" /> Limpiar
             </Button>
           )}
@@ -403,7 +453,10 @@ function ListaBrotes() {
             checked={mostrarAnulados}
             onCheckedChange={setMostrarAnulados}
           />
-          <Label htmlFor="brotes-mostrar-anulados" className="text-xs font-normal text-muted-foreground cursor-pointer">
+          <Label
+            htmlFor="brotes-mostrar-anulados"
+            className="text-xs font-normal text-muted-foreground cursor-pointer"
+          >
             Mostrar brotes anulados (bajas)
           </Label>
         </div>
@@ -422,7 +475,9 @@ function ListaBrotes() {
       ) : brotes.length === 0 ? (
         <EmptyState
           icono={<Biohazard className="h-8 w-8" />}
-          titulo={hayFiltros ? "Ningún brote coincide con los filtros" : "Aún no hay brotes registrados"}
+          titulo={
+            hayFiltros ? "Ningún brote coincide con los filtros" : "Aún no hay brotes registrados"
+          }
           descripcion={
             hayFiltros
               ? "Ajuste los filtros de estado, IPS o búsqueda para encontrar el brote."

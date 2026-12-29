@@ -107,7 +107,8 @@ export function esCampoSensible(campo: string): boolean {
 
 /** ¿La operación toca campos sensibles y por tanto exige motivo? */
 export function exigeMotivo(entrada: EntradaAudit): boolean {
-  if (entrada.tipoOperacion === "ANULACION" || entrada.tipoOperacion === "ANULACION_EMISION") return true;
+  if (entrada.tipoOperacion === "ANULACION" || entrada.tipoOperacion === "ANULACION_EMISION")
+    return true;
   if (entrada.tipoOperacion === "RECTIFICACION") return true;
   if (entrada.tipoOperacion === "BAJA_FISICA") return true;
   return (entrada.campos ?? []).some((c) => c.sensible);
@@ -122,7 +123,10 @@ const CAMPOS_EXCLUIDOS_DIFF = new Set<string>(["updatedAt"]);
  * cero (0), falso (false) y una cadena textual: los valores se registran
  * tal cual en JSON, que distingue todos esos casos.
  */
-export function calcularDiff(anterior: Record<string, unknown>, posterior: Record<string, unknown>): CampoDiff[] {
+export function calcularDiff(
+  anterior: Record<string, unknown>,
+  posterior: Record<string, unknown>,
+): CampoDiff[] {
   const campos = new Set([...Object.keys(anterior), ...Object.keys(posterior)]);
   const diff: CampoDiff[] = [];
   for (const campo of campos) {
@@ -132,7 +136,12 @@ export function calcularDiff(anterior: Record<string, unknown>, posterior: Recor
     // Comparación que distingue null/undefined de "" y de 0/false:
     // JSON.stringify produce representaciones distintas para cada caso.
     if (JSON.stringify(a ?? null) !== JSON.stringify(b ?? null)) {
-      diff.push({ campo, anterior: a ?? null, posterior: b ?? null, sensible: esCampoSensible(campo) });
+      diff.push({
+        campo,
+        anterior: a ?? null,
+        posterior: b ?? null,
+        sensible: esCampoSensible(campo),
+      });
     }
   }
   return diff;
@@ -145,13 +154,18 @@ export function responsableRegistrado(responsable?: string | null): string {
 }
 
 /** Lee el contexto de auditoría de una petición (body o cabeceras) */
-export function contextoDePeticion(req: Request, body?: Record<string, unknown>): { responsable: string; motivo: string | null } {
+export function contextoDePeticion(
+  req: Request,
+  body?: Record<string, unknown>,
+): { responsable: string; motivo: string | null } {
   // El body viaja como JSON/FormData (sin codificar); las cabeceras HTTP
   // viajan codificadas porcentualmente y se decodifican aquí.
   const responsableCrudo =
-    (body?.responsable as string | undefined) ?? decodificarCabecera(req.headers.get("x-responsable"));
+    (body?.responsable as string | undefined) ??
+    decodificarCabecera(req.headers.get("x-responsable"));
   const responsable = responsableRegistrado(responsableCrudo ?? null);
-  const motivoCrudo = (body?.motivo as string | undefined) ?? decodificarCabecera(req.headers.get("x-motivo"));
+  const motivoCrudo =
+    (body?.motivo as string | undefined) ?? decodificarCabecera(req.headers.get("x-motivo"));
   const motivo = motivoCrudo && motivoCrudo.trim() !== "" ? motivoCrudo.trim() : null;
   return { responsable, motivo };
 }
@@ -175,7 +189,9 @@ export function decodificarCabecera(v: string | null): string | null {
 // ---------------------------------------------------------------------------
 
 /** Garantiza que exista la fila MetaDataset y devuelve la generación activa */
-export async function asegurarDataset(db: ClienteAudit): Promise<{ datasetId: string; generacion: number }> {
+export async function asegurarDataset(
+  db: ClienteAudit,
+): Promise<{ datasetId: string; generacion: number }> {
   const existente = await db.metaDataset.findUnique({ where: { id: "dataset" } });
   if (existente) return { datasetId: existente.datasetId, generacion: existente.generacion };
   const creado = await db.metaDataset.create({
@@ -220,7 +236,8 @@ export async function asegurarLineaBase(): Promise<void> {
         operacionId: randomUUID(),
         entidad: "ConjuntoDatos",
         tipoOperacion: "LINEA_BASE",
-        motivo: "Migración de la quinta reforma: datos existentes al momento de habilitar la auditoría. Valores previos y autores históricos NO disponibles.",
+        motivo:
+          "Migración de la quinta reforma: datos existentes al momento de habilitar la auditoría. Valores previos y autores históricos NO disponibles.",
         responsable: "migración (quinta reforma)",
         procedencia: "MIGRACION",
         generacion: meta.generacion,
@@ -277,7 +294,9 @@ export function entradaFormulario(
 
 /** Estas operaciones solo aceptan el motivo escrito en el cuerpo. */
 export function autorYMotivo(req: Request, body: { responsable?: string; motivo?: unknown }) {
-  const responsable = responsableRegistrado(body.responsable ?? decodificarCabecera(req.headers.get("x-responsable")));
+  const responsable = responsableRegistrado(
+    body.responsable ?? decodificarCabecera(req.headers.get("x-responsable")),
+  );
   const motivo = typeof body.motivo === "string" ? body.motivo.trim() : "";
   return { responsable, motivo };
 }
@@ -315,7 +334,10 @@ export async function registrarEvento(cliente: ClienteAudit, entrada: EntradaAud
  * Registra un intento fallido (diferenciado del historial de datos):
  * la modificación NO se aplicó.
  */
-export async function registrarIntentoFallido(entrada: EntradaAudit, error: unknown): Promise<void> {
+export async function registrarIntentoFallido(
+  entrada: EntradaAudit,
+  error: unknown,
+): Promise<void> {
   try {
     const { db } = await import("@/lib/db");
     await db.eventoAuditoria.create({

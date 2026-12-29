@@ -7,7 +7,14 @@
 // operacionId (un mismo guardado/lote confirmado) se agrupan visualmente.
 
 import {
-  Button, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Button,
+  Input,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/controles";
 import { CargaHistorial } from "../carga";
 import { useMemo, useState } from "react";
@@ -16,8 +23,21 @@ import { ChevronLeft, ChevronRight, ClipboardList, FilterX, Loader2 } from "luci
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { leerError } from "@/hooks/cliente-audit";
 import { EmptyState, fmtFechaHora } from "@/components/iaas/shared";
 import {
@@ -63,7 +83,13 @@ const OPCIONES_OPERACION = [
   "INTENTO_FALLIDO",
 ] as const;
 
-const OPCIONES_PROCEDENCIA = ["FORMULARIO", "IMPORTACION", "MIGRACION", "RESTAURACION", "SISTEMA"] as const;
+const OPCIONES_PROCEDENCIA = [
+  "FORMULARIO",
+  "IMPORTACION",
+  "MIGRACION",
+  "RESTAURACION",
+  "SISTEMA",
+] as const;
 
 interface FiltrosAuditoria {
   entidad: string;
@@ -95,7 +121,8 @@ function TablaDiff({ evento }: { evento: EventoAuditoria }) {
   if (campos.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
-        Este evento no conserva cambios campo a campo (p. ej. líneas base, envíos o resúmenes de lote).
+        Este evento no conserva cambios campo a campo (p. ej. líneas base, envíos o resúmenes de
+        lote).
       </p>
     );
   }
@@ -115,7 +142,10 @@ function TablaDiff({ evento }: { evento: EventoAuditoria }) {
               <TableCell className="align-top">
                 <span className="font-medium text-xs break-words">{c.campo}</span>
                 {c.sensible && (
-                  <Badge variant="outline" className="ml-0 mt-1 block w-fit bg-rose-50 text-rose-700 border-rose-300">
+                  <Badge
+                    variant="outline"
+                    className="ml-0 mt-1 block w-fit bg-rose-50 text-rose-700 border-rose-300"
+                  >
                     sensible
                   </Badge>
                 )}
@@ -140,13 +170,21 @@ function TablaDiff({ evento }: { evento: EventoAuditoria }) {
 function FilaDetalle({ etiqueta, children }: { etiqueta: string; children: React.ReactNode }) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-[140px_1fr] gap-1 sm:gap-3 py-1.5 border-b border-dashed last:border-0">
-      <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{etiqueta}</dt>
+      <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        {etiqueta}
+      </dt>
       <dd className="text-sm text-foreground min-w-0 break-words">{children}</dd>
     </div>
   );
 }
 
-function SheetDetalleEvento({ evento, onOpenChange }: { evento: EventoAuditoria | null; onOpenChange: (o: boolean) => void }) {
+function SheetDetalleEvento({
+  evento,
+  onOpenChange,
+}: {
+  evento: EventoAuditoria | null;
+  onOpenChange: (o: boolean) => void;
+}) {
   return (
     <Sheet open={evento !== null} onOpenChange={onOpenChange}>
       <SheetContent side="right" className={`sm:max-w-lg w-full overflow-y-auto ${CLASES_SCROLL}`}>
@@ -154,7 +192,10 @@ function SheetDetalleEvento({ evento, onOpenChange }: { evento: EventoAuditoria 
           <>
             <SheetHeader className="pb-2">
               <SheetTitle className="flex flex-wrap items-center gap-2">
-                <BadgeOperacion tipo={evento.tipoOperacion} fallido={evento.resultado === "FALLIDA"} />
+                <BadgeOperacion
+                  tipo={evento.tipoOperacion}
+                  fallido={evento.resultado === "FALLIDA"}
+                />
                 <span>{etiquetaEntidad(evento.entidad)}</span>
               </SheetTitle>
               <SheetDescription>
@@ -165,13 +206,19 @@ function SheetDetalleEvento({ evento, onOpenChange }: { evento: EventoAuditoria 
             <div className="space-y-5 px-4 pb-8">
               <dl>
                 <FilaDetalle etiqueta="Fecha y hora">
-                  {fmtFechaHora(evento.createdAt)} <span className="text-muted-foreground">(hora de Colombia)</span>
+                  {fmtFechaHora(evento.createdAt)}{" "}
+                  <span className="text-muted-foreground">(hora de Colombia)</span>
                 </FilaDetalle>
                 <FilaDetalle etiqueta="Operación">
                   <span className="flex flex-wrap items-center gap-2">
-                    <BadgeOperacion tipo={evento.tipoOperacion} fallido={evento.resultado === "FALLIDA"} />
+                    <BadgeOperacion
+                      tipo={evento.tipoOperacion}
+                      fallido={evento.resultado === "FALLIDA"}
+                    />
                     {evento.tipoOperacion === "INTENTO_FALLIDO" && (
-                      <span className="text-xs text-rose-700">Intento que NO modificó los datos</span>
+                      <span className="text-xs text-rose-700">
+                        Intento que NO modificó los datos
+                      </span>
                     )}
                   </span>
                 </FilaDetalle>
@@ -180,7 +227,11 @@ function SheetDetalleEvento({ evento, onOpenChange }: { evento: EventoAuditoria 
                   {evento.registroEtiqueta ? (
                     <span>
                       {evento.registroEtiqueta}
-                      {evento.registroId && <span className="block font-mono text-[11px] text-muted-foreground break-all">{evento.registroId}</span>}
+                      {evento.registroId && (
+                        <span className="block font-mono text-[11px] text-muted-foreground break-all">
+                          {evento.registroId}
+                        </span>
+                      )}
                     </span>
                   ) : (
                     <span className="font-mono text-xs break-all">{evento.registroId ?? "—"}</span>
@@ -188,7 +239,11 @@ function SheetDetalleEvento({ evento, onOpenChange }: { evento: EventoAuditoria 
                 </FilaDetalle>
                 <FilaDetalle etiqueta="Brote">
                   {evento.broteCodigo ?? "—"}
-                  {evento.broteId && <span className="block font-mono text-[11px] text-muted-foreground break-all">{evento.broteId}</span>}
+                  {evento.broteId && (
+                    <span className="block font-mono text-[11px] text-muted-foreground break-all">
+                      {evento.broteId}
+                    </span>
+                  )}
                 </FilaDetalle>
                 <FilaDetalle etiqueta="Responsable">{evento.responsable}</FilaDetalle>
                 <FilaDetalle etiqueta="Procedencia">
@@ -197,12 +252,21 @@ function SheetDetalleEvento({ evento, onOpenChange }: { evento: EventoAuditoria 
                 <FilaDetalle etiqueta="Generación">G{evento.generacion}</FilaDetalle>
                 <FilaDetalle etiqueta="Resultado">
                   {evento.resultado === "EXITOSA" ? (
-                    <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-300">Exitosa</Badge>
+                    <Badge
+                      variant="outline"
+                      className="bg-emerald-50 text-emerald-700 border-emerald-300"
+                    >
+                      Exitosa
+                    </Badge>
                   ) : (
-                    <Badge variant="outline" className="bg-rose-50 text-rose-700 border-rose-300">Fallida (no modificó datos)</Badge>
+                    <Badge variant="outline" className="bg-rose-50 text-rose-700 border-rose-300">
+                      Fallida (no modificó datos)
+                    </Badge>
                   )}
                 </FilaDetalle>
-                <FilaDetalle etiqueta="Motivo">{evento.motivo ?? <span className="text-muted-foreground">—</span>}</FilaDetalle>
+                <FilaDetalle etiqueta="Motivo">
+                  {evento.motivo ?? <span className="text-muted-foreground">—</span>}
+                </FilaDetalle>
                 {evento.detalleError && (
                   <FilaDetalle etiqueta="Detalle del error">
                     <span className="text-rose-700 text-xs break-words">{evento.detalleError}</span>
@@ -217,8 +281,9 @@ function SheetDetalleEvento({ evento, onOpenChange }: { evento: EventoAuditoria 
                 <h3 className="text-sm font-semibold">Campos del cambio</h3>
                 <TablaDiff evento={evento} />
                 <p className="text-[11px] text-muted-foreground">
-                  Los valores se conservan tal como eran: <span className="font-mono">null</span> (sin dato) y{" "}
-                  <span className="font-mono">&quot;&quot;</span> (dato vacío) se registran y muestran de forma distinta, igual que{" "}
+                  Los valores se conservan tal como eran: <span className="font-mono">null</span>{" "}
+                  (sin dato) y <span className="font-mono">&quot;&quot;</span> (dato vacío) se
+                  registran y muestran de forma distinta, igual que{" "}
                   <span className="font-mono">0</span> y <span className="font-mono">false</span>.
                 </p>
               </div>
@@ -245,8 +310,27 @@ export default function TabAuditoria() {
   const qDebounced = useDebouncedValue(filtros.q, 350);
 
   const queryKey = useMemo(
-    () => ["auditoria", filtros.entidad, filtros.tipoOperacion, responsableDebounced, filtros.procedencia, filtros.desde, filtros.hasta, qDebounced, filtros.pagina],
-    [filtros.entidad, filtros.tipoOperacion, responsableDebounced, filtros.procedencia, filtros.desde, filtros.hasta, qDebounced, filtros.pagina],
+    () => [
+      "auditoria",
+      filtros.entidad,
+      filtros.tipoOperacion,
+      responsableDebounced,
+      filtros.procedencia,
+      filtros.desde,
+      filtros.hasta,
+      qDebounced,
+      filtros.pagina,
+    ],
+    [
+      filtros.entidad,
+      filtros.tipoOperacion,
+      responsableDebounced,
+      filtros.procedencia,
+      filtros.desde,
+      filtros.hasta,
+      qDebounced,
+      filtros.pagina,
+    ],
   );
 
   const { data, isLoading, isError, error, isFetching } = useQuery<RespuestaAuditoria>({
@@ -280,7 +364,8 @@ export default function TabAuditoria() {
     return m;
   }, [eventos]);
 
-  const primeroDelLote = (i: number) => i === 0 || eventos[i - 1].operacionId !== eventos[i].operacionId;
+  const primeroDelLote = (i: number) =>
+    i === 0 || eventos[i - 1].operacionId !== eventos[i].operacionId;
 
   const cambiarFiltro = <K extends keyof FiltrosAuditoria>(clave: K, valor: FiltrosAuditoria[K]) =>
     setFiltros((f) => ({ ...f, [clave]: valor, pagina: 1 }));
@@ -335,14 +420,19 @@ export default function TabAuditoria() {
                   return (
                     <TableRow
                       key={e.id}
-                      className={enLote ? "border-l-4 border-l-teal-300" : "border-l-4 border-l-transparent"}
+                      className={
+                        enLote ? "border-l-4 border-l-teal-300" : "border-l-4 border-l-transparent"
+                      }
                     >
                       <TableCell className="whitespace-nowrap text-xs">
                         {fmtFechaHora(e.createdAt)}
                       </TableCell>
                       <TableCell>
                         <div className="space-y-1">
-                          <BadgeOperacion tipo={e.tipoOperacion} fallido={e.resultado === "FALLIDA"} />
+                          <BadgeOperacion
+                            tipo={e.tipoOperacion}
+                            fallido={e.resultado === "FALLIDA"}
+                          />
                           {esPrimero && (
                             <span className="block w-fit rounded-full border border-teal-300 bg-teal-50 px-2 py-0.5 text-[10px] font-medium text-teal-800">
                               Lote/operación {e.operacionId.slice(0, 8)}
@@ -352,7 +442,10 @@ export default function TabAuditoria() {
                       </TableCell>
                       <TableCell className="text-xs">{etiquetaEntidad(e.entidad)}</TableCell>
                       <TableCell className="max-w-[220px]">
-                        <span className="block truncate text-xs font-medium" title={e.registroEtiqueta ?? e.registroId ?? ""}>
+                        <span
+                          className="block truncate text-xs font-medium"
+                          title={e.registroEtiqueta ?? e.registroId ?? ""}
+                        >
                           {e.registroEtiqueta ?? idCorto(e.registroId)}
                         </span>
                       </TableCell>
@@ -366,7 +459,10 @@ export default function TabAuditoria() {
                         <BadgeProcedencia procedencia={e.procedencia} />
                       </TableCell>
                       <TableCell className="max-w-[160px]">
-                        <span className="block truncate text-xs text-muted-foreground" title={e.motivo ?? ""}>
+                        <span
+                          className="block truncate text-xs text-muted-foreground"
+                          title={e.motivo ?? ""}
+                        >
                           {e.motivo ?? "—"}
                         </span>
                       </TableCell>
@@ -395,7 +491,10 @@ export default function TabAuditoria() {
         <p className="text-xs text-muted-foreground" aria-live="polite">
           Mostrando {desdeMostrar}–{hastaMostrar} de {total} evento{total === 1 ? "" : "s"}
           {isFetching && (
-            <Loader2 className="ml-2 inline h-3 w-3 animate-spin text-muted-foreground" aria-label="Actualizando" />
+            <Loader2
+              className="ml-2 inline h-3 w-3 animate-spin text-muted-foreground"
+              aria-label="Actualizando"
+            />
           )}
         </p>
         <div className="flex items-center gap-2">
@@ -432,7 +531,11 @@ export default function TabAuditoria() {
             <div className="space-y-1.5">
               <Label htmlFor="audit-entidad">Entidad</Label>
               <Select value={filtros.entidad} onValueChange={(v) => cambiarFiltro("entidad", v)}>
-                <SelectTrigger id="audit-entidad" className="h-11 w-full" aria-label="Filtrar por entidad">
+                <SelectTrigger
+                  id="audit-entidad"
+                  className="h-11 w-full"
+                  aria-label="Filtrar por entidad"
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -448,8 +551,15 @@ export default function TabAuditoria() {
 
             <div className="space-y-1.5">
               <Label htmlFor="audit-operacion">Operación</Label>
-              <Select value={filtros.tipoOperacion} onValueChange={(v) => cambiarFiltro("tipoOperacion", v)}>
-                <SelectTrigger id="audit-operacion" className="h-11 w-full" aria-label="Filtrar por tipo de operación">
+              <Select
+                value={filtros.tipoOperacion}
+                onValueChange={(v) => cambiarFiltro("tipoOperacion", v)}
+              >
+                <SelectTrigger
+                  id="audit-operacion"
+                  className="h-11 w-full"
+                  aria-label="Filtrar por tipo de operación"
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -476,8 +586,15 @@ export default function TabAuditoria() {
 
             <div className="space-y-1.5">
               <Label htmlFor="audit-procedencia">Procedencia</Label>
-              <Select value={filtros.procedencia} onValueChange={(v) => cambiarFiltro("procedencia", v)}>
-                <SelectTrigger id="audit-procedencia" className="h-11 w-full" aria-label="Filtrar por procedencia">
+              <Select
+                value={filtros.procedencia}
+                onValueChange={(v) => cambiarFiltro("procedencia", v)}
+              >
+                <SelectTrigger
+                  id="audit-procedencia"
+                  className="h-11 w-full"
+                  aria-label="Filtrar por procedencia"
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -550,7 +667,9 @@ export default function TabAuditoria() {
       {isError && (
         <Alert variant="destructive">
           <AlertTitle>No fue posible consultar el historial</AlertTitle>
-          <AlertDescription>{error instanceof Error ? error.message : "Error desconocido"}</AlertDescription>
+          <AlertDescription>
+            {error instanceof Error ? error.message : "Error desconocido"}
+          </AlertDescription>
         </Alert>
       )}
 
@@ -558,16 +677,18 @@ export default function TabAuditoria() {
       {isLoading ? (
         <CargaHistorial />
       ) : (
-        <Card className="border shadow-sm">
-          {renderResultadosAuditoria()}
-        </Card>
+        <Card className="border shadow-sm">{renderResultadosAuditoria()}</Card>
       )}
 
       <p className="text-xs text-muted-foreground">
-        Cubre formularios, importaciones, anulaciones, emisiones de reportes, migraciones y restauraciones.
+        Cubre formularios, importaciones, anulaciones, emisiones de reportes, migraciones y
+        restauraciones.
       </p>
 
-      <SheetDetalleEvento evento={eventoDetalle} onOpenChange={(o) => !o && setEventoDetalle(null)} />
+      <SheetDetalleEvento
+        evento={eventoDetalle}
+        onOpenChange={(o) => !o && setEventoDetalle(null)}
+      />
     </div>
   );
 }

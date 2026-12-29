@@ -1,13 +1,23 @@
 // Helpers para construir documentos Word (.docx) de SITREP / cápsula / UDA
-import { Paragraph, TextRun, Table, TableRow, TableCell, WidthType, HeadingLevel, AlignmentType, BorderStyle, ShadingType, ImageRun } from "docx";
+import {
+  Paragraph,
+  TextRun,
+  Table,
+  TableRow,
+  TableCell,
+  WidthType,
+  HeadingLevel,
+  AlignmentType,
+  BorderStyle,
+  ShadingType,
+  ImageRun,
+} from "docx";
 
 export function tituloDoc(texto: string): Paragraph {
   return new Paragraph({
     alignment: AlignmentType.CENTER,
     spacing: { after: 80 },
-    children: [
-      new TextRun({ text: texto, bold: true, size: 16, color: "0F766E" }),
-    ],
+    children: [new TextRun({ text: texto, bold: true, size: 16, color: "0F766E" })],
   });
 }
 
@@ -29,11 +39,20 @@ export function seccion(texto: string): Paragraph {
   });
 }
 
-export function parrafo(texto: string, opts?: { bold?: boolean; italics?: boolean; size?: number; color?: string }): Paragraph {
+export function parrafo(
+  texto: string,
+  opts?: { bold?: boolean; italics?: boolean; size?: number; color?: string },
+): Paragraph {
   return new Paragraph({
     spacing: { after: 80 },
     children: [
-      new TextRun({ text: texto, bold: opts?.bold, italics: opts?.italics, size: opts?.size ?? 20, color: opts?.color }),
+      new TextRun({
+        text: texto,
+        bold: opts?.bold,
+        italics: opts?.italics,
+        size: opts?.size ?? 20,
+        color: opts?.color,
+      }),
     ],
   });
 }
@@ -80,7 +99,14 @@ export function imagenCentrada(png: Buffer, ancho: number, alto: number, alt: st
   return new Paragraph({
     alignment: AlignmentType.CENTER,
     spacing: { before: 80, after: 80 },
-    children: [new ImageRun({ type: "png", data: new Uint8Array(png), transformation: { width: ancho, height: alto }, altText: { title: alt, description: alt, name: alt } })],
+    children: [
+      new ImageRun({
+        type: "png",
+        data: new Uint8Array(png),
+        transformation: { width: ancho, height: alto },
+        altText: { title: alt, description: alt, name: alt },
+      }),
+    ],
   });
 }
 
@@ -88,13 +114,23 @@ export function fmtDate(d?: Date | string | null): string {
   if (!d) return "Sin dato";
   // Las fechas de calendario se guardan a medianoche UTC: sin timeZone UTC
   // el día se desplaza según la zona horaria del servidor.
-  return new Date(d).toLocaleDateString("es-CO", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+  return new Date(d).toLocaleDateString("es-CO", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+  });
 }
 
 export function fmtFechaCorta(d?: Date | string | null): string {
   if (!d) return "—";
   // Ídem fmtDate: medianoche UTC para no desplazar el día.
-  return new Date(d).toLocaleDateString("es-CO", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: "UTC" });
+  return new Date(d).toLocaleDateString("es-CO", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    timeZone: "UTC",
+  });
 }
 
 function celdaEtiqueta(texto: string): TableCell {
@@ -127,11 +163,18 @@ export function tablaEncabezado(headers: string[], anchos?: number[]): TableRow 
     children: headers.map(
       (h, i) =>
         new TableCell({
-          width: { size: anchos?.[i] ?? Math.floor(100 / headers.length), type: WidthType.PERCENTAGE },
+          width: {
+            size: anchos?.[i] ?? Math.floor(100 / headers.length),
+            type: WidthType.PERCENTAGE,
+          },
           shading: { type: ShadingType.CLEAR, fill: "0F766E" },
           margins: { top: 60, bottom: 60, left: 80, right: 80 },
-          children: [new Paragraph({ children: [new TextRun({ text: h, bold: true, color: "FFFFFF", size: 16 })] })],
-        })
+          children: [
+            new Paragraph({
+              children: [new TextRun({ text: h, bold: true, color: "FFFFFF", size: 16 })],
+            }),
+          ],
+        }),
     ),
   });
 }
@@ -142,8 +185,12 @@ export function tablaFila(celdas: string[], color?: string): TableRow {
       (c) =>
         new TableCell({
           margins: { top: 40, bottom: 40, left: 80, right: 80 },
-          children: [new Paragraph({ children: [new TextRun({ text: c, size: 16, color, bold: color !== undefined })] })],
-        })
+          children: [
+            new Paragraph({
+              children: [new TextRun({ text: c, size: 16, color, bold: color !== undefined })],
+            }),
+          ],
+        }),
     ),
   });
 }

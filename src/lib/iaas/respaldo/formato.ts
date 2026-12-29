@@ -31,7 +31,13 @@ export interface ArchivoRespaldo {
 
 export interface ManifiestoRespaldo {
   conteos: Record<string, number>;
-  archivos: { id: string; nombreArchivo: string; mimeType: string; tamanoBytes: number; checksumSha256 }[];
+  archivos: {
+    id: string;
+    nombreArchivo: string;
+    mimeType: string;
+    tamanoBytes: number;
+    checksumSha256;
+  }[];
   checksumGlobalSha256: string; // resumen del bloque `datos` (sin archivos)
 }
 
@@ -83,7 +89,10 @@ function serializarRegistro(registro: Record<string, unknown>): Record<string, u
  * todas las lecturas se hacen dentro de UNA transacción de lectura, de modo
  * que no se mezclen casos previos a una edición con reportes posteriores a ella.
  */
-export async function construirRespaldo(db: PrismaClient, descripcion: string): Promise<RespaldoV1> {
+export async function construirRespaldo(
+  db: PrismaClient,
+  descripcion: string,
+): Promise<RespaldoV1> {
   const meta = await db.metaDataset.findUnique({ where: { id: "dataset" } });
   const datasetId = meta?.datasetId ?? randomUUID();
   const generacion = meta?.generacion ?? 1;
@@ -127,15 +136,33 @@ export async function construirRespaldo(db: PrismaClient, descripcion: string): 
   // Transacción de LECTURA: instantánea consistente de todas las entidades.
   await db.$transaction(
     async (tx) => {
-      respaldo.datos.ips = (await tx.ips.findMany()).map((r) => serializarRegistro(r as unknown as Record<string, unknown>));
-      respaldo.datos.brotes = (await tx.brote.findMany()).map((r) => serializarRegistro(r as unknown as Record<string, unknown>));
-      respaldo.datos.casos = (await tx.caso.findMany()).map((r) => serializarRegistro(r as unknown as Record<string, unknown>));
-      respaldo.datos.aislamientos = (await tx.aislamiento.findMany()).map((r) => serializarRegistro(r as unknown as Record<string, unknown>));
-      respaldo.datos.sitreps = (await tx.sitrep.findMany()).map((r) => serializarRegistro(r as unknown as Record<string, unknown>));
-      respaldo.datos.medidas = (await tx.medidaControl.findMany()).map((r) => serializarRegistro(r as unknown as Record<string, unknown>));
-      respaldo.datos.checklist = (await tx.checklistItem.findMany()).map((r) => serializarRegistro(r as unknown as Record<string, unknown>));
-      respaldo.datos.udas = (await tx.uda.findMany()).map((r) => serializarRegistro(r as unknown as Record<string, unknown>));
-      respaldo.datos.trazabilidades = (await tx.trazabilidad.findMany()).map((r) => serializarRegistro(r as unknown as Record<string, unknown>));
+      respaldo.datos.ips = (await tx.ips.findMany()).map((r) =>
+        serializarRegistro(r as unknown as Record<string, unknown>),
+      );
+      respaldo.datos.brotes = (await tx.brote.findMany()).map((r) =>
+        serializarRegistro(r as unknown as Record<string, unknown>),
+      );
+      respaldo.datos.casos = (await tx.caso.findMany()).map((r) =>
+        serializarRegistro(r as unknown as Record<string, unknown>),
+      );
+      respaldo.datos.aislamientos = (await tx.aislamiento.findMany()).map((r) =>
+        serializarRegistro(r as unknown as Record<string, unknown>),
+      );
+      respaldo.datos.sitreps = (await tx.sitrep.findMany()).map((r) =>
+        serializarRegistro(r as unknown as Record<string, unknown>),
+      );
+      respaldo.datos.medidas = (await tx.medidaControl.findMany()).map((r) =>
+        serializarRegistro(r as unknown as Record<string, unknown>),
+      );
+      respaldo.datos.checklist = (await tx.checklistItem.findMany()).map((r) =>
+        serializarRegistro(r as unknown as Record<string, unknown>),
+      );
+      respaldo.datos.udas = (await tx.uda.findMany()).map((r) =>
+        serializarRegistro(r as unknown as Record<string, unknown>),
+      );
+      respaldo.datos.trazabilidades = (await tx.trazabilidad.findMany()).map((r) =>
+        serializarRegistro(r as unknown as Record<string, unknown>),
+      );
       respaldo.datos.reportesEmitidos = (await tx.reporteEmitido.findMany()).map((r) =>
         serializarRegistro(r as unknown as Record<string, unknown>),
       );

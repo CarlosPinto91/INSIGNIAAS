@@ -33,19 +33,48 @@ import { registrarEvento, responsableRegistrado, type EntradaAudit } from "@/lib
 // ---------------------------------------------------------------------------
 const CAMPOS_FECHA: Record<NombreEntidad, string[]> = {
   ips: ["createdAt", "updatedAt"],
-  brotes: ["fechaIdentificacion", "fechaNotificacion", "fechaInicio", "fechaUltimoCaso", "fechaCierre", "anuladoAt", "createdAt", "updatedAt"],
-  casos: ["fechaNacimiento", "fechaIngresoIps", "fechaIngresoServicio", "fechaInicioSintomas", "fechaTomaMuestra", "fechaDefuncion", "anuladoAt", "createdAt", "updatedAt"],
+  brotes: [
+    "fechaIdentificacion",
+    "fechaNotificacion",
+    "fechaInicio",
+    "fechaUltimoCaso",
+    "fechaCierre",
+    "anuladoAt",
+    "createdAt",
+    "updatedAt",
+  ],
+  casos: [
+    "fechaNacimiento",
+    "fechaIngresoIps",
+    "fechaIngresoServicio",
+    "fechaInicioSintomas",
+    "fechaTomaMuestra",
+    "fechaDefuncion",
+    "anuladoAt",
+    "createdAt",
+    "updatedAt",
+  ],
   aislamientos: ["fechaTomaMuestra", "evaluadoEn", "createdAt", "updatedAt"],
   sitreps: ["fechaGenerado", "fechaEnvio", "createdAt", "updatedAt"],
   medidas: ["fechaInicio", "fechaFin", "createdAt", "updatedAt"],
   checklist: ["fechaCompletado"],
-  udas: ["fechaProbableExposicion", "antibioticoInicio", "antibioticoFin", "fechaEnvio", "createdAt", "updatedAt"],
+  udas: [
+    "fechaProbableExposicion",
+    "antibioticoInicio",
+    "antibioticoFin",
+    "fechaEnvio",
+    "createdAt",
+    "updatedAt",
+  ],
   trazabilidades: ["fechaVencimiento", "createdAt", "updatedAt"],
   reportesEmitidos: ["createdAt"],
   auditoria: ["createdAt"],
 };
 
-function aRegistroPrisma(reg: Record<string, unknown>, entidad: NombreEntidad): Record<string, unknown> {
+function aRegistroPrisma(
+  reg: Record<string, unknown>,
+  entidad: NombreEntidad,
+): Record<string, unknown> {
   const salida: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(reg)) {
     if (v !== null && v !== undefined && CAMPOS_FECHA[entidad].includes(k)) {
@@ -65,20 +94,34 @@ type Delegate = {
   count: (args?: { where?: unknown }) => Promise<number>;
 };
 
-function delegado(cliente: Prisma.TransactionClient | PrismaClient, entidad: NombreEntidad): Delegate {
+function delegado(
+  cliente: Prisma.TransactionClient | PrismaClient,
+  entidad: NombreEntidad,
+): Delegate {
   const c = cliente as unknown as Record<string, Delegate>;
   switch (entidad) {
-    case "ips": return c.ips;
-    case "brotes": return c.brote;
-    case "casos": return c.caso;
-    case "aislamientos": return c.aislamiento;
-    case "sitreps": return c.sitrep;
-    case "medidas": return c.medidaControl;
-    case "checklist": return c.checklistItem;
-    case "udas": return c.uda;
-    case "trazabilidades": return c.trazabilidad;
-    case "reportesEmitidos": return c.reporteEmitido;
-    case "auditoria": return c.eventoAuditoria;
+    case "ips":
+      return c.ips;
+    case "brotes":
+      return c.brote;
+    case "casos":
+      return c.caso;
+    case "aislamientos":
+      return c.aislamiento;
+    case "sitreps":
+      return c.sitrep;
+    case "medidas":
+      return c.medidaControl;
+    case "checklist":
+      return c.checklistItem;
+    case "udas":
+      return c.uda;
+    case "trazabilidades":
+      return c.trazabilidad;
+    case "reportesEmitidos":
+      return c.reporteEmitido;
+    case "auditoria":
+      return c.eventoAuditoria;
   }
 }
 
@@ -123,7 +166,9 @@ export async function ejecutarRestauracion(
         `El respaldo no superó la validación y NO se escribió nada: ${validacion.errores
           .slice(0, 3)
           .map((e) => e.mensaje)
-          .join(" | ")}${validacion.errores.length > 3 ? ` (+${validacion.errores.length - 3} errores más)` : ""}`,
+          .join(
+            " | ",
+          )}${validacion.errores.length > 3 ? ` (+${validacion.errores.length - 3} errores más)` : ""}`,
       );
     }
 
@@ -137,14 +182,32 @@ export async function ejecutarRestauracion(
         await db.$queryRawUnsafe(`VACUUM INTO '${rutaPunto.replace(/'/g, "''")}'`);
       } catch (e) {
         // Falla la conservación del punto previo → NO se borra nada, NO se comunica éxito
-        await anotarSafe(opciones.tipoOrigen, { restauracionId, error: `Punto de recuperación: ${msg(e)}`, origen: opciones.origenEtiqueta }, responsable, "FALLIDA");
-        throw new Error(`No se pudo conservar el punto de recuperación del estado actual (${msg(e)}). La restauración se detuvo SIN modificar la base.`);
+        await anotarSafe(
+          opciones.tipoOrigen,
+          {
+            restauracionId,
+            error: `Punto de recuperación: ${msg(e)}`,
+            origen: opciones.origenEtiqueta,
+          },
+          responsable,
+          "FALLIDA",
+        );
+        throw new Error(
+          `No se pudo conservar el punto de recuperación del estado actual (${msg(e)}). La restauración se detuvo SIN modificar la base.`,
+        );
       }
       // Verificación del punto creado
       const tamanoPunto = (await fs.stat(rutaPunto)).size;
       if (tamanoPunto === 0) {
-        await anotarSafe(opciones.tipoOrigen, { restauracionId, error: "Punto de recuperación vacío" }, responsable, "FALLIDA");
-        throw new Error("El punto de recuperación quedó vacío; la restauración se detuvo sin modificar la base.");
+        await anotarSafe(
+          opciones.tipoOrigen,
+          { restauracionId, error: "Punto de recuperación vacío" },
+          responsable,
+          "FALLIDA",
+        );
+        throw new Error(
+          "El punto de recuperación quedó vacío; la restauración se detuvo sin modificar la base.",
+        );
       }
       return { puntoId, rutaPunto, tamanoPunto };
     }
@@ -171,7 +234,17 @@ export async function ejecutarRestauracion(
       responsable,
       "PREPARACION",
     );
-    await anotarSafe("PUNTO_RECUPERACION", { puntoId, ruta: path.basename(rutaPunto), tamanoBytes: tamanoPunto, generacion: generacionAnterior, creadoPor: opciones.tipoOrigen }, responsable);
+    await anotarSafe(
+      "PUNTO_RECUPERACION",
+      {
+        puntoId,
+        ruta: path.basename(rutaPunto),
+        tamanoBytes: tamanoPunto,
+        generacion: generacionAnterior,
+        creadoPor: opciones.tipoOrigen,
+      },
+      responsable,
+    );
 
     if (opciones.simularFalla === "DESPUES_PREPARACION") {
       // SOLO pruebas: simula una interrupción de la aplicación aquí
@@ -208,12 +281,18 @@ export async function ejecutarRestauracion(
             where: { id: "dataset" },
             create: {
               id: "dataset",
-              datasetId: respaldo.datos.metaDataset?.datasetId ?? respaldo.metadatos.datasetIdOrigen ?? randomUUID(),
+              datasetId:
+                respaldo.datos.metaDataset?.datasetId ??
+                respaldo.metadatos.datasetIdOrigen ??
+                randomUUID(),
               generacion: genNueva,
               lineaBaseRegistrada: true,
             },
             update: {
-              datasetId: respaldo.datos.metaDataset?.datasetId ?? respaldo.metadatos.datasetIdOrigen ?? randomUUID(),
+              datasetId:
+                respaldo.datos.metaDataset?.datasetId ??
+                respaldo.metadatos.datasetIdOrigen ??
+                randomUUID(),
               generacion: genNueva,
               lineaBaseRegistrada: true,
             },
@@ -224,7 +303,9 @@ export async function ejecutarRestauracion(
             const esperado = (respaldo.datos[entidad] ?? []).length;
             const real = await delegado(tx, entidad).count({});
             if (esperado !== real) {
-              throw new Error(`Verificación posterior a la escritura: ${entidad} esperados ${esperado}, encontrados ${real}. Se revierte la restauración.`);
+              throw new Error(
+                `Verificación posterior a la escritura: ${entidad} esperados ${esperado}, encontrados ${real}. Se revierte la restauración.`,
+              );
             }
           }
 
@@ -237,12 +318,32 @@ export async function ejecutarRestauracion(
             responsable,
             procedencia: "RESTAURACION",
             campos: [
-              { campo: "backupId", anterior: null, posterior: respaldo.metadatos.backupId, sensible: false },
-              { campo: "datasetIdRestaurado", anterior: metaTx?.datasetId ?? null, posterior: respaldo.datos.metaDataset?.datasetId ?? null, sensible: false },
+              {
+                campo: "backupId",
+                anterior: null,
+                posterior: respaldo.metadatos.backupId,
+                sensible: false,
+              },
+              {
+                campo: "datasetIdRestaurado",
+                anterior: metaTx?.datasetId ?? null,
+                posterior: respaldo.datos.metaDataset?.datasetId ?? null,
+                sensible: false,
+              },
               { campo: "generacion", anterior: genAnterior, posterior: genNueva, sensible: false },
               { campo: "puntoRecuperacionId", anterior: null, posterior: puntoId, sensible: false },
-              { campo: "origen", anterior: null, posterior: opciones.origenEtiqueta, sensible: false },
-              { campo: "conteos", anterior: null, posterior: respaldo.manifiesto.conteos, sensible: false },
+              {
+                campo: "origen",
+                anterior: null,
+                posterior: opciones.origenEtiqueta,
+                sensible: false,
+              },
+              {
+                campo: "conteos",
+                anterior: null,
+                posterior: respaldo.manifiesto.conteos,
+                sensible: false,
+              },
             ],
           };
           await registrarEvento(tx, entrada);
@@ -277,7 +378,17 @@ export async function ejecutarRestauracion(
         validacion,
       };
     } catch (e) {
-      await anotarSafe(opciones.tipoOrigen, { restauracionId, error: msg(e), puntoRecuperacionId: puntoId, origen: opciones.origenEtiqueta }, responsable, "FALLIDA");
+      await anotarSafe(
+        opciones.tipoOrigen,
+        {
+          restauracionId,
+          error: msg(e),
+          puntoRecuperacionId: puntoId,
+          origen: opciones.origenEtiqueta,
+        },
+        responsable,
+        "FALLIDA",
+      );
       // El conjunto anterior permanece íntegro (rollback de la transacción)
       throw e;
     }
@@ -292,7 +403,10 @@ export async function ejecutarRestauracion(
  * Recupera un punto de recuperación: lo exporta a formato de respaldo desde
  * la copia consistente, lo valida con las mismas reglas y lo restaura.
  */
-export async function recuperarPunto(puntoId: string, opciones: { responsable: string; motivo: string | null }): Promise<ResultadoRestauracion> {
+export async function recuperarPunto(
+  puntoId: string,
+  opciones: { responsable: string; motivo: string | null },
+): Promise<ResultadoRestauracion> {
   const rutaPunto = path.join(dirRespaldo(), "recuperaciones", `${puntoId}.db`);
   const stat = await fs.stat(rutaPunto).catch(() => null);
   if (!stat) throw new Error("El punto de recuperación indicado no existe.");
@@ -300,7 +414,9 @@ export async function recuperarPunto(puntoId: string, opciones: { responsable: s
   const clientePunto = await abrirPunto(rutaPunto);
   try {
     // Verificación básica del archivo del punto antes de usarlo
-    const integridad = (await clientePunto.$queryRawUnsafe("PRAGMA quick_check;")) as { quick_check?: string }[];
+    const integridad = (await clientePunto.$queryRawUnsafe("PRAGMA quick_check;")) as {
+      quick_check?: string;
+    }[];
     if (integridad[0]?.quick_check !== "ok") {
       throw new Error("El punto de recuperación no superó la verificación de integridad.");
     }
@@ -327,7 +443,12 @@ export async function verificarIntegridad(): Promise<string> {
   return filas[0]?.quick_check ?? "desconocido";
 }
 
-async function anotarSafe(tipo: Parameters<typeof anotar>[0], datos: Record<string, unknown>, responsable: string, fase?: Parameters<typeof anotar>[3]): Promise<void> {
+async function anotarSafe(
+  tipo: Parameters<typeof anotar>[0],
+  datos: Record<string, unknown>,
+  responsable: string,
+  fase?: Parameters<typeof anotar>[3],
+): Promise<void> {
   try {
     await anotar(tipo, datos, responsable, fase);
   } catch {

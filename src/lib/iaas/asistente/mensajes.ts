@@ -14,8 +14,11 @@ function seccion(prompt: string, inicio: string, fin: string): string {
 
 /** Límite global de caracteres y selección de conocimiento; nunca corta JSON ni una pregunta. */
 export function prepararMensajes(
-  prompt: string, contexto: ContextoDatos, historial: { rol: "usuario" | "asistente"; texto: string }[],
-  vista?: string, reducido = false,
+  prompt: string,
+  contexto: ContextoDatos,
+  historial: { rol: "usuario" | "asistente"; texto: string }[],
+  vista?: string,
+  reducido = false,
 ): MensajeModelo[] {
   const maximo = reducido ? 10_000 : 14_000;
   const ultimo = historial[historial.length - 1];
@@ -23,48 +26,139 @@ export function prepararMensajes(
   let espacioHistorial = reducido ? 800 : 1800;
   for (const m of historial.slice(0, -1).reverse()) {
     if (m.texto.length > espacioHistorial) break;
-    anteriores.unshift(m); espacioHistorial -= m.texto.length;
+    anteriores.unshift(m);
+    espacioHistorial -= m.texto.length;
   }
   const conversacion = [...anteriores, ultimo];
-  const texto = conversacion.filter(m => m.rol === "usuario").map(m => m.texto).join(" ")
-    .normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
-  const remision = /resisten|remisi|aislamiento|muestras? al ins|envi\w*.*ins|carbapene|kpc|ndm|oxa/.test(texto);
-  const conceptual = historial.length === 1 && /^(?:¿?\s*)?(?:cuales son los criterios|que es |como funciona |explica\w* los criterios)/.test(texto)
-    && !/\btengo\b|\btenemos\b|\bmis\b|\bnuestros\b|\bregistrad|\bbr-/.test(texto);
+  const texto = conversacion
+    .filter((m) => m.rol === "usuario")
+    .map((m) => m.texto)
+    .join(" ")
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
+  const remision =
+    /resisten|remisi|aislamiento|muestras? al ins|envi\w*.*ins|carbapene|kpc|ndm|oxa/.test(texto);
+  const conceptual =
+    historial.length === 1 &&
+    /^(?:¿?\s*)?(?:cuales son los criterios|que es |como funciona |explica\w* los criterios)/.test(
+      texto,
+    ) &&
+    !/\btengo\b|\btenemos\b|\bmis\b|\bnuestros\b|\bregistrad|\bbr-/.test(texto);
   const conocimiento = remision
     ? seccion(prompt, "REMISIÓN DE AISLAMIENTOS", "LIMITACIONES QUE")
     : /protocolo|plazo|sitrep|uda|como|importa|respaldo|definicion|notifica/.test(texto)
-      ? seccion(prompt, "CONOCIMIENTO DE LA APLICACIÓN", "REMISIÓN DE AISLAMIENTOS") : "";
+      ? seccion(prompt, "CONOCIMIENTO DE LA APLICACIÓN", "REMISIÓN DE AISLAMIENTOS")
+      : "";
   let sistema = BASE + (vista ? `\nVista actual: ${vista}.` : "");
-  if (conversacion.length < historial.length) sistema += "\nHistorial anterior omitido por espacio: si una referencia o un filtro depende de él, pide precisarlo; no asumas su valor.";
+  if (conversacion.length < historial.length)
+    sistema +=
+      "\nHistorial anterior omitido por espacio: si una referencia o un filtro depende de él, pide precisarlo; no asumas su valor.";
   const longitudHistorial = conversacion.reduce((n, m) => n + m.texto.length, 0);
-  if (sistema.length + conocimiento.length + longitudHistorial + 800 <= maximo) sistema += "\n" + conocimiento;
-  else if (conocimiento) sistema += "\nEl detalle del protocolo no cabe en esta consulta: no inventes criterios ausentes; pide una pregunta más específica.";
+  if (sistema.length + conocimiento.length + longitudHistorial + 800 <= maximo)
+    sistema += "\n" + conocimiento;
+  else if (conocimiento)
+    sistema +=
+      "\nEl detalle del protocolo no cabe en esta consulta: no inventes criterios ausentes; pide una pregunta más específica.";
 
-  const basico = (p: ContextoDatos["perfiles"]["todosLosCasos"]) => ({total:p.total, sexo:p.sexo, estadoVital:p.estadoVital, clasificacion:p.clasificacion});
-  const perfilSolicitado = (p: ContextoDatos["perfiles"]["todosLosCasos"]) => ({
-    ...basico(p), sexoYClasificacion:p.sexoYClasificacion,
-    ...(/edad|demograf|perfil|resum/.test(texto) ? {gruposEdad:p.gruposEdad} : {}),
-    ...(/grupo|poblacion|social|perfil|resum/.test(texto) ? {grupoPoblacional:p.grupoPoblacional} : {}),
-    ...(/clinic|diagnost|hospital|egres|perfil|resum/.test(texto) ? {diagnosticoIaas:p.diagnosticoIaas,estadoPaciente:p.estadoPaciente} : {}),
-    ...(/micro|germen|resisten|muestra|perfil|resum/.test(texto) ? {microorganismoDelCaso:p.microorganismoDelCaso,tipoMuestraDelCaso:p.tipoMuestraDelCaso,perfilResistenciaDelCaso:p.perfilResistenciaDelCaso} : {}),
+  const basico = (p: ContextoDatos["perfiles"]["todosLosCasos"]) => ({
+    total: p.total,
+    sexo: p.sexo,
+    estadoVital: p.estadoVital,
+    clasificacion: p.clasificacion,
   });
-  const pertinente = {...contexto, perfiles:{...contexto.perfiles,
-    todosLosCasos:perfilSolicitado(contexto.perfiles.todosLosCasos),casosEnBrotes:perfilSolicitado(contexto.perfiles.casosEnBrotes)},
-    brotes:contexto.brotes.map(b => ({...b,perfilCasos:perfilSolicitado(b.perfilCasos)}))};
-  const breves = contexto.brotes.map(({perfilCasos: _perfil, ...b}) => b);
-  const soloCodigo = contexto.brotes.map(b => ({id:b.id,codigo:b.codigo,ips:b.ips,departamento:b.departamento,municipio:b.municipio,casos:b.casos}));
-  const opciones = conceptual ? [{ resumen: contexto.resumen, nota: "Consulta conceptual: sin detalle de casos. Explica el conocimiento suministrado; no deduzcas datos locales." }] : [
-    pertinente,
-    {...pertinente, brotes:breves, detalleOmitido:"Perfiles individuales de brotes; no inferir sus variables demográficas."},
-    {resumen:contexto.resumen, perfiles:pertinente.perfiles, brotes:soloCodigo, detalleOmitido:"Metadatos de documentos y detalle de brotes; pide precisar si se necesitan."},
-    {resumen:contexto.resumen, perfiles:{alcance:contexto.perfiles.alcance,todosLosCasos:basico(contexto.perfiles.todosLosCasos),casosEnBrotes:basico(contexto.perfiles.casosEnBrotes)}, brotes:soloCodigo, detalleOmitido:"Edades, diagnósticos, microbiología, documentos y perfiles por brote."},
-    {resumen:contexto.resumen, perfiles:{todosLosCasos:basico(contexto.perfiles.todosLosCasos),casosEnBrotes:basico(contexto.perfiles.casosEnBrotes)}, detalleOmitido:"Listas de brotes/documentos y desgloses no incluidos. No responder filtros ni cruces con estos totales globales."},
-    {resumen:contexto.resumen, detalleOmitido:"Desgloses y listas omitidos por tamaño; solicita una consulta más específica, no inventes datos."},
-  ];
+  const perfilSolicitado = (p: ContextoDatos["perfiles"]["todosLosCasos"]) => ({
+    ...basico(p),
+    sexoYClasificacion: p.sexoYClasificacion,
+    ...(/edad|demograf|perfil|resum/.test(texto) ? { gruposEdad: p.gruposEdad } : {}),
+    ...(/grupo|poblacion|social|perfil|resum/.test(texto)
+      ? { grupoPoblacional: p.grupoPoblacional }
+      : {}),
+    ...(/clinic|diagnost|hospital|egres|perfil|resum/.test(texto)
+      ? { diagnosticoIaas: p.diagnosticoIaas, estadoPaciente: p.estadoPaciente }
+      : {}),
+    ...(/micro|germen|resisten|muestra|perfil|resum/.test(texto)
+      ? {
+          microorganismoDelCaso: p.microorganismoDelCaso,
+          tipoMuestraDelCaso: p.tipoMuestraDelCaso,
+          perfilResistenciaDelCaso: p.perfilResistenciaDelCaso,
+        }
+      : {}),
+  });
+  const pertinente = {
+    ...contexto,
+    perfiles: {
+      ...contexto.perfiles,
+      todosLosCasos: perfilSolicitado(contexto.perfiles.todosLosCasos),
+      casosEnBrotes: perfilSolicitado(contexto.perfiles.casosEnBrotes),
+    },
+    brotes: contexto.brotes.map((b) => ({ ...b, perfilCasos: perfilSolicitado(b.perfilCasos) })),
+  };
+  const breves = contexto.brotes.map(({ perfilCasos: _perfil, ...b }) => b);
+  const soloCodigo = contexto.brotes.map((b) => ({
+    id: b.id,
+    codigo: b.codigo,
+    ips: b.ips,
+    departamento: b.departamento,
+    municipio: b.municipio,
+    casos: b.casos,
+  }));
+  const opciones = conceptual
+    ? [
+        {
+          resumen: contexto.resumen,
+          nota: "Consulta conceptual: sin detalle de casos. Explica el conocimiento suministrado; no deduzcas datos locales.",
+        },
+      ]
+    : [
+        pertinente,
+        {
+          ...pertinente,
+          brotes: breves,
+          detalleOmitido: "Perfiles individuales de brotes; no inferir sus variables demográficas.",
+        },
+        {
+          resumen: contexto.resumen,
+          perfiles: pertinente.perfiles,
+          brotes: soloCodigo,
+          detalleOmitido:
+            "Metadatos de documentos y detalle de brotes; pide precisar si se necesitan.",
+        },
+        {
+          resumen: contexto.resumen,
+          perfiles: {
+            alcance: contexto.perfiles.alcance,
+            todosLosCasos: basico(contexto.perfiles.todosLosCasos),
+            casosEnBrotes: basico(contexto.perfiles.casosEnBrotes),
+          },
+          brotes: soloCodigo,
+          detalleOmitido: "Edades, diagnósticos, microbiología, documentos y perfiles por brote.",
+        },
+        {
+          resumen: contexto.resumen,
+          perfiles: {
+            todosLosCasos: basico(contexto.perfiles.todosLosCasos),
+            casosEnBrotes: basico(contexto.perfiles.casosEnBrotes),
+          },
+          detalleOmitido:
+            "Listas de brotes/documentos y desgloses no incluidos. No responder filtros ni cruces con estos totales globales.",
+        },
+        {
+          resumen: contexto.resumen,
+          detalleOmitido:
+            "Desgloses y listas omitidos por tamaño; solicita una consulta más específica, no inventes datos.",
+        },
+      ];
   const prefijo = "\nCONTEXTO DE DATOS (JSON actualizado):\n";
   const presupuesto = maximo - sistema.length - longitudHistorial - prefijo.length;
-  const datos = opciones.map(o => JSON.stringify(o)).find(s => s.length <= presupuesto)
-    ?? '{"detalleOmitido":"No cabe el contexto. Solicita una pregunta más corta; no inventes cifras."}';
-  return [{role:"system",content:sistema + prefijo + datos}, ...conversacion.map(m => ({role:m.rol === "usuario" ? "user" as const : "assistant" as const,content:m.texto}))];
+  const datos =
+    opciones.map((o) => JSON.stringify(o)).find((s) => s.length <= presupuesto) ??
+    '{"detalleOmitido":"No cabe el contexto. Solicita una pregunta más corta; no inventes cifras."}';
+  return [
+    { role: "system", content: sistema + prefijo + datos },
+    ...conversacion.map((m) => ({
+      role: m.rol === "usuario" ? ("user" as const) : ("assistant" as const),
+      content: m.texto,
+    })),
+  ];
 }

@@ -237,7 +237,10 @@ export function edadTexto(c: { edad: number | null; unidadEdad: string | null })
   return `${c.edad} ${unidad}`;
 }
 
-export function documentoTexto(c: { tipoDocumento: string | null; numeroDocumento: string | null }): string {
+export function documentoTexto(c: {
+  tipoDocumento: string | null;
+  numeroDocumento: string | null;
+}): string {
   const abrev = c.tipoDocumento ? c.tipoDocumento : "S/D";
   return c.numeroDocumento ? `${abrev} ${c.numeroDocumento}` : "";
 }

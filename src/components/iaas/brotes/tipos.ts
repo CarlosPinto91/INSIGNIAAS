@@ -221,7 +221,11 @@ async function leerRespuesta<T>(r: Response): Promise<T> {
 }
 
 /** fetch JSON con manejo de errores de la API ({ error: string }) */
-export async function apiJson<T>(url: string, method: "POST" | "PUT" | "DELETE", body?: unknown): Promise<T> {
+export async function apiJson<T>(
+  url: string,
+  method: "POST" | "PUT" | "DELETE",
+  body?: unknown,
+): Promise<T> {
   const r = await fetch(url, {
     method,
     headers: body !== undefined ? { "Content-Type": "application/json" } : undefined,

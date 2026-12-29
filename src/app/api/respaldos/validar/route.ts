@@ -17,7 +17,9 @@ export async function POST(req: NextRequest) {
     if (!(file instanceof File)) return bad("Debe adjuntar el archivo de respaldo");
     if (file.size === 0) return bad("El archivo está vacío");
     if (file.size > LIMITE_TAMANO_RESPALDO_BYTES) {
-      return bad(`El archivo excede el tamaño máximo soportado (${Math.floor(LIMITE_TAMANO_RESPALDO_BYTES / 1024 / 1024)} MB)`);
+      return bad(
+        `El archivo excede el tamaño máximo soportado (${Math.floor(LIMITE_TAMANO_RESPALDO_BYTES / 1024 / 1024)} MB)`,
+      );
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
@@ -51,15 +53,27 @@ export async function POST(req: NextRequest) {
     const [ipsActuales, brotesActuales, casosActuales, reportesActuales] = await Promise.all([
       db.ips.findMany({ select: { id: true, codigo: true, nombre: true } }),
       db.brote.findMany({ select: { id: true, codigo: true } }),
-      db.caso.findMany({ select: { id: true, numeroDocumento: true, sivigilaId: true, nombres: true } }),
+      db.caso.findMany({
+        select: { id: true, numeroDocumento: true, sivigilaId: true, nombres: true },
+      }),
       db.reporteEmitido.findMany({ select: { id: true, titulo: true } }),
     ]);
 
     const idsRespaldo = {
-      ips: new Set((respaldo.datos?.ips ?? []).map((r) => String((r as Record<string, unknown>).id))),
-      brotes: new Set((respaldo.datos?.brotes ?? []).map((r) => String((r as Record<string, unknown>).id))),
-      casos: new Set((respaldo.datos?.casos ?? []).map((r) => String((r as Record<string, unknown>).id))),
-      reportes: new Set((respaldo.datos?.reportesEmitidos ?? []).map((r) => String((r as Record<string, unknown>).id))),
+      ips: new Set(
+        (respaldo.datos?.ips ?? []).map((r) => String((r as Record<string, unknown>).id)),
+      ),
+      brotes: new Set(
+        (respaldo.datos?.brotes ?? []).map((r) => String((r as Record<string, unknown>).id)),
+      ),
+      casos: new Set(
+        (respaldo.datos?.casos ?? []).map((r) => String((r as Record<string, unknown>).id)),
+      ),
+      reportes: new Set(
+        (respaldo.datos?.reportesEmitidos ?? []).map((r) =>
+          String((r as Record<string, unknown>).id),
+        ),
+      ),
     };
 
     const efecto = {
@@ -76,13 +90,23 @@ export async function POST(req: NextRequest) {
         brotes: brotesActuales.filter((b) => !idsRespaldo.brotes.has(b.id)).map((b) => b.codigo),
         casos: casosActuales
           .filter((c) => !idsRespaldo.casos.has(c.id))
-          .map((c) => `${c.nombres}${c.numeroDocumento ? ` (${c.numeroDocumento})` : ""}${c.sivigilaId ? ` · Sistema de vigilancia ${c.sivigilaId}` : ""}`),
-        reportesEmitidos: reportesActuales.filter((r) => !idsRespaldo.reportes.has(r.id)).map((r) => r.titulo),
-        ips: ipsActuales.filter((i) => !idsRespaldo.ips.has(i.id)).map((i) => `${i.codigo} — ${i.nombre}`),
+          .map(
+            (c) =>
+              `${c.nombres}${c.numeroDocumento ? ` (${c.numeroDocumento})` : ""}${c.sivigilaId ? ` · Sistema de vigilancia ${c.sivigilaId}` : ""}`,
+          ),
+        reportesEmitidos: reportesActuales
+          .filter((r) => !idsRespaldo.reportes.has(r.id))
+          .map((r) => r.titulo),
+        ips: ipsActuales
+          .filter((i) => !idsRespaldo.ips.has(i.id))
+          .map((i) => `${i.codigo} — ${i.nombre}`),
       },
-      datasetIdActual: (await db.metaDataset.findUnique({ where: { id: "dataset" } }))?.datasetId ?? null,
+      datasetIdActual:
+        (await db.metaDataset.findUnique({ where: { id: "dataset" } }))?.datasetId ?? null,
       datasetIdRespaldo: validacion.metadatos.datasetIdOrigen ?? null,
-      mismoConjunto: validacion.metadatos.datasetIdOrigen === ((await db.metaDataset.findUnique({ where: { id: "dataset" } }))?.datasetId ?? null),
+      mismoConjunto:
+        validacion.metadatos.datasetIdOrigen ===
+        ((await db.metaDataset.findUnique({ where: { id: "dataset" } }))?.datasetId ?? null),
     };
 
     return ok({

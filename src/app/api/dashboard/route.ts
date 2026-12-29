@@ -1,6 +1,10 @@
 import { db } from "@/lib/db";
 import { ok, serverError } from "@/lib/iaas/api-helpers";
-import { calcularIndicadoresBrote, fechaElegibleCierre, esNotificacionOportuna } from "@/lib/iaas/indicadores";
+import {
+  calcularIndicadoresBrote,
+  fechaElegibleCierre,
+  esNotificacionOportuna,
+} from "@/lib/iaas/indicadores";
 
 // GET /api/dashboard - resumen para el panel principal
 // UNIVERSO ACTIVO: brotes y casos no anulados.
@@ -11,7 +15,10 @@ export async function GET() {
         where: { anulado: false },
         include: {
           ips: { select: { nombre: true, municipio: true } },
-          casos: { where: { anulado: false }, select: { tipoClasificacion: true, estadoPaciente: true, fechaInicioSintomas: true } },
+          casos: {
+            where: { anulado: false },
+            select: { tipoClasificacion: true, estadoPaciente: true, fechaInicioSintomas: true },
+          },
           udas: { select: { clasificacion: true } },
         },
         orderBy: { createdAt: "desc" },
@@ -21,7 +28,9 @@ export async function GET() {
       fetchAlertasResumen(),
     ]);
 
-    const activos = brotes.filter((b) => ["SOSPECHA", "EN_INVESTIGACION", "EN_CONTROL"].includes(b.estado));
+    const activos = brotes.filter((b) =>
+      ["SOSPECHA", "EN_INVESTIGACION", "EN_CONTROL"].includes(b.estado),
+    );
     const ahora = new Date();
 
     const brotesResumen = brotes.slice(0, 6).map((b) => {
@@ -68,7 +77,10 @@ export async function GET() {
       microCount.set(micro, (microCount.get(micro) ?? 0) + 1);
     }
 
-    const totalInfectados = activos.reduce((s, b) => s + b.casos.filter((c) => c.tipoClasificacion === "INFECCION").length, 0);
+    const totalInfectados = activos.reduce(
+      (s, b) => s + b.casos.filter((c) => c.tipoClasificacion === "INFECCION").length,
+      0,
+    );
     const totalExpuestos = activos.reduce((s, b) => s + (b.numeroExpuestos ?? 0), 0);
 
     return ok({

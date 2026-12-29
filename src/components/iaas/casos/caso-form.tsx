@@ -10,8 +10,9 @@ import { cn } from "@/lib/utils";
 import {
   Dialog,
   DialogContent,
-  DialogDescription, DialogHeader,
-  DialogTitle
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,7 +21,13 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { DialogoMotivo } from "@/components/iaas/dialogo-motivo";
 import { leerConfirmacion, fetchAudit, useResponsableStore } from "@/hooks/cliente-audit";
@@ -138,12 +145,25 @@ export function CasoForm({ abierto, onCerrar, caso = null, brotes, ipsOpciones }
   );
 }
 
-function CasoFormCuerpo({ onCerrar, caso = null, brotes, ipsOpciones }: Omit<CasoFormProps, "abierto">) {
+function CasoFormCuerpo({
+  onCerrar,
+  caso = null,
+  brotes,
+  ipsOpciones,
+}: Omit<CasoFormProps, "abierto">) {
   const queryClient = useQueryClient();
   const { responsable } = useResponsableStore();
   const [form, setForm] = useState<FormState>(estadoInicial(caso));
-  const { motivoCambio, setMotivoCambio, errorMotivo, setErrorMotivo, dialogoMotivoAbierto,
-    setDialogoMotivoAbierto, errorAlGuardar, guardarConMotivo } = useMotivoCambio();
+  const {
+    motivoCambio,
+    setMotivoCambio,
+    errorMotivo,
+    setErrorMotivo,
+    dialogoMotivoAbierto,
+    setDialogoMotivoAbierto,
+    errorAlGuardar,
+    guardarConMotivo,
+  } = useMotivoCambio();
 
   function set<K extends keyof FormState>(campo: K, valor: FormState[K]) {
     setForm((f) => ({ ...f, [campo]: valor }));
@@ -157,7 +177,8 @@ function CasoFormCuerpo({ onCerrar, caso = null, brotes, ipsOpciones }: Omit<Cas
   }
 
   const txt = (v: string): string | null => (v.trim() === "" ? null : v.trim());
-  const num = (v: string): number | null => (v.trim() === "" || isNaN(Number(v)) ? null : Math.round(Number(v)));
+  const num = (v: string): number | null =>
+    v.trim() === "" || isNaN(Number(v)) ? null : Math.round(Number(v));
 
   const guardarMut = useMutation({
     mutationFn: async (motivo?: string) => {
@@ -202,7 +223,8 @@ function CasoFormCuerpo({ onCerrar, caso = null, brotes, ipsOpciones }: Omit<Cas
         notas: txt(form.notas),
       };
       // Preserva el campo que no se edita en el formulario
-      if (caso?.procedimientosInvasivos) payload.procedimientosInvasivos = caso.procedimientosInvasivos;
+      if (caso?.procedimientosInvasivos)
+        payload.procedimientosInvasivos = caso.procedimientosInvasivos;
 
       const url = caso ? `/api/casos/${caso.id}` : "/api/casos";
       const r = await fetchAudit(url, caso ? "PUT" : "POST", {
@@ -233,7 +255,8 @@ function CasoFormCuerpo({ onCerrar, caso = null, brotes, ipsOpciones }: Omit<Cas
     guardarConMotivo(guardarMut.mutate);
   }
 
-  const esOtroMicro = form.microorganismo !== "" && !catalogo.MICROORGANISMOS.includes(form.microorganismo);
+  const esOtroMicro =
+    form.microorganismo !== "" && !catalogo.MICROORGANISMOS.includes(form.microorganismo);
 
   const renderCamposClinicos = () => (
     <div className="grid gap-4 sm:grid-cols-2">
@@ -261,11 +284,24 @@ function CasoFormCuerpo({ onCerrar, caso = null, brotes, ipsOpciones }: Omit<Cas
         />
       </Campo>
       <Campo etiqueta="Fecha de toma de muestra">
-        <Input type="date" value={form.fechaTomaMuestra} onChange={(e) => set("fechaTomaMuestra", e.target.value)} />
+        <Input
+          type="date"
+          value={form.fechaTomaMuestra}
+          onChange={(e) => set("fechaTomaMuestra", e.target.value)}
+        />
       </Campo>
       <Campo etiqueta="Tipo de muestra">
-        <Select value={form.tipoMuestra} onValueChange={(v) => set("tipoMuestra", v === VACIO ? "" : v)}>
-          <Opciones etiqueta="Tipo de muestra" opciones={catalogo.TIPOS_MUESTRA} vacio={VACIO} textoVacio="— Sin dato —" placeholder="— Sin dato —" />
+        <Select
+          value={form.tipoMuestra}
+          onValueChange={(v) => set("tipoMuestra", v === VACIO ? "" : v)}
+        >
+          <Opciones
+            etiqueta="Tipo de muestra"
+            opciones={catalogo.TIPOS_MUESTRA}
+            vacio={VACIO}
+            textoVacio="— Sin dato —"
+            placeholder="— Sin dato —"
+          />
         </Select>
       </Campo>
       <Campo etiqueta="Microorganismo aislado">
@@ -281,7 +317,13 @@ function CasoFormCuerpo({ onCerrar, caso = null, brotes, ipsOpciones }: Omit<Cas
             }
           }}
         >
-          <Opciones etiqueta="Microorganismo" opciones={catalogo.MICROORGANISMOS} vacio={VACIO} textoVacio="— Sin dato —" placeholder="— Sin dato —" />
+          <Opciones
+            etiqueta="Microorganismo"
+            opciones={catalogo.MICROORGANISMOS}
+            vacio={VACIO}
+            textoVacio="— Sin dato —"
+            placeholder="— Sin dato —"
+          />
         </Select>
       </Campo>
       {form.microorganismo === "Otro" && (
@@ -295,13 +337,31 @@ function CasoFormCuerpo({ onCerrar, caso = null, brotes, ipsOpciones }: Omit<Cas
         </Campo>
       )}
       <Campo etiqueta="Perfil de resistencia">
-        <Select value={form.perfilResistencia} onValueChange={(v) => set("perfilResistencia", v === VACIO ? "" : v)}>
-          <Opciones etiqueta="Perfil de resistencia" opciones={catalogo.PERFILES_RESISTENCIA} vacio={VACIO} textoVacio="— Sin dato —" placeholder="— Sin dato —" />
+        <Select
+          value={form.perfilResistencia}
+          onValueChange={(v) => set("perfilResistencia", v === VACIO ? "" : v)}
+        >
+          <Opciones
+            etiqueta="Perfil de resistencia"
+            opciones={catalogo.PERFILES_RESISTENCIA}
+            vacio={VACIO}
+            textoVacio="— Sin dato —"
+            placeholder="— Sin dato —"
+          />
         </Select>
       </Campo>
       <Campo etiqueta="Diagnóstico IAAS">
-        <Select value={form.diagnosticoIaas} onValueChange={(v) => set("diagnosticoIaas", v === VACIO ? "" : v)}>
-          <Opciones etiqueta="Diagnóstico IAAS" opciones={catalogo.DIAGNOSTICOS_IAAS} vacio={VACIO} textoVacio="— Sin dato —" placeholder="— Sin dato —" />
+        <Select
+          value={form.diagnosticoIaas}
+          onValueChange={(v) => set("diagnosticoIaas", v === VACIO ? "" : v)}
+        >
+          <Opciones
+            etiqueta="Diagnóstico IAAS"
+            opciones={catalogo.DIAGNOSTICOS_IAAS}
+            vacio={VACIO}
+            textoVacio="— Sin dato —"
+            placeholder="— Sin dato —"
+          />
         </Select>
       </Campo>
       <Campo etiqueta="Tipo de clasificación" className="sm:col-span-2">
@@ -313,7 +373,9 @@ function CasoFormCuerpo({ onCerrar, caso = null, brotes, ipsOpciones }: Omit<Cas
           <label
             className={cn(
               "flex cursor-pointer items-start gap-3 rounded-lg border p-3",
-              form.tipoClasificacion === "INFECCION" ? "border-rose-300 bg-rose-50/60" : "border-zinc-200"
+              form.tipoClasificacion === "INFECCION"
+                ? "border-rose-300 bg-rose-50/60"
+                : "border-zinc-200",
             )}
           >
             <RadioGroupItem value="INFECCION" className="mt-1" />
@@ -327,7 +389,9 @@ function CasoFormCuerpo({ onCerrar, caso = null, brotes, ipsOpciones }: Omit<Cas
           <label
             className={cn(
               "flex cursor-pointer items-start gap-3 rounded-lg border p-3",
-              form.tipoClasificacion === "COLONIZACION" ? "border-teal-400 bg-teal-50/60" : "border-zinc-200"
+              form.tipoClasificacion === "COLONIZACION"
+                ? "border-teal-400 bg-teal-50/60"
+                : "border-zinc-200",
             )}
           >
             <RadioGroupItem value="COLONIZACION" className="mt-1" />
@@ -341,7 +405,10 @@ function CasoFormCuerpo({ onCerrar, caso = null, brotes, ipsOpciones }: Omit<Cas
         </RadioGroup>
       </Campo>
       <Campo etiqueta="Clasificación IAAS">
-        <Select value={form.clasificacionIaas} onValueChange={(v) => set("clasificacionIaas", v === VACIO ? "" : v)}>
+        <Select
+          value={form.clasificacionIaas}
+          onValueChange={(v) => set("clasificacionIaas", v === VACIO ? "" : v)}
+        >
           <SelectTrigger className="w-full" aria-label="Clasificación IAAS">
             <SelectValue placeholder="— Sin dato —" />
           </SelectTrigger>
@@ -366,7 +433,11 @@ function CasoFormCuerpo({ onCerrar, caso = null, brotes, ipsOpciones }: Omit<Cas
       </Campo>
       {form.estadoPaciente === "FALLECIDO" && (
         <Campo etiqueta="Fecha de defunción" className="sm:col-span-2">
-          <Input type="date" value={form.fechaDefuncion} onChange={(e) => set("fechaDefuncion", e.target.value)} />
+          <Input
+            type="date"
+            value={form.fechaDefuncion}
+            onChange={(e) => set("fechaDefuncion", e.target.value)}
+          />
         </Campo>
       )}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:col-span-2">
@@ -375,18 +446,30 @@ function CasoFormCuerpo({ onCerrar, caso = null, brotes, ipsOpciones }: Omit<Cas
             <Label htmlFor="esCasoIndice" className="text-sm font-medium">
               Caso índice
             </Label>
-            <p className="text-xs text-muted-foreground mt-0.5">Primer caso que genera la alerta del brote</p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Primer caso que genera la alerta del brote
+            </p>
           </div>
-          <Switch id="esCasoIndice" checked={form.esCasoIndice} onCheckedChange={(v) => set("esCasoIndice", v)} />
+          <Switch
+            id="esCasoIndice"
+            checked={form.esCasoIndice}
+            onCheckedChange={(v) => set("esCasoIndice", v)}
+          />
         </div>
         <div className="flex items-center justify-between gap-3 rounded-lg border p-3">
           <div>
             <Label htmlFor="esCasoPrimario" className="text-sm font-medium">
               Caso primario
             </Label>
-            <p className="text-xs text-muted-foreground mt-0.5">Primer caso de la cadena de transmisión</p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Primer caso de la cadena de transmisión
+            </p>
           </div>
-          <Switch id="esCasoPrimario" checked={form.esCasoPrimario} onCheckedChange={(v) => set("esCasoPrimario", v)} />
+          <Switch
+            id="esCasoPrimario"
+            checked={form.esCasoPrimario}
+            onCheckedChange={(v) => set("esCasoPrimario", v)}
+          />
         </div>
       </div>
       <Campo etiqueta="Dispositivos presentes al diagnóstico" className="sm:col-span-2">
@@ -398,7 +481,7 @@ function CasoFormCuerpo({ onCerrar, caso = null, brotes, ipsOpciones }: Omit<Cas
                 "flex cursor-pointer items-center gap-2.5 rounded-lg border p-2.5 transition-colors",
                 form.dispositivos.includes(d.value)
                   ? "border-teal-300 bg-teal-50/60"
-                  : "border-zinc-200 hover:bg-muted/50"
+                  : "border-zinc-200 hover:bg-muted/50",
               )}
             >
               <Checkbox
@@ -462,262 +545,328 @@ function CasoFormCuerpo({ onCerrar, caso = null, brotes, ipsOpciones }: Omit<Cas
   return (
     <>
       <DialogHeader className="text-left">
-          <DialogTitle>{caso ? "Editar caso" : "Nuevo caso IAAS"}</DialogTitle>
-          <DialogDescription>
-            {caso
-              ? "Actualice los datos del caso en la matriz de caracterización (Anexo 1 del protocolo)."
-              : "Complete la matriz de caracterización del caso (Anexo 1 del protocolo). Los campos con asterisco son obligatorios."}
-          </DialogDescription>
-        </DialogHeader>
+        <DialogTitle>{caso ? "Editar caso" : "Nuevo caso IAAS"}</DialogTitle>
+        <DialogDescription>
+          {caso
+            ? "Actualice los datos del caso en la matriz de caracterización (Anexo 1 del protocolo)."
+            : "Complete la matriz de caracterización del caso (Anexo 1 del protocolo). Los campos con asterisco son obligatorios."}
+        </DialogDescription>
+      </DialogHeader>
 
-        <form onSubmit={manejarSubmit} className="space-y-6">
-          {/* 1. Datos del paciente */}
-          <Seccion n={1} titulo="Datos del paciente">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Campo etiqueta="Nombres" requerido>
-                <Input
-                  value={form.nombres}
-                  onChange={(e) => set("nombres", e.target.value)}
-                  placeholder="Nombres del paciente"
-                  maxLength={120}
+      <form onSubmit={manejarSubmit} className="space-y-6">
+        {/* 1. Datos del paciente */}
+        <Seccion n={1} titulo="Datos del paciente">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Campo etiqueta="Nombres" requerido>
+              <Input
+                value={form.nombres}
+                onChange={(e) => set("nombres", e.target.value)}
+                placeholder="Nombres del paciente"
+                maxLength={120}
+              />
+            </Campo>
+            <Campo etiqueta="Apellidos">
+              <Input
+                value={form.apellidos}
+                onChange={(e) => set("apellidos", e.target.value)}
+                placeholder="Apellidos del paciente"
+                maxLength={120}
+              />
+            </Campo>
+            <Campo etiqueta="Tipo de documento">
+              <Select
+                value={form.tipoDocumento}
+                onValueChange={(v) => set("tipoDocumento", v === VACIO ? "" : v)}
+              >
+                <Opciones
+                  etiqueta="Tipo de documento"
+                  opciones={catalogo.TIPOS_DOCUMENTO}
+                  vacio={VACIO}
+                  textoVacio="— Sin dato —"
+                  placeholder="— Sin dato —"
                 />
-              </Campo>
-              <Campo etiqueta="Apellidos">
+              </Select>
+            </Campo>
+            <Campo etiqueta="Número de documento">
+              <Input
+                value={form.numeroDocumento}
+                onChange={(e) => set("numeroDocumento", e.target.value)}
+                placeholder="Ej. 1020304050"
+                className="font-mono"
+                maxLength={20}
+              />
+            </Campo>
+            <Campo etiqueta="Fecha de nacimiento">
+              <Input
+                type="date"
+                value={form.fechaNacimiento}
+                onChange={(e) => set("fechaNacimiento", e.target.value)}
+              />
+            </Campo>
+            <Campo etiqueta="Edad y unidad">
+              <div className="flex gap-2">
                 <Input
-                  value={form.apellidos}
-                  onChange={(e) => set("apellidos", e.target.value)}
-                  placeholder="Apellidos del paciente"
-                  maxLength={120}
+                  type="number"
+                  min={0}
+                  max={130}
+                  value={form.edad}
+                  onChange={(e) => set("edad", e.target.value)}
+                  placeholder="Edad"
+                  className="w-24"
                 />
-              </Campo>
-              <Campo etiqueta="Tipo de documento">
-                <Select value={form.tipoDocumento} onValueChange={(v) => set("tipoDocumento", v === VACIO ? "" : v)}>
-                  <Opciones etiqueta="Tipo de documento" opciones={catalogo.TIPOS_DOCUMENTO} vacio={VACIO} textoVacio="— Sin dato —" placeholder="— Sin dato —" />
-                </Select>
-              </Campo>
-              <Campo etiqueta="Número de documento">
-                <Input
-                  value={form.numeroDocumento}
-                  onChange={(e) => set("numeroDocumento", e.target.value)}
-                  placeholder="Ej. 1020304050"
-                  className="font-mono"
-                  maxLength={20}
-                />
-              </Campo>
-              <Campo etiqueta="Fecha de nacimiento">
-                <Input type="date" value={form.fechaNacimiento} onChange={(e) => set("fechaNacimiento", e.target.value)} />
-              </Campo>
-              <Campo etiqueta="Edad y unidad">
-                <div className="flex gap-2">
-                  <Input
-                    type="number"
-                    min={0}
-                    max={130}
-                    value={form.edad}
-                    onChange={(e) => set("edad", e.target.value)}
-                    placeholder="Edad"
-                    className="w-24"
-                  />
-                  <Select value={form.unidadEdad} onValueChange={(v) => set("unidadEdad", v === VACIO ? "" : v)}>
-                    <SelectTrigger className="w-full" aria-label="Unidad de edad">
-                      <SelectValue placeholder="Unidad" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value={VACIO}>— Sin dato —</SelectItem>
-                      <SelectItem value="ANIOS">Años</SelectItem>
-                      <SelectItem value="MESES">Meses</SelectItem>
-                      <SelectItem value="DIAS">Días</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </Campo>
-              <Campo etiqueta="Sexo">
-                <Select value={form.sexo} onValueChange={(v) => set("sexo", v === VACIO ? "" : v)}>
-                  <SelectTrigger className="w-full" aria-label="Sexo">
-                    <SelectValue placeholder="— Sin dato —" />
+                <Select
+                  value={form.unidadEdad}
+                  onValueChange={(v) => set("unidadEdad", v === VACIO ? "" : v)}
+                >
+                  <SelectTrigger className="w-full" aria-label="Unidad de edad">
+                    <SelectValue placeholder="Unidad" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value={VACIO}>— Sin dato —</SelectItem>
-                    <SelectItem value="M">Masculino</SelectItem>
-                    <SelectItem value="F">Femenino</SelectItem>
+                    <SelectItem value="ANIOS">Años</SelectItem>
+                    <SelectItem value="MESES">Meses</SelectItem>
+                    <SelectItem value="DIAS">Días</SelectItem>
                   </SelectContent>
                 </Select>
-              </Campo>
-              <Campo etiqueta="Grupo poblacional">
-                <Select value={form.grupoPoblacional} onValueChange={(v) => set("grupoPoblacional", v === VACIO ? "" : v)}>
-                  <Opciones etiqueta="Grupo poblacional" opciones={catalogo.GRUPOS_POBLACIONALES_CASO} vacio={VACIO} textoVacio="— Sin dato —" placeholder="— Sin dato —" />
-                </Select>
-              </Campo>
-              <Campo etiqueta="Municipio de residencia" className="sm:col-span-2">
-                <Input
-                  value={form.municipioResidencia}
-                  onChange={(e) => set("municipioResidencia", e.target.value)}
-                  placeholder="Ej. Villavicencio"
-                  maxLength={80}
-                />
-              </Campo>
-            </div>
-          </Seccion>
-
-          {/* 2. Atención institucional */}
-          <Seccion n={2} titulo="Atención institucional">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Campo etiqueta="IPS de atención" className="sm:col-span-2">
-                <Select value={form.ipsId} onValueChange={(v) => set("ipsId", v === VACIO ? "" : v)}>
-                  <SelectTrigger className="w-full" aria-label="IPS de atención">
-                    <SelectValue placeholder="— Sin IPS asignada (recomendado asignar una) —" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={VACIO}>— Sin IPS asignada —</SelectItem>
-                    {ipsOpciones.map((i) => (
-                      <SelectItem key={i.id} value={i.id}>
-                        {i.nombre}
-                        {i.municipio ? ` (${i.municipio})` : ""}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </Campo>
-              <Campo etiqueta="Servicio al diagnóstico">
-                <Select value={form.servicioDiagnostico} onValueChange={(v) => set("servicioDiagnostico", v === VACIO ? "" : v)}>
-                  <Opciones etiqueta="Servicio al diagnóstico" opciones={catalogo.SERVICIOS} vacio={VACIO} textoVacio="— Sin dato —" placeholder="— Sin dato —" />
-                </Select>
-              </Campo>
-              <Campo etiqueta="Servicio 48 h antes del diagnóstico">
-                <Select value={form.servicio48h} onValueChange={(v) => set("servicio48h", v === VACIO ? "" : v)}>
-                  <Opciones etiqueta="Servicio 48 horas antes" opciones={catalogo.SERVICIOS} vacio={VACIO} textoVacio="— Sin dato —" placeholder="— Sin dato —" />
-                </Select>
-              </Campo>
-              <Campo etiqueta="Fecha de ingreso a la IPS">
-                <Input type="date" value={form.fechaIngresoIps} onChange={(e) => set("fechaIngresoIps", e.target.value)} />
-              </Campo>
-              <Campo etiqueta="Fecha de ingreso al servicio">
-                <Input
-                  type="date"
-                  value={form.fechaIngresoServicio}
-                  onChange={(e) => set("fechaIngresoServicio", e.target.value)}
-                />
-              </Campo>
-              <Campo etiqueta="ID del sistema de vigilancia">
-                <Input
-                  value={form.sivigilaId}
-                  onChange={(e) => set("sivigilaId", e.target.value)}
-                  placeholder="Identificador de la notificación"
-                  className="font-mono"
-                  maxLength={60}
-                />
-              </Campo>
-              <Campo etiqueta="Semana epidemiológica">
-                <Input
-                  type="number"
-                  min={1}
-                  max={53}
-                  value={form.semanaEpidemiologica}
-                  onChange={(e) => set("semanaEpidemiologica", e.target.value)}
-                  placeholder="Ej. 23"
-                />
-              </Campo>
-              <Campo etiqueta="Fuente del registro" className="sm:col-span-2">
-                <RadioGroup
-                  value={form.fuente}
-                  onValueChange={(v) => set("fuente", v)}
-                  className="flex flex-col gap-2 sm:flex-row"
-                >
-                  <label
-                    className={cn(
-                      "flex flex-1 cursor-pointer items-center gap-3 rounded-lg border p-3",
-                      form.fuente === "MANUAL" ? "border-teal-400 bg-teal-50/60" : "border-zinc-200"
-                    )}
-                  >
-                    <RadioGroupItem value="MANUAL" />
-                    <span className="text-sm font-medium">Registro manual</span>
-                    <span className="text-xs text-muted-foreground">Digitado por el equipo de vigilancia</span>
-                  </label>
-                  <label
-                    className={cn(
-                      "flex flex-1 cursor-pointer items-center gap-3 rounded-lg border p-3",
-                      form.fuente === "SIVIGILA" ? "border-teal-400 bg-teal-50/60" : "border-zinc-200"
-                    )}
-                  >
-                    <RadioGroupItem value="SIVIGILA" />
-                    <span className="text-sm font-medium">Sistema de vigilancia</span>
-                    <span className="text-xs text-muted-foreground">Proveniente del sistema de notificación</span>
-                  </label>
-                </RadioGroup>
-              </Campo>
-            </div>
-          </Seccion>
-
-          {/* 3. Información clínica */}
-          <Seccion n={3} titulo="Información clínica">
-            {renderCamposClinicos()}
-          </Seccion>
-
-          {/* 4. Vinculación a brote */}
-          <Seccion n={4} titulo="Vinculación a brote">
-            <Campo etiqueta="Brote asociado">
-              <Select value={form.broteId} onValueChange={(v) => set("broteId", v === VACIO ? "" : v)}>
-                <SelectTrigger className="w-full" aria-label="Brote asociado">
-                  <SelectValue placeholder="Sin brote (caso individual)" />
+              </div>
+            </Campo>
+            <Campo etiqueta="Sexo">
+              <Select value={form.sexo} onValueChange={(v) => set("sexo", v === VACIO ? "" : v)}>
+                <SelectTrigger className="w-full" aria-label="Sexo">
+                  <SelectValue placeholder="— Sin dato —" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={VACIO}>Sin brote (caso individual)</SelectItem>
-                  {brotes.map((b) => (
-                    <SelectItem key={b.id} value={b.id}>
-                      {b.codigo}
-                      {b.microorganismo ? ` — ${b.microorganismo}` : ""}
+                  <SelectItem value={VACIO}>— Sin dato —</SelectItem>
+                  <SelectItem value="M">Masculino</SelectItem>
+                  <SelectItem value="F">Femenino</SelectItem>
+                </SelectContent>
+              </Select>
+            </Campo>
+            <Campo etiqueta="Grupo poblacional">
+              <Select
+                value={form.grupoPoblacional}
+                onValueChange={(v) => set("grupoPoblacional", v === VACIO ? "" : v)}
+              >
+                <Opciones
+                  etiqueta="Grupo poblacional"
+                  opciones={catalogo.GRUPOS_POBLACIONALES_CASO}
+                  vacio={VACIO}
+                  textoVacio="— Sin dato —"
+                  placeholder="— Sin dato —"
+                />
+              </Select>
+            </Campo>
+            <Campo etiqueta="Municipio de residencia" className="sm:col-span-2">
+              <Input
+                value={form.municipioResidencia}
+                onChange={(e) => set("municipioResidencia", e.target.value)}
+                placeholder="Ej. Villavicencio"
+                maxLength={80}
+              />
+            </Campo>
+          </div>
+        </Seccion>
+
+        {/* 2. Atención institucional */}
+        <Seccion n={2} titulo="Atención institucional">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Campo etiqueta="IPS de atención" className="sm:col-span-2">
+              <Select value={form.ipsId} onValueChange={(v) => set("ipsId", v === VACIO ? "" : v)}>
+                <SelectTrigger className="w-full" aria-label="IPS de atención">
+                  <SelectValue placeholder="— Sin IPS asignada (recomendado asignar una) —" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={VACIO}>— Sin IPS asignada —</SelectItem>
+                  {ipsOpciones.map((i) => (
+                    <SelectItem key={i.id} value={i.id}>
+                      {i.nombre}
+                      {i.municipio ? ` (${i.municipio})` : ""}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </Campo>
-          </Seccion>
-
-          {/* 5. Motivo del cambio (creación y edición: la API exige motivo) */}
-          <Seccion n={5} titulo="Trazabilidad del cambio">
-            <Campo etiqueta="Motivo del cambio (obligatorio)">
-              <Textarea
-                value={motivoCambio}
-                onChange={(e) => setMotivoCambio(e.target.value)}
-                placeholder="Razón del registro o la edición: carga inicial de la investigación, corrección de laboratorio, actualización de la investigación, error de digitación…"
-                rows={3}
-                maxLength={500}
-                aria-describedby="caso-motivo-ayuda"
-              />
-              <p id="caso-motivo-ayuda" className="text-xs text-muted-foreground">
-                La clasificación, el estado del paciente, las fechas epidemiológicas y la pertenencia al brote son información
-                sensible: el motivo se conserva con el responsable y los valores anteriores y posteriores.
-              </p>
+            <Campo etiqueta="Servicio al diagnóstico">
+              <Select
+                value={form.servicioDiagnostico}
+                onValueChange={(v) => set("servicioDiagnostico", v === VACIO ? "" : v)}
+              >
+                <Opciones
+                  etiqueta="Servicio al diagnóstico"
+                  opciones={catalogo.SERVICIOS}
+                  vacio={VACIO}
+                  textoVacio="— Sin dato —"
+                  placeholder="— Sin dato —"
+                />
+              </Select>
             </Campo>
-          </Seccion>
-
-          <div className="sticky bottom-0 -mx-6 border-t bg-background px-6 py-3 flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
-            <div className="flex items-center gap-2 text-xs text-muted-foreground sm:mr-auto self-center">
-              <span className="sr-only">Responsable registrado: </span>
-              <Badge variant="outline" className="font-normal">
-                {responsable.trim() === "" ? "(responsable no registrado)" : responsable}
-              </Badge>
-            </div>
-            <Button type="button" variant="outline" onClick={onCerrar} disabled={guardarMut.isPending}>
-              Cancelar
-            </Button>
-            <Button type="submit" className="bg-teal-600 hover:bg-teal-700" disabled={guardarMut.isPending}>
-              {guardarMut.isPending ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Guardando…
-                </>
-              ) : (
-                <>
-                  <Save className="mr-2 h-4 w-4" /> {caso ? "Guardar cambios" : "Registrar caso"}
-                </>
-              )}
-            </Button>
+            <Campo etiqueta="Servicio 48 h antes del diagnóstico">
+              <Select
+                value={form.servicio48h}
+                onValueChange={(v) => set("servicio48h", v === VACIO ? "" : v)}
+              >
+                <Opciones
+                  etiqueta="Servicio 48 horas antes"
+                  opciones={catalogo.SERVICIOS}
+                  vacio={VACIO}
+                  textoVacio="— Sin dato —"
+                  placeholder="— Sin dato —"
+                />
+              </Select>
+            </Campo>
+            <Campo etiqueta="Fecha de ingreso a la IPS">
+              <Input
+                type="date"
+                value={form.fechaIngresoIps}
+                onChange={(e) => set("fechaIngresoIps", e.target.value)}
+              />
+            </Campo>
+            <Campo etiqueta="Fecha de ingreso al servicio">
+              <Input
+                type="date"
+                value={form.fechaIngresoServicio}
+                onChange={(e) => set("fechaIngresoServicio", e.target.value)}
+              />
+            </Campo>
+            <Campo etiqueta="ID del sistema de vigilancia">
+              <Input
+                value={form.sivigilaId}
+                onChange={(e) => set("sivigilaId", e.target.value)}
+                placeholder="Identificador de la notificación"
+                className="font-mono"
+                maxLength={60}
+              />
+            </Campo>
+            <Campo etiqueta="Semana epidemiológica">
+              <Input
+                type="number"
+                min={1}
+                max={53}
+                value={form.semanaEpidemiologica}
+                onChange={(e) => set("semanaEpidemiologica", e.target.value)}
+                placeholder="Ej. 23"
+              />
+            </Campo>
+            <Campo etiqueta="Fuente del registro" className="sm:col-span-2">
+              <RadioGroup
+                value={form.fuente}
+                onValueChange={(v) => set("fuente", v)}
+                className="flex flex-col gap-2 sm:flex-row"
+              >
+                <label
+                  className={cn(
+                    "flex flex-1 cursor-pointer items-center gap-3 rounded-lg border p-3",
+                    form.fuente === "MANUAL" ? "border-teal-400 bg-teal-50/60" : "border-zinc-200",
+                  )}
+                >
+                  <RadioGroupItem value="MANUAL" />
+                  <span className="text-sm font-medium">Registro manual</span>
+                  <span className="text-xs text-muted-foreground">
+                    Digitado por el equipo de vigilancia
+                  </span>
+                </label>
+                <label
+                  className={cn(
+                    "flex flex-1 cursor-pointer items-center gap-3 rounded-lg border p-3",
+                    form.fuente === "SIVIGILA"
+                      ? "border-teal-400 bg-teal-50/60"
+                      : "border-zinc-200",
+                  )}
+                >
+                  <RadioGroupItem value="SIVIGILA" />
+                  <span className="text-sm font-medium">Sistema de vigilancia</span>
+                  <span className="text-xs text-muted-foreground">
+                    Proveniente del sistema de notificación
+                  </span>
+                </label>
+              </RadioGroup>
+            </Campo>
           </div>
-        </form>
+        </Seccion>
 
-        {/* Reintento con motivo: la API rechazó un cambio sensible sin él */}
-        {renderConfirmacion()}
-      </>
+        {/* 3. Información clínica */}
+        <Seccion n={3} titulo="Información clínica">
+          {renderCamposClinicos()}
+        </Seccion>
+
+        {/* 4. Vinculación a brote */}
+        <Seccion n={4} titulo="Vinculación a brote">
+          <Campo etiqueta="Brote asociado">
+            <Select
+              value={form.broteId}
+              onValueChange={(v) => set("broteId", v === VACIO ? "" : v)}
+            >
+              <SelectTrigger className="w-full" aria-label="Brote asociado">
+                <SelectValue placeholder="Sin brote (caso individual)" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={VACIO}>Sin brote (caso individual)</SelectItem>
+                {brotes.map((b) => (
+                  <SelectItem key={b.id} value={b.id}>
+                    {b.codigo}
+                    {b.microorganismo ? ` — ${b.microorganismo}` : ""}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Campo>
+        </Seccion>
+
+        {/* 5. Motivo del cambio (creación y edición: la API exige motivo) */}
+        <Seccion n={5} titulo="Trazabilidad del cambio">
+          <Campo etiqueta="Motivo del cambio (obligatorio)">
+            <Textarea
+              value={motivoCambio}
+              onChange={(e) => setMotivoCambio(e.target.value)}
+              placeholder="Razón del registro o la edición: carga inicial de la investigación, corrección de laboratorio, actualización de la investigación, error de digitación…"
+              rows={3}
+              maxLength={500}
+              aria-describedby="caso-motivo-ayuda"
+            />
+            <p id="caso-motivo-ayuda" className="text-xs text-muted-foreground">
+              La clasificación, el estado del paciente, las fechas epidemiológicas y la pertenencia
+              al brote son información sensible: el motivo se conserva con el responsable y los
+              valores anteriores y posteriores.
+            </p>
+          </Campo>
+        </Seccion>
+
+        <div className="sticky bottom-0 -mx-6 border-t bg-background px-6 py-3 flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground sm:mr-auto self-center">
+            <span className="sr-only">Responsable registrado: </span>
+            <Badge variant="outline" className="font-normal">
+              {responsable.trim() === "" ? "(responsable no registrado)" : responsable}
+            </Badge>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onCerrar}
+            disabled={guardarMut.isPending}
+          >
+            Cancelar
+          </Button>
+          <Button
+            type="submit"
+            className="bg-teal-600 hover:bg-teal-700"
+            disabled={guardarMut.isPending}
+          >
+            {guardarMut.isPending ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Guardando…
+              </>
+            ) : (
+              <>
+                <Save className="mr-2 h-4 w-4" /> {caso ? "Guardar cambios" : "Registrar caso"}
+              </>
+            )}
+          </Button>
+        </div>
+      </form>
+
+      {/* Reintento con motivo: la API rechazó un cambio sensible sin él */}
+      {renderConfirmacion()}
+    </>
   );
 }
 

@@ -1,12 +1,38 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from "recharts";
-import { Biohazard, Users, BellRing, Stethoscope, ArrowRight, FileUp, TrendingUp, Hospital } from "lucide-react";
+import {
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+} from "recharts";
+import {
+  Biohazard,
+  Users,
+  BellRing,
+  Stethoscope,
+  ArrowRight,
+  FileUp,
+  TrendingUp,
+  Hospital,
+} from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { useUiStore } from "@/hooks/ui-store";
 import {
   PageHeader,
@@ -118,7 +144,11 @@ export default function DashboardView() {
             <StatCard
               titulo="Alertas de plazos"
               valor={k.alertas.criticas + k.alertas.advertencias}
-              detalle={k.alertas.criticas > 0 ? `⚠ ${k.alertas.criticas} críticas requieren acción inmediata` : "Sin alertas críticas"}
+              detalle={
+                k.alertas.criticas > 0
+                  ? `⚠ ${k.alertas.criticas} críticas requieren acción inmediata`
+                  : "Sin alertas críticas"
+              }
               icono={<BellRing className="h-5 w-5" />}
               tono={k.alertas.criticas > 0 ? "rose" : "emerald"}
             />
@@ -131,14 +161,19 @@ export default function DashboardView() {
         <Card className="lg:col-span-2">
           <CardHeader className="pb-2">
             <CardTitle className="text-base">Casos por semana epidemiológica</CardTitle>
-            <CardDescription>Últimas 8 semanas — casos según fecha de inicio de síntomas</CardDescription>
+            <CardDescription>
+              Últimas 8 semanas — casos según fecha de inicio de síntomas
+            </CardDescription>
           </CardHeader>
           <CardContent className="h-64">
             {isLoading || !data ? (
               <Skeleton className="h-full w-full" />
             ) : (
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={data.casosPorSemana} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
+                <AreaChart
+                  data={data.casosPorSemana}
+                  margin={{ top: 8, right: 8, left: -18, bottom: 0 }}
+                >
                   <defs>
                     <linearGradient id="colorCasos" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor="#0d9488" stopOpacity={0.35} />
@@ -152,7 +187,13 @@ export default function DashboardView() {
                     formatter={(v: number) => [`${v} casos`, "Casos"]}
                     contentStyle={{ borderRadius: 8, borderColor: "#ccfbf1", fontSize: 13 }}
                   />
-                  <Area type="monotone" dataKey="casos" stroke="#0d9488" strokeWidth={2} fill="url(#colorCasos)" />
+                  <Area
+                    type="monotone"
+                    dataKey="casos"
+                    stroke="#0d9488"
+                    strokeWidth={2}
+                    fill="url(#colorCasos)"
+                  />
                 </AreaChart>
               </ResponsiveContainer>
             )}
@@ -179,7 +220,12 @@ export default function DashboardView() {
                   layout="vertical"
                   margin={{ top: 4, right: 16, left: 8, bottom: 4 }}
                 >
-                  <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11 }} stroke="#78716c" />
+                  <XAxis
+                    type="number"
+                    allowDecimals={false}
+                    tick={{ fontSize: 11 }}
+                    stroke="#78716c"
+                  />
                   <YAxis
                     type="category"
                     dataKey="nombreCorto"
@@ -207,7 +253,12 @@ export default function DashboardView() {
               <CardTitle className="text-base">Brotes en seguimiento</CardTitle>
               <CardDescription>Últimos brotes registrados en el territorio</CardDescription>
             </div>
-            <Button variant="ghost" size="sm" onClick={() => setVista("brotes")} className="text-teal-700 hover:text-teal-800 hover:bg-teal-50">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setVista("brotes")}
+              className="text-teal-700 hover:text-teal-800 hover:bg-teal-50"
+            >
               Ver todos <ArrowRight className="ml-1 h-4 w-4" />
             </Button>
           </div>
@@ -225,7 +276,10 @@ export default function DashboardView() {
                 titulo="Aún no hay brotes registrados"
                 descripcion="Cree el primer brote o importe los casos del sistema de vigilancia para iniciar la vigilancia."
                 accion={
-                  <Button className="bg-teal-600 hover:bg-teal-700" onClick={() => setVista("brotes")}>
+                  <Button
+                    className="bg-teal-600 hover:bg-teal-700"
+                    onClick={() => setVista("brotes")}
+                  >
                     <Biohazard className="mr-2 h-4 w-4" /> Registrar brote
                   </Button>
                 }
@@ -248,24 +302,38 @@ export default function DashboardView() {
                 </TableHeader>
                 <TableBody>
                   {data.brotesRecientes.map((b) => (
-                    <TableRow key={b.id} className="cursor-pointer hover:bg-teal-50/40" onClick={() => abrirBrote(b.id)}>
-                      <TableCell className="font-mono text-xs font-semibold text-teal-800">{b.codigo}</TableCell>
+                    <TableRow
+                      key={b.id}
+                      className="cursor-pointer hover:bg-teal-50/40"
+                      onClick={() => abrirBrote(b.id)}
+                    >
+                      <TableCell className="font-mono text-xs font-semibold text-teal-800">
+                        {b.codigo}
+                      </TableCell>
                       <TableCell>
                         <p className="font-medium text-sm truncate max-w-[200px]">{b.ips}</p>
-                        <p className="text-xs text-muted-foreground">{b.servicioPrincipal ?? "Servicio sin definir"}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {b.servicioPrincipal ?? "Servicio sin definir"}
+                        </p>
                       </TableCell>
                       <TableCell className="hidden md:table-cell text-sm">
                         {b.microorganismo ?? "En estudio"}
                         {b.fallecidos > 0 && (
-                          <span className="ml-2 text-xs text-rose-700 font-medium">({b.fallecidos} fallecidos)</span>
+                          <span className="ml-2 text-xs text-rose-700 font-medium">
+                            ({b.fallecidos} fallecidos)
+                          </span>
                         )}
                       </TableCell>
                       <TableCell className="text-center text-sm">
                         <span className="font-semibold text-rose-700">{b.infectados}</span>
                         <span className="text-muted-foreground"> / {b.colonizados}</span>
                       </TableCell>
-                      <TableCell className="text-center text-sm hidden sm:table-cell">{fmtPorcentaje(b.tasaAtaque)}</TableCell>
-                      <TableCell className="hidden lg:table-cell text-sm">{fmtFecha(b.fechaIdentificacion)}</TableCell>
+                      <TableCell className="text-center text-sm hidden sm:table-cell">
+                        {fmtPorcentaje(b.tasaAtaque)}
+                      </TableCell>
+                      <TableCell className="hidden lg:table-cell text-sm">
+                        {fmtFecha(b.fechaIdentificacion)}
+                      </TableCell>
                       <TableCell>
                         <BadgeEstadoBrote estado={b.estado} />
                       </TableCell>
@@ -302,7 +370,9 @@ export default function DashboardView() {
             <BellRing className="h-5 w-5 text-teal-700" />
             <div>
               <p className="font-semibold text-sm text-foreground">Alertas de plazos</p>
-              <p className="text-xs text-muted-foreground font-normal">SITREP, notificaciones y UDA pendientes</p>
+              <p className="text-xs text-muted-foreground font-normal">
+                SITREP, notificaciones y UDA pendientes
+              </p>
             </div>
           </div>
         </Button>
@@ -315,7 +385,9 @@ export default function DashboardView() {
             <Stethoscope className="h-5 w-5 text-teal-700" />
             <div>
               <p className="font-semibold text-sm text-foreground">Indicadores</p>
-              <p className="text-xs text-muted-foreground font-normal">Tasas de ataque, mortalidad y letalidad</p>
+              <p className="text-xs text-muted-foreground font-normal">
+                Tasas de ataque, mortalidad y letalidad
+              </p>
             </div>
           </div>
         </Button>
@@ -328,7 +400,9 @@ export default function DashboardView() {
             <Hospital className="h-5 w-5 text-teal-700" />
             <div>
               <p className="font-semibold text-sm text-foreground">Instituciones (IPS)</p>
-              <p className="text-xs text-muted-foreground font-normal">{k ? `${k.ipsActivas} IPS activas en vigilancia` : "IPS del territorio"}</p>
+              <p className="text-xs text-muted-foreground font-normal">
+                {k ? `${k.ipsActivas} IPS activas en vigilancia` : "IPS del territorio"}
+              </p>
             </div>
           </div>
         </Button>

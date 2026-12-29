@@ -3,12 +3,19 @@ import { db } from "@/lib/db";
 import { conCandado } from "@/lib/iaas/respaldo/candado";
 import { bad, serverError } from "@/lib/iaas/api-helpers";
 import {
-  contextoDePeticion, entradaFormulario, ErrorMotivoRequerido, registrarIntentoFallido,
+  contextoDePeticion,
+  entradaFormulario,
+  ErrorMotivoRequerido,
+  registrarIntentoFallido,
 } from "@/lib/iaas/auditoria";
 
 export {
-  cambioFormulario, calcularDiff, contextoDePeticion, entradaFormulario,
-  registrarEvento, registrarIntentoFallido,
+  cambioFormulario,
+  calcularDiff,
+  contextoDePeticion,
+  entradaFormulario,
+  registrarEvento,
+  registrarIntentoFallido,
 } from "@/lib/iaas/auditoria";
 
 /** Mantiene el bloqueo hasta que se confirma o revierte la transacción y su auditoría. */

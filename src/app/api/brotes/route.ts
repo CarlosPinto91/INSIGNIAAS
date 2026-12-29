@@ -2,9 +2,17 @@ import { camposBrote } from "./campos";
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { ok, bad, serverError, toStringOrNull, siguienteCodigoBrote } from "@/lib/iaas/api-helpers";
-import { calcularIndicadoresBrote, construirCurvaEpidemica, construirCurvaEpidemicaDetallada, fechaElegibleCierre } from "@/lib/iaas/indicadores";
 import {
-  entradaFormulario, registrarEvento, registrarIntentoFallido, contextoDePeticion,
+  calcularIndicadoresBrote,
+  construirCurvaEpidemica,
+  construirCurvaEpidemicaDetallada,
+  fechaElegibleCierre,
+} from "@/lib/iaas/indicadores";
+import {
+  entradaFormulario,
+  registrarEvento,
+  registrarIntentoFallido,
+  contextoDePeticion,
 } from "@/lib/iaas/auditoria";
 import { conCandado } from "@/lib/iaas/respaldo/candado";
 
@@ -24,7 +32,14 @@ export async function GET(req: NextRequest) {
         ...(mostrarAnulados ? {} : { anulado: false }),
         ...(estado ? { estado } : {}),
         ...(ipsId ? { ipsId } : {}),
-        ...(anio ? { fechaIdentificacion: { gte: new Date(`${anio}-01-01T00:00:00`), lt: new Date(`${Number(anio) + 1}-01-01T00:00:00`) } } : {}),
+        ...(anio
+          ? {
+              fechaIdentificacion: {
+                gte: new Date(`${anio}-01-01T00:00:00`),
+                lt: new Date(`${Number(anio) + 1}-01-01T00:00:00`),
+              },
+            }
+          : {}),
         ...(q
           ? {
               OR: [

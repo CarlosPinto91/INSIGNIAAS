@@ -3,7 +3,10 @@ import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { ok, bad, serverError, toInt, toStringOrNull } from "@/lib/iaas/api-helpers";
 import {
-  entradaFormulario, registrarEvento, registrarIntentoFallido, contextoDePeticion,
+  entradaFormulario,
+  registrarEvento,
+  registrarIntentoFallido,
+  contextoDePeticion,
 } from "@/lib/iaas/auditoria";
 import { conCandado } from "@/lib/iaas/respaldo/candado";
 
@@ -109,8 +112,18 @@ export async function POST(req: NextRequest) {
           motivo: ctx.motivo,
           campos: [
             { campo: "fuente", anterior: null, posterior: creado.fuente, sensible: false },
-            { campo: "tipoClasificacion", anterior: null, posterior: creado.tipoClasificacion, sensible: true },
-            { campo: "estadoPaciente", anterior: null, posterior: creado.estadoPaciente, sensible: true },
+            {
+              campo: "tipoClasificacion",
+              anterior: null,
+              posterior: creado.tipoClasificacion,
+              sensible: true,
+            },
+            {
+              campo: "estadoPaciente",
+              anterior: null,
+              posterior: creado.estadoPaciente,
+              sensible: true,
+            },
             { campo: "broteId", anterior: null, posterior: creado.broteId, sensible: true },
           ],
         });

@@ -28,10 +28,14 @@ export function sexoRegistrado(sexo?: string | null): "M" | "F" | "OTRO" | "SIN_
 export function edadEnAnios(c: DatosDemograficos): number | null {
   if (c.edad == null || !Number.isFinite(c.edad) || c.edad < 0) return null;
   switch (c.unidadEdad?.toUpperCase()) {
-    case "ANIOS": return c.edad;
-    case "MESES": return c.edad / 12;
-    case "DIAS": return c.edad / 365.25;
-    default: return null;
+    case "ANIOS":
+      return c.edad;
+    case "MESES":
+      return c.edad / 12;
+    case "DIAS":
+      return c.edad / 365.25;
+    default:
+      return null;
   }
 }
 

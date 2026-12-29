@@ -3,14 +3,29 @@
 import type { ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Biohazard, FileText, Loader2, Stethoscope, User, UserPlus } from "lucide-react";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+} from "@/components/ui/sheet";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
-import { labelDiagnosticoIaas, labelDispositivo, labelGrupoPoblacional } from "@/lib/iaas/constants";
+import {
+  labelDiagnosticoIaas,
+  labelDispositivo,
+  labelGrupoPoblacional,
+} from "@/lib/iaas/constants";
 import { useUiStore } from "@/hooks/ui-store";
-import { BadgeClasificacion, BadgeEstadoPaciente, fmtFecha, parseJsonArr } from "@/components/iaas/shared";
+import {
+  BadgeClasificacion,
+  BadgeEstadoPaciente,
+  fmtFecha,
+  parseJsonArr,
+} from "@/components/iaas/shared";
 import { BadgeEvaluacionIns, CasoAislamientos } from "./caso-aislamientos";
 import {
   etiquetaPeorEstado,
@@ -59,15 +74,21 @@ export function CasoDetallePanel({ casoId, abierto, onCerrar }: CasoDetalleProps
           "—"
         )}
         {caso.tipoDocumento && (
-          <span className="block text-xs text-muted-foreground">{labelTipoDocumento(caso.tipoDocumento)}</span>
+          <span className="block text-xs text-muted-foreground">
+            {labelTipoDocumento(caso.tipoDocumento)}
+          </span>
         )}
       </Dato>
       <Dato etiqueta="Fecha de nacimiento">{fmtFecha(caso.fechaNacimiento)}</Dato>
       <Dato etiqueta="Edad">
-        {caso.edad !== null ? `${caso.edad} ${labelUnidadEdad(caso.unidadEdad).toLowerCase()}` : "—"}
+        {caso.edad !== null
+          ? `${caso.edad} ${labelUnidadEdad(caso.unidadEdad).toLowerCase()}`
+          : "—"}
       </Dato>
       <Dato etiqueta="Sexo">{labelSexo(caso.sexo) || "—"}</Dato>
-      <Dato etiqueta="Grupo poblacional">{labelGrupoPoblacional(caso.grupoPoblacional) || "—"}</Dato>
+      <Dato etiqueta="Grupo poblacional">
+        {labelGrupoPoblacional(caso.grupoPoblacional) || "—"}
+      </Dato>
       <Dato etiqueta="Municipio de residencia">{caso.municipioResidencia ?? "—"}</Dato>
     </div>
   );
@@ -83,7 +104,9 @@ export function CasoDetallePanel({ casoId, abierto, onCerrar }: CasoDetalleProps
       <Dato etiqueta="Semana epidemiológica">
         {caso.semanaEpidemiologica !== null ? `Semana ${caso.semanaEpidemiologica}` : "—"}
       </Dato>
-      <Dato etiqueta="Fuente">{caso.fuente === "SIVIGILA" ? "Sistema de vigilancia" : "Manual"}</Dato>
+      <Dato etiqueta="Fuente">
+        {caso.fuente === "SIVIGILA" ? "Sistema de vigilancia" : "Manual"}
+      </Dato>
     </div>
   );
 
@@ -118,7 +141,9 @@ export function CasoDetallePanel({ casoId, abierto, onCerrar }: CasoDetalleProps
       <Dato etiqueta="Perfil de resistencia">{caso.perfilResistencia ?? "—"}</Dato>
       <Dato etiqueta="Dispositivos">
         {parseJsonArr(caso.dispositivos).length > 0
-          ? parseJsonArr(caso.dispositivos).map((d) => labelDispositivo(d)).join(", ")
+          ? parseJsonArr(caso.dispositivos)
+              .map((d) => labelDispositivo(d))
+              .join(", ")
           : "—"}
       </Dato>
       <Dato etiqueta="Comorbilidades">{caso.comorbilidades ?? "—"}</Dato>
@@ -155,7 +180,11 @@ export function CasoDetallePanel({ casoId, abierto, onCerrar }: CasoDetalleProps
             <>
               <SheetTitle className="text-lg leading-tight pr-8">{nombrePaciente(caso)}</SheetTitle>
               <SheetDescription className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-xs">{caso.sivigilaId ? `Sistema de vigilancia ${caso.sivigilaId}` : "Sin ID del sistema de vigilancia"}</span>
+                <span className="font-mono text-xs">
+                  {caso.sivigilaId
+                    ? `Sistema de vigilancia ${caso.sivigilaId}`
+                    : "Sin ID del sistema de vigilancia"}
+                </span>
                 <BadgeClasificacion tipo={caso.tipoClasificacion} />
                 <BadgeEstadoPaciente estado={caso.estadoPaciente} />
                 {etiquetaPeorEstado(caso.aislamientos) && (
@@ -163,14 +192,20 @@ export function CasoDetallePanel({ casoId, abierto, onCerrar }: CasoDetalleProps
                 )}
                 <Badge
                   variant="outline"
-                  className={caso.fuente === "SIVIGILA" ? "bg-teal-50 text-teal-700 border-teal-300" : "bg-zinc-100 text-zinc-600 border-zinc-300"}
+                  className={
+                    caso.fuente === "SIVIGILA"
+                      ? "bg-teal-50 text-teal-700 border-teal-300"
+                      : "bg-zinc-100 text-zinc-600 border-zinc-300"
+                  }
                 >
                   {caso.fuente === "SIVIGILA" ? "Sistema de vigilancia" : "Manual"}
                 </Badge>
               </SheetDescription>
               {caso.brote && (
                 <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <Badge className="bg-teal-600 hover:bg-teal-600 border-teal-600 text-white font-mono">{caso.brote.codigo}</Badge>
+                  <Badge className="bg-teal-600 hover:bg-teal-600 border-teal-600 text-white font-mono">
+                    {caso.brote.codigo}
+                  </Badge>
                   <Button
                     size="sm"
                     variant="outline"
@@ -213,7 +248,9 @@ export function CasoDetallePanel({ casoId, abierto, onCerrar }: CasoDetalleProps
                 {caso.brote ? (
                   <div className="rounded-lg border border-teal-200 bg-teal-50/50 p-3 flex flex-wrap items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="font-mono text-sm font-semibold text-teal-800">{caso.brote.codigo}</p>
+                      <p className="font-mono text-sm font-semibold text-teal-800">
+                        {caso.brote.codigo}
+                      </p>
                       <p className="text-xs text-muted-foreground">
                         {caso.brote.microorganismo ?? "Microorganismo en estudio"}
                         {caso.brote.ips?.nombre ? ` · ${caso.brote.ips.nombre}` : ""}
@@ -240,13 +277,21 @@ export function CasoDetallePanel({ casoId, abierto, onCerrar }: CasoDetalleProps
               {caso.uda && (
                 <>
                   <Separator />
-                  <Seccion titulo="Unidad de Análisis de defunción (Anexo 4)" icono={<FileText className="h-4 w-4" />}>
+                  <Seccion
+                    titulo="Unidad de Análisis de defunción (Anexo 4)"
+                    icono={<FileText className="h-4 w-4" />}
+                  >
                     <div className="rounded-lg border border-rose-200 bg-rose-50/50 p-3 space-y-2">
-                      <Badge variant="outline" className="bg-rose-100 text-rose-800 border-rose-300">
+                      <Badge
+                        variant="outline"
+                        className="bg-rose-100 text-rose-800 border-rose-300"
+                      >
                         {labelUdaClasificacion(caso.uda.clasificacion)}
                       </Badge>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 pt-1">
-                        <Dato etiqueta="Fecha de envío al INS">{fmtFecha(caso.uda.fechaEnvio)}</Dato>
+                        <Dato etiqueta="Fecha de envío al INS">
+                          {fmtFecha(caso.uda.fechaEnvio)}
+                        </Dato>
                         <Dato etiqueta="Estado del envío">
                           {caso.uda.fechaEnvio ? "Enviada" : "Pendiente de envío"}
                         </Dato>
@@ -271,7 +316,15 @@ export function CasoDetallePanel({ casoId, abierto, onCerrar }: CasoDetalleProps
 
 // ---------- Piezas internas ----------
 
-function Seccion({ titulo, icono, children }: { titulo: string; icono: ReactNode; children: ReactNode }) {
+function Seccion({
+  titulo,
+  icono,
+  children,
+}: {
+  titulo: string;
+  icono: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <section aria-label={titulo} className="space-y-3">
       <div className="flex items-center gap-2">
@@ -285,7 +338,15 @@ function Seccion({ titulo, icono, children }: { titulo: string; icono: ReactNode
   );
 }
 
-function Dato({ etiqueta, className, children }: { etiqueta: string; className?: string; children: ReactNode }) {
+function Dato({
+  etiqueta,
+  className,
+  children,
+}: {
+  etiqueta: string;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
     <div className={className}>
       <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{etiqueta}</p>

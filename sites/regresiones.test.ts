@@ -5,7 +5,11 @@ import { camposBrote } from "@/app/api/brotes/campos";
 import { camposUda } from "@/app/api/udas/campos";
 import { leerLibro } from "@/app/api/importaciones/leer";
 import { actualizarRegistro, darDeBaja } from "@/app/api/mutaciones";
-import { ENTIDADES_DATOS, ESQUEMA_DATOS_VERSION, FORMATO_RESPALDO_VERSION } from "@/lib/iaas/respaldo/constantes";
+import {
+  ENTIDADES_DATOS,
+  ESQUEMA_DATOS_VERSION,
+  FORMATO_RESPALDO_VERSION,
+} from "@/lib/iaas/respaldo/constantes";
 import { validarRespaldo } from "@/lib/iaas/respaldo/validar";
 import { sha256hex } from "@/lib/iaas/respaldo/formato";
 import { SqliteAdapter } from "./sql-adapter";
@@ -18,7 +22,12 @@ test("El responsable conserva acentos y el límite de Latin-1 en las cabeceras",
 });
 
 test("Alta y edición conservan la diferencia entre omitir un campo y escribir false", () => {
-  const previo = { tipoClasificacion: "COLONIZACION", estadoPaciente: "EGRESADO", esCasoIndice: true, esCasoPrimario: true };
+  const previo = {
+    tipoClasificacion: "COLONIZACION",
+    estadoPaciente: "EGRESADO",
+    esCasoIndice: true,
+    esCasoPrimario: true,
+  };
   const alta = camposCaso({});
   assert.equal(alta.tipoClasificacion, "PENDIENTE");
   assert.equal(alta.estadoPaciente, "PENDIENTE");
@@ -33,11 +42,21 @@ test("Alta y edición conservan la diferencia entre omitir un campo y escribir f
 });
 
 test("Las dos rutas de casos validan los seis campos de fecha antes de convertirlos", () => {
-  const claves = ["fechaNacimiento", "fechaIngresoIps", "fechaIngresoServicio", "fechaInicioSintomas", "fechaTomaMuestra", "fechaDefuncion"];
-  const cuerpo = (fecha: string) => Object.fromEntries(claves.map(campo => [campo, fecha]));
+  const claves = [
+    "fechaNacimiento",
+    "fechaIngresoIps",
+    "fechaIngresoServicio",
+    "fechaInicioSintomas",
+    "fechaTomaMuestra",
+    "fechaDefuncion",
+  ];
+  const cuerpo = (fecha: string) => Object.fromEntries(claves.map((campo) => [campo, fecha]));
   assert.equal(validarFechasCaso(cuerpo("29/02/2025")).length, 6);
   assert.deepEqual(validarFechasCaso(cuerpo("2024-02-29")), []);
-  assert.equal(camposCaso(cuerpo("29/02/2024")).fechaNacimiento?.toISOString(), "2024-02-29T00:00:00.000Z");
+  assert.equal(
+    camposCaso(cuerpo("29/02/2024")).fechaNacimiento?.toISOString(),
+    "2024-02-29T00:00:00.000Z",
+  );
 });
 
 test("Los valores previos del brote y la UDA solo se usan al editar", () => {
@@ -64,24 +83,47 @@ test("Vista previa y ejecución aceptan los cuatro separadores y conservan texto
 });
 
 test("Edición y baja respetan los datos del formulario y las cabeceras de auditoría", async () => {
-  const headers = { "x-responsable": encodeURIComponent("Equipo de práctica"), "x-motivo": encodeURIComponent("Corrección de ejemplo") };
+  const headers = {
+    "x-responsable": encodeURIComponent("Equipo de práctica"),
+    "x-motivo": encodeURIComponent("Corrección de ejemplo"),
+  };
   const url = "https://example.test/api/casos/c1";
-  const edicion = new Request(url, { method: "PUT", headers, body: JSON.stringify({ motivo: " Motivo del formulario " }) });
-  const respuesta = await actualizarRegistro(edicion, "c1", "Caso", async (body, ctx) => Response.json({ body, ctx }));
-  assert.deepEqual((await respuesta.json()).ctx, { responsable: "Equipo de práctica", motivo: "Motivo del formulario" });
+  const edicion = new Request(url, {
+    method: "PUT",
+    headers,
+    body: JSON.stringify({ motivo: " Motivo del formulario " }),
+  });
+  const respuesta = await actualizarRegistro(edicion, "c1", "Caso", async (body, ctx) =>
+    Response.json({ body, ctx }),
+  );
+  assert.deepEqual((await respuesta.json()).ctx, {
+    responsable: "Equipo de práctica",
+    motivo: "Motivo del formulario",
+  });
   const baja = new Request(url, { method: "DELETE", headers });
-  const resultado = await darDeBaja(baja, "c1", "Caso", "ANULACION", async ctx => Response.json(ctx));
-  assert.deepEqual(await resultado.json(), { responsable: "Equipo de práctica", motivo: "Corrección de ejemplo" });
+  const resultado = await darDeBaja(baja, "c1", "Caso", "ANULACION", async (ctx) =>
+    Response.json(ctx),
+  );
+  assert.deepEqual(await resultado.json(), {
+    responsable: "Equipo de práctica",
+    motivo: "Corrección de ejemplo",
+  });
 });
 
 function respaldoVacio() {
-  const datos = Object.fromEntries(ENTIDADES_DATOS.map(nombre => [nombre, []]));
+  const datos = Object.fromEntries(ENTIDADES_DATOS.map((nombre) => [nombre, []]));
   return {
     formato: { tipo: "vigiaas-respaldo", version: FORMATO_RESPALDO_VERSION },
-    metadatos: { backupId: "demo", datasetIdOrigen: "ejemplo", esquemaVersion: ESQUEMA_DATOS_VERSION, fechaGeneracion: "2026-01-01T00:00:00Z" },
-    datos, archivos: [],
+    metadatos: {
+      backupId: "demo",
+      datasetIdOrigen: "ejemplo",
+      esquemaVersion: ESQUEMA_DATOS_VERSION,
+      fechaGeneracion: "2026-01-01T00:00:00Z",
+    },
+    datos,
+    archivos: [],
     manifiesto: {
-      conteos: Object.fromEntries(ENTIDADES_DATOS.map(nombre => [nombre, 0])),
+      conteos: Object.fromEntries(ENTIDADES_DATOS.map((nombre) => [nombre, 0])),
       checksumGlobalSha256: sha256hex(Buffer.from(JSON.stringify(datos))),
     },
   };
@@ -100,19 +142,28 @@ test("El validador admite un conjunto vacío y detecta cambios en el manifiesto 
 
 test("Un formato futuro, una colección ausente o una referencia sin destino impiden restaurar", () => {
   const respaldo = respaldoVacio();
-  const futuro = { ...respaldo, formato: { ...respaldo.formato, version: FORMATO_RESPALDO_VERSION + 1 } };
+  const futuro = {
+    ...respaldo,
+    formato: { ...respaldo.formato, version: FORMATO_RESPALDO_VERSION + 1 },
+  };
   assert.equal(validarRespaldo(futuro).valido, false);
   const { casos, ...datos } = respaldo.datos;
-  assert.ok(validarRespaldo({ ...respaldo, datos }).errores.some(e => e.codigo === "FALTA_COLECCION"));
+  assert.ok(
+    validarRespaldo({ ...respaldo, datos }).errores.some((e) => e.codigo === "FALTA_COLECCION"),
+  );
   const invalido = { ...datos, casos: [...casos, { id: "c1", broteId: "ausente" }] };
   const resultado = validarRespaldo({ ...respaldo, datos: invalido });
-  assert.ok(resultado.errores.some(e => e.entidad === "casos" && e.mensaje.includes("ausente")));
+  assert.ok(resultado.errores.some((e) => e.entidad === "casos" && e.mensaje.includes("ausente")));
 });
 
 test("Cada copia de SQLite usa el destino de su solicitud y reactiva las claves externas", async () => {
   const escrituras: string[] = [];
   const sentencias: string[] = [];
-  const sqlite = { exec: () => [], run: (sql: string) => sentencias.push(sql), export: () => new Uint8Array([1, 2]) };
+  const sqlite = {
+    exec: () => [],
+    run: (sql: string) => sentencias.push(sql),
+    export: () => new Uint8Array([1, 2]),
+  };
   const adaptador = new SqliteAdapter(sqlite, async (ruta, contenido) => {
     escrituras.push(ruta);
     assert.deepEqual([...contenido], [1, 2]);

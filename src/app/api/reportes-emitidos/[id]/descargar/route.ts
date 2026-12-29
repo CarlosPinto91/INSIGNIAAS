@@ -16,7 +16,9 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     const bytes = Buffer.from(reporte.contenidoB64, "base64");
     const checksum = sha256hex(bytes);
     if (checksum !== reporte.checksumSha256) {
-      return notFound("El contenido almacenado de este reporte no coincide con su resumen: posible alteración. Se rechaza la descarga.");
+      return notFound(
+        "El contenido almacenado de este reporte no coincide con su resumen: posible alteración. Se rechaza la descarga.",
+      );
     }
     return descargaConservada(reporte, bytes);
   } catch (e) {

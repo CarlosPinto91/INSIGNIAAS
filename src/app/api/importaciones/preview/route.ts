@@ -13,22 +13,80 @@ const SINONIMOS: Record<string, string[]> = {
   fechaIngresoIps: ["fecha_ingreso_ips", "fecha_ingreso", "fec_ingreso", "ingreso_ips"],
   fechaIngresoServicio: ["fecha_ingreso_servicio", "ingreso_servicio"],
   fechaDefuncion: ["fecha_defuncion", "fec_def", "fecha_muerte"],
-  nombres: ["nombres", "nombre", "primer_nombre", "pri_nombre", "nombre1", "paciente", "nom_paciente", "nombre_paciente"],
-  apellidos: ["apellidos", "apellido", "primer_apellido", "segundo_nombre", "ape_paciente", "apellidos_paciente"],
-  numeroDocumento: ["documento", "numero_documento", "num_documento", "identificacion", "num_id", "cedula", "documento_paciente"],
+  nombres: [
+    "nombres",
+    "nombre",
+    "primer_nombre",
+    "pri_nombre",
+    "nombre1",
+    "paciente",
+    "nom_paciente",
+    "nombre_paciente",
+  ],
+  apellidos: [
+    "apellidos",
+    "apellido",
+    "primer_apellido",
+    "segundo_nombre",
+    "ape_paciente",
+    "apellidos_paciente",
+  ],
+  numeroDocumento: [
+    "documento",
+    "numero_documento",
+    "num_documento",
+    "identificacion",
+    "num_id",
+    "cedula",
+    "documento_paciente",
+  ],
   sexo: ["sexo", "genero", "sex"],
   edad: ["edad", "edad_paciente", "edad_anios", "anos", "años"],
-  fechaInicioSintomas: ["fecha_inicio_sintomas", "fecha_inicio", "inicio_sintomas", "fec_ini_sin", "fecha_sintomas", "fecha_inicio_cuadro"],
+  fechaInicioSintomas: [
+    "fecha_inicio_sintomas",
+    "fecha_inicio",
+    "inicio_sintomas",
+    "fec_ini_sin",
+    "fecha_sintomas",
+    "fecha_inicio_cuadro",
+  ],
   fechaTomaMuestra: ["fecha_toma_muestra", "fecha_muestra", "fec_toma", "fecha_toma"],
-  microorganismo: ["microorganismo", "germen", "agente", "aislamiento", "microorganismo_aislado", "especie"],
+  microorganismo: [
+    "microorganismo",
+    "germen",
+    "agente",
+    "aislamiento",
+    "microorganismo_aislado",
+    "especie",
+  ],
   tipoMuestra: ["tipo_muestra", "muestra", "tipo_de_muestra", "tipo_especimen"],
-  servicioDiagnostico: ["servicio", "servicio_atencion", "servicio_diagnostico", "unidad", "servicio_hospitalizacion"],
+  servicioDiagnostico: [
+    "servicio",
+    "servicio_atencion",
+    "servicio_diagnostico",
+    "unidad",
+    "servicio_hospitalizacion",
+  ],
   sivigilaId: ["id", "consulta_id", "cod_consulta", "registro", "consecutivo", "folio"],
   semanaEpidemiologica: ["semana", "semana_epidemiologica", "sem_epi", "semana_epi"],
   municipioResidencia: ["municipio", "municipio_residencia", "ciudad", "nom_municipio"],
   fechaNotificacion: ["fec_not", "fecha_notificacion", "fecha_not", "fecha_reporte"],
-  diagnosticoBase: ["diagnostico", "diagnostico_base", "dx", "diagnostico_ingreso", "enfermedad_base"],
-  ipsNombre: ["prestador", "nombre_prestador", "ips", "nombre_ips", "institucion", "upgd", "nombre_upgd"],
+  diagnosticoBase: [
+    "diagnostico",
+    "diagnostico_base",
+    "dx",
+    "diagnostico_ingreso",
+    "enfermedad_base",
+  ],
+  ipsNombre: [
+    "prestador",
+    "nombre_prestador",
+    "ips",
+    "nombre_ips",
+    "institucion",
+    "upgd",
+    "nombre_upgd",
+  ],
 };
 
 function normalizar(s: string): string {
@@ -46,7 +104,9 @@ function sugerirMapeo(headers: string[]): Record<string, string> {
   const mapeo: Record<string, string> = {};
   const normHeaders = headers.map((h) => ({ original: h, norm: normalizar(h) }));
   for (const [campo, sinonimos] of Object.entries(SINONIMOS)) {
-    const match = normHeaders.find((h) => (sinonimos.includes(h.norm) || h.norm === normalizar(campo)));
+    const match = normHeaders.find(
+      (h) => sinonimos.includes(h.norm) || h.norm === normalizar(campo),
+    );
     if (match) mapeo[campo] = match.original;
   }
   return mapeo;
@@ -74,7 +134,10 @@ export async function POST(req: NextRequest) {
     if (!hoja) return bad("El archivo no contiene hojas de datos");
 
     // raw: true preserva las cadenas originales (evita que SheetJS reinterprete fechas dd/mm/yyyy como M/D/Y)
-    const filas = XLSX.utils.sheet_to_json<Record<string, unknown>>(hoja, { defval: null, raw: true });
+    const filas = XLSX.utils.sheet_to_json<Record<string, unknown>>(hoja, {
+      defval: null,
+      raw: true,
+    });
     if (filas.length === 0) return bad("La primera hoja del archivo no contiene filas de datos");
 
     const headers = Object.keys(filas[0]);
@@ -84,14 +147,28 @@ export async function POST(req: NextRequest) {
     if (formData.has("mapeo")) {
       try {
         const recibido: unknown = JSON.parse(String(formData.get("mapeo")));
-        if (!recibido || typeof recibido !== "object" || Array.isArray(recibido)) return bad("Mapeo inválido");
-        if (Object.values(recibido).some(col => typeof col !== "string" || (col && !headers.includes(col)))) return bad("El mapeo contiene columnas desconocidas");
+        if (!recibido || typeof recibido !== "object" || Array.isArray(recibido))
+          return bad("Mapeo inválido");
+        if (
+          Object.values(recibido).some(
+            (col) => typeof col !== "string" || (col && !headers.includes(col)),
+          )
+        )
+          return bad("El mapeo contiene columnas desconocidas");
         mapeo = recibido as Record<string, string>;
-      } catch { return bad("Mapeo inválido"); }
+      } catch {
+        return bad("Mapeo inválido");
+      }
     }
     const existentes = await db.caso.findMany({
       where: { OR: [{ sivigilaId: { not: null } }, { fuente: "SIVIGILA" }] },
-      select: { sivigilaId: true, fuente: true, numeroDocumento: true, fechaInicioSintomas: true, microorganismo: true },
+      select: {
+        sivigilaId: true,
+        fuente: true,
+        numeroDocumento: true,
+        fechaInicioSintomas: true,
+        microorganismo: true,
+      },
     });
     const calidad = analizarCalidad(filas, mapeo, existentes, {
       clasificacionDefault: String(formData.get("clasificacionDefault") ?? "PENDIENTE"),

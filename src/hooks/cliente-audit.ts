@@ -26,7 +26,10 @@ export const useResponsableStore = create<ResponsableState>()(
 );
 
 /** Cabeceras de trazabilidad para peticiones de modificación */
-export function cabecerasAudit(responsable: string, motivo?: string | null): Record<string, string> {
+export function cabecerasAudit(
+  responsable: string,
+  motivo?: string | null,
+): Record<string, string> {
   const h: Record<string, string> = { "Content-Type": "application/json" };
   // Las cabeceras HTTP solo aceptan ISO-8859-1: se codifican para conservar
   // acentos y signos tipográficos (el servidor las decodifica).
@@ -43,13 +46,17 @@ export async function fetchAudit(
 ): Promise<Response> {
   const headers: Record<string, string> = {};
   // Las cabeceras HTTP solo aceptan ISO-8859-1: se codifican (el servidor decodifica)
-  if (opts.responsable.trim() !== "") headers["x-responsable"] = encodeURIComponent(opts.responsable.trim());
-  if (opts.motivo && opts.motivo.trim() !== "") headers["x-motivo"] = encodeURIComponent(opts.motivo.trim());
+  if (opts.responsable.trim() !== "")
+    headers["x-responsable"] = encodeURIComponent(opts.responsable.trim());
+  if (opts.motivo && opts.motivo.trim() !== "")
+    headers["x-motivo"] = encodeURIComponent(opts.motivo.trim());
 
   if (opts.formData) {
     // FormData: responsable y motivo viajan como campos del formulario
-    if (opts.responsable.trim() !== "") opts.formData.append("responsable", opts.responsable.trim());
-    if (opts.motivo && opts.motivo.trim() !== "") opts.formData.append("motivo", opts.motivo.trim());
+    if (opts.responsable.trim() !== "")
+      opts.formData.append("responsable", opts.responsable.trim());
+    if (opts.motivo && opts.motivo.trim() !== "")
+      opts.formData.append("motivo", opts.motivo.trim());
     return fetch(url, { method, headers, body: opts.formData });
   }
 
@@ -80,11 +87,16 @@ export async function leerConfirmacion(r: Response) {
 }
 
 export async function cambiarBroteCaso<T extends { id: string }>(
-  caso: T, broteId: string | null, responsable: string, motivo: string,
+  caso: T,
+  broteId: string | null,
+  responsable: string,
+  motivo: string,
 ) {
   // El PUT sustituye también los campos omitidos. Siempre se conserva el caso completo.
   const r = await fetchAudit(`/api/casos/${caso.id}`, "PUT", {
-    responsable, motivo, body: { ...caso, broteId },
+    responsable,
+    motivo,
+    body: { ...caso, broteId },
   });
   return leerConfirmacion(r);
 }

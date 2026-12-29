@@ -25,10 +25,30 @@
 // emite con su propio documento desde el panel.
 // ---------------------------------------------------------------------------
 export const TIPOS_REPORTE_SITREP = [
-  { value: "SITREP_24H", encabezado: "Reporte de situación de 24 horas", plazo: "24 h después de identificada la sospecha", desc: "Notificación inmediata de la sospecha de brote al INS." },
-  { value: "SITREP_72H", encabezado: "Reporte de situación de 72 horas", plazo: "72 h después de identificada la sospecha", desc: "Informe preliminar con situación detectada y medidas implementadas." },
-  { value: "AVANCE", encabezado: "Reporte de situación de avance", plazo: "Con cada novedad del brote", desc: "Nuevos casos, fallecidos o nueva hipótesis. Actualiza el SITREP de 72 horas." },
-  { value: "CIERRE", encabezado: "Reporte de situación de cierre", plazo: "Máx. 4 semanas tras el cierre del brote", desc: "Cierre: 4 semanas sin nuevos casos relacionados. Incluye anexos de laboratorio." },
+  {
+    value: "SITREP_24H",
+    encabezado: "Reporte de situación de 24 horas",
+    plazo: "24 h después de identificada la sospecha",
+    desc: "Notificación inmediata de la sospecha de brote al INS.",
+  },
+  {
+    value: "SITREP_72H",
+    encabezado: "Reporte de situación de 72 horas",
+    plazo: "72 h después de identificada la sospecha",
+    desc: "Informe preliminar con situación detectada y medidas implementadas.",
+  },
+  {
+    value: "AVANCE",
+    encabezado: "Reporte de situación de avance",
+    plazo: "Con cada novedad del brote",
+    desc: "Nuevos casos, fallecidos o nueva hipótesis. Actualiza el SITREP de 72 horas.",
+  },
+  {
+    value: "CIERRE",
+    encabezado: "Reporte de situación de cierre",
+    plazo: "Máx. 4 semanas tras el cierre del brote",
+    desc: "Cierre: 4 semanas sin nuevos casos relacionados. Incluye anexos de laboratorio.",
+  },
 ] as const;
 
 export function encabezadoTipoSitrep(tipo: string): string {
@@ -76,15 +96,28 @@ export interface SitrepContenido {
 }
 
 export const CLAVES_CONTENIDO = [
-  "equipoIps", "horaInforme",
-  "elaboradoPor", "telefonoContacto", "correoContacto",
-  "identificacionBrote", "caracteristicasMicroorganismo",
-  "georreferenciacion", "complementoSociodemografico", "refinamientoHipotesis",
-  "resultadosLaboratorio", "mantenimientoVigilancia", "socializacion",
-  "pendientes", "necesidades",
+  "equipoIps",
+  "horaInforme",
+  "elaboradoPor",
+  "telefonoContacto",
+  "correoContacto",
+  "identificacionBrote",
+  "caracteristicasMicroorganismo",
+  "georreferenciacion",
+  "complementoSociodemografico",
+  "refinamientoHipotesis",
+  "resultadosLaboratorio",
+  "mantenimientoVigilancia",
+  "socializacion",
+  "pendientes",
+  "necesidades",
   "otrasActividades",
-  "revisadoPor", "revisadoFechaHora", "revisadoCargo",
-  "aprobadoPor", "aprobadoFechaHora", "aprobadoCargo",
+  "revisadoPor",
+  "revisadoFechaHora",
+  "revisadoCargo",
+  "aprobadoPor",
+  "aprobadoFechaHora",
+  "aprobadoCargo",
 ] as const satisfies readonly (keyof SitrepContenido)[];
 
 const LIMITE_CAMPO = 4000;
@@ -174,10 +207,21 @@ export const APARTADOS_INSTRUMENTO: ApartadoInstrumento[] = [
     id: "encabezado",
     titulo: "Encabezado del informe",
     descripcion: "Identificación de la IPS y del reporte (Anexo 2, tabla de encabezado).",
-    automatico: "Logo (referencia), nombre de la IPS, municipio y nivel de complejidad; tipo de reporte; situación en seguimiento con el microorganismo; fecha de generación.",
+    automatico:
+      "Logo (referencia), nombre de la IPS, municipio y nivel de complejidad; tipo de reporte; situación en seguimiento con el microorganismo; fecha de generación.",
     campos: [
-      { clave: "equipoIps", etiqueta: "Equipo que realiza el informe en la IPS", ayuda: "Equipo que diligencia el reporte en la institución.", filas: 1 },
-      { clave: "horaInforme", etiqueta: "Hora de informe (hora militar)", ayuda: "HHMM, p. ej. 1430. Se sugiere la hora actual de generación.", filas: 1 },
+      {
+        clave: "equipoIps",
+        etiqueta: "Equipo que realiza el informe en la IPS",
+        ayuda: "Equipo que diligencia el reporte en la institución.",
+        filas: 1,
+      },
+      {
+        clave: "horaInforme",
+        etiqueta: "Hora de informe (hora militar)",
+        ayuda: "HHMM, p. ej. 1430. Se sugiere la hora actual de generación.",
+        filas: 1,
+      },
     ],
   },
   {
@@ -185,27 +229,46 @@ export const APARTADOS_INSTRUMENTO: ApartadoInstrumento[] = [
     titulo: "1. Detalles de la situación",
     descripcion: "Responsable que elabora el informe.",
     campos: [
-      { clave: "elaboradoPor", etiqueta: "Elaborado por", ayuda: "Nombre de quien elabora el informe.", filas: 1 },
-      { clave: "telefonoContacto", etiqueta: "Teléfono de contacto", ayuda: "Teléfono de contacto del elaborador.", filas: 1 },
-      { clave: "correoContacto", etiqueta: "Correo electrónico", ayuda: "Correo electrónico de contacto.", filas: 1 },
+      {
+        clave: "elaboradoPor",
+        etiqueta: "Elaborado por",
+        ayuda: "Nombre de quien elabora el informe.",
+        filas: 1,
+      },
+      {
+        clave: "telefonoContacto",
+        etiqueta: "Teléfono de contacto",
+        ayuda: "Teléfono de contacto del elaborador.",
+        filas: 1,
+      },
+      {
+        clave: "correoContacto",
+        etiqueta: "Correo electrónico",
+        ayuda: "Correo electrónico de contacto.",
+        filas: 1,
+      },
     ],
   },
   {
     id: "2A",
     titulo: "2. Situación — A. Antecedentes",
-    descripcion: "Identificación del brote, características del microorganismo, criterio de configuración y endemia.",
-    automatico: "Fechas de identificación y reporte del brote; microorganismo, tipo y perfil de resistencia registrados; criterio de configuración (aumento inusitado / microorganismo nuevo / perfil de resistencia nuevo); gráfica de endemia según los casos del expediente.",
+    descripcion:
+      "Identificación del brote, características del microorganismo, criterio de configuración y endemia.",
+    automatico:
+      "Fechas de identificación y reporte del brote; microorganismo, tipo y perfil de resistencia registrados; criterio de configuración (aumento inusitado / microorganismo nuevo / perfil de resistencia nuevo); gráfica de endemia según los casos del expediente.",
     campos: [
       {
         clave: "identificacionBrote",
         etiqueta: "Identificación del brote",
-        ayuda: "Describa cómo y las fechas en las que se identificó y reportó el brote (las fechas registradas se incluyen solas).",
+        ayuda:
+          "Describa cómo y las fechas en las que se identificó y reportó el brote (las fechas registradas se incluyen solas).",
         filas: 4,
       },
       {
         clave: "caracteristicasMicroorganismo",
         etiqueta: "Características del microorganismo",
-        ayuda: "Fuente, reservorio, vías de transmisión, período de incubación, tasa de mortalidad y revisión de bibliografía de brotes previos (outbreak-database.com). No debe pasar de 10 líneas.",
+        ayuda:
+          "Fuente, reservorio, vías de transmisión, período de incubación, tasa de mortalidad y revisión de bibliografía de brotes previos (outbreak-database.com). No debe pasar de 10 líneas.",
         filas: 6,
       },
     ],
@@ -213,31 +276,80 @@ export const APARTADOS_INSTRUMENTO: ApartadoInstrumento[] = [
   {
     id: "2B",
     titulo: "2. Situación — B. Situación/información actual",
-    descripcion: "Situación actual: curva, georreferenciación, descripción de casos, definición, hipótesis, conteos, tasas, evaluación, laboratorio, vigilancia y socialización.",
-    automatico: "Curva epidémica (infectados en rojo y colonizados en azul); descripción sociodemográfica (sexo, edad, clínica y factores de riesgo en común); definición de caso e hipótesis del expediente; expuestos, infectados, colonizados y muertes; tasas de ataque, mortalidad y letalidad; conteo de aislamientos remitidos al laboratorio de referencia.",
+    descripcion:
+      "Situación actual: curva, georreferenciación, descripción de casos, definición, hipótesis, conteos, tasas, evaluación, laboratorio, vigilancia y socialización.",
+    automatico:
+      "Curva epidémica (infectados en rojo y colonizados en azul); descripción sociodemográfica (sexo, edad, clínica y factores de riesgo en común); definición de caso e hipótesis del expediente; expuestos, infectados, colonizados y muertes; tasas de ataque, mortalidad y letalidad; conteo de aislamientos remitidos al laboratorio de referencia.",
     campos: [
-      { clave: "georreferenciacion", etiqueta: "Georreferenciación", ayuda: "Mapa o descripción de la ubicación de los casos en el servicio (la distribución de casos por servicio se incluye sola).", filas: 4 },
-      { clave: "complementoSociodemografico", etiqueta: "Descripción sociodemográfica (complemento)", ayuda: "Complemento narrativo de la descripción automática: clínica, diagnóstico de ingreso al servicio y variables que considere pertinentes.", filas: 5 },
-      { clave: "refinamientoHipotesis", etiqueta: "Refinamiento y evaluación de la hipótesis", ayuda: "¿La hipótesis planteada inicialmente corresponde con la que se cierra el brote, se debe replantear? ¿Existe una nueva posible fuente asociada? ¿Se procesan muestras ambientales o de medicamentos o insumos?", filas: 5 },
-      { clave: "resultadosLaboratorio", etiqueta: "Comparar con resultados de laboratorio. Análisis de clonalidad", ayuda: "¿Los aislamientos remitidos al laboratorio departamental/distrital fueron clonales? ¿Se trata del mismo microorganismo confirmado en género y especie? Si es una especie diferente, reportar el ajuste.", filas: 5 },
-      { clave: "mantenimientoVigilancia", etiqueta: "Mantenimiento de la vigilancia y comunicación de los hallazgos", ayuda: "Vigilancia activa posterior a las medidas: ¿las medidas de control detuvieron el brote? ¿Fueron suficientes, se implementaron adecuadamente, hay más de una fuente de contagio?", filas: 4 },
-      { clave: "socializacion", etiqueta: "Socializar a las partes involucradas", ayuda: "Socialización al personal de la situación que se presenta y qué se está haciendo para controlarla.", filas: 3 },
+      {
+        clave: "georreferenciacion",
+        etiqueta: "Georreferenciación",
+        ayuda:
+          "Mapa o descripción de la ubicación de los casos en el servicio (la distribución de casos por servicio se incluye sola).",
+        filas: 4,
+      },
+      {
+        clave: "complementoSociodemografico",
+        etiqueta: "Descripción sociodemográfica (complemento)",
+        ayuda:
+          "Complemento narrativo de la descripción automática: clínica, diagnóstico de ingreso al servicio y variables que considere pertinentes.",
+        filas: 5,
+      },
+      {
+        clave: "refinamientoHipotesis",
+        etiqueta: "Refinamiento y evaluación de la hipótesis",
+        ayuda:
+          "¿La hipótesis planteada inicialmente corresponde con la que se cierra el brote, se debe replantear? ¿Existe una nueva posible fuente asociada? ¿Se procesan muestras ambientales o de medicamentos o insumos?",
+        filas: 5,
+      },
+      {
+        clave: "resultadosLaboratorio",
+        etiqueta: "Comparar con resultados de laboratorio. Análisis de clonalidad",
+        ayuda:
+          "¿Los aislamientos remitidos al laboratorio departamental/distrital fueron clonales? ¿Se trata del mismo microorganismo confirmado en género y especie? Si es una especie diferente, reportar el ajuste.",
+        filas: 5,
+      },
+      {
+        clave: "mantenimientoVigilancia",
+        etiqueta: "Mantenimiento de la vigilancia y comunicación de los hallazgos",
+        ayuda:
+          "Vigilancia activa posterior a las medidas: ¿las medidas de control detuvieron el brote? ¿Fueron suficientes, se implementaron adecuadamente, hay más de una fuente de contagio?",
+        filas: 4,
+      },
+      {
+        clave: "socializacion",
+        etiqueta: "Socializar a las partes involucradas",
+        ayuda:
+          "Socialización al personal de la situación que se presenta y qué se está haciendo para controlarla.",
+        filas: 3,
+      },
     ],
   },
   {
     id: "2C",
-    titulo: "2. Situación — C. Actividades realizadas en control de situación y recomendaciones generadas",
-    descripcion: "Tabla de medidas de prevención y control con responsable, fecha de ejecución, método de verificación y cumplido SÍ/NO.",
-    automatico: "Tabla construida con las medidas registradas en el expediente (pestaña Medidas) y la fecha y hora de corte de este reporte. Complete en cada medida el método de verificación y el cumplimiento.",
+    titulo:
+      "2. Situación — C. Actividades realizadas en control de situación y recomendaciones generadas",
+    descripcion:
+      "Tabla de medidas de prevención y control con responsable, fecha de ejecución, método de verificación y cumplido SÍ/NO.",
+    automatico:
+      "Tabla construida con las medidas registradas en el expediente (pestaña Medidas) y la fecha y hora de corte de este reporte. Complete en cada medida el método de verificación y el cumplimiento.",
     campos: [],
   },
   {
     id: "2D",
     titulo: "2. Situación — D. Pendientes",
-    descripcion: "Gestión pendiente de investigación de campo, laboratorio y muestras, entre otras.",
-    automatico: "El reporte añade de forma explícita los pendientes detectados en los datos del expediente.",
+    descripcion:
+      "Gestión pendiente de investigación de campo, laboratorio y muestras, entre otras.",
+    automatico:
+      "El reporte añade de forma explícita los pendientes detectados en los datos del expediente.",
     campos: [
-      { clave: "pendientes", etiqueta: "Pendientes", ayuda: "Describa la gestión pendiente de investigación de campo, laboratorio y muestras, entre otras, que se encuentre realizando el equipo en terreno.", filas: 5 },
+      {
+        clave: "pendientes",
+        etiqueta: "Pendientes",
+        ayuda:
+          "Describa la gestión pendiente de investigación de campo, laboratorio y muestras, entre otras, que se encuentre realizando el equipo en terreno.",
+        filas: 5,
+      },
     ],
   },
   {
@@ -245,23 +357,38 @@ export const APARTADOS_INSTRUMENTO: ApartadoInstrumento[] = [
     titulo: "2. Situación — E. Necesidades (recursos humanos y físicos)",
     descripcion: "Necesidades de recursos humanos y físicos.",
     campos: [
-      { clave: "necesidades", etiqueta: "Necesidades", ayuda: "Recursos humanos y físicos requeridos.", filas: 3 },
+      {
+        clave: "necesidades",
+        etiqueta: "Necesidades",
+        ayuda: "Recursos humanos y físicos requeridos.",
+        filas: 3,
+      },
     ],
   },
   {
     id: "4",
     titulo: "4. Otras actividades",
-    descripcion: "Reuniones, mesas de trabajo, unidades de análisis y actividades de gestión puntuales.",
-    automatico: "Se incluye el conteo de unidades de análisis de muertes (UDA) diligenciadas en el expediente.",
+    descripcion:
+      "Reuniones, mesas de trabajo, unidades de análisis y actividades de gestión puntuales.",
+    automatico:
+      "Se incluye el conteo de unidades de análisis de muertes (UDA) diligenciadas en el expediente.",
     campos: [
-      { clave: "otrasActividades", etiqueta: "Otras actividades", ayuda: "Incluya actividades como reuniones, mesas de trabajo, unidades de análisis, etc. En la IPS, por ejemplo, reuniones con equipos de trabajo interdisciplinar y tomadores de decisión.", filas: 4 },
+      {
+        clave: "otrasActividades",
+        etiqueta: "Otras actividades",
+        ayuda:
+          "Incluya actividades como reuniones, mesas de trabajo, unidades de análisis, etc. En la IPS, por ejemplo, reuniones con equipos de trabajo interdisciplinar y tomadores de decisión.",
+        filas: 4,
+      },
     ],
   },
   {
     id: "5",
     titulo: "5. Conclusiones — Cápsula de brote",
-    descripcion: "Las conclusiones se establecen en la cápsula de brote, que resume las variables de importancia de la situación.",
-    automatico: "Cápsula completa construida con los datos del expediente: microorganismo, perfil de resistencia, muestra, servicio(s), fechas, infectados por tipo de infección, colonizados, expuestos, tasas, muertes, hipótesis y medidas de control. No requiere campos manuales.",
+    descripcion:
+      "Las conclusiones se establecen en la cápsula de brote, que resume las variables de importancia de la situación.",
+    automatico:
+      "Cápsula completa construida con los datos del expediente: microorganismo, perfil de resistencia, muestra, servicio(s), fechas, infectados por tipo de infección, colonizados, expuestos, tasas, muertes, hipótesis y medidas de control. No requiere campos manuales.",
     campos: [],
   },
   {
@@ -269,12 +396,42 @@ export const APARTADOS_INSTRUMENTO: ApartadoInstrumento[] = [
     titulo: "6. Revisión y aprobación",
     descripcion: "Firmas de revisión y aprobación del informe.",
     campos: [
-      { clave: "revisadoPor", etiqueta: "Revisado por", ayuda: "Nombre de quien revisa.", filas: 1 },
-      { clave: "revisadoFechaHora", etiqueta: "Fecha y hora (revisión)", ayuda: "Fecha y hora de la revisión.", filas: 1 },
-      { clave: "revisadoCargo", etiqueta: "Cargo (revisión)", ayuda: "Cargo de quien revisa.", filas: 1 },
-      { clave: "aprobadoPor", etiqueta: "Aprobado por", ayuda: "Nombre de quien aprueba.", filas: 1 },
-      { clave: "aprobadoFechaHora", etiqueta: "Fecha y hora (aprobación)", ayuda: "Fecha y hora de la aprobación.", filas: 1 },
-      { clave: "aprobadoCargo", etiqueta: "Cargo (aprobación)", ayuda: "Cargo de quien aprueba.", filas: 1 },
+      {
+        clave: "revisadoPor",
+        etiqueta: "Revisado por",
+        ayuda: "Nombre de quien revisa.",
+        filas: 1,
+      },
+      {
+        clave: "revisadoFechaHora",
+        etiqueta: "Fecha y hora (revisión)",
+        ayuda: "Fecha y hora de la revisión.",
+        filas: 1,
+      },
+      {
+        clave: "revisadoCargo",
+        etiqueta: "Cargo (revisión)",
+        ayuda: "Cargo de quien revisa.",
+        filas: 1,
+      },
+      {
+        clave: "aprobadoPor",
+        etiqueta: "Aprobado por",
+        ayuda: "Nombre de quien aprueba.",
+        filas: 1,
+      },
+      {
+        clave: "aprobadoFechaHora",
+        etiqueta: "Fecha y hora (aprobación)",
+        ayuda: "Fecha y hora de la aprobación.",
+        filas: 1,
+      },
+      {
+        clave: "aprobadoCargo",
+        etiqueta: "Cargo (aprobación)",
+        ayuda: "Cargo de quien aprueba.",
+        filas: 1,
+      },
     ],
   },
 ];
@@ -362,10 +519,13 @@ function etiquetaTipoIaas(v?: string | null): string {
 }
 
 /** Distribución de casos por servicio (o "Sin servicio" si falta el dato). */
-export function resumenServicios(casos: CasoInstrumento[]): { servicio: string; infectados: number; colonizados: number; total: number }[] {
+export function resumenServicios(
+  casos: CasoInstrumento[],
+): { servicio: string; infectados: number; colonizados: number; total: number }[] {
   const mapa = new Map<string, { infectados: number; colonizados: number }>();
   for (const c of casos) {
-    const servicio = (c.servicioDiagnostico ?? c.servicio48h ?? "").trim() || "Servicio sin especificar";
+    const servicio =
+      (c.servicioDiagnostico ?? c.servicio48h ?? "").trim() || "Servicio sin especificar";
     const actual = mapa.get(servicio) ?? { infectados: 0, colonizados: 0 };
     if (c.tipoClasificacion === "INFECCION") actual.infectados++;
     else actual.colonizados++;
@@ -384,7 +544,9 @@ export function resumenTiposInfeccion(casos: CasoInstrumento[]): { tipo: string;
     const tipo = etiquetaTipoIaas(c.diagnosticoIaas);
     mapa.set(tipo, (mapa.get(tipo) ?? 0) + 1);
   }
-  return [...mapa.entries()].map(([tipo, n]) => ({ tipo, casos: n })).sort((a, b) => b.casos - a.casos);
+  return [...mapa.entries()]
+    .map(([tipo, n]) => ({ tipo, casos: n }))
+    .sort((a, b) => b.casos - a.casos);
 }
 
 /** Mediana de un arreglo de números. */
@@ -408,20 +570,28 @@ export function descripcionSociodemograficaAuto(casos: CasoInstrumento[]): strin
     const m = conSexo.filter((c) => c.sexo === "M").length;
     const f = conSexo.length - m;
     partes.push(
-      `Sexo y edad de los casos: ${plural(casos.length, "caso")} (${plural(m, "hombre")} / ${plural(f, "mujer")}${conSexo.length < casos.length ? "; " + plural(casos.length - conSexo.length, "caso") + " sin sexo registrado" : ""}).`
+      `Sexo y edad de los casos: ${plural(casos.length, "caso")} (${plural(m, "hombre")} / ${plural(f, "mujer")}${conSexo.length < casos.length ? "; " + plural(casos.length - conSexo.length, "caso") + " sin sexo registrado" : ""}).`,
     );
-    const anos = casos.filter((c) => c.edad !== null && c.edad !== undefined && (c.unidadEdad ?? "ANIOS") === "ANIOS").map((c) => c.edad as number);
-    const otrasUnidades = casos.filter((c) => c.edad !== null && c.edad !== undefined && c.unidadEdad && c.unidadEdad !== "ANIOS");
+    const anos = casos
+      .filter(
+        (c) => c.edad !== null && c.edad !== undefined && (c.unidadEdad ?? "ANIOS") === "ANIOS",
+      )
+      .map((c) => c.edad as number);
+    const otrasUnidades = casos.filter(
+      (c) => c.edad !== null && c.edad !== undefined && c.unidadEdad && c.unidadEdad !== "ANIOS",
+    );
     if (anos.length > 0) {
       const med = mediana(anos);
       partes.push(
-        `Edad (años cumplidos en ${plural(anos.length, "caso")}): mediana ${med}, rango ${Math.min(...anos)}–${Math.max(...anos)}.`
+        `Edad (años cumplidos en ${plural(anos.length, "caso")}): mediana ${med}, rango ${Math.min(...anos)}–${Math.max(...anos)}.`,
       );
     }
     if (otrasUnidades.length > 0) {
       const unidad = otrasUnidades[0].unidadEdad === "MESES" ? "meses" : "días";
       const valores = otrasUnidades.map((c) => c.edad as number);
-      partes.push(`${plural(otrasUnidades.length, "caso")} con edad en ${unidad} (rango ${Math.min(...valores)}–${Math.max(...valores)}).`);
+      partes.push(
+        `${plural(otrasUnidades.length, "caso")} con edad en ${unidad} (rango ${Math.min(...valores)}–${Math.max(...valores)}).`,
+      );
     }
   }
 
@@ -429,7 +599,7 @@ export function descripcionSociodemograficaAuto(casos: CasoInstrumento[]): strin
   const tipos = resumenTiposInfeccion(casos);
   if (tipos.length > 0) {
     partes.push(
-      `Clínica: ${plural(infectados.length, "caso")} con infección (${tipos.map((t) => `${t.casos} ${t.tipo}`).join(", ")}) y ${plural(casos.length - infectados.length, "colonizado")} sin evidencia de enfermedad.`
+      `Clínica: ${plural(infectados.length, "caso")} con infección (${tipos.map((t) => `${t.casos} ${t.tipo}`).join(", ")}) y ${plural(casos.length - infectados.length, "colonizado")} sin evidencia de enfermedad.`,
     );
   }
 
@@ -440,17 +610,27 @@ export function descripcionSociodemograficaAuto(casos: CasoInstrumento[]): strin
   }
   const dxTop = [...ingresos.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
   if (dxTop.length > 0) {
-    partes.push(`Diagnóstico de ingreso al servicio más frecuente: ${dxTop.map(([dx, n]) => `${dx} (${n})`).join(", ")}.`);
+    partes.push(
+      `Diagnóstico de ingreso al servicio más frecuente: ${dxTop.map(([dx, n]) => `${dx} (${n})`).join(", ")}.`,
+    );
   }
 
   const conteoDispositivos = new Map<string, number>();
   for (const c of casos) {
-    const lista = [...parsearListaJson(c.dispositivos), ...parsearListaJson(c.procedimientosInvasivos)];
+    const lista = [
+      ...parsearListaJson(c.dispositivos),
+      ...parsearListaJson(c.procedimientosInvasivos),
+    ];
     for (const d of lista) conteoDispositivos.set(d, (conteoDispositivos.get(d) ?? 0) + 1);
   }
-  const dispositivosTop = [...conteoDispositivos.entries()].sort((a, b) => b[1] - a[1]).filter(([, n]) => n > 1).slice(0, 5);
+  const dispositivosTop = [...conteoDispositivos.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .filter(([, n]) => n > 1)
+    .slice(0, 5);
   if (dispositivosTop.length > 0) {
-    partes.push(`Factores de riesgo en común (dispositivos y procedimientos invasivos): ${dispositivosTop.map(([d, n]) => `${d.replace(/_/g, " ").toLowerCase()} (${n})`).join(", ")}.`);
+    partes.push(
+      `Factores de riesgo en común (dispositivos y procedimientos invasivos): ${dispositivosTop.map(([d, n]) => `${d.replace(/_/g, " ").toLowerCase()} (${n})`).join(", ")}.`,
+    );
   }
 
   return partes.join(" ");
@@ -466,44 +646,65 @@ export function descripcionSociodemograficaAuto(casos: CasoInstrumento[]): strin
  */
 export function pendientesDetectados(
   brote: BroteInstrumento,
-  ind: { expuestos: number | null; fallecidosPendientesClasificacion?: number; sinClasificar?: number }
+  ind: {
+    expuestos: number | null;
+    fallecidosPendientesClasificacion?: number;
+    sinClasificar?: number;
+  },
 ): string[] {
   const pend: string[] = [];
   const sinFecha = brote.casos.filter((c) => !c.fechaInicioSintomas).length;
-  if (sinFecha > 0) pend.push(`${plural(sinFecha, "caso")} sin fecha de inicio de síntomas: curva epidémica y endemia incompletas.`);
+  if (sinFecha > 0)
+    pend.push(
+      `${plural(sinFecha, "caso")} sin fecha de inicio de síntomas: curva epidémica y endemia incompletas.`,
+    );
   const fallecidosPend = ind.fallecidosPendientesClasificacion ?? 0;
   if (fallecidosPend > 0) {
     pend.push(
-      `${fallecidosPend} fallecido(s) pendiente(s) de clasificación en unidad de análisis (mortalidad y letalidad provisionales).`
+      `${fallecidosPend} fallecido(s) pendiente(s) de clasificación en unidad de análisis (mortalidad y letalidad provisionales).`,
     );
   }
   const sinClasificar = ind.sinClasificar ?? 0;
   if (sinClasificar > 0) pend.push(`${sinClasificar} caso(s) con clasificación pendiente.`);
-  if (ind.expuestos === null || ind.expuestos === 0) pend.push("Número de expuestos sin dato: tasas de ataque y mortalidad sin denominador.");
+  if (ind.expuestos === null || ind.expuestos === 0)
+    pend.push("Número de expuestos sin dato: tasas de ataque y mortalidad sin denominador.");
   if (!brote.definicionCaso?.trim()) pend.push("Definición de caso del brote sin documentar.");
   if (!brote.hipotesis?.trim()) pend.push("Hipótesis de brote sin formular.");
   if (!brote.fechaIdentificacion) pend.push("Fecha de identificación del brote sin registrar.");
-  if (!brote.fechaNotificacion) pend.push("Fecha de notificación a la Entidad Territorial sin registrar.");
-  if (brote.medidas.length === 0) pend.push("Sin medidas de prevención y control registradas en el expediente.");
+  if (!brote.fechaNotificacion)
+    pend.push("Fecha de notificación a la Entidad Territorial sin registrar.");
+  if (brote.medidas.length === 0)
+    pend.push("Sin medidas de prevención y control registradas en el expediente.");
   else {
     const sinVerificar = brote.medidas.filter((m) => !m.metodoVerificacion?.trim()).length;
-    const sinCumplido = brote.medidas.filter((m) => m.cumplido === null || m.cumplido === undefined).length;
-    if (sinVerificar > 0) pend.push(`${plural(sinVerificar, "medida")} sin método de verificación de cumplimiento.`);
-    if (sinCumplido > 0) pend.push(`${plural(sinCumplido, "medida")} sin verificación de cumplimiento (Cumplido SÍ/NO).`);
+    const sinCumplido = brote.medidas.filter(
+      (m) => m.cumplido === null || m.cumplido === undefined,
+    ).length;
+    if (sinVerificar > 0)
+      pend.push(`${plural(sinVerificar, "medida")} sin método de verificación de cumplimiento.`);
+    if (sinCumplido > 0)
+      pend.push(
+        `${plural(sinCumplido, "medida")} sin verificación de cumplimiento (Cumplido SÍ/NO).`,
+      );
   }
   const servicios = resumenServicios(brote.casos);
   if (servicios.length > 1 && ind.expuestos !== null && ind.expuestos > 0) {
-    pend.push("Brote con más de un servicio involucrado: completar la tasa de ataque por servicio cuando se disponga del número de expuestos por servicio.");
+    pend.push(
+      "Brote con más de un servicio involucrado: completar la tasa de ataque por servicio cuando se disponga del número de expuestos por servicio.",
+    );
   }
   return pend;
 }
 
 /** Campos del instrumento sin diligenciar (para marcarlos PENDIENTE en el reporte). */
-export function camposPendientes(c: SitrepContenido): { clave: keyof SitrepContenido; etiqueta: string }[] {
+export function camposPendientes(
+  c: SitrepContenido,
+): { clave: keyof SitrepContenido; etiqueta: string }[] {
   const pend: { clave: keyof SitrepContenido; etiqueta: string }[] = [];
   for (const apartado of APARTADOS_INSTRUMENTO) {
     for (const campo of apartado.campos) {
-      if (!(c[campo.clave] ?? "").trim()) pend.push({ clave: campo.clave, etiqueta: campo.etiqueta });
+      if (!(c[campo.clave] ?? "").trim())
+        pend.push({ clave: campo.clave, etiqueta: campo.etiqueta });
     }
   }
   return pend;
@@ -521,7 +722,10 @@ export const OPCIONES_CONFIGURACION_BROTE = [
   { value: "3", texto: "3. Aparición de un perfil de resistencia bacteriana nuevo en la IPS." },
 ] as const;
 
-export function textoCriterioConfiguracion(criterio?: string | null): { seleccionado: string | null; todas: string[] } {
+export function textoCriterioConfiguracion(criterio?: string | null): {
+  seleccionado: string | null;
+  todas: string[];
+} {
   return {
     seleccionado: OPCIONES_CONFIGURACION_BROTE.find((o) => o.value === criterio)?.texto ?? null,
     todas: OPCIONES_CONFIGURACION_BROTE.map((o) => o.texto),
@@ -541,7 +745,7 @@ export function filasCapsula(
     mortalidad: number | null;
     letalidadAtribuible: number | null;
   },
-  fmtFecha: (d: Date | string | null | undefined) => string
+  fmtFecha: (d: Date | string | null | undefined) => string,
 ): [string, string][] {
   const servicios = resumenServicios(brote.casos);
   const tiposInfeccion = resumenTiposInfeccion(brote.casos);
@@ -549,7 +753,7 @@ export function filasCapsula(
 
   const servicioTexto =
     servicios.length <= 1
-      ? brote.servicioPrincipal ?? servicios[0]?.servicio ?? "Sin dato"
+      ? (brote.servicioPrincipal ?? servicios[0]?.servicio ?? "Sin dato")
       : `${brote.servicioPrincipal ?? "Varios servicios"} — casos por servicio: ${servicios.map((s) => `${s.servicio}: ${s.total} (${s.infectados} infectados, ${s.colonizados} colonizados)`).join("; ")}`;
 
   const infectadosTexto =
@@ -560,7 +764,9 @@ export function filasCapsula(
   const tasaAtaqueTexto =
     ind.tasaAtaque !== null
       ? `(infectados/expuestos) × 100 = (${ind.infectados}/${expuestos}) × 100 = ${ind.tasaAtaque.toFixed(1)} % (tasa global)` +
-        (servicios.length > 1 ? ". Brote con más de un servicio: calcular la tasa de ataque por servicio cuando se disponga de los expuestos por servicio." : "")
+        (servicios.length > 1
+          ? ". Brote con más de un servicio: calcular la tasa de ataque por servicio cuando se disponga de los expuestos por servicio."
+          : "")
       : "Sin dato (número de expuestos sin registrar)";
 
   return [
@@ -568,18 +774,48 @@ export function filasCapsula(
     ["Perfil de resistencia", brote.perfilResistencia ?? "Sin dato"],
     ["Muestra", brote.tipoMuestra ?? "Sin dato"],
     ["Servicio involucrado", servicioTexto],
-    ["Fecha inicio", `${fmtFecha(brote.fechaInicio)} (fecha de inicio de síntomas del caso índice)`],
+    [
+      "Fecha inicio",
+      `${fmtFecha(brote.fechaInicio)} (fecha de inicio de síntomas del caso índice)`,
+    ],
     ["Fecha de identificación", fmtFecha(brote.fechaIdentificacion)],
     ["Fecha notificación", fmtFecha(brote.fechaNotificacion)],
-    ["Fecha de último caso", `${fmtFecha(brote.fechaUltimoCaso)} (presentado hasta el corte de generación de este SITREP)`],
+    [
+      "Fecha de último caso",
+      `${fmtFecha(brote.fechaUltimoCaso)} (presentado hasta el corte de generación de este SITREP)`,
+    ],
     ["Infectados y tipo de infección", infectadosTexto],
-    ["Colonizados", `${ind.colonizados} (casos relacionados al contagio del microorganismo sin evidencia de enfermedad)`],
-    ["Número de expuestos", expuestos !== null && expuestos !== undefined ? String(expuestos) : "Sin dato (considerar la fuente de contagio para establecer los expuestos)"],
+    [
+      "Colonizados",
+      `${ind.colonizados} (casos relacionados al contagio del microorganismo sin evidencia de enfermedad)`,
+    ],
+    [
+      "Número de expuestos",
+      expuestos !== null && expuestos !== undefined
+        ? String(expuestos)
+        : "Sin dato (considerar la fuente de contagio para establecer los expuestos)",
+    ],
     ["Tasas de ataque", tasaAtaqueTexto],
-    ["Muertos", `Total de fallecidos: ${ind.fallecidos}; muertes asociadas: ${ind.muertesAsociadas}; muertes atribuidas: ${ind.muertesAtribuibles}`],
-    ["Tasa de mortalidad", ind.mortalidad !== null ? `(muertes asociadas/total de expuestos del brote) = (${ind.muertesAsociadas}/${expuestos}) = ${ind.mortalidad.toFixed(1)} %` : "Sin dato (número de expuestos sin registrar)"],
-    ["Muertes atribuidas", `${ind.muertesAtribuibles} (casos fallecidos clasificados como muertes atribuidas a la infección por el microorganismo en unidad de análisis)`],
-    ["Tasa de letalidad", ind.letalidadAtribuible !== null ? `(muertes atribuidas/total de infectados del brote) = (${ind.muertesAtribuibles}/${ind.infectados}) = ${ind.letalidadAtribuible.toFixed(1)} %` : "Sin dato (sin infectados registrados)"],
+    [
+      "Muertos",
+      `Total de fallecidos: ${ind.fallecidos}; muertes asociadas: ${ind.muertesAsociadas}; muertes atribuidas: ${ind.muertesAtribuibles}`,
+    ],
+    [
+      "Tasa de mortalidad",
+      ind.mortalidad !== null
+        ? `(muertes asociadas/total de expuestos del brote) = (${ind.muertesAsociadas}/${expuestos}) = ${ind.mortalidad.toFixed(1)} %`
+        : "Sin dato (número de expuestos sin registrar)",
+    ],
+    [
+      "Muertes atribuidas",
+      `${ind.muertesAtribuibles} (casos fallecidos clasificados como muertes atribuidas a la infección por el microorganismo en unidad de análisis)`,
+    ],
+    [
+      "Tasa de letalidad",
+      ind.letalidadAtribuible !== null
+        ? `(muertes atribuidas/total de infectados del brote) = (${ind.muertesAtribuibles}/${ind.infectados}) = ${ind.letalidadAtribuible.toFixed(1)} %`
+        : "Sin dato (sin infectados registrados)",
+    ],
     ["Hipótesis", brote.hipotesis?.trim() || "Fuente probable de contagio pendiente de formular"],
   ];
 }
@@ -591,7 +827,12 @@ export function filasCapsula(
 /** Resumen legible de las emisiones activas del brote (anexos disponibles). */
 export function resumirAnexosDisponibles(emisiones: { tipo: string }[]): string[] {
   const orden = ["SITREP", "CAPSULA", "MATRIZ", "UDA"];
-  const etiquetas: Record<string, string> = { SITREP: "SITREP", CAPSULA: "cápsula", MATRIZ: "matriz", UDA: "UDA" };
+  const etiquetas: Record<string, string> = {
+    SITREP: "SITREP",
+    CAPSULA: "cápsula",
+    MATRIZ: "matriz",
+    UDA: "UDA",
+  };
   const conteo = new Map<string, number>();
   for (const e of emisiones) conteo.set(e.tipo, (conteo.get(e.tipo) ?? 0) + 1);
   const partes: string[] = [];
@@ -612,18 +853,26 @@ export function resumirAnexosDisponibles(emisiones: { tipo: string }[]): string[
  */
 export function notaCurvaEpidemica(
   detalle: { graficados: number; excluidosSinFecha: number; excluidosClasificacion: number },
-  totalCasosActivos: number
+  totalCasosActivos: number,
 ): string | null {
   if (detalle.graficados > 0) {
     const partes = [`Casos graficados: ${detalle.graficados}`];
-    if (detalle.excluidosSinFecha > 0) partes.push(`Excluidos sin fecha de inicio de síntomas: ${detalle.excluidosSinFecha}`);
-    if (detalle.excluidosClasificacion > 0) partes.push(`Excluidos por clasificación pendiente o desconocida: ${detalle.excluidosClasificacion}`);
+    if (detalle.excluidosSinFecha > 0)
+      partes.push(`Excluidos sin fecha de inicio de síntomas: ${detalle.excluidosSinFecha}`);
+    if (detalle.excluidosClasificacion > 0)
+      partes.push(
+        `Excluidos por clasificación pendiente o desconocida: ${detalle.excluidosClasificacion}`,
+      );
     return partes.join(" · ");
   }
   if (totalCasosActivos > 0) {
     const motivos: string[] = [];
-    if (detalle.excluidosSinFecha > 0) motivos.push(`${detalle.excluidosSinFecha} caso(s) sin fecha de inicio de síntomas`);
-    if (detalle.excluidosClasificacion > 0) motivos.push(`${detalle.excluidosClasificacion} caso(s) con clasificación pendiente o desconocida`);
+    if (detalle.excluidosSinFecha > 0)
+      motivos.push(`${detalle.excluidosSinFecha} caso(s) sin fecha de inicio de síntomas`);
+    if (detalle.excluidosClasificacion > 0)
+      motivos.push(
+        `${detalle.excluidosClasificacion} caso(s) con clasificación pendiente o desconocida`,
+      );
     return `Casos graficados: 0 — no es posible construir la curva epidémica: ${motivos.join(" y ")}.`;
   }
   return null;
@@ -651,27 +900,42 @@ export function construirVerificarAntesDeEmitir(
     provisional: boolean;
     notasProvisional: string[];
   },
-  extra: VerificarAntesDeEmitirExtra
+  extra: VerificarAntesDeEmitirExtra,
 ): { titulo: string; filas: [string, string][] } {
-  const sinDenominador = ind.expuestos === null || ind.expuestos === undefined || ind.expuestos === 0;
+  const sinDenominador =
+    ind.expuestos === null || ind.expuestos === undefined || ind.expuestos === 0;
   const filas: [string, string][] = [
     ["Brote", brote.codigo],
     ["Corte del reporte", new Date().toISOString()],
     ["Casos incluidos", String(brote.casos.length)],
-    ["Casos excluidos por anulación", extra.casosAnulados > 0 ? `${extra.casosAnulados} (conservados en el historial)` : "0"],
+    [
+      "Casos excluidos por anulación",
+      extra.casosAnulados > 0 ? `${extra.casosAnulados} (conservados en el historial)` : "0",
+    ],
     [
       "Fechas inválidas detectadas",
       extra.fechasInvalidas === 0
         ? "0"
         : `${extra.fechasInvalidas} — ADVERTENCIA: hay fechas de inicio de síntomas inválidas; revisar antes de emitir`,
     ],
-    ["Denominadores faltantes", sinDenominador ? "Sí — número de expuestos sin registrar: tasas no calculables" : "No"],
+    [
+      "Denominadores faltantes",
+      sinDenominador ? "Sí — número de expuestos sin registrar: tasas no calculables" : "No",
+    ],
     [
       "Fallecidos pendientes de clasificación",
       `${ind.fallecidosPendientesClasificacion}${ind.fallecidosPendientesClasificacion > 0 ? " (mortalidad y letalidad provisionales)" : ""}`,
     ],
-    ["Anexos disponibles", extra.anexosDisponibles.length > 0 ? extra.anexosDisponibles.join(", ") : "Ninguno registrado"],
-    ["Responsable registrado", extra.responsable && extra.responsable.trim() !== "" ? extra.responsable : "(no registrado)"],
+    [
+      "Anexos disponibles",
+      extra.anexosDisponibles.length > 0
+        ? extra.anexosDisponibles.join(", ")
+        : "Ninguno registrado",
+    ],
+    [
+      "Responsable registrado",
+      extra.responsable && extra.responsable.trim() !== "" ? extra.responsable : "(no registrado)",
+    ],
   ];
   return { titulo: "Verificar antes de emitir", filas };
 }

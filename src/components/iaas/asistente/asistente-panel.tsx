@@ -1,7 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Bot, FileDown, FileSpreadsheet, FileText, GripVertical, Loader2, RotateCcw, SendHorizonal, Trash2 } from "lucide-react";
+import {
+  Bot,
+  FileDown,
+  FileSpreadsheet,
+  FileText,
+  GripVertical,
+  Loader2,
+  RotateCcw,
+  SendHorizonal,
+  Trash2,
+} from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -60,13 +70,13 @@ function enLinea(texto: string): ReactNode[] {
       partes.push(
         <strong key={`n${k++}`} className="font-semibold">
           {t.slice(2, -2)}
-        </strong>
+        </strong>,
       );
     } else if (t.startsWith("`")) {
       partes.push(
         <code key={`c${k++}`} className="rounded bg-muted px-1 py-0.5 font-mono text-[12px]">
           {t.slice(1, -1)}
-        </code>
+        </code>,
       );
     } else {
       partes.push(<em key={`i${k++}`}>{t.slice(1, -1)}</em>);
@@ -104,7 +114,9 @@ function esFilaSeparadora(cs: string[]): boolean {
 
 /** Alineación de cada columna leída de la fila separadora. */
 function alineacionesDesde(cs: string[]): Alineacion[] {
-  return cs.map((c) => (c.startsWith(":") && c.endsWith(":") ? "cen" : c.endsWith(":") ? "der" : "izq"));
+  return cs.map((c) =>
+    c.startsWith(":") && c.endsWith(":") ? "cen" : c.endsWith(":") ? "der" : "izq",
+  );
 }
 
 function claseAlineacion(a: Alineacion | undefined): string {
@@ -148,7 +160,10 @@ function TablaMarkdown({ tabla }: { tabla: TablaMd }) {
               <th
                 key={i}
                 scope="col"
-                className={cn("whitespace-nowrap px-2.5 py-1.5 font-semibold text-teal-900", claseAlineacion(tabla.alineacion[i]))}
+                className={cn(
+                  "whitespace-nowrap px-2.5 py-1.5 font-semibold text-teal-900",
+                  claseAlineacion(tabla.alineacion[i]),
+                )}
               >
                 {enLinea(c)}
               </th>
@@ -157,11 +172,21 @@ function TablaMarkdown({ tabla }: { tabla: TablaMd }) {
         </thead>
         <tbody>
           {tabla.filas.map((f, fi) => (
-            <tr key={fi} className={cn("border-b border-teal-100 last:border-b-0", fi % 2 === 1 && "bg-teal-50/40")}>
+            <tr
+              key={fi}
+              className={cn(
+                "border-b border-teal-100 last:border-b-0",
+                fi % 2 === 1 && "bg-teal-50/40",
+              )}
+            >
               {f.map((c, ci) => (
                 <td
                   key={ci}
-                  className={cn("whitespace-nowrap px-2.5 py-1.5", ci === 0 && "font-medium", claseAlineacion(tabla.alineacion[ci]))}
+                  className={cn(
+                    "whitespace-nowrap px-2.5 py-1.5",
+                    ci === 0 && "font-medium",
+                    claseAlineacion(tabla.alineacion[ci]),
+                  )}
                 >
                   {enLinea(c)}
                 </td>
@@ -193,7 +218,7 @@ function ContenidoMensaje({ texto }: { texto: string }) {
         <ol key={`l${clave++}`} className="list-decimal space-y-0.5 pl-4">
           {items}
         </ol>
-      )
+      ),
     );
     lista = null;
   };
@@ -234,7 +259,7 @@ function ContenidoMensaje({ texto }: { texto: string }) {
       bloques.push(
         <p key={`t${clave++}`} className="font-semibold">
           {enLinea(l.replace(/^#{1,4}\s+/, ""))}
-        </p>
+        </p>,
       );
     } else {
       cerrarLista();
@@ -301,15 +326,19 @@ export default function AsistenteIA() {
       const maximo = Math.max(360, Math.min(1200, window.innerWidth - 24));
       setEsMovil(window.innerWidth < 640);
       setMaximoAncho(maximo);
-      setAncho(actual => Math.min(actual, maximo));
+      setAncho((actual) => Math.min(actual, maximo));
     };
     ajustar();
     window.addEventListener("resize", ajustar);
     return () => window.removeEventListener("resize", ajustar);
   }, []);
 
-  const cambiarAncho = (valor: number) => setAncho(Math.round(Math.max(360, Math.min(maximoAncho, valor))));
-  const terminarArrastre = () => { arrastre.current = null; setArrastrando(false); };
+  const cambiarAncho = (valor: number) =>
+    setAncho(Math.round(Math.max(360, Math.min(maximoAncho, valor))));
+  const terminarArrastre = () => {
+    arrastre.current = null;
+    setArrastrando(false);
+  };
 
   // Desplazar la conversación al último mensaje (sin setState en el efecto).
   useEffect(() => {
@@ -333,7 +362,8 @@ export default function AsistenteIA() {
       const respuesta = (data as { respuesta?: unknown } | null)?.respuesta;
       if (!r.ok || typeof respuesta !== "string" || respuesta.length === 0) {
         throw new Error(
-          (data as { error?: string } | null)?.error ?? "No fue posible obtener la respuesta del asistente."
+          (data as { error?: string } | null)?.error ??
+            "No fue posible obtener la respuesta del asistente.",
         );
       }
       const acciones = (data as { acciones?: unknown } | null)?.acciones;
@@ -344,10 +374,13 @@ export default function AsistenteIA() {
               typeof a === "object" &&
               typeof (a as AccionDescarga).url === "string" &&
               (a as AccionDescarga).url.startsWith("/api/") &&
-              typeof (a as AccionDescarga).etiqueta === "string"
+              typeof (a as AccionDescarga).etiqueta === "string",
           )
         : [];
-      setMensajes((prev) => [...prev, { id: nuevoId(), rol: "asistente", texto: respuesta, acciones: accionesValidas }]);
+      setMensajes((prev) => [
+        ...prev,
+        { id: nuevoId(), rol: "asistente", texto: respuesta, acciones: accionesValidas },
+      ]);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Error inesperado al consultar el asistente.");
     } finally {
@@ -365,7 +398,8 @@ export default function AsistenteIA() {
   }
 
   async function reintentar() {
-    if (cargando || mensajes.length === 0 || mensajes[mensajes.length - 1].rol !== "usuario") return;
+    if (cargando || mensajes.length === 0 || mensajes[mensajes.length - 1].rol !== "usuario")
+      return;
     await consultar(mensajes);
   }
 
@@ -390,10 +424,19 @@ export default function AsistenteIA() {
       </Button>
 
       {/* Panel de conversación */}
-      <Sheet open={abierto} onOpenChange={(valor) => { setAbierto(valor); if (!valor) terminarArrastre(); }}>
+      <Sheet
+        open={abierto}
+        onOpenChange={(valor) => {
+          setAbierto(valor);
+          if (!valor) terminarArrastre();
+        }}
+      >
         <SheetContent
           side="right"
-          className={cn("flex h-full w-full flex-col gap-0 p-0 sm:max-w-none", arrastrando && "select-none cursor-col-resize")}
+          className={cn(
+            "flex h-full w-full flex-col gap-0 p-0 sm:max-w-none",
+            arrastrando && "select-none cursor-col-resize",
+          )}
           style={{ width: esMovil ? "100vw" : `min(100vw, ${ancho}px)`, maxWidth: "100vw" }}
           aria-describedby={undefined}
         >
@@ -410,22 +453,39 @@ export default function AsistenteIA() {
             className="absolute inset-y-0 -left-1.5 z-10 hidden w-3 cursor-col-resize touch-none items-center justify-center outline-none sm:flex hover:bg-teal-100/70 focus-visible:bg-teal-100 focus-visible:ring-2 focus-visible:ring-teal-600"
             onPointerDown={(e) => {
               if (e.button !== 0) return;
-              e.preventDefault(); e.currentTarget.focus();
+              e.preventDefault();
+              e.currentTarget.focus();
               arrastre.current = { x: e.clientX, ancho };
-              setArrastrando(true); e.currentTarget.setPointerCapture(e.pointerId);
+              setArrastrando(true);
+              e.currentTarget.setPointerCapture(e.pointerId);
             }}
-            onPointerMove={(e) => { if (arrastre.current) cambiarAncho(arrastre.current.ancho + arrastre.current.x - e.clientX); }}
-            onPointerUp={(e) => { terminarArrastre(); if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId); }}
+            onPointerMove={(e) => {
+              if (arrastre.current)
+                cambiarAncho(arrastre.current.ancho + arrastre.current.x - e.clientX);
+            }}
+            onPointerUp={(e) => {
+              terminarArrastre();
+              if (e.currentTarget.hasPointerCapture(e.pointerId))
+                e.currentTarget.releasePointerCapture(e.pointerId);
+            }}
             onPointerCancel={terminarArrastre}
             onLostPointerCapture={terminarArrastre}
             onDoubleClick={() => cambiarAncho(448)}
             onKeyDown={(e) => {
               if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
               e.preventDefault();
-              cambiarAncho(e.key === "Home" ? 360 : e.key === "End" ? maximoAncho : ancho + (e.key === "ArrowLeft" ? 40 : -40));
+              cambiarAncho(
+                e.key === "Home"
+                  ? 360
+                  : e.key === "End"
+                    ? maximoAncho
+                    : ancho + (e.key === "ArrowLeft" ? 40 : -40),
+              );
             }}
           >
-            <span className="rounded border border-teal-200 bg-white py-3 text-teal-700 shadow-sm"><GripVertical className="h-5 w-3" aria-hidden="true" /></span>
+            <span className="rounded border border-teal-200 bg-white py-3 text-teal-700 shadow-sm">
+              <GripVertical className="h-5 w-3" aria-hidden="true" />
+            </span>
           </div>
           <SheetHeader className="space-y-1.5 border-b px-4 py-3">
             <div className="flex items-center justify-between gap-2 pr-8">
@@ -451,8 +511,9 @@ export default function AsistenteIA() {
               )}
             </div>
             <p className="text-xs leading-snug text-muted-foreground">
-              Consulta resúmenes demográficos, clínicos y microbiológicos de casos y brotes, SITREP y UDA.
-              Descarga documentos en Word, PDF o Excel y consulta vigilancia IAAS y protocolo INS 2024.
+              Consulta resúmenes demográficos, clínicos y microbiológicos de casos y brotes, SITREP
+              y UDA. Descarga documentos en Word, PDF o Excel y consulta vigilancia IAAS y protocolo
+              INS 2024.
             </p>
           </SheetHeader>
 
@@ -467,11 +528,12 @@ export default function AsistenteIA() {
             {mensajes.length === 0 ? (
               <div className="space-y-4">
                 <div className="rounded-lg border border-teal-200 bg-teal-50/60 p-3 text-sm leading-relaxed text-teal-900">
-                  Hola, soy el asistente de <strong>INSIGNIAAS</strong>. Puedo consultarte los datos del sistema
-                  (sexo, grupos de edad, clasificación, estado vital, microorganismos, brotes, SITREP y UDA), ofrecerte descargas en{" "}
-                  <strong>Word</strong>, <strong>PDF</strong> o <strong>Excel</strong>, y explicarte el uso de la
-                  aplicación y el protocolo INS 2024. Por protección de datos solo consulto agregados, nunca
-                  información personal de pacientes.
+                  Hola, soy el asistente de <strong>INSIGNIAAS</strong>. Puedo consultarte los datos
+                  del sistema (sexo, grupos de edad, clasificación, estado vital, microorganismos,
+                  brotes, SITREP y UDA), ofrecerte descargas en <strong>Word</strong>,{" "}
+                  <strong>PDF</strong> o <strong>Excel</strong>, y explicarte el uso de la
+                  aplicación y el protocolo INS 2024. Por protección de datos solo consulto
+                  agregados, nunca información personal de pacientes.
                 </div>
                 <div className="space-y-2">
                   <p className="text-xs font-medium text-muted-foreground">Preguntas frecuentes:</p>
@@ -491,13 +553,16 @@ export default function AsistenteIA() {
               </div>
             ) : (
               mensajes.map((m) => (
-                <div key={m.id} className={cn("flex", m.rol === "usuario" ? "justify-end" : "justify-start")}>
+                <div
+                  key={m.id}
+                  className={cn("flex", m.rol === "usuario" ? "justify-end" : "justify-start")}
+                >
                   <div
                     className={cn(
                       "min-w-0 max-w-[88%] break-words rounded-lg px-3 py-2 text-sm",
                       m.rol === "usuario"
                         ? "bg-teal-600 text-white"
-                        : "border bg-white text-foreground shadow-xs"
+                        : "border bg-white text-foreground shadow-xs",
                     )}
                   >
                     {m.rol === "asistente" ? (
@@ -587,8 +652,8 @@ export default function AsistenteIA() {
               </Button>
             </div>
             <p className="mt-2 text-[10px] leading-snug text-muted-foreground">
-              Consulta agregados del sistema (sin datos personales de pacientes). Asistente con alcance
-              limitado — no reemplaza el criterio profesional.{" "}
+              Consulta agregados del sistema (sin datos personales de pacientes). Asistente con
+              alcance limitado — no reemplaza el criterio profesional.{" "}
               <span className="whitespace-nowrap">Enter envía · Mayús+Enter: nueva línea.</span>
             </p>
           </form>

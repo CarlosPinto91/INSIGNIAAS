@@ -44,7 +44,8 @@ import type {
   RespuestaValidarRespaldo,
 } from "./tipos";
 
-const FRASE_NO_AUTORIZA = "Seleccionar, leer o previsualizar un archivo NO autoriza la restauración.";
+const FRASE_NO_AUTORIZA =
+  "Seleccionar, leer o previsualizar un archivo NO autoriza la restauración.";
 
 // ---------------------------------------------------------------------------
 // Stepper visual de 3 pasos
@@ -56,7 +57,10 @@ function Stepper({ paso }: { paso: 1 | 2 | 3 }) {
     { n: 3, etiqueta: "Confirmación explícita" },
   ];
   return (
-    <ol className="flex flex-col gap-2 sm:flex-row sm:items-center" aria-label="Progreso de la restauración">
+    <ol
+      className="flex flex-col gap-2 sm:flex-row sm:items-center"
+      aria-label="Progreso de la restauración"
+    >
       {pasos.map((p, i) => {
         const hecho = p.n < paso;
         const actual = p.n === paso;
@@ -74,8 +78,14 @@ function Stepper({ paso }: { paso: 1 | 2 | 3 }) {
             >
               {hecho ? <CheckCircle2 className="h-4 w-4" /> : p.n}
             </span>
-            <span className={`text-xs font-medium ${actual ? "text-foreground" : "text-muted-foreground"}`}>{p.etiqueta}</span>
-            {i < pasos.length - 1 && <span className="hidden h-px w-6 bg-zinc-300 sm:block" aria-hidden="true" />}
+            <span
+              className={`text-xs font-medium ${actual ? "text-foreground" : "text-muted-foreground"}`}
+            >
+              {p.etiqueta}
+            </span>
+            {i < pasos.length - 1 && (
+              <span className="hidden h-px w-6 bg-zinc-300 sm:block" aria-hidden="true" />
+            )}
           </li>
         );
       })}
@@ -94,19 +104,29 @@ function CardConjuntoActivo({ meta }: { meta: RespuestaMeta }) {
         <CardTitle className="flex items-center gap-2 text-base">
           <Database className="h-4 w-4 text-teal-700" /> Conjunto de datos activo
         </CardTitle>
-        <CardDescription>Identidad y versiones del conjunto que la aplicación está usando.</CardDescription>
+        <CardDescription>
+          Identidad y versiones del conjunto que la aplicación está usando.
+        </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Identificador (datasetId)</p>
+          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            Identificador (datasetId)
+          </p>
           <p className="mt-0.5 break-all font-mono text-xs" title={d.datasetId ?? undefined}>
             {d.datasetId ?? "—"}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Generación</span>
-          <Badge className="bg-teal-600 hover:bg-teal-600 border-teal-600 text-white">G{d.generacion}</Badge>
-          <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Integridad</span>
+          <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            Generación
+          </span>
+          <Badge className="bg-teal-600 hover:bg-teal-600 border-teal-600 text-white">
+            G{d.generacion}
+          </Badge>
+          <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            Integridad
+          </span>
           {d.integridad === "ok" ? (
             <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-300">
               ok
@@ -144,7 +164,9 @@ function CardUltimoRespaldo({ meta }: { meta: RespuestaMeta }) {
         <CardTitle className="flex items-center gap-2 text-base">
           <History className="h-4 w-4 text-teal-700" /> Último respaldo
         </CardTitle>
-        <CardDescription>Estado del respaldo completo más reciente generado desde esta aplicación.</CardDescription>
+        <CardDescription>
+          Estado del respaldo completo más reciente generado desde esta aplicación.
+        </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         {!ultimo ? (
@@ -182,8 +204,9 @@ function CardUltimoRespaldo({ meta }: { meta: RespuestaMeta }) {
               <ShieldAlert className="text-amber-600" />
               <AlertTitle>La custodia externa no es verificable</AlertTitle>
               <AlertDescription className="text-amber-800">
-                La aplicación solo inició la descarga del archivo; no puede verificar que se haya guardado fuera de este
-                equipo. Una segunda copia en el mismo almacenamiento NO protege ante su pérdida completa.
+                La aplicación solo inició la descarga del archivo; no puede verificar que se haya
+                guardado fuera de este equipo. Una segunda copia en el mismo almacenamiento NO
+                protege ante su pérdida completa.
               </AlertDescription>
             </Alert>
           </>
@@ -201,14 +224,19 @@ function CardGenerarRespaldo() {
 
   const generarMut = useMutation({
     mutationFn: async () => {
-      const r = await fetchAudit("/api/respaldos", "POST", { responsable: normalizarNombreResponsable(responsable), body: {} });
+      const r = await fetchAudit("/api/respaldos", "POST", {
+        responsable: normalizarNombreResponsable(responsable),
+        body: {},
+      });
       if (!r.ok) throw new Error(await leerError(r));
       return r.json() as Promise<RespuestaGenerarRespaldo>;
     },
     onSuccess: (data) => {
       setResultado(data);
       setError(null);
-      toast.success("Respaldo generado", { description: `backupId ${data.backupId.slice(0, 8)}… · ${fmtBytes(data.tamanoBytes)}` });
+      toast.success("Respaldo generado", {
+        description: `backupId ${data.backupId.slice(0, 8)}… · ${fmtBytes(data.tamanoBytes)}`,
+      });
       queryClient.invalidateQueries({ queryKey: ["meta"] });
     },
     onError: (e) => setError(e instanceof Error ? e.message : "Error generando el respaldo"),
@@ -221,12 +249,21 @@ function CardGenerarRespaldo() {
           <HardDriveDownload className="h-4 w-4 text-teal-700" /> Generar respaldo completo
         </CardTitle>
         <CardDescription>
-          Exporta el conjunto activo (datos, archivos e historial) a un archivo JSON descargable y verificable.
+          Exporta el conjunto activo (datos, archivos e historial) a un archivo JSON descargable y
+          verificable.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
-        <Button className="h-11 bg-teal-600 hover:bg-teal-700" onClick={() => generarMut.mutate()} disabled={generarMut.isPending}>
-          {generarMut.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <HardDriveDownload className="mr-2 h-4 w-4" />}
+        <Button
+          className="h-11 bg-teal-600 hover:bg-teal-700"
+          onClick={() => generarMut.mutate()}
+          disabled={generarMut.isPending}
+        >
+          {generarMut.isPending ? (
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          ) : (
+            <HardDriveDownload className="mr-2 h-4 w-4" />
+          )}
           {generarMut.isPending ? "Generando respaldo…" : "Generar respaldo"}
         </Button>
 
@@ -241,11 +278,17 @@ function CardGenerarRespaldo() {
           <div className="space-y-3 rounded-lg border border-emerald-200 bg-emerald-50/50 p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm font-semibold text-emerald-900">Respaldo generado</p>
-              <Badge variant="outline" className="bg-emerald-100 text-emerald-800 border-emerald-300">
+              <Badge
+                variant="outline"
+                className="bg-emerald-100 text-emerald-800 border-emerald-300"
+              >
                 {fmtBytes(resultado.tamanoBytes)}
               </Badge>
             </div>
-            <p className="break-all font-mono text-[11px] text-emerald-900" title={resultado.backupId}>
+            <p
+              className="break-all font-mono text-[11px] text-emerald-900"
+              title={resultado.backupId}
+            >
               backupId: {resultado.backupId}
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -255,7 +298,11 @@ function CardGenerarRespaldo() {
                 </Badge>
               ))}
             </div>
-            <Button asChild variant="outline" className="h-11 border-teal-300 text-teal-800 hover:bg-teal-50">
+            <Button
+              asChild
+              variant="outline"
+              className="h-11 border-teal-300 text-teal-800 hover:bg-teal-50"
+            >
               <a href={resultado.urlDescarga} download>
                 <Download className="mr-2 h-4 w-4" /> Descargar archivo de respaldo (.json)
               </a>
@@ -292,7 +339,10 @@ function CardRestaurar() {
     mutationFn: async (archivo: File) => {
       const formData = new FormData();
       formData.append("archivo", archivo);
-      const r = await fetchAudit("/api/respaldos/validar", "POST", { responsable: normalizarNombreResponsable(responsable), formData });
+      const r = await fetchAudit("/api/respaldos/validar", "POST", {
+        responsable: normalizarNombreResponsable(responsable),
+        formData,
+      });
       if (!r.ok) throw new Error(await leerError(r));
       return r.json() as Promise<RespuestaValidarRespaldo>;
     },
@@ -332,10 +382,13 @@ function CardRestaurar() {
       setTextoConfirmacion("");
       setPaso(1);
       if (inputArchivoRef.current) inputArchivoRef.current.value = "";
-      toast.success("Restauración completada", { description: `Nueva generación G${data.resultado.generacionNueva}` });
+      toast.success("Restauración completada", {
+        description: `Nueva generación G${data.resultado.generacionNueva}`,
+      });
       queryClient.invalidateQueries();
     },
-    onError: (e) => setErrorRestaurar(e instanceof Error ? e.message : "Error ejecutando la restauración"),
+    onError: (e) =>
+      setErrorRestaurar(e instanceof Error ? e.message : "Error ejecutando la restauración"),
   });
 
   const cancelarVistaPrevia = () => {
@@ -358,29 +411,45 @@ function CardRestaurar() {
           <dd className="font-medium">{fmtBytes(validado.tamanoBytes)}</dd>
         </div>
         <div>
-          <dt className="text-xs uppercase tracking-wide text-muted-foreground">Fecha de generación</dt>
+          <dt className="text-xs uppercase tracking-wide text-muted-foreground">
+            Fecha de generación
+          </dt>
           <dd className="font-medium">
-            {validado.validacion.metadatos.fechaGeneracion ? fmtFechaHora(validado.validacion.metadatos.fechaGeneracion) : "—"}
+            {validado.validacion.metadatos.fechaGeneracion
+              ? fmtFechaHora(validado.validacion.metadatos.fechaGeneracion)
+              : "—"}
           </dd>
         </div>
         <div>
           <dt className="text-xs uppercase tracking-wide text-muted-foreground">Versiones</dt>
           <dd className="font-mono text-xs">
             app {validado.validacion.metadatos.appVersionGeneradora ?? "—"} · esquema v
-            {validado.validacion.metadatos.esquemaVersion ?? "—"} · formato v{validado.validacion.metadatos.formatoVersion ?? "—"}
+            {validado.validacion.metadatos.esquemaVersion ?? "—"} · formato v
+            {validado.validacion.metadatos.formatoVersion ?? "—"}
           </dd>
         </div>
         <div>
           <dt className="text-xs uppercase tracking-wide text-muted-foreground">backupId</dt>
-          <dd className="break-all font-mono text-xs">{validado.validacion.metadatos.backupId ?? "—"}</dd>
+          <dd className="break-all font-mono text-xs">
+            {validado.validacion.metadatos.backupId ?? "—"}
+          </dd>
         </div>
         <div>
-          <dt className="text-xs uppercase tracking-wide text-muted-foreground">datasetId de origen</dt>
-          <dd className="break-all font-mono text-xs">{validado.validacion.metadatos.datasetIdOrigen ?? "—"}</dd>
+          <dt className="text-xs uppercase tracking-wide text-muted-foreground">
+            datasetId de origen
+          </dt>
+          <dd className="break-all font-mono text-xs">
+            {validado.validacion.metadatos.datasetIdOrigen ?? "—"}
+          </dd>
         </div>
         <div className="sm:col-span-2">
-          <dt className="text-xs uppercase tracking-wide text-muted-foreground">Checksum del contenido validado (SHA-256)</dt>
-          <dd className="break-all font-mono text-[11px] text-muted-foreground" title={validado.checksumSha256}>
+          <dt className="text-xs uppercase tracking-wide text-muted-foreground">
+            Checksum del contenido validado (SHA-256)
+          </dt>
+          <dd
+            className="break-all font-mono text-[11px] text-muted-foreground"
+            title={validado.checksumSha256}
+          >
             {validado.checksumSha256}
           </dd>
         </div>
@@ -395,8 +464,8 @@ function CardRestaurar() {
           <Upload className="h-4 w-4 text-amber-700" /> Restaurar desde archivo
         </CardTitle>
         <CardDescription>
-          Reemplaza el conjunto activo por el contenido de un archivo de respaldo, con validación previa y confirmación
-          explícita.
+          Reemplaza el conjunto activo por el contenido de un archivo de respaldo, con validación
+          previa y confirmación explícita.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -426,7 +495,10 @@ function CardRestaurar() {
               />
             </div>
             {validarMut.isPending && (
-              <p className="flex items-center gap-2 text-sm text-muted-foreground" aria-live="polite">
+              <p
+                className="flex items-center gap-2 text-sm text-muted-foreground"
+                aria-live="polite"
+              >
                 <Loader2 className="h-4 w-4 animate-spin" /> Validando sin modificar la base…
               </p>
             )}
@@ -437,8 +509,9 @@ function CardRestaurar() {
               </Alert>
             )}
             <p className="text-xs text-muted-foreground">
-              El archivo se trata como una entrada no confiable: la validación es completa (estructura, identificadores,
-              relaciones, manifiesto y archivos embebidos) y no escribe nada en la base de datos.
+              El archivo se trata como una entrada no confiable: la validación es completa
+              (estructura, identificadores, relaciones, manifiesto y archivos embebidos) y no
+              escribe nada en la base de datos.
             </p>
           </div>
         )}
@@ -464,8 +537,8 @@ function CardRestaurar() {
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">
-              «Cancelar» vuelve al paso anterior y NO modifica nada: el archivo queda solo como una validación en
-              preparación.
+              «Cancelar» vuelve al paso anterior y NO modifica nada: el archivo queda solo como una
+              validación en preparación.
             </p>
           </div>
         )}
@@ -478,20 +551,25 @@ function CardRestaurar() {
               <AlertTitle>Confirmar la sustitución del conjunto de datos</AlertTitle>
               <AlertDescription>
                 <p>
-                  Va a reemplazar el conjunto activo completo por <span className="font-medium">{validado.nombreArchivo}</span>{" "}
-                  ({fmtBytes(validado.tamanoBytes)}, checksum{" "}
-                  <span className="font-mono text-[11px]">{validado.checksumSha256.slice(0, 16)}…</span>).
+                  Va a reemplazar el conjunto activo completo por{" "}
+                  <span className="font-medium">{validado.nombreArchivo}</span> (
+                  {fmtBytes(validado.tamanoBytes)}, checksum{" "}
+                  <span className="font-mono text-[11px]">
+                    {validado.checksumSha256.slice(0, 16)}…
+                  </span>
+                  ).
                 </p>
                 <p className="mt-1">
-                  Antes de sustituir se crea un punto de recuperación con el estado actual. La operación exige un motivo,
-                  que quedará registrado en el historial.
+                  Antes de sustituir se crea un punto de recuperación con el estado actual. La
+                  operación exige un motivo, que quedará registrado en el historial.
                 </p>
               </AlertDescription>
             </Alert>
 
             <div className="space-y-1.5">
               <Label htmlFor="confirmar-restaurar">
-                Escriba exactamente <span className="font-mono font-semibold">RESTAURAR</span> para habilitar el botón
+                Escriba exactamente <span className="font-mono font-semibold">RESTAURAR</span> para
+                habilitar el botón
               </Label>
               <Input
                 id="confirmar-restaurar"
@@ -513,7 +591,12 @@ function CardRestaurar() {
             </div>
 
             <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
-              <Button variant="outline" className="h-11" onClick={() => setPaso(2)} disabled={restaurarMut.isPending}>
+              <Button
+                variant="outline"
+                className="h-11"
+                onClick={() => setPaso(2)}
+                disabled={restaurarMut.isPending}
+              >
                 Volver a la vista previa
               </Button>
               <Button
@@ -522,7 +605,11 @@ function CardRestaurar() {
                 disabled={textoConfirmacion !== "RESTAURAR" || restaurarMut.isPending}
                 onClick={() => setDialogoMotivoAbierto(true)}
               >
-                {restaurarMut.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RotateCcw className="mr-2 h-4 w-4" />}
+                {restaurarMut.isPending ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <RotateCcw className="mr-2 h-4 w-4" />
+                )}
                 {restaurarMut.isPending ? "Restaurando…" : "Restaurar el conjunto de datos"}
               </Button>
             </div>
@@ -544,18 +631,24 @@ function CardRestaurar() {
             <AlertTitle>Restauración completada</AlertTitle>
             <AlertDescription className="text-emerald-800">
               <p>
-                El conjunto activo quedó en la <strong>generación G{resultado.resultado.generacionNueva}</strong> (la anterior
-                era G{resultado.resultado.generacionAnterior}).
+                El conjunto activo quedó en la{" "}
+                <strong>generación G{resultado.resultado.generacionNueva}</strong> (la anterior era
+                G{resultado.resultado.generacionAnterior}).
               </p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {Object.entries(resultado.resultado.conteos).map(([clave, n]) => (
-                  <Badge key={clave} variant="outline" className="border-emerald-300 bg-white text-emerald-900">
+                  <Badge
+                    key={clave}
+                    variant="outline"
+                    className="border-emerald-300 bg-white text-emerald-900"
+                  >
                     {etiquetaConteo(clave)}: {n}
                   </Badge>
                 ))}
               </div>
               <p className="mt-2">
-                El estado anterior quedó como punto de recuperación (ver pestaña <strong>Recuperación</strong>).
+                El estado anterior quedó como punto de recuperación (ver pestaña{" "}
+                <strong>Recuperación</strong>).
               </p>
             </AlertDescription>
           </Alert>
@@ -593,7 +686,9 @@ export default function TabRespaldo() {
       {isError && (
         <Alert variant="destructive">
           <AlertTitle>No fue posible consultar el estado del conjunto de datos</AlertTitle>
-          <AlertDescription>{error instanceof Error ? error.message : "Error desconocido"}</AlertDescription>
+          <AlertDescription>
+            {error instanceof Error ? error.message : "Error desconocido"}
+          </AlertDescription>
         </Alert>
       )}
       {meta && (

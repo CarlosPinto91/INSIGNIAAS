@@ -2,40 +2,146 @@
 // Fuente: "Brotes de infecciones asociadas a la atención en salud"
 
 export const ESTADOS_BROTE = [
-  { value: "SOSPECHA", label: "Sospecha", color: "amber", desc: "Aumento inusitado, nuevo microorganismo o cambio de perfil de resistencia" },
-  { value: "EN_INVESTIGACION", label: "En investigación", color: "orange", desc: "Investigación de brote en curso" },
-  { value: "EN_CONTROL", label: "En control", color: "teal", desc: "Medidas implementadas, sin nuevos casos" },
-  { value: "CERRADO", label: "Cerrado", color: "emerald", desc: "4 semanas sin casos relacionados" },
-  { value: "DESCARTADO", label: "Descartado / Pseudobrote", color: "zinc", desc: "Se demostró pseudobrote o se descartó" },
+  {
+    value: "SOSPECHA",
+    label: "Sospecha",
+    color: "amber",
+    desc: "Aumento inusitado, nuevo microorganismo o cambio de perfil de resistencia",
+  },
+  {
+    value: "EN_INVESTIGACION",
+    label: "En investigación",
+    color: "orange",
+    desc: "Investigación de brote en curso",
+  },
+  {
+    value: "EN_CONTROL",
+    label: "En control",
+    color: "teal",
+    desc: "Medidas implementadas, sin nuevos casos",
+  },
+  {
+    value: "CERRADO",
+    label: "Cerrado",
+    color: "emerald",
+    desc: "4 semanas sin casos relacionados",
+  },
+  {
+    value: "DESCARTADO",
+    label: "Descartado / Pseudobrote",
+    color: "zinc",
+    desc: "Se demostró pseudobrote o se descartó",
+  },
 ] as const;
 
 export type EstadoBrote = (typeof ESTADOS_BROTE)[number]["value"];
 
 // Componentes de la investigación de brotes (sección 4.2 del protocolo)
 export const COMPONENTES_INVESTIGACION = [
-  { n: 1, titulo: "Preparación del estudio", desc: "Establecer objetivos, conformar equipo interdisciplinario, definir roles, revisión bibliográfica y fecha de identificación del brote." },
-  { n: 2, titulo: "Reconocimiento del brote", desc: "Identificar comportamiento inusual con base en la endemia (Sistema de vigilancia, Whonet), alertas del personal de salud y laboratorio." },
-  { n: 3, titulo: "Implementación de medidas de prevención y control", desc: "Bundles: precauciones estándar, higiene de manos, aislamiento, limpieza y desinfección, cultivos de tamizaje, reuniones del equipo." },
-  { n: 4, titulo: "Verificar el diagnóstico", desc: "Revisar diagnósticos de los primeros casos, búsqueda activa en historias clínicas, correlación clínica-laboratorio, descartar pseudobrote." },
-  { n: 5, titulo: "Establecer la definición de caso", desc: "Estandarizar criterios clínicos, epidemiológicos y microbiológicos en tiempo, lugar y persona. Inicialmente sensible, luego refinada." },
-  { n: 6, titulo: "Búsqueda sistemática de casos", desc: "Caracterizar cada caso en la matriz de caracterización (Anexo 1): demográficos, identificación, clínica y factores de riesgo." },
-  { n: 7, titulo: "Epidemiología descriptiva del brote", desc: "Descripción en tiempo (curva epidémica), lugar (servicio afectado) y persona. Cálculo de tasa de ataque." },
-  { n: 8, titulo: "Clasificación de muertes en brotes de IAAS", desc: "Unidad de análisis de casos fallecidos: muerte asociada (atribuible/no atribuible) o no asociada." },
-  { n: 9, titulo: "Formulación de hipótesis", desc: "Describir naturaleza, magnitud y severidad: reservorios, vías de transmisión, factores de riesgo. Trazabilidad de medicamentos si aplica (Anexo 3)." },
-  { n: 10, titulo: "Evaluación de hipótesis", desc: "Comparar hipótesis con hechos (evidencia clínica, laboratorio, ambiente) o usar epidemiología analítica (casos y controles / cohortes)." },
-  { n: 11, titulo: "Refinar la hipótesis y estudios adicionales", desc: "Revisar definición de caso, reconsiderar hipótesis y formular nuevas consideraciones cuando los estudios no aclaran la situación." },
-  { n: 12, titulo: "Comparar y conciliar resultados de laboratorio", desc: "Muestras de pacientes, personal, superficies y ambientes. Cultivos ambientales solo si la hipótesis es de fuente ambiental." },
-  { n: 13, titulo: "Mantenimiento de la vigilancia", desc: "Vigilancia activa post-medidas para determinar eficacia: reducción o cese de casos, o expansión a otros servicios." },
-  { n: 14, titulo: "Comunicación de los hallazgos", desc: "Cápsula de información + SITREP por el canal institucional establecido. Difusión: UPGD → municipal → departamental → INS." },
+  {
+    n: 1,
+    titulo: "Preparación del estudio",
+    desc: "Establecer objetivos, conformar equipo interdisciplinario, definir roles, revisión bibliográfica y fecha de identificación del brote.",
+  },
+  {
+    n: 2,
+    titulo: "Reconocimiento del brote",
+    desc: "Identificar comportamiento inusual con base en la endemia (Sistema de vigilancia, Whonet), alertas del personal de salud y laboratorio.",
+  },
+  {
+    n: 3,
+    titulo: "Implementación de medidas de prevención y control",
+    desc: "Bundles: precauciones estándar, higiene de manos, aislamiento, limpieza y desinfección, cultivos de tamizaje, reuniones del equipo.",
+  },
+  {
+    n: 4,
+    titulo: "Verificar el diagnóstico",
+    desc: "Revisar diagnósticos de los primeros casos, búsqueda activa en historias clínicas, correlación clínica-laboratorio, descartar pseudobrote.",
+  },
+  {
+    n: 5,
+    titulo: "Establecer la definición de caso",
+    desc: "Estandarizar criterios clínicos, epidemiológicos y microbiológicos en tiempo, lugar y persona. Inicialmente sensible, luego refinada.",
+  },
+  {
+    n: 6,
+    titulo: "Búsqueda sistemática de casos",
+    desc: "Caracterizar cada caso en la matriz de caracterización (Anexo 1): demográficos, identificación, clínica y factores de riesgo.",
+  },
+  {
+    n: 7,
+    titulo: "Epidemiología descriptiva del brote",
+    desc: "Descripción en tiempo (curva epidémica), lugar (servicio afectado) y persona. Cálculo de tasa de ataque.",
+  },
+  {
+    n: 8,
+    titulo: "Clasificación de muertes en brotes de IAAS",
+    desc: "Unidad de análisis de casos fallecidos: muerte asociada (atribuible/no atribuible) o no asociada.",
+  },
+  {
+    n: 9,
+    titulo: "Formulación de hipótesis",
+    desc: "Describir naturaleza, magnitud y severidad: reservorios, vías de transmisión, factores de riesgo. Trazabilidad de medicamentos si aplica (Anexo 3).",
+  },
+  {
+    n: 10,
+    titulo: "Evaluación de hipótesis",
+    desc: "Comparar hipótesis con hechos (evidencia clínica, laboratorio, ambiente) o usar epidemiología analítica (casos y controles / cohortes).",
+  },
+  {
+    n: 11,
+    titulo: "Refinar la hipótesis y estudios adicionales",
+    desc: "Revisar definición de caso, reconsiderar hipótesis y formular nuevas consideraciones cuando los estudios no aclaran la situación.",
+  },
+  {
+    n: 12,
+    titulo: "Comparar y conciliar resultados de laboratorio",
+    desc: "Muestras de pacientes, personal, superficies y ambientes. Cultivos ambientales solo si la hipótesis es de fuente ambiental.",
+  },
+  {
+    n: 13,
+    titulo: "Mantenimiento de la vigilancia",
+    desc: "Vigilancia activa post-medidas para determinar eficacia: reducción o cese de casos, o expansión a otros servicios.",
+  },
+  {
+    n: 14,
+    titulo: "Comunicación de los hallazgos",
+    desc: "Cápsula de información + SITREP por el canal institucional establecido. Difusión: UPGD → municipal → departamental → INS.",
+  },
 ] as const;
 
 // Tipos de SITREP y plazos (sección 5.1, tabla 4)
 export const TIPOS_SITREP = [
-  { value: "CAPSULA", label: "Cápsula de información", plazo: "Con la notificación inmediata", desc: "Resumen preliminar: UPGD, fechas, microorganismo, servicio, afectados, expuestos, muertes, hipótesis y medidas." },
-  { value: "SITREP_24H", label: "SITREP 24 horas", plazo: "24 h después de identificada la sospecha", desc: "Notificación inmediata de la sospecha de brote al INS." },
-  { value: "SITREP_72H", label: "SITREP 72 horas", plazo: "72 h después de identificada la sospecha", desc: "Informe preliminar con situación detectada y medidas implementadas." },
-  { value: "AVANCE", label: "SITREP de avance", plazo: "Con cada novedad del brote", desc: "Nuevos casos, fallecidos o nueva hipótesis. Actualiza el SITREP de 72 horas." },
-  { value: "CIERRE", label: "SITREP de cierre", plazo: "Máx. 4 semanas tras el cierre del brote", desc: "Cierre: 4 semanas sin nuevos casos relacionados. Incluye anexos de laboratorio." },
+  {
+    value: "CAPSULA",
+    label: "Cápsula de información",
+    plazo: "Con la notificación inmediata",
+    desc: "Resumen preliminar: UPGD, fechas, microorganismo, servicio, afectados, expuestos, muertes, hipótesis y medidas.",
+  },
+  {
+    value: "SITREP_24H",
+    label: "SITREP 24 horas",
+    plazo: "24 h después de identificada la sospecha",
+    desc: "Notificación inmediata de la sospecha de brote al INS.",
+  },
+  {
+    value: "SITREP_72H",
+    label: "SITREP 72 horas",
+    plazo: "72 h después de identificada la sospecha",
+    desc: "Informe preliminar con situación detectada y medidas implementadas.",
+  },
+  {
+    value: "AVANCE",
+    label: "SITREP de avance",
+    plazo: "Con cada novedad del brote",
+    desc: "Nuevos casos, fallecidos o nueva hipótesis. Actualiza el SITREP de 72 horas.",
+  },
+  {
+    value: "CIERRE",
+    label: "SITREP de cierre",
+    plazo: "Máx. 4 semanas tras el cierre del brote",
+    desc: "Cierre: 4 semanas sin nuevos casos relacionados. Incluye anexos de laboratorio.",
+  },
 ] as const;
 
 export type TipoSitrep = (typeof TIPOS_SITREP)[number]["value"];
@@ -122,8 +228,14 @@ export const TIPOS_BROTE = [
 ];
 
 export const CRITERIOS_CONFIRMACION = [
-  { value: "1", label: "1. Aumento de IAAS con criterios epidemiológicos de tiempo, lugar y persona" },
-  { value: "2", label: "2. Confirmación microbiológica de nuevo germen de relevancia epidemiológica" },
+  {
+    value: "1",
+    label: "1. Aumento de IAAS con criterios epidemiológicos de tiempo, lugar y persona",
+  },
+  {
+    value: "2",
+    label: "2. Confirmación microbiológica de nuevo germen de relevancia epidemiológica",
+  },
   { value: "3", label: "3. Confirmación de perfil de resistencia nuevo en la institución" },
 ];
 
@@ -230,7 +342,9 @@ export function labelDiagnosticoIaas(value?: string | null): string {
 
 export function labelGrupoPoblacional(value?: string | null): string {
   return (
-    [...GRUPOS_POBLACIONALES, ...GRUPOS_POBLACIONALES_CASO].find((g) => g.value === value)?.label ?? value ?? ""
+    [...GRUPOS_POBLACIONALES, ...GRUPOS_POBLACIONALES_CASO].find((g) => g.value === value)?.label ??
+    value ??
+    ""
   );
 }
 

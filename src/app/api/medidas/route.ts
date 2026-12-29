@@ -2,7 +2,12 @@ import { conTransaccion } from "../mutaciones";
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { ok, bad, serverError, toDate, toStringOrNull } from "@/lib/iaas/api-helpers";
-import { entradaFormulario, registrarEvento, registrarIntentoFallido, contextoDePeticion } from "@/lib/iaas/auditoria";
+import {
+  entradaFormulario,
+  registrarEvento,
+  registrarIntentoFallido,
+  contextoDePeticion,
+} from "@/lib/iaas/auditoria";
 
 // POST /api/medidas - crear medida de control con auditoría
 export async function POST(req: NextRequest) {
@@ -30,7 +35,8 @@ export async function POST(req: NextRequest) {
           efectividad: toStringOrNull(body.efectividad),
           // Anexo 2 SITREP — apartado 2.C
           metodoVerificacion: toStringOrNull(body.metodoVerificacion),
-          cumplido: body.cumplido === undefined || body.cumplido === null ? null : Boolean(body.cumplido),
+          cumplido:
+            body.cumplido === undefined || body.cumplido === null ? null : Boolean(body.cumplido),
         },
       });
       await registrarEvento(tx, {
@@ -43,7 +49,9 @@ export async function POST(req: NextRequest) {
         responsable: ctx.responsable,
         procedencia: "FORMULARIO",
         motivo: ctx.motivo,
-        campos: [{ campo: "categoria", anterior: null, posterior: creada.categoria, sensible: false }],
+        campos: [
+          { campo: "categoria", anterior: null, posterior: creada.categoria, sensible: false },
+        ],
       });
       return creada;
     });

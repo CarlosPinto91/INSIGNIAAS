@@ -54,7 +54,11 @@ export interface ResultadoValidacion {
 // ---------------------------------------------------------------------------
 // Mapas de tipos por entidad: [campo, tipo esperado, obligatorio]
 // ---------------------------------------------------------------------------
-type EspecCampo = { campo: string; tipo: "string" | "number" | "boolean" | "fecha"; obligatorio?: boolean };
+type EspecCampo = {
+  campo: string;
+  tipo: "string" | "number" | "boolean" | "fecha";
+  obligatorio?: boolean;
+};
 
 const ESPEC_ENTIDADES: Record<NombreEntidad, EspecCampo[]> = {
   ips: [
@@ -163,43 +167,224 @@ const ESPEC_ENTIDADES: Record<NombreEntidad, EspecCampo[]> = {
 };
 
 const CAMPOS_CONOCIDOS: Record<NombreEntidad, Set<string>> = {
-  ips: new Set(["id", "codigo", "nombre", "municipio", "departamento", "nivel", "caracter", "tieneUci", "activo", "createdAt", "updatedAt"]),
+  ips: new Set([
+    "id",
+    "codigo",
+    "nombre",
+    "municipio",
+    "departamento",
+    "nivel",
+    "caracter",
+    "tieneUci",
+    "activo",
+    "createdAt",
+    "updatedAt",
+  ]),
   brotes: new Set([
-    "id", "codigo", "ipsId", "estado", "fechaIdentificacion", "fechaNotificacion", "fechaInicio", "fechaUltimoCaso", "fechaCierre",
-    "servicioPrincipal", "serviciosAfectados", "microorganismo", "tipoMicroorganismo", "perfilResistencia", "tipoMuestra", "tipoBrote",
-    "criterioConfirmacion", "esPseudobrote", "grupoPoblacional", "numeroExpuestos", "definicionCaso", "hipotesis", "hipotesisEstado",
-    "notas", "anulado", "motivoAnulacion", "anuladoAt", "anuladoPor", "createdAt", "updatedAt",
+    "id",
+    "codigo",
+    "ipsId",
+    "estado",
+    "fechaIdentificacion",
+    "fechaNotificacion",
+    "fechaInicio",
+    "fechaUltimoCaso",
+    "fechaCierre",
+    "servicioPrincipal",
+    "serviciosAfectados",
+    "microorganismo",
+    "tipoMicroorganismo",
+    "perfilResistencia",
+    "tipoMuestra",
+    "tipoBrote",
+    "criterioConfirmacion",
+    "esPseudobrote",
+    "grupoPoblacional",
+    "numeroExpuestos",
+    "definicionCaso",
+    "hipotesis",
+    "hipotesisEstado",
+    "notas",
+    "anulado",
+    "motivoAnulacion",
+    "anuladoAt",
+    "anuladoPor",
+    "createdAt",
+    "updatedAt",
   ]),
   casos: new Set([
-    "id", "broteId", "ipsId", "sivigilaId", "semanaEpidemiologica", "fuente", "nombres", "apellidos", "tipoDocumento", "numeroDocumento",
-    "fechaNacimiento", "edad", "unidadEdad", "sexo", "grupoPoblacional", "municipioResidencia", "servicioDiagnostico", "servicio48h",
-    "fechaIngresoIps", "fechaIngresoServicio", "diagnosticoBase", "fechaInicioSintomas", "fechaTomaMuestra", "microorganismo",
-    "tipoMuestra", "diagnosticoIaas", "tipoClasificacion", "clasificacionIaas", "esCasoIndice", "esCasoPrimario", "perfilResistencia",
-    "procedimientosInvasivos", "dispositivos", "medicamentosComunes", "antibioticos", "comorbilidades", "estadoPaciente",
-    "fechaDefuncion", "anulado", "motivoAnulacion", "anuladoAt", "anuladoPor", "notas", "createdAt", "updatedAt",
+    "id",
+    "broteId",
+    "ipsId",
+    "sivigilaId",
+    "semanaEpidemiologica",
+    "fuente",
+    "nombres",
+    "apellidos",
+    "tipoDocumento",
+    "numeroDocumento",
+    "fechaNacimiento",
+    "edad",
+    "unidadEdad",
+    "sexo",
+    "grupoPoblacional",
+    "municipioResidencia",
+    "servicioDiagnostico",
+    "servicio48h",
+    "fechaIngresoIps",
+    "fechaIngresoServicio",
+    "diagnosticoBase",
+    "fechaInicioSintomas",
+    "fechaTomaMuestra",
+    "microorganismo",
+    "tipoMuestra",
+    "diagnosticoIaas",
+    "tipoClasificacion",
+    "clasificacionIaas",
+    "esCasoIndice",
+    "esCasoPrimario",
+    "perfilResistencia",
+    "procedimientosInvasivos",
+    "dispositivos",
+    "medicamentosComunes",
+    "antibioticos",
+    "comorbilidades",
+    "estadoPaciente",
+    "fechaDefuncion",
+    "anulado",
+    "motivoAnulacion",
+    "anuladoAt",
+    "anuladoPor",
+    "notas",
+    "createdAt",
+    "updatedAt",
   ]),
   aislamientos: new Set([
-    "id", "casoId", "microorganismo", "metodoIdentificacion", "tipoMuestra", "fechaTomaMuestra", "servicio", "numeroAislamiento",
-    "susceptibilidad", "pruebasDocumentadas", "mecanismoResistencia", "estadoEvaluacion", "reglasActivadas", "requisitosPendientes",
-    "advertencias", "versionReglas", "evaluadoEn", "evaluadoPor", "remisionPorBrote", "registroEnvio", "notas", "createdAt", "updatedAt",
+    "id",
+    "casoId",
+    "microorganismo",
+    "metodoIdentificacion",
+    "tipoMuestra",
+    "fechaTomaMuestra",
+    "servicio",
+    "numeroAislamiento",
+    "susceptibilidad",
+    "pruebasDocumentadas",
+    "mecanismoResistencia",
+    "estadoEvaluacion",
+    "reglasActivadas",
+    "requisitosPendientes",
+    "advertencias",
+    "versionReglas",
+    "evaluadoEn",
+    "evaluadoPor",
+    "remisionPorBrote",
+    "registroEnvio",
+    "notas",
+    "createdAt",
+    "updatedAt",
   ]),
-  sitreps: new Set(["id", "broteId", "tipo", "fechaGenerado", "fechaEnvio", "enviado", "destinatario", "contenido", "notas", "createdAt", "updatedAt"]),
-  medidas: new Set(["id", "broteId", "categoria", "descripcion", "responsable", "fechaInicio", "fechaFin", "estado", "efectividad", "metodoVerificacion", "cumplido", "createdAt", "updatedAt"]),
+  sitreps: new Set([
+    "id",
+    "broteId",
+    "tipo",
+    "fechaGenerado",
+    "fechaEnvio",
+    "enviado",
+    "destinatario",
+    "contenido",
+    "notas",
+    "createdAt",
+    "updatedAt",
+  ]),
+  medidas: new Set([
+    "id",
+    "broteId",
+    "categoria",
+    "descripcion",
+    "responsable",
+    "fechaInicio",
+    "fechaFin",
+    "estado",
+    "efectividad",
+    "metodoVerificacion",
+    "cumplido",
+    "createdAt",
+    "updatedAt",
+  ]),
   checklist: new Set(["id", "broteId", "componente", "completado", "fechaCompletado", "notas"]),
   udas: new Set([
-    "id", "casoId", "broteId", "clasificacion", "cuadroClinico", "fechaProbableExposicion", "aislamientos", "antibiograma",
-    "antibioticosDetalle", "antibioticoInicio", "antibioticoFin", "envioAislamientoIns", "causasDefuncion", "analisis",
-    "fechaEnvio", "createdAt", "updatedAt",
+    "id",
+    "casoId",
+    "broteId",
+    "clasificacion",
+    "cuadroClinico",
+    "fechaProbableExposicion",
+    "aislamientos",
+    "antibiograma",
+    "antibioticosDetalle",
+    "antibioticoInicio",
+    "antibioticoFin",
+    "envioAislamientoIns",
+    "causasDefuncion",
+    "analisis",
+    "fechaEnvio",
+    "createdAt",
+    "updatedAt",
   ]),
-  trazabilidades: new Set(["id", "broteId", "tipo", "nombre", "lote", "marcaFabricante", "fechaVencimiento", "proveedor", "casosReciben", "observaciones", "createdAt", "updatedAt"]),
+  trazabilidades: new Set([
+    "id",
+    "broteId",
+    "tipo",
+    "nombre",
+    "lote",
+    "marcaFabricante",
+    "fechaVencimiento",
+    "proveedor",
+    "casosReciben",
+    "observaciones",
+    "createdAt",
+    "updatedAt",
+  ]),
   reportesEmitidos: new Set([
-    "id", "tipo", "referenciaId", "referenciaTipo", "referenciaEtiqueta", "broteCodigo", "titulo", "nombreArchivo", "mimeType",
-    "tamanoBytes", "contenidoB64", "checksumSha256", "instantanea", "version", "rectificaAId", "estado", "motivoAnulacion",
-    "emitidoPor", "generacion", "createdAt",
+    "id",
+    "tipo",
+    "referenciaId",
+    "referenciaTipo",
+    "referenciaEtiqueta",
+    "broteCodigo",
+    "titulo",
+    "nombreArchivo",
+    "mimeType",
+    "tamanoBytes",
+    "contenidoB64",
+    "checksumSha256",
+    "instantanea",
+    "version",
+    "rectificaAId",
+    "estado",
+    "motivoAnulacion",
+    "emitidoPor",
+    "generacion",
+    "createdAt",
   ]),
   auditoria: new Set([
-    "id", "operacionId", "entidad", "registroId", "registroEtiqueta", "broteId", "broteCodigo", "tipoOperacion", "campos",
-    "motivo", "responsable", "procedencia", "generacion", "resultado", "detalleError", "createdAt",
+    "id",
+    "operacionId",
+    "entidad",
+    "registroId",
+    "registroEtiqueta",
+    "broteId",
+    "broteCodigo",
+    "tipoOperacion",
+    "campos",
+    "motivo",
+    "responsable",
+    "procedencia",
+    "generacion",
+    "resultado",
+    "detalleError",
+    "createdAt",
   ]),
 };
 
@@ -232,7 +417,10 @@ export function validarRespaldo(crudo: unknown): ResultadoValidacion {
 
   // --- Estructura raíz -----------------------------------------------------
   if (typeof crudo !== "object" || crudo === null || Array.isArray(crudo)) {
-    errores.push({ codigo: "ESTRUCTURA_RAIZ", mensaje: "El archivo no es un objeto JSON de respaldo válido." });
+    errores.push({
+      codigo: "ESTRUCTURA_RAIZ",
+      mensaje: "El archivo no es un objeto JSON de respaldo válido.",
+    });
     return resultado;
   }
   const obj = crudo as Record<string, unknown>;
@@ -243,12 +431,18 @@ export function validarRespaldo(crudo: unknown): ResultadoValidacion {
   }
   const formato = obj.formato as Record<string, unknown>;
   if (formato.tipo !== "vigiaas-respaldo") {
-    errores.push({ codigo: "TIPO_FORMATO", mensaje: `El tipo de contenedor '${String(formato.tipo)}' no es 'vigiaas-respaldo'.` });
+    errores.push({
+      codigo: "TIPO_FORMATO",
+      mensaje: `El tipo de contenedor '${String(formato.tipo)}' no es 'vigiaas-respaldo'.`,
+    });
     return resultado;
   }
   const versionFormato = Number(formato.version);
   if (!Number.isInteger(versionFormato) || versionFormato < 1) {
-    errores.push({ codigo: "VERSION_FORMATO_INVALIDA", mensaje: "La versión del formato de respaldo no es un entero válido." });
+    errores.push({
+      codigo: "VERSION_FORMATO_INVALIDA",
+      mensaje: "La versión del formato de respaldo no es un entero válido.",
+    });
     return resultado;
   }
 
@@ -272,7 +466,10 @@ export function validarRespaldo(crudo: unknown): ResultadoValidacion {
 
   // --- Metadatos ------------------------------------------------------------
   if (typeof obj.metadatos !== "object" || obj.metadatos === null) {
-    errores.push({ codigo: "FALTAN_METADATOS", mensaje: "Falta el bloque 'metadatos' del respaldo." });
+    errores.push({
+      codigo: "FALTAN_METADATOS",
+      mensaje: "Falta el bloque 'metadatos' del respaldo.",
+    });
     return resultado;
   }
   const meta = obj.metadatos as Record<string, unknown>;
@@ -280,18 +477,35 @@ export function validarRespaldo(crudo: unknown): ResultadoValidacion {
     resultado.metadatos = {
       backupId: typeof meta.backupId === "string" ? meta.backupId : undefined,
       datasetIdOrigen: typeof meta.datasetIdOrigen === "string" ? meta.datasetIdOrigen : undefined,
-      generacionOrigen: typeof meta.generacionOrigen === "number" ? meta.generacionOrigen : undefined,
+      generacionOrigen:
+        typeof meta.generacionOrigen === "number" ? meta.generacionOrigen : undefined,
       fechaGeneracion: typeof meta.fechaGeneracion === "string" ? meta.fechaGeneracion : undefined,
       formatoVersion: versionFormato,
       esquemaVersion: typeof meta.esquemaVersion === "number" ? meta.esquemaVersion : undefined,
-      appVersionGeneradora: typeof meta.appVersionGeneradora === "string" ? meta.appVersionGeneradora : undefined,
+      appVersionGeneradora:
+        typeof meta.appVersionGeneradora === "string" ? meta.appVersionGeneradora : undefined,
       descripcion: typeof meta.descripcion === "string" ? meta.descripcion : undefined,
     };
-    if (!resultado.metadatos.backupId) errores.push({ codigo: "FALTA_BACKUP_ID", mensaje: "El respaldo no tiene identificador de respaldo (backupId)." });
-    if (!resultado.metadatos.datasetIdOrigen) errores.push({ codigo: "FALTA_DATASET_ID", mensaje: "El respaldo no declara el identificador del conjunto de datos de origen." });
-    if (!esFechaValida(meta.fechaGeneracion)) errores.push({ codigo: "FECHA_GENERACION_INVALIDA", mensaje: "La fecha de generación del respaldo no es válida." });
+    if (!resultado.metadatos.backupId)
+      errores.push({
+        codigo: "FALTA_BACKUP_ID",
+        mensaje: "El respaldo no tiene identificador de respaldo (backupId).",
+      });
+    if (!resultado.metadatos.datasetIdOrigen)
+      errores.push({
+        codigo: "FALTA_DATASET_ID",
+        mensaje: "El respaldo no declara el identificador del conjunto de datos de origen.",
+      });
+    if (!esFechaValida(meta.fechaGeneracion))
+      errores.push({
+        codigo: "FECHA_GENERACION_INVALIDA",
+        mensaje: "La fecha de generación del respaldo no es válida.",
+      });
     if (typeof meta.esquemaVersion !== "number") {
-      errores.push({ codigo: "FALTA_ESQUEMA_VERSION", mensaje: "El respaldo no declara la versión del esquema de datos." });
+      errores.push({
+        codigo: "FALTA_ESQUEMA_VERSION",
+        mensaje: "El respaldo no declara la versión del esquema de datos.",
+      });
     } else if (meta.esquemaVersion > ESQUEMA_DATOS_VERSION) {
       errores.push({
         codigo: "ESQUEMA_FUTURO",
@@ -301,7 +515,8 @@ export function validarRespaldo(crudo: unknown): ResultadoValidacion {
       migraciones.push({
         desde: meta.esquemaVersion,
         hacia: ESQUEMA_DATOS_VERSION,
-        descripcion: "Migración documentada de esquema aplicada sobre una copia de trabajo durante la restauración (los campos nuevos toman valores por defecto; el archivo original se conserva).",
+        descripcion:
+          "Migración documentada de esquema aplicada sobre una copia de trabajo durante la restauración (los campos nuevos toman valores por defecto; el archivo original se conserva).",
       });
       resultado.compatibilidad = "MIGRABLE";
     }
@@ -320,7 +535,10 @@ export function validarRespaldo(crudo: unknown): ResultadoValidacion {
     const clavesConocidas = new Set<string>(["metaDataset", ...ENTIDADES_DATOS]);
     for (const clave of Object.keys(datos)) {
       if (!clavesConocidas.has(clave)) {
-        errores.push({ codigo: "ENTIDAD_DESCONOCIDA", mensaje: `El bloque 'datos' contiene la colección '${clave}' que esta versión no sabe interpretar.` });
+        errores.push({
+          codigo: "ENTIDAD_DESCONOCIDA",
+          mensaje: `El bloque 'datos' contiene la colección '${clave}' que esta versión no sabe interpretar.`,
+        });
       }
     }
   }
@@ -340,11 +558,17 @@ export function validarRespaldo(crudo: unknown): ResultadoValidacion {
           resultado.conteos[nombre] = 0;
           continue;
         }
-        errores.push({ codigo: "FALTA_COLECCION", mensaje: `Falta la colección '${nombre}' en el bloque de datos.` });
+        errores.push({
+          codigo: "FALTA_COLECCION",
+          mensaje: `Falta la colección '${nombre}' en el bloque de datos.`,
+        });
         continue;
       }
       if (!Array.isArray(valor)) {
-        errores.push({ codigo: "COLECCION_INVALIDA", mensaje: `La colección '${nombre}' no es un arreglo.` });
+        errores.push({
+          codigo: "COLECCION_INVALIDA",
+          mensaje: `La colección '${nombre}' no es un arreglo.`,
+        });
         continue;
       }
       colecciones[nombre] = valor as Record<string, unknown>[];
@@ -358,10 +582,17 @@ export function validarRespaldo(crudo: unknown): ResultadoValidacion {
     if (typeof datos.metaDataset === "object" && datos.metaDataset !== null) {
       const md = datos.metaDataset as Record<string, unknown>;
       if (typeof md.datasetId !== "string" || md.datasetId === "") {
-        advertencias.push({ codigo: "META_DATASET_INCOMPLETO", mensaje: "El metadato del conjunto embebido no declara datasetId; se conservará el actual." });
+        advertencias.push({
+          codigo: "META_DATASET_INCOMPLETO",
+          mensaje:
+            "El metadato del conjunto embebido no declara datasetId; se conservará el actual.",
+        });
       }
     } else {
-      advertencias.push({ codigo: "SIN_META_DATASET", mensaje: "El respaldo no incluye metadatos del conjunto embebidos." });
+      advertencias.push({
+        codigo: "SIN_META_DATASET",
+        mensaje: "El respaldo no incluye metadatos del conjunto embebidos.",
+      });
     }
   }
   validarOrigen();
@@ -381,29 +612,49 @@ export function validarRespaldo(crudo: unknown): ResultadoValidacion {
           const v = reg[esp.campo];
           if (v === null || v === undefined) {
             if (esp.obligatorio) {
-              errores.push({ codigo: "CAMPO_OBLIGATORIO", entidad: nombre, mensaje: `${etiqueta}: falta el campo obligatorio '${esp.campo}'.` });
+              errores.push({
+                codigo: "CAMPO_OBLIGATORIO",
+                entidad: nombre,
+                mensaje: `${etiqueta}: falta el campo obligatorio '${esp.campo}'.`,
+              });
             }
             continue;
           }
           switch (esp.tipo) {
             case "string":
               if (typeof v !== "string") {
-                errores.push({ codigo: "TIPO_INVALIDO", entidad: nombre, mensaje: `${etiqueta}: el campo '${esp.campo}' debe ser texto y es ${typeof v}. No se convierten valores desconocidos.` });
+                errores.push({
+                  codigo: "TIPO_INVALIDO",
+                  entidad: nombre,
+                  mensaje: `${etiqueta}: el campo '${esp.campo}' debe ser texto y es ${typeof v}. No se convierten valores desconocidos.`,
+                });
               }
               break;
             case "number":
               if (typeof v !== "number" || !Number.isFinite(v)) {
-                errores.push({ codigo: "TIPO_INVALIDO", entidad: nombre, mensaje: `${etiqueta}: el campo '${esp.campo}' debe ser numérico y es '${typeof v}'. No se convierte null en cero ni texto en número.` });
+                errores.push({
+                  codigo: "TIPO_INVALIDO",
+                  entidad: nombre,
+                  mensaje: `${etiqueta}: el campo '${esp.campo}' debe ser numérico y es '${typeof v}'. No se convierte null en cero ni texto en número.`,
+                });
               }
               break;
             case "boolean":
               if (typeof v !== "boolean") {
-                errores.push({ codigo: "TIPO_INVALIDO", entidad: nombre, mensaje: `${etiqueta}: el campo '${esp.campo}' debe ser booleano.` });
+                errores.push({
+                  codigo: "TIPO_INVALIDO",
+                  entidad: nombre,
+                  mensaje: `${etiqueta}: el campo '${esp.campo}' debe ser booleano.`,
+                });
               }
               break;
             case "fecha":
               if (!esFechaValida(v)) {
-                errores.push({ codigo: "FECHA_INVALIDA", entidad: nombre, mensaje: `${etiqueta}: el campo '${esp.campo}' no es una fecha ISO válida ('${String(v)}').` });
+                errores.push({
+                  codigo: "FECHA_INVALIDA",
+                  entidad: nombre,
+                  mensaje: `${etiqueta}: el campo '${esp.campo}' no es una fecha ISO válida ('${String(v)}').`,
+                });
               }
               break;
           }
@@ -439,7 +690,14 @@ export function validarRespaldo(crudo: unknown): ResultadoValidacion {
             codigo: "ID_DUPLICADO",
             entidad: nombre,
             registroId: id,
-            mensaje: `${ETIQUETA_ENTIDAD[nombre]}: el identificador '${id}' está duplicado (registros ${[...regs.keys()].filter((j) => regs[j].id === id).map((j) => j + 1).join(", ")}). El respaldo se RECHAZA antes de escribir para evitar sobrescritura silenciosa.`,
+            mensaje: `${ETIQUETA_ENTIDAD[nombre]}: el identificador '${id}' está duplicado (registros ${[
+              ...regs.keys(),
+            ]
+              .filter((j) => regs[j].id === id)
+              .map((j) => j + 1)
+              .join(
+                ", ",
+              )}). El respaldo se RECHAZA antes de escribir para evitar sobrescritura silenciosa.`,
           });
         }
         vistos.add(id);
@@ -505,7 +763,9 @@ export function validarRespaldo(crudo: unknown): ResultadoValidacion {
     for (let i = 0; i < reportes.length; i++) {
       const rep = reportes[i];
       const tieneInstantanea =
-        typeof rep.instantanea === "string" && rep.instantanea.trim() !== "" && rep.instantanea.trim() !== "{}";
+        typeof rep.instantanea === "string" &&
+        rep.instantanea.trim() !== "" &&
+        rep.instantanea.trim() !== "{}";
       if (rep.referenciaId && !tieneInstantanea) {
         advertencias.push({
           codigo: "REPORTE_SIN_INSTANTANEA",
@@ -521,12 +781,21 @@ export function validarRespaldo(crudo: unknown): ResultadoValidacion {
   function validarManifiesto() {
     // --- Manifiesto: correspondencia con el contenido ---------------------------
     if (typeof obj.manifiesto !== "object" || obj.manifiesto === null) {
-      advertencias.push({ codigo: "SIN_MANIFIESTO", mensaje: "El respaldo no incluye manifiesto; no se pudo contrastar conteos declarados." });
+      advertencias.push({
+        codigo: "SIN_MANIFIESTO",
+        mensaje: "El respaldo no incluye manifiesto; no se pudo contrastar conteos declarados.",
+      });
     } else {
       const man = obj.manifiesto as Record<string, unknown>;
       if (typeof man.conteos === "object" && man.conteos !== null) {
         for (const [entidad, declarado] of Object.entries(man.conteos as Record<string, unknown>)) {
-          const real = resultado.conteos[entidad] ?? (entidad === "archivos" ? (Array.isArray(obj.archivos) ? obj.archivos.length : 0) : undefined);
+          const real =
+            resultado.conteos[entidad] ??
+            (entidad === "archivos"
+              ? Array.isArray(obj.archivos)
+                ? obj.archivos.length
+                : 0
+              : undefined);
           if (typeof declarado === "number" && typeof real === "number" && declarado !== real) {
             errores.push({
               codigo: "MANIFIESTO_CONTEO",
@@ -539,7 +808,11 @@ export function validarRespaldo(crudo: unknown): ResultadoValidacion {
       if (typeof man.checksumGlobalSha256 === "string" && man.checksumGlobalSha256 !== "") {
         const recalculado = sha256hex(JSON.stringify(datos));
         if (recalculado !== man.checksumGlobalSha256) {
-          errores.push({ codigo: "CHECKSUM_DATOS", mensaje: "El resumen del bloque de datos no coincide con el manifiesto: el contenido fue alterado o está corrupto." });
+          errores.push({
+            codigo: "CHECKSUM_DATOS",
+            mensaje:
+              "El resumen del bloque de datos no coincide con el manifiesto: el contenido fue alterado o está corrupto.",
+          });
         }
       }
     }
@@ -551,7 +824,10 @@ export function validarRespaldo(crudo: unknown): ResultadoValidacion {
     const archivosCrudos = obj.archivos;
     if (!Array.isArray(archivosCrudos)) {
       if (reportes.length > 0) {
-        errores.push({ codigo: "FALTAN_ARCHIVOS", mensaje: "El respaldo declara reportes emitidos pero no incluye el bloque de archivos." });
+        errores.push({
+          codigo: "FALTAN_ARCHIVOS",
+          mensaje: "El respaldo declara reportes emitidos pero no incluye el bloque de archivos.",
+        });
       }
     } else {
       resultado.archivos.total = archivosCrudos.length;
@@ -561,31 +837,53 @@ export function validarRespaldo(crudo: unknown): ResultadoValidacion {
         const a = archivosCrudos[i] as Record<string, unknown>;
         const id = String(a.id ?? "");
         if (idsArchivos.has(id)) {
-          errores.push({ codigo: "ARCHIVO_DUPLICADO", mensaje: `El bloque de archivos contiene el id '${id}' más de una vez.` });
+          errores.push({
+            codigo: "ARCHIVO_DUPLICADO",
+            mensaje: `El bloque de archivos contiene el id '${id}' más de una vez.`,
+          });
         }
         idsArchivos.add(id);
         if (!idsReportes.has(id)) {
-          advertencias.push({ codigo: "ARCHIVO_SIN_REPORTE", mensaje: `El archivo '${String(a.nombreArchivo ?? id)}' no corresponde a ningún reporte emitido declarado.` });
+          advertencias.push({
+            codigo: "ARCHIVO_SIN_REPORTE",
+            mensaje: `El archivo '${String(a.nombreArchivo ?? id)}' no corresponde a ningún reporte emitido declarado.`,
+          });
         }
         const b64 = typeof a.contenidoB64 === "string" ? a.contenidoB64 : "";
         if (b64 === "") {
-          errores.push({ codigo: "ARCHIVO_VACIO", mensaje: `El archivo '${String(a.nombreArchivo ?? id)}' está declarado sin contenido (no es un respaldo completo).` });
+          errores.push({
+            codigo: "ARCHIVO_VACIO",
+            mensaje: `El archivo '${String(a.nombreArchivo ?? id)}' está declarado sin contenido (no es un respaldo completo).`,
+          });
           continue;
         }
         let bytes: Buffer;
         try {
           bytes = Buffer.from(b64, "base64");
         } catch {
-          errores.push({ codigo: "ARCHIVO_CORRUPTO", mensaje: `El archivo '${String(a.nombreArchivo ?? id)}' tiene una codificación base64 inválida.` });
+          errores.push({
+            codigo: "ARCHIVO_CORRUPTO",
+            mensaje: `El archivo '${String(a.nombreArchivo ?? id)}' tiene una codificación base64 inválida.`,
+          });
           continue;
         }
         resultado.archivos.bytesTotales += bytes.length;
         const checksum = sha256hex(bytes);
-        if (typeof a.checksumSha256 === "string" && a.checksumSha256 !== "" && checksum !== a.checksumSha256) {
-          errores.push({ codigo: "ARCHIVO_CHECKSUM", mensaje: `El archivo '${String(a.nombreArchivo ?? id)}' no coincide con su resumen declarado: contenido alterado o corrupto.` });
+        if (
+          typeof a.checksumSha256 === "string" &&
+          a.checksumSha256 !== "" &&
+          checksum !== a.checksumSha256
+        ) {
+          errores.push({
+            codigo: "ARCHIVO_CHECKSUM",
+            mensaje: `El archivo '${String(a.nombreArchivo ?? id)}' no coincide con su resumen declarado: contenido alterado o corrupto.`,
+          });
         }
         if (typeof a.tamanoBytes === "number" && a.tamanoBytes !== bytes.length) {
-          errores.push({ codigo: "ARCHIVO_TAMANO", mensaje: `El archivo '${String(a.nombreArchivo ?? id)}' declara ${a.tamanoBytes} bytes pero contiene ${bytes.length}.` });
+          errores.push({
+            codigo: "ARCHIVO_TAMANO",
+            mensaje: `El archivo '${String(a.nombreArchivo ?? id)}' declara ${a.tamanoBytes} bytes pero contiene ${bytes.length}.`,
+          });
         }
       }
       function validarArchivosDeReportes() {

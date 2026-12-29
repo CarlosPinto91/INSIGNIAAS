@@ -7,7 +7,13 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DialogFooter } from "@/components/ui/dialog";
-import { Select, SelectTrigger, SelectItem, SelectContent, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectTrigger,
+  SelectItem,
+  SelectContent,
+  SelectValue,
+} from "@/components/ui/select";
 
 export function Campo({
   label,
@@ -24,7 +30,10 @@ export function Campo({
   const esSelect = isValidElement(children) && children.type === Select;
   return (
     <div className={`space-y-1.5 ${className ?? ""}`}>
-      <Label htmlFor={esSelect ? undefined : id} className="text-xs font-medium text-muted-foreground">
+      <Label
+        htmlFor={esSelect ? undefined : id}
+        className="text-xs font-medium text-muted-foreground"
+      >
         {label}
         {requerido && <span className="text-rose-600 ml-0.5">*</span>}
       </Label>
@@ -37,7 +46,13 @@ export function Campo({
 
 type Opcion = string | { value: string; label: string };
 
-export function Opciones({ etiqueta, opciones, vacio, textoVacio, placeholder }: {
+export function Opciones({
+  etiqueta,
+  opciones,
+  vacio,
+  textoVacio,
+  placeholder,
+}: {
   etiqueta: string;
   opciones: readonly Opcion[];
   vacio?: string;
@@ -52,15 +67,26 @@ export function Opciones({ etiqueta, opciones, vacio, textoVacio, placeholder }:
       <SelectContent>
         {vacio !== undefined && <SelectItem value={vacio}>{textoVacio}</SelectItem>}
         {opciones.map((opcion) => {
-          const { value, label } = typeof opcion === "string" ? { value: opcion, label: opcion } : opcion;
-          return <SelectItem key={value} value={value}>{label}</SelectItem>;
+          const { value, label } =
+            typeof opcion === "string" ? { value: opcion, label: opcion } : opcion;
+          return (
+            <SelectItem key={value} value={value}>
+              {label}
+            </SelectItem>
+          );
         })}
       </SelectContent>
     </>
   );
 }
 
-export function PieFormulario({ responsable, cancelar, enviar, guardando, accion }: {
+export function PieFormulario({
+  responsable,
+  cancelar,
+  enviar,
+  guardando,
+  accion,
+}: {
   responsable?: string;
   cancelar: () => void;
   enviar: () => void;
@@ -77,7 +103,9 @@ export function PieFormulario({ responsable, cancelar, enviar, guardando, accion
           </Badge>
         </div>
       )}
-      <Button variant="outline" onClick={cancelar} disabled={guardando}>Cancelar</Button>
+      <Button variant="outline" onClick={cancelar} disabled={guardando}>
+        Cancelar
+      </Button>
       <Button className="bg-teal-600 hover:bg-teal-700" onClick={enviar} disabled={guardando}>
         {guardando && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
         {accion}
@@ -109,11 +137,26 @@ export function useMotivoCambio() {
     setDialogoMotivoAbierto(true);
   }
 
-  return { motivoCambio, setMotivoCambio, errorMotivo, setErrorMotivo, dialogoMotivoAbierto,
-    setDialogoMotivoAbierto, errorAlGuardar, guardarConMotivo };
+  return {
+    motivoCambio,
+    setMotivoCambio,
+    errorMotivo,
+    setErrorMotivo,
+    dialogoMotivoAbierto,
+    setDialogoMotivoAbierto,
+    errorAlGuardar,
+    guardarConMotivo,
+  };
 }
 
-export function CampoCatalogo({ etiqueta, opciones, valor, cambiar, vacio, className }: {
+export function CampoCatalogo({
+  etiqueta,
+  opciones,
+  valor,
+  cambiar,
+  vacio,
+  className,
+}: {
   etiqueta: string;
   opciones: readonly Opcion[];
   valor: string;
@@ -124,13 +167,21 @@ export function CampoCatalogo({ etiqueta, opciones, valor, cambiar, vacio, class
   return (
     <Campo label={etiqueta} className={className}>
       <Select value={valor} onValueChange={cambiar}>
-        <Opciones etiqueta={etiqueta} opciones={opciones} vacio={vacio} textoVacio="— Sin definir —" placeholder="Sin definir" />
+        <Opciones
+          etiqueta={etiqueta}
+          opciones={opciones}
+          vacio={vacio}
+          textoVacio="— Sin definir —"
+          placeholder="Sin definir"
+        />
       </Select>
     </Campo>
   );
 }
 
-export function actualizarCampo<T extends object>(setForm: React.Dispatch<React.SetStateAction<T>>) {
+export function actualizarCampo<T extends object>(
+  setForm: React.Dispatch<React.SetStateAction<T>>,
+) {
   return <K extends keyof T>(campo: K, valor: T[K]) =>
     setForm((anterior) => ({ ...anterior, [campo]: valor }));
 }

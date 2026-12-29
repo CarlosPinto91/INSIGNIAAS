@@ -2,11 +2,22 @@ import { leerLibro } from "../leer";
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { ok, bad, serverError, toStringOrNull, parsearFecha } from "@/lib/iaas/api-helpers";
-import { registrarEvento, registrarIntentoFallido, responsableRegistrado, decodificarCabecera } from "@/lib/iaas/auditoria";
+import {
+  registrarEvento,
+  registrarIntentoFallido,
+  responsableRegistrado,
+  decodificarCabecera,
+} from "@/lib/iaas/auditoria";
 
 import { conCandado } from "@/lib/iaas/respaldo/candado";
 import { randomUUID } from "node:crypto";
-import { CAMPOS_FECHA_FILA, claveCompuesta, claveLegible, normalizarClasificacionImportada, numeroFila } from "@/lib/iaas/importacion-calidad";
+import {
+  CAMPOS_FECHA_FILA,
+  claveCompuesta,
+  claveLegible,
+  normalizarClasificacionImportada,
+  numeroFila,
+} from "@/lib/iaas/importacion-calidad";
 import * as XLSX from "xlsx";
 
 interface Mapeo {
@@ -29,7 +40,8 @@ export async function POST(req: NextRequest) {
     if (file.size > 10 * 1024 * 1024) return bad("El archivo supera el tamaño máximo de 10 MB");
 
     responsable = responsableRegistrado(
-      toStringOrNull(formData.get("responsable")) ?? decodificarCabecera(req.headers.get("x-responsable")),
+      toStringOrNull(formData.get("responsable")) ??
+        decodificarCabecera(req.headers.get("x-responsable")),
     );
     const motivoCrudo = toStringOrNull(formData.get("motivo")) ?? req.headers.get("x-motivo");
     motivo = motivoCrudo && motivoCrudo.trim() !== "" ? motivoCrudo.trim() : null;
@@ -50,7 +62,9 @@ export async function POST(req: NextRequest) {
     function clasificacionPorDefecto() {
       const clasificacionDefaultRaw = toStringOrNull(formData.get("clasificacionDefault"));
       const clasificacionDefault =
-        clasificacionDefaultRaw === "INFECCION" || clasificacionDefaultRaw === "COLONIZACION" || clasificacionDefaultRaw === "PENDIENTE"
+        clasificacionDefaultRaw === "INFECCION" ||
+        clasificacionDefaultRaw === "COLONIZACION" ||
+        clasificacionDefaultRaw === "PENDIENTE"
           ? clasificacionDefaultRaw
           : "PENDIENTE";
       return clasificacionDefault;
@@ -81,7 +95,10 @@ export async function POST(req: NextRequest) {
 
     const hoja = workbook.Sheets[workbook.SheetNames[0]];
     // raw: true preserva las cadenas originales (evita que SheetJS reinterprete fechas dd/mm/yyyy como M/D/Y)
-    const filas = XLSX.utils.sheet_to_json<Record<string, unknown>>(hoja, { defval: null, raw: true });
+    const filas = XLSX.utils.sheet_to_json<Record<string, unknown>>(hoja, {
+      defval: null,
+      raw: true,
+    });
     if (filas.length === 0) return bad("El archivo no contiene filas de datos");
 
     let importados = 0;
@@ -93,7 +110,6 @@ export async function POST(req: NextRequest) {
     // El lote completo se procesa con el candado de escritura (consistencia
     // frente a respaldos/restauraciones en curso)
     await conCandado(async () => {
-
       // -----------------------------------------------------------------
       // DEDUPLICACIÓN con identificadores estables (conciliación contra la
       // base): sivigilaId comparado sin mayúsculas ni espacios (cualquier
@@ -104,7 +120,13 @@ export async function POST(req: NextRequest) {
       // -----------------------------------------------------------------
       const yaRegistrados = await db.caso.findMany({
         where: { OR: [{ sivigilaId: { not: null } }, { fuente: "SIVIGILA" }] },
-        select: { sivigilaId: true, fuente: true, numeroDocumento: true, fechaInicioSintomas: true, microorganismo: true },
+        select: {
+          sivigilaId: true,
+          fuente: true,
+          numeroDocumento: true,
+          fechaInicioSintomas: true,
+          microorganismo: true,
+        },
       });
       const sivigilaIdsRegistrados = new Set<string>();
       const clavesRegistradas = new Set<string>();
@@ -112,7 +134,9 @@ export async function POST(req: NextRequest) {
         if (c.sivigilaId) sivigilaIdsRegistrados.add(c.sivigilaId.trim().toLowerCase());
         // La clave compuesta solo cuenta con número de documento presente
         if (c.fuente === "SIVIGILA" && c.numeroDocumento && c.numeroDocumento.trim() !== "") {
-          clavesRegistradas.add(claveCompuesta(c.numeroDocumento, c.fechaInicioSintomas, c.microorganismo));
+          clavesRegistradas.add(
+            claveCompuesta(c.numeroDocumento, c.fechaInicioSintomas, c.microorganismo),
+          );
         }
       }
       // Claves ya vistas DENTRO del archivo (no duplicar en el mismo lote)
@@ -193,9 +217,19 @@ export async function POST(req: NextRequest) {
           // fusionar pacientes distintos que solo traen nombre).
           const sivigilaIdNorm = sivigalaId ? sivigalaId.trim().toLowerCase() : null;
           const conDocumento = !!numeroDocumento && numeroDocumento.trim() !== "";
-          const compuesta = conDocumento ? claveCompuesta(numeroDocumento, fechas["fechaInicioSintomas"] ?? null, microorganismo) : null;
-          const legible = claveLegible(numeroDocumento, fechas["fechaInicioSintomas"] ?? null, microorganismo);
-          const clave = sivigilaIdNorm ? `siv:${sivigilaIdNorm}` : compuesta !== null ? `comp:${compuesta}` : null;
+          const compuesta = conDocumento
+            ? claveCompuesta(numeroDocumento, fechas["fechaInicioSintomas"] ?? null, microorganismo)
+            : null;
+          const legible = claveLegible(
+            numeroDocumento,
+            fechas["fechaInicioSintomas"] ?? null,
+            microorganismo,
+          );
+          const clave = sivigilaIdNorm
+            ? `siv:${sivigilaIdNorm}`
+            : compuesta !== null
+              ? `comp:${compuesta}`
+              : null;
           return { sivigilaIdNorm, compuesta, legible, clave };
         }
         const { sivigilaIdNorm, compuesta, legible, clave } = identificarFila();
@@ -208,7 +242,8 @@ export async function POST(req: NextRequest) {
           );
           return;
         }
-        const existePorSivigila = sivigilaIdNorm !== null && sivigilaIdsRegistrados.has(sivigilaIdNorm);
+        const existePorSivigila =
+          sivigilaIdNorm !== null && sivigilaIdsRegistrados.has(sivigilaIdNorm);
         const existePorCompuesta = compuesta !== null && clavesRegistradas.has(compuesta);
         if (existePorSivigila || existePorCompuesta) {
           omitidos++;
@@ -230,7 +265,11 @@ export async function POST(req: NextRequest) {
                   tipoDocumento: toStringOrNull(val("tipoDocumento")),
                   numeroDocumento,
                   fechaNacimiento: fechas["fechaNacimiento"] ?? null,
-                  edad: val("edad") ? (isNaN(Number(val("edad"))) ? null : Math.round(Number(val("edad")))) : null,
+                  edad: val("edad")
+                    ? isNaN(Number(val("edad")))
+                      ? null
+                      : Math.round(Number(val("edad")))
+                    : null,
                   unidadEdad: toStringOrNull(val("unidadEdad")) ?? "ANIOS",
                   sexo,
                   grupoPoblacional: toStringOrNull(val("grupoPoblacional")),
@@ -254,7 +293,11 @@ export async function POST(req: NextRequest) {
                   estadoPaciente: normalizarEstadoPaciente(toStringOrNull(val("estadoPaciente"))),
                   fechaDefuncion: fechas["fechaDefuncion"] ?? null,
                   sivigilaId: sivigalaId,
-                  semanaEpidemiologica: val("semanaEpidemiologica") ? (isNaN(Number(val("semanaEpidemiologica"))) ? null : Math.round(Number(val("semanaEpidemiologica")))) : null,
+                  semanaEpidemiologica: val("semanaEpidemiologica")
+                    ? isNaN(Number(val("semanaEpidemiologica")))
+                      ? null
+                      : Math.round(Number(val("semanaEpidemiologica")))
+                    : null,
                   fuente: "SIVIGILA",
                   ipsId,
                   broteId,
@@ -273,8 +316,18 @@ export async function POST(req: NextRequest) {
                 procedencia: "IMPORTACION",
                 campos: [
                   { campo: "fuente", anterior: null, posterior: "SIVIGILA", sensible: false },
-                  { campo: "tipoClasificacion", anterior: null, posterior: caso.tipoClasificacion, sensible: true },
-                  { campo: "archivoOrigen", anterior: null, posterior: nombreArchivo, sensible: false },
+                  {
+                    campo: "tipoClasificacion",
+                    anterior: null,
+                    posterior: caso.tipoClasificacion,
+                    sensible: true,
+                  },
+                  {
+                    campo: "archivoOrigen",
+                    anterior: null,
+                    posterior: nombreArchivo,
+                    sensible: false,
+                  },
                   { campo: "fila", anterior: null, posterior: filaExcel, sensible: false },
                 ],
               });
@@ -291,7 +344,9 @@ export async function POST(req: NextRequest) {
           if (compuesta !== null) clavesRegistradas.add(compuesta);
         } catch (err) {
           omitidos++;
-          errores.push(`Fila ${filaExcel}: ${err instanceof Error ? err.message : "error desconocido"}`);
+          errores.push(
+            `Fila ${filaExcel}: ${err instanceof Error ? err.message : "error desconocido"}`,
+          );
         }
       }
 
@@ -313,14 +368,18 @@ export async function POST(req: NextRequest) {
             { campo: "archivo", anterior: null, posterior: nombreArchivo, sensible: false },
             { campo: "importados", anterior: null, posterior: importados, sensible: false },
             { campo: "omitidos", anterior: null, posterior: omitidos, sensible: false },
-            { campo: "duplicadosConciliados", anterior: null, posterior: duplicadosConciliados, sensible: false },
+            {
+              campo: "duplicadosConciliados",
+              anterior: null,
+              posterior: duplicadosConciliados,
+              sensible: false,
+            },
             { campo: "totalFilas", anterior: null, posterior: filas.length, sensible: false },
             { campo: "ipsId", anterior: null, posterior: ipsId, sensible: false },
             { campo: "broteId", anterior: null, posterior: broteId, sensible: true },
           ],
         });
       });
-
     });
 
     return ok({
@@ -333,7 +392,13 @@ export async function POST(req: NextRequest) {
     });
   } catch (e) {
     await registrarIntentoFallido(
-      { entidad: "ConjuntoDatos", registroEtiqueta: `Lote de importación ${loteId}`, tipoOperacion: "IMPORTACION", responsable, procedencia: "IMPORTACION" },
+      {
+        entidad: "ConjuntoDatos",
+        registroEtiqueta: `Lote de importación ${loteId}`,
+        tipoOperacion: "IMPORTACION",
+        responsable,
+        procedencia: "IMPORTACION",
+      },
       e,
     );
     return serverError(e);

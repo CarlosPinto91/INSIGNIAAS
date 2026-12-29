@@ -2,7 +2,12 @@ import { conTransaccion } from "../mutaciones";
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { ok, bad, serverError, toStringOrNull } from "@/lib/iaas/api-helpers";
-import { entradaFormulario, registrarEvento, registrarIntentoFallido, contextoDePeticion } from "@/lib/iaas/auditoria";
+import {
+  entradaFormulario,
+  registrarEvento,
+  registrarIntentoFallido,
+  contextoDePeticion,
+} from "@/lib/iaas/auditoria";
 
 // GET /api/ips - listar IPS (opcional ?soloActivas=true)
 export async function GET(req: NextRequest) {

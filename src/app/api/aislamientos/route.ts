@@ -3,11 +3,17 @@ import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { ok, bad, serverError, toStringOrNull, parsearFecha } from "@/lib/iaas/api-helpers";
 import {
-  entradaFormulario, registrarEvento, registrarIntentoFallido, contextoDePeticion,
+  entradaFormulario,
+  registrarEvento,
+  registrarIntentoFallido,
+  contextoDePeticion,
 } from "@/lib/iaas/auditoria";
 import { conCandado } from "@/lib/iaas/respaldo/candado";
 import {
-  metadatosAislamiento, evaluarRemisionIns, type PruebaDocumentada, type ResultadoSusceptibilidad,
+  metadatosAislamiento,
+  evaluarRemisionIns,
+  type PruebaDocumentada,
+  type ResultadoSusceptibilidad,
   type ReglaActivada,
 } from "@/lib/iaas/remision-ins";
 
@@ -40,12 +46,19 @@ export function sanearSusceptibilidad(v: unknown): ResultadoSusceptibilidad[] {
   if (!Array.isArray(v)) throw new Error("susceptibilidad debe ser una lista");
   return v
     .filter((x): x is EntradaSusceptibilidad => !!x && typeof x === "object")
-    .filter((x) => typeof x.antibiotico === "string" && x.antibiotico.trim() !== "" && (x.resultado === "S" || x.resultado === "I" || x.resultado === "R"))
+    .filter(
+      (x) =>
+        typeof x.antibiotico === "string" &&
+        x.antibiotico.trim() !== "" &&
+        (x.resultado === "S" || x.resultado === "I" || x.resultado === "R"),
+    )
     .slice(0, 200)
     .map((x) => ({
       antibiotico: String(x.antibiotico).trim().slice(0, 80),
       resultado: x.resultado as "S" | "I" | "R",
-      ...(typeof x.cim === "string" && x.cim.trim() !== "" ? { cim: x.cim.trim().slice(0, 40) } : {}),
+      ...(typeof x.cim === "string" && x.cim.trim() !== ""
+        ? { cim: x.cim.trim().slice(0, 40) }
+        : {}),
     }));
 }
 
@@ -55,30 +68,47 @@ export function sanearPruebas(v: unknown): PruebaDocumentada[] {
   if (!Array.isArray(v)) throw new Error("pruebasDocumentadas debe ser una lista");
   return v
     .filter((x): x is EntradaPrueba => !!x && typeof x === "object")
-    .filter((x) => typeof x.prueba === "string" && x.prueba.trim() !== "" && (x.resultado === "POSITIVO" || x.resultado === "NEGATIVO"))
+    .filter(
+      (x) =>
+        typeof x.prueba === "string" &&
+        x.prueba.trim() !== "" &&
+        (x.resultado === "POSITIVO" || x.resultado === "NEGATIVO"),
+    )
     .slice(0, 100)
     .map((x) => ({
       prueba: String(x.prueba).trim().slice(0, 160),
       resultado: x.resultado as "POSITIVO" | "NEGATIVO",
-      ...(typeof x.detalle === "string" && x.detalle.trim() !== "" ? { detalle: x.detalle.trim().slice(0, 300) } : {}),
+      ...(typeof x.detalle === "string" && x.detalle.trim() !== ""
+        ? { detalle: x.detalle.trim().slice(0, 300) }
+        : {}),
     }));
 }
 
 /** Sanea el motivo manual de remisión por investigación de brote. */
-export function sanearRemisionPorBrote(v: unknown): { motivo: string; evidencia?: string; fuente?: string } | null {
+export function sanearRemisionPorBrote(
+  v: unknown,
+): { motivo: string; evidencia?: string; fuente?: string } | null {
   if (v === null || v === undefined) return null;
-  if (typeof v !== "object" || Array.isArray(v)) throw new Error("remisionPorBrote debe ser un objeto");
+  if (typeof v !== "object" || Array.isArray(v))
+    throw new Error("remisionPorBrote debe ser un objeto");
   const o = v as Record<string, unknown>;
   const motivo = typeof o.motivo === "string" ? o.motivo.trim().slice(0, 500) : "";
   if (motivo === "") return null;
   return {
     motivo,
-    ...(typeof o.evidencia === "string" && o.evidencia.trim() !== "" ? { evidencia: o.evidencia.trim().slice(0, 500) } : {}),
-    ...(typeof o.fuente === "string" && o.fuente.trim() !== "" ? { fuente: o.fuente.trim().slice(0, 500) } : {}),
+    ...(typeof o.evidencia === "string" && o.evidencia.trim() !== ""
+      ? { evidencia: o.evidencia.trim().slice(0, 500) }
+      : {}),
+    ...(typeof o.fuente === "string" && o.fuente.trim() !== ""
+      ? { fuente: o.fuente.trim().slice(0, 500) }
+      : {}),
   };
 }
 
-export function camposEvaluacion(evaluacion: ReturnType<typeof evaluarRemisionIns>, responsable: string) {
+export function camposEvaluacion(
+  evaluacion: ReturnType<typeof evaluarRemisionIns>,
+  responsable: string,
+) {
   return {
     estadoEvaluacion: evaluacion.estado,
     reglasActivadas: JSON.stringify(evaluacion.reglasActivadas),
@@ -128,7 +158,6 @@ function parsearArr(s: string | null): string[] {
   }
 }
 
-
 /** Presenta un aislamiento con sus JSON parseados y la etiqueta legible. */
 export function presentarAislamiento(a: Aislamiento): AislamientoRespuesta {
   return {
@@ -149,7 +178,10 @@ export async function POST(req: NextRequest) {
     const casoId = toStringOrNull(body.casoId);
     if (!casoId) return bad("El aislamiento debe vincularse a un caso identificable (casoId)");
 
-    const caso = await db.caso.findUnique({ where: { id: casoId }, include: { brote: { select: { id: true, codigo: true } } } });
+    const caso = await db.caso.findUnique({
+      where: { id: casoId },
+      include: { brote: { select: { id: true, codigo: true } } },
+    });
     if (!caso) return bad("El caso indicado no existe");
 
     const microorganismo = toStringOrNull(body.microorganismo);
@@ -167,7 +199,8 @@ export async function POST(req: NextRequest) {
     }
 
     const fechaToma = parsearFecha(body.fechaTomaMuestra);
-    if (fechaToma.estado === "invalida") return bad(`Fecha de toma de muestra inválida — ${fechaToma.razon}`);
+    if (fechaToma.estado === "invalida")
+      return bad(`Fecha de toma de muestra inválida — ${fechaToma.razon}`);
 
     // Evaluación determinista (motor versionado, flujogramas 6-8 Enterobacterales)
     const evaluacion = evaluarRemisionIns({
@@ -211,13 +244,45 @@ export async function POST(req: NextRequest) {
           responsable: ctx.responsable,
           procedencia: "FORMULARIO",
           campos: [
-            { campo: "microorganismo", anterior: null, posterior: a.microorganismo, sensible: true },
-            { campo: "mecanismoResistencia", anterior: null, posterior: a.mecanismoResistencia, sensible: true },
-            { campo: "susceptibilidad", anterior: null, posterior: susceptibilidad.map((s) => `${s.antibiotico}:${s.resultado}`).join(", ") || null, sensible: true },
-            { campo: "pruebasDocumentadas", anterior: null, posterior: pruebasDocumentadas.map((p) => `${p.prueba}:${p.resultado}`).join(", ") || null, sensible: true },
-            { campo: "estadoEvaluacion", anterior: null, posterior: a.estadoEvaluacion, sensible: false },
+            {
+              campo: "microorganismo",
+              anterior: null,
+              posterior: a.microorganismo,
+              sensible: true,
+            },
+            {
+              campo: "mecanismoResistencia",
+              anterior: null,
+              posterior: a.mecanismoResistencia,
+              sensible: true,
+            },
+            {
+              campo: "susceptibilidad",
+              anterior: null,
+              posterior:
+                susceptibilidad.map((s) => `${s.antibiotico}:${s.resultado}`).join(", ") || null,
+              sensible: true,
+            },
+            {
+              campo: "pruebasDocumentadas",
+              anterior: null,
+              posterior:
+                pruebasDocumentadas.map((p) => `${p.prueba}:${p.resultado}`).join(", ") || null,
+              sensible: true,
+            },
+            {
+              campo: "estadoEvaluacion",
+              anterior: null,
+              posterior: a.estadoEvaluacion,
+              sensible: false,
+            },
             { campo: "versionReglas", anterior: null, posterior: a.versionReglas, sensible: false },
-            { campo: "remisionPorBrote", anterior: null, posterior: remisionPorBrote?.motivo ?? null, sensible: true },
+            {
+              campo: "remisionPorBrote",
+              anterior: null,
+              posterior: remisionPorBrote?.motivo ?? null,
+              sensible: true,
+            },
           ],
         });
         return a;

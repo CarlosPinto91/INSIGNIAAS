@@ -49,7 +49,10 @@ export function calcularTasaAtaque(infectados: number, expuestos: number | null)
 }
 
 /** Mortalidad (%) = (N° muertes asociadas / N° total expuestos) × 100 */
-export function calcularMortalidad(muertesAsociadas: number, expuestos: number | null): number | null {
+export function calcularMortalidad(
+  muertesAsociadas: number,
+  expuestos: number | null,
+): number | null {
   if (expuestos === null || expuestos <= 0) return null;
   return (muertesAsociadas / expuestos) * 100;
 }
@@ -64,14 +67,18 @@ export function calcularLetalidad(muertesAtribuibles: number, infectados: number
 export function calcularIndicadoresBrote(
   casos: CasoParaIndicadores[],
   expuestos: number | null,
-  udas: UdaParaIndicadores[]
+  udas: UdaParaIndicadores[],
 ): IndicadoresBrote {
   const infectados = casos.filter((c) => c.tipoClasificacion === "INFECCION").length;
   const colonizados = casos.filter((c) => c.tipoClasificacion === "COLONIZACION").length;
-  const sinClasificar = casos.filter((c) => c.tipoClasificacion !== "INFECCION" && c.tipoClasificacion !== "COLONIZACION").length;
+  const sinClasificar = casos.filter(
+    (c) => c.tipoClasificacion !== "INFECCION" && c.tipoClasificacion !== "COLONIZACION",
+  ).length;
   const fallecidosCasos = casos.filter((c) => c.estadoPaciente === "FALLECIDO");
   const fallecidos = fallecidosCasos.length;
-  const muertesAsociadas = udas.filter((u) => u.clasificacion === "ATRIBUIBLE" || u.clasificacion === "NO_ATRIBUIBLE").length;
+  const muertesAsociadas = udas.filter(
+    (u) => u.clasificacion === "ATRIBUIBLE" || u.clasificacion === "NO_ATRIBUIBLE",
+  ).length;
   const muertesAtribuibles = udas.filter((u) => u.clasificacion === "ATRIBUIBLE").length;
 
   // Fallecidos pendientes de clasificación (sin unidad de análisis):
@@ -89,7 +96,9 @@ export function calcularIndicadoresBrote(
     );
   }
   if (sinClasificar > 0) {
-    notasProvisional.push(`${sinClasificar} caso(s) con clasificación pendiente o desconocida: no se cuentan como infección ni como colonización.`);
+    notasProvisional.push(
+      `${sinClasificar} caso(s) con clasificación pendiente o desconocida: no se cuentan como infección ni como colonización.`,
+    );
   }
 
   return {
@@ -118,7 +127,7 @@ export function calcularIndicadoresBrote(
  */
 export function esNotificacionOportuna(
   fechaIdentificacion?: Date | string | null,
-  fechaNotificacion?: Date | string | null
+  fechaNotificacion?: Date | string | null,
 ): boolean | null {
   if (!fechaIdentificacion || !fechaNotificacion) return null;
   const diff = new Date(fechaNotificacion).getTime() - new Date(fechaIdentificacion).getTime();
@@ -176,22 +185,29 @@ function claveDia(d: Date): string {
  * queda reportada como excluida.
  */
 export function construirCurvaEpidemicaDetallada(
-  casos: { fechaInicioSintomas?: Date | string | null; tipoClasificacion: string }[]
+  casos: { fechaInicioSintomas?: Date | string | null; tipoClasificacion: string }[],
 ): DetalleCurvaEpidemica {
   const excluidosSinFecha = casos.filter((c) => !c.fechaInicioSintomas).length;
   const conClasificacion = casos.filter(
-    (c) => c.tipoClasificacion === "INFECCION" || c.tipoClasificacion === "COLONIZACION"
+    (c) => c.tipoClasificacion === "INFECCION" || c.tipoClasificacion === "COLONIZACION",
   );
   const excluidosClasificacion = conClasificacion.filter((c) => !c.fechaInicioSintomas).length;
   const graficables = conClasificacion.filter(
-    (c) => c.fechaInicioSintomas && !isNaN(new Date(c.fechaInicioSintomas).getTime())
+    (c) => c.fechaInicioSintomas && !isNaN(new Date(c.fechaInicioSintomas).getTime()),
   );
   const excluidosFechaInvalida = conClasificacion.filter(
-    (c) => c.fechaInicioSintomas && isNaN(new Date(c.fechaInicioSintomas).getTime())
+    (c) => c.fechaInicioSintomas && isNaN(new Date(c.fechaInicioSintomas).getTime()),
   ).length;
 
   if (graficables.length === 0) {
-    return { serie: [], graficados: 0, excluidosSinFecha, excluidosClasificacion: excluidosClasificacion + excluidosFechaInvalida, desde: null, hasta: null };
+    return {
+      serie: [],
+      graficados: 0,
+      excluidosSinFecha,
+      excluidosClasificacion: excluidosClasificacion + excluidosFechaInvalida,
+      desde: null,
+      hasta: null,
+    };
   }
 
   const claves = graficables.map((c) => claveDia(new Date(c.fechaInicioSintomas as Date | string)));
@@ -245,7 +261,7 @@ export function construirCurvaEpidemicaDetallada(
 export function construirCurvaEpidemica(
   casos: { fechaInicioSintomas?: Date | string | null; tipoClasificacion: string }[],
   _fechaInicio?: Date | string | null,
-  _fechaFin?: Date | string | null
+  _fechaFin?: Date | string | null,
 ): PuntoCurvaEpidemica[] {
   return construirCurvaEpidemicaDetallada(casos).serie;
 }

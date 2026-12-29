@@ -24,13 +24,34 @@ export interface AccionDescarga {
 }
 
 export interface ContextoDatos {
-  perfiles: { alcance: string; todosLosCasos: ReturnType<typeof resumirCasos>; casosEnBrotes: ReturnType<typeof resumirCasos>; microbiologiaAislamientos: { microorganismos: ReturnType<typeof frecuencias>; tiposMuestra: ReturnType<typeof frecuencias>; mecanismos: ReturnType<typeof frecuencias> } };
+  perfiles: {
+    alcance: string;
+    todosLosCasos: ReturnType<typeof resumirCasos>;
+    casosEnBrotes: ReturnType<typeof resumirCasos>;
+    microbiologiaAislamientos: {
+      microorganismos: ReturnType<typeof frecuencias>;
+      tiposMuestra: ReturnType<typeof frecuencias>;
+      mecanismos: ReturnType<typeof frecuencias>;
+    };
+  };
   resumen: {
     brotes: { total: number; porEstado: Record<string, number>; truncados: number };
-    casos: { total: number; infeccion: number; colonizacion: number; pendientes: number; sinBrote: number; anulados: number };
+    casos: {
+      total: number;
+      infeccion: number;
+      colonizacion: number;
+      pendientes: number;
+      sinBrote: number;
+      anulados: number;
+    };
     sitreps: { total: number; enviados: number; pendientes: number };
     udas: { total: number };
-    aislamientos: { total: number; porEtiqueta: Record<string, number>; enviados: number; sinFechaToma: number };
+    aislamientos: {
+      total: number;
+      porEtiqueta: Record<string, number>;
+      enviados: number;
+      sinFechaToma: number;
+    };
   };
   brotes: {
     id: string;
@@ -76,45 +97,76 @@ const MAX_AISLAMIENTOS = 20;
 
 function fmtCorta(d?: Date | null): string {
   if (!d) return "sin fecha";
-  return new Date(d).toLocaleDateString("es-CO", { year: "numeric", month: "2-digit", day: "2-digit" });
+  return new Date(d).toLocaleDateString("es-CO", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
 }
 
 /** Fotografía del estado del sistema, SIN datos personales de pacientes. */
 export async function construirContextoDatos(): Promise<ContextoDatos> {
-  const [brotes, casos, casosSinBrote, casosAnulados, sitreps, udas, aislamientos] = await Promise.all([
-    db.brote.findMany({
-      where: { anulado: false },
-      select: {
-        id: true, codigo: true, estado: true, microorganismo: true,
-        servicioPrincipal: true, fechaIdentificacion: true,
-        ips: { select: { nombre: true, municipio: true, departamento: true } },
-        casos: { where: { anulado: false }, select: { tipoClasificacion: true } },
-      },
-      orderBy: { fechaIdentificacion: "desc" },
-    }),
-    db.caso.findMany({ where: { anulado: false, OR: [{ broteId: null }, { brote: { anulado: false } }] }, select: CAMPOS_CASO_AGREGADO }),
-    db.caso.count({ where: { anulado: false, broteId: null } }),
-    db.caso.count({ where: { anulado: true } }),
-    db.sitrep.findMany({
-      where: { brote: { anulado: false } },
-      select: { id: true, tipo: true, fechaGenerado: true, enviado: true, brote: { select: { codigo: true } } },
-      orderBy: { fechaGenerado: "desc" },
-    }),
-    db.uda.findMany({
-      where: { brote: { anulado: false } },
-      select: { id: true, clasificacion: true, fechaEnvio: true, brote: { select: { codigo: true } } },
-      orderBy: { createdAt: "desc" },
-    }),
-    db.aislamiento.findMany({
-      where: { caso: { anulado: false, OR: [{ broteId: null }, { brote: { anulado: false } }] } },
-      select: { id: true, estadoEvaluacion: true, registroEnvio: true, fechaTomaMuestra: true,
-        microorganismo: true, tipoMuestra: true, mecanismoResistencia: true, caso: { select: { brote: { select: { codigo: true } } } } },
-      orderBy: { createdAt: "desc" },
-    }),
-  ]);
+  const [brotes, casos, casosSinBrote, casosAnulados, sitreps, udas, aislamientos] =
+    await Promise.all([
+      db.brote.findMany({
+        where: { anulado: false },
+        select: {
+          id: true,
+          codigo: true,
+          estado: true,
+          microorganismo: true,
+          servicioPrincipal: true,
+          fechaIdentificacion: true,
+          ips: { select: { nombre: true, municipio: true, departamento: true } },
+          casos: { where: { anulado: false }, select: { tipoClasificacion: true } },
+        },
+        orderBy: { fechaIdentificacion: "desc" },
+      }),
+      db.caso.findMany({
+        where: { anulado: false, OR: [{ broteId: null }, { brote: { anulado: false } }] },
+        select: CAMPOS_CASO_AGREGADO,
+      }),
+      db.caso.count({ where: { anulado: false, broteId: null } }),
+      db.caso.count({ where: { anulado: true } }),
+      db.sitrep.findMany({
+        where: { brote: { anulado: false } },
+        select: {
+          id: true,
+          tipo: true,
+          fechaGenerado: true,
+          enviado: true,
+          brote: { select: { codigo: true } },
+        },
+        orderBy: { fechaGenerado: "desc" },
+      }),
+      db.uda.findMany({
+        where: { brote: { anulado: false } },
+        select: {
+          id: true,
+          clasificacion: true,
+          fechaEnvio: true,
+          brote: { select: { codigo: true } },
+        },
+        orderBy: { createdAt: "desc" },
+      }),
+      db.aislamiento.findMany({
+        where: { caso: { anulado: false, OR: [{ broteId: null }, { brote: { anulado: false } }] } },
+        select: {
+          id: true,
+          estadoEvaluacion: true,
+          registroEnvio: true,
+          fechaTomaMuestra: true,
+          microorganismo: true,
+          tipoMuestra: true,
+          mecanismoResistencia: true,
+          caso: { select: { brote: { select: { codigo: true } } } },
+        },
+        orderBy: { createdAt: "desc" },
+      }),
+    ]);
 
-  const infeccion = casos.filter(c => c.tipoClasificacion === "INFECCION").length;
-  const colonizacion = casos.filter(c => c.tipoClasificacion === "COLONIZACION").length;
+  const infeccion = casos.filter((c) => c.tipoClasificacion === "INFECCION").length;
+  const colonizacion = casos.filter((c) => c.tipoClasificacion === "COLONIZACION").length;
 
   const porEstado: Record<string, number> = {};
   for (const b of brotes) {
@@ -130,13 +182,14 @@ export async function construirContextoDatos(): Promise<ContextoDatos> {
 
   return {
     perfiles: {
-      alcance: "Registros de casos no anulados, sin brote o vinculados a brotes no anulados, de TODOS los años. No son personas únicas. Edades registradas (días/365.25, meses/12), no edad actual. VIVO = HOSPITALIZADO o EGRESADO en el último registro, no un desenlace definitivo. Clasificación pendiente incluida en totales. Datos faltantes explícitos. Los agregados se calculan ANTES de truncar listas. No inferir cruces no disponibles ni ausencia de resistencia a partir de SIN_DATO.",
+      alcance:
+        "Registros de casos no anulados, sin brote o vinculados a brotes no anulados, de TODOS los años. No son personas únicas. Edades registradas (días/365.25, meses/12), no edad actual. VIVO = HOSPITALIZADO o EGRESADO en el último registro, no un desenlace definitivo. Clasificación pendiente incluida en totales. Datos faltantes explícitos. Los agregados se calculan ANTES de truncar listas. No inferir cruces no disponibles ni ausencia de resistencia a partir de SIN_DATO.",
       todosLosCasos: resumirCasos(casos),
-      casosEnBrotes: resumirCasos(casos.filter(c => c.broteId !== null)),
+      casosEnBrotes: resumirCasos(casos.filter((c) => c.broteId !== null)),
       microbiologiaAislamientos: {
-        microorganismos: frecuencias(aislamientos.map(a => a.microorganismo)),
-        tiposMuestra: frecuencias(aislamientos.map(a => a.tipoMuestra)),
-        mecanismos: frecuencias(aislamientos.map(a => a.mecanismoResistencia)),
+        microorganismos: frecuencias(aislamientos.map((a) => a.microorganismo)),
+        tiposMuestra: frecuencias(aislamientos.map((a) => a.tipoMuestra)),
+        mecanismos: frecuencias(aislamientos.map((a) => a.mecanismoResistencia)),
       },
     },
     resumen: {
@@ -172,7 +225,7 @@ export async function construirContextoDatos(): Promise<ContextoDatos> {
       ips: b.ips.nombre,
       municipio: b.ips.municipio,
       departamento: b.ips.departamento,
-      perfilCasos: resumirCasos(casos.filter(c => c.broteId === b.id)),
+      perfilCasos: resumirCasos(casos.filter((c) => c.broteId === b.id)),
       microorganismo: b.microorganismo ?? "sin microorganismo registrado",
       servicio: b.servicioPrincipal ?? "sin servicio registrado",
       estado: labelEstadoBrote(b.estado),
@@ -213,7 +266,8 @@ export async function construirContextoDatos(): Promise<ContextoDatos> {
   };
 }
 
-const REGEX_ACCION = /\[ACCION:\s*(sitrep|matriz|capsula|uda)\s+([A-Za-z0-9_-]+)\s+(word|pdf|excel)\s*\]/g;
+const REGEX_ACCION =
+  /\[ACCION:\s*(sitrep|matriz|capsula|uda)\s+([A-Za-z0-9_-]+)\s+(word|pdf|excel)\s*\]/g;
 const REGEX_ACCION_SUELTA = /\[ACCION[^\]]*\]/g;
 
 // ============================================================================
@@ -319,9 +373,17 @@ interface AccionCruda {
 export function extraerAcciones(texto: string): { acciones: AccionCruda[]; limpio: string } {
   const acciones: AccionCruda[] = [];
   for (const m of texto.matchAll(REGEX_ACCION)) {
-    acciones.push({ tipo: m[1] as AccionCruda["tipo"], id: m[2], formato: m[3] as AccionCruda["formato"] });
+    acciones.push({
+      tipo: m[1] as AccionCruda["tipo"],
+      id: m[2],
+      formato: m[3] as AccionCruda["formato"],
+    });
   }
-  const limpio = texto.replace(REGEX_ACCION_SUELTA, "").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+  const limpio = texto
+    .replace(REGEX_ACCION_SUELTA, "")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
   return { acciones, limpio };
 }
 
@@ -345,7 +407,10 @@ export function validarAcciones(crudas: AccionCruda[], ctx: ContextoDatos): Acci
         id: s.id,
         formato: a.formato,
         etiqueta: `${s.tipo} · ${s.brote}`,
-        url: a.formato === "pdf" ? `/api/export/sitrep/${s.id}?formato=pdf` : `/api/export/sitrep/${s.id}`,
+        url:
+          a.formato === "pdf"
+            ? `/api/export/sitrep/${s.id}?formato=pdf`
+            : `/api/export/sitrep/${s.id}`,
       });
     } else if (a.tipo === "matriz" && a.formato === "excel") {
       if (a.id === "all") {

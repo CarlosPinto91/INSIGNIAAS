@@ -8,14 +8,17 @@ export function camposBrote(body: Record<string, unknown>, esPseudobroteAnterior
     fechaUltimoCaso: toDate(body.fechaUltimoCaso),
     fechaCierre: toDate(body.fechaCierre),
     servicioPrincipal: toStringOrNull(body.servicioPrincipal),
-    serviciosAfectados: Array.isArray(body.serviciosAfectados) ? JSON.stringify(body.serviciosAfectados) : toStringOrNull(body.serviciosAfectados),
+    serviciosAfectados: Array.isArray(body.serviciosAfectados)
+      ? JSON.stringify(body.serviciosAfectados)
+      : toStringOrNull(body.serviciosAfectados),
     microorganismo: toStringOrNull(body.microorganismo),
     tipoMicroorganismo: toStringOrNull(body.tipoMicroorganismo),
     perfilResistencia: toStringOrNull(body.perfilResistencia),
     tipoMuestra: toStringOrNull(body.tipoMuestra),
     tipoBrote: toStringOrNull(body.tipoBrote),
     criterioConfirmacion: toStringOrNull(body.criterioConfirmacion),
-    esPseudobrote: body.esPseudobrote === undefined ? esPseudobroteAnterior : Boolean(body.esPseudobrote),
+    esPseudobrote:
+      body.esPseudobrote === undefined ? esPseudobroteAnterior : Boolean(body.esPseudobrote),
     grupoPoblacional: toStringOrNull(body.grupoPoblacional),
     numeroExpuestos: toInt(body.numeroExpuestos),
     definicionCaso: toStringOrNull(body.definicionCaso),

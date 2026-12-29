@@ -3,7 +3,19 @@
 import { useEffect, useState } from "react";
 import dynamicImport from "next/dynamic";
 import { useQuery, QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Activity, LayoutDashboard, Biohazard, Users, FileUp, BellRing, BarChart3, Hospital, Menu, ShieldAlert, ArchiveRestore } from "lucide-react";
+import {
+  Activity,
+  LayoutDashboard,
+  Biohazard,
+  Users,
+  FileUp,
+  BellRing,
+  BarChart3,
+  Hospital,
+  Menu,
+  ShieldAlert,
+  ArchiveRestore,
+} from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -14,25 +26,78 @@ import AsistenteIA from "@/components/iaas/asistente/asistente-panel";
 
 const cargando = () => <VistaCargando />;
 
-const DashboardView = dynamicImport(() => import("@/components/iaas/dashboard/dashboard-view"), { loading: cargando });
-const BrotesView = dynamicImport(() => import("@/components/iaas/brotes/brotes-view"), { loading: cargando });
-const CasosView = dynamicImport(() => import("@/components/iaas/casos/casos-view"), { loading: cargando });
-const ImportView = dynamicImport(() => import("@/components/iaas/import/import-view"), { loading: cargando });
-const AlertasView = dynamicImport(() => import("@/components/iaas/alertas/alertas-view"), { loading: cargando });
-const IndicadoresView = dynamicImport(() => import("@/components/iaas/indicadores/indicadores-view"), { loading: cargando });
-const IpsView = dynamicImport(() => import("@/components/iaas/ips/ips-view"), { loading: cargando });
-const HistorialView = dynamicImport(() => import("@/components/iaas/historial/historial-view"), { loading: cargando });
+const DashboardView = dynamicImport(() => import("@/components/iaas/dashboard/dashboard-view"), {
+  loading: cargando,
+});
+const BrotesView = dynamicImport(() => import("@/components/iaas/brotes/brotes-view"), {
+  loading: cargando,
+});
+const CasosView = dynamicImport(() => import("@/components/iaas/casos/casos-view"), {
+  loading: cargando,
+});
+const ImportView = dynamicImport(() => import("@/components/iaas/import/import-view"), {
+  loading: cargando,
+});
+const AlertasView = dynamicImport(() => import("@/components/iaas/alertas/alertas-view"), {
+  loading: cargando,
+});
+const IndicadoresView = dynamicImport(
+  () => import("@/components/iaas/indicadores/indicadores-view"),
+  { loading: cargando },
+);
+const IpsView = dynamicImport(() => import("@/components/iaas/ips/ips-view"), {
+  loading: cargando,
+});
+const HistorialView = dynamicImport(() => import("@/components/iaas/historial/historial-view"), {
+  loading: cargando,
+});
 
-const NAVEGACION: { id: Vista; etiqueta: string; icono: React.ElementType; descripcion: string }[] = [
-  { id: "dashboard", etiqueta: "Panel principal", icono: LayoutDashboard, descripcion: "Resumen general de la vigilancia" },
-  { id: "brotes", etiqueta: "Brotes", icono: Biohazard, descripcion: "Investigación de brotes de IAAS" },
-  { id: "casos", etiqueta: "Casos IAAS", icono: Users, descripcion: "Matriz de caracterización de casos" },
-  { id: "importar", etiqueta: "Importar del sistema de vigilancia", icono: FileUp, descripcion: "Carga de archivos del evento" },
-  { id: "alertas", etiqueta: "Alertas", icono: BellRing, descripcion: "Plazos y vencimientos del protocolo" },
-  { id: "indicadores", etiqueta: "Indicadores", icono: BarChart3, descripcion: "Análisis de la vigilancia" },
-  { id: "ips", etiqueta: "IPS", icono: Hospital, descripcion: "Instituciones del territorio" },
-  { id: "historial", etiqueta: "Historial y respaldos", icono: ArchiveRestore, descripcion: "Trazabilidad, respaldos y restauración del expediente" },
-];
+const NAVEGACION: { id: Vista; etiqueta: string; icono: React.ElementType; descripcion: string }[] =
+  [
+    {
+      id: "dashboard",
+      etiqueta: "Panel principal",
+      icono: LayoutDashboard,
+      descripcion: "Resumen general de la vigilancia",
+    },
+    {
+      id: "brotes",
+      etiqueta: "Brotes",
+      icono: Biohazard,
+      descripcion: "Investigación de brotes de IAAS",
+    },
+    {
+      id: "casos",
+      etiqueta: "Casos IAAS",
+      icono: Users,
+      descripcion: "Matriz de caracterización de casos",
+    },
+    {
+      id: "importar",
+      etiqueta: "Importar del sistema de vigilancia",
+      icono: FileUp,
+      descripcion: "Carga de archivos del evento",
+    },
+    {
+      id: "alertas",
+      etiqueta: "Alertas",
+      icono: BellRing,
+      descripcion: "Plazos y vencimientos del protocolo",
+    },
+    {
+      id: "indicadores",
+      etiqueta: "Indicadores",
+      icono: BarChart3,
+      descripcion: "Análisis de la vigilancia",
+    },
+    { id: "ips", etiqueta: "IPS", icono: Hospital, descripcion: "Instituciones del territorio" },
+    {
+      id: "historial",
+      etiqueta: "Historial y respaldos",
+      icono: ArchiveRestore,
+      descripcion: "Trazabilidad, respaldos y restauración del expediente",
+    },
+  ];
 
 function ContenidoApp() {
   const { vista } = useUiStore();
@@ -86,7 +151,7 @@ function MenuNavegacion({ alNavegar }: { alNavegar?: () => void }) {
               "flex items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors min-h-[44px]",
               activo
                 ? "bg-teal-600 text-white shadow-sm"
-                : "text-muted-foreground hover:bg-teal-50 hover:text-teal-800"
+                : "text-muted-foreground hover:bg-teal-50 hover:text-teal-800",
             )}
             aria-current={activo ? "page" : undefined}
           >
@@ -111,7 +176,7 @@ export default function Home() {
         defaultOptions: {
           queries: { staleTime: 15000, retry: 1, refetchOnWindowFocus: false },
         },
-      })
+      }),
   );
   const [menuAbierto, setMenuAbierto] = useState(false);
 
@@ -127,7 +192,12 @@ export default function Home() {
           <div className="mx-auto max-w-[1400px] flex h-16 items-center gap-3 px-4 lg:px-6">
             <Sheet open={menuAbierto} onOpenChange={setMenuAbierto}>
               <SheetTrigger asChild>
-                <Button variant="outline" size="icon" className="lg:hidden" aria-label="Abrir menú de navegación">
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="lg:hidden"
+                  aria-label="Abrir menú de navegación"
+                >
                   <Menu className="h-5 w-5" />
                 </Button>
               </SheetTrigger>
@@ -154,7 +224,9 @@ export default function Home() {
             </div>
 
             <div className="ml-auto hidden md:block text-right">
-              <p className="text-xs text-muted-foreground">Equipo de vigilancia epidemiológica territorial</p>
+              <p className="text-xs text-muted-foreground">
+                Equipo de vigilancia epidemiológica territorial
+              </p>
               <p className="text-sm font-medium text-foreground">{fmtFechaLarga(new Date())}</p>
             </div>
           </div>
@@ -162,7 +234,10 @@ export default function Home() {
 
         {/* Cuerpo */}
         <div className="flex flex-1 mx-auto w-full max-w-[1400px]">
-          <aside className="hidden lg:block w-64 shrink-0 border-r bg-white" aria-label="Barra lateral">
+          <aside
+            className="hidden lg:block w-64 shrink-0 border-r bg-white"
+            aria-label="Barra lateral"
+          >
             <MenuNavegacion />
             <div className="mx-3 mt-2 rounded-lg border border-teal-200 bg-teal-50/60 p-3 text-xs text-teal-900 leading-relaxed">
               <p className="font-semibold mb-1">Flujo de notificación</p>
@@ -184,12 +259,16 @@ export default function Home() {
         <footer className="mt-auto border-t bg-white">
           <div className="mx-auto max-w-[1400px] px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-1 text-xs text-muted-foreground">
             <p>
-              <span className="font-medium text-foreground">INSIGNIAAS</span> · Uso interno del equipo de vigilancia
-              epidemiológica · Datos con información sensible de pacientes
+              <span className="font-medium text-foreground">INSIGNIAAS</span> · Uso interno del
+              equipo de vigilancia epidemiológica · Datos con información sensible de pacientes
             </p>
             <p className="text-center sm:text-right">
-              Basado en el Protocolo de Vigilancia en Salud Pública "Brotes de IAAS" — INS, versión 02 (2024)
-              <span className="block text-amber-700">Prototipo para pruebas — sin validación clínica, normativa ni de seguridad para uso asistencial</span>
+              Basado en el Protocolo de Vigilancia en Salud Pública "Brotes de IAAS" — INS, versión
+              02 (2024)
+              <span className="block text-amber-700">
+                Prototipo para pruebas — sin validación clínica, normativa ni de seguridad para uso
+                asistencial
+              </span>
             </p>
           </div>
         </footer>

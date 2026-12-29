@@ -27,8 +27,21 @@ import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { useUiStore } from "@/hooks/ui-store";
 import { fetchAudit, leerError, useResponsableStore } from "@/hooks/cliente-audit";
@@ -118,8 +131,8 @@ const TOTAL_CAMPOS = GRUPOS_MAPEO.reduce((acc, g) => acc + g.campos.length, 0);
 const PASOS = ["Archivo", "Mapeo de columnas", "Opciones", "Resultado"];
 
 function firmaCalidad(mapeo: Record<string, string>, clasificacion: string, prefijo: string) {
-  const campos = GRUPOS_MAPEO.flatMap(g => g.campos.map(c => c.campo));
-  return JSON.stringify([campos.map(c => [c, mapeo[c] || ""]), clasificacion, prefijo.trim()]);
+  const campos = GRUPOS_MAPEO.flatMap((g) => g.campos.map((c) => c.campo));
+  return JSON.stringify([campos.map((c) => [c, mapeo[c] || ""]), clasificacion, prefijo.trim()]);
 }
 
 export default function ImportView() {
@@ -195,18 +208,30 @@ export default function ImportView() {
       if (!archivo) throw new Error("Seleccione un archivo");
       return previsualizar(archivo, "No fue posible revisar el mapeo", mapeo);
     },
-    onSuccess: (data, destino) => { setPreview(data); setPaso(destino); },
+    onSuccess: (data, destino) => {
+      setPreview(data);
+      setPaso(destino);
+    },
     onError: (e: Error) => toast.error(e.message),
   });
 
-  const calidadActualizada = preview != null && firmaCalidad(mapeo, clasificacionDefault, prefijoSivigila) ===
-    firmaCalidad(preview.calidad.mapeoAplicado, preview.calidad.clasificacionDefault, preview.calidad.prefijoAplicado);
+  const calidadActualizada =
+    preview != null &&
+    firmaCalidad(mapeo, clasificacionDefault, prefijoSivigila) ===
+      firmaCalidad(
+        preview.calidad.mapeoAplicado,
+        preview.calidad.clasificacionDefault,
+        preview.calidad.prefijoAplicado,
+      );
 
   // ---------- Paso 3 → 4: ejecutar importación ----------
   const ejecutarMut = useMutation({
     mutationFn: async () => {
       if (!archivo) throw new Error("No hay archivo para importar");
-      if (!calidadActualizada) throw new Error("Actualice el informe con el mapeo y las opciones actuales antes de importar");
+      if (!calidadActualizada)
+        throw new Error(
+          "Actualice el informe con el mapeo y las opciones actuales antes de importar",
+        );
       const fd = new FormData();
       fd.append("archivo", archivo);
       const mapeoLimpio = Object.fromEntries(Object.entries(mapeo).filter(([, col]) => !!col));
@@ -294,7 +319,7 @@ export default function ImportView() {
               "flex min-h-[280px] cursor-pointer flex-col items-center justify-center gap-4 rounded-xl border-2 border-dashed p-8 text-center transition-colors",
               arrastrando
                 ? "border-teal-500 bg-teal-50/60"
-                : "border-zinc-300 bg-muted/20 hover:border-teal-400 hover:bg-teal-50/30"
+                : "border-zinc-300 bg-muted/20 hover:border-teal-400 hover:bg-teal-50/30",
             )}
           >
             <div className="rounded-full border border-teal-200 bg-teal-50 p-4">
@@ -308,10 +333,15 @@ export default function ImportView() {
             </div>
             {previewMut.isPending ? (
               <div className="flex items-center gap-2 text-sm font-medium text-teal-700">
-                <Loader2 className="h-4 w-4 animate-spin" /> Analizando fechas, duplicados y calidad de los datos…
+                <Loader2 className="h-4 w-4 animate-spin" /> Analizando fechas, duplicados y calidad
+                de los datos…
               </div>
             ) : (
-              <Button type="button" className="bg-teal-600 hover:bg-teal-700" disabled={previewMut.isPending}>
+              <Button
+                type="button"
+                className="bg-teal-600 hover:bg-teal-700"
+                disabled={previewMut.isPending}
+              >
                 <Upload className="mr-2 h-4 w-4" /> Seleccionar archivo
               </Button>
             )}
@@ -336,12 +366,15 @@ export default function ImportView() {
           <CardTitle className="text-base flex items-center gap-2">
             <Info className="h-4 w-4 text-teal-700" /> Antes de importar
           </CardTitle>
-          <CardDescription>Orientación para el archivo clásico del sistema de vigilancia</CardDescription>
+          <CardDescription>
+            Orientación para el archivo clásico del sistema de vigilancia
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3 text-sm text-muted-foreground">
           <p>
-            El archivo clásico de datos del evento del sistema de vigilancia suele traer variables demográficas y de notificación; el
-            mapeo flexible le permite vincular cualquier estructura de columnas.
+            El archivo clásico de datos del evento del sistema de vigilancia suele traer variables
+            demográficas y de notificación; el mapeo flexible le permite vincular cualquier
+            estructura de columnas.
           </p>
           <ul className="space-y-1.5 list-disc pl-4">
             <li>Se leerá la primera hoja del archivo.</li>
@@ -355,11 +388,28 @@ export default function ImportView() {
       </Card>
       {preview && !previewMut.isPending && (
         <div className="min-w-0 lg:col-span-3 space-y-4">
-          <InformeCalidadArchivo informe={preview.calidad} archivo={preview.nombreArchivo} desactualizado={!calidadActualizada} />
-          {!calidadActualizada && <Button variant="outline" disabled={revisionMut.isPending} onClick={() => revisionMut.mutate(1)}>{revisionMut.isPending ? "Actualizando…" : "Actualizar informe con el mapeo actual"}</Button>}
-          <p className="text-xs text-muted-foreground">Revisión preliminar del archivo. Puede ajustar el mapeo en el siguiente paso; se analizará de nuevo antes de continuar.</p>
+          <InformeCalidadArchivo
+            informe={preview.calidad}
+            archivo={preview.nombreArchivo}
+            desactualizado={!calidadActualizada}
+          />
+          {!calidadActualizada && (
+            <Button
+              variant="outline"
+              disabled={revisionMut.isPending}
+              onClick={() => revisionMut.mutate(1)}
+            >
+              {revisionMut.isPending ? "Actualizando…" : "Actualizar informe con el mapeo actual"}
+            </Button>
+          )}
+          <p className="text-xs text-muted-foreground">
+            Revisión preliminar del archivo. Puede ajustar el mapeo en el siguiente paso; se
+            analizará de nuevo antes de continuar.
+          </p>
           <div className="flex justify-end">
-            <Button className="bg-teal-600 hover:bg-teal-700" onClick={() => setPaso(2)}>Revisar mapeo y continuar</Button>
+            <Button className="bg-teal-600 hover:bg-teal-700" onClick={() => setPaso(2)}>
+              Revisar mapeo y continuar
+            </Button>
           </div>
         </div>
       )}
@@ -382,7 +432,12 @@ export default function ImportView() {
                 </p>
               </div>
             </div>
-            <Button variant="outline" size="sm" disabled={revisionMut.isPending} onClick={() => setPaso(1)}>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={revisionMut.isPending}
+              onClick={() => setPaso(1)}
+            >
               <ArrowLeft className="mr-1.5 h-4 w-4" /> Cambiar archivo
             </Button>
           </div>
@@ -404,7 +459,10 @@ export default function ImportView() {
                     {preview.columnas.map((col) => {
                       const v = fila[col];
                       return (
-                        <TableCell key={col} className="text-xs whitespace-nowrap max-w-[180px] truncate">
+                        <TableCell
+                          key={col}
+                          className="text-xs whitespace-nowrap max-w-[180px] truncate"
+                        >
                           {v === null || v === undefined ? "—" : String(v)}
                         </TableCell>
                       );
@@ -414,7 +472,9 @@ export default function ImportView() {
               </TableBody>
             </Table>
           </div>
-          <p className="text-xs text-muted-foreground mt-2">Vista previa de las primeras {preview.vistaPrevia.length} filas del archivo.</p>
+          <p className="text-xs text-muted-foreground mt-2">
+            Vista previa de las primeras {preview.vistaPrevia.length} filas del archivo.
+          </p>
         </CardContent>
       </Card>
 
@@ -422,13 +482,16 @@ export default function ImportView() {
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Mapeo de columnas</CardTitle>
           <CardDescription>
-            Indique qué columna del archivo corresponde a cada campo de la matriz de caracterización (Anexo 1).
+            Indique qué columna del archivo corresponde a cada campo de la matriz de caracterización
+            (Anexo 1).
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
           {GRUPOS_MAPEO.map((g) => (
             <div key={g.grupo}>
-              <p className="text-xs font-semibold uppercase tracking-wide text-teal-700 mb-2.5">{g.grupo}</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-teal-700 mb-2.5">
+                {g.grupo}
+              </p>
               <div className="grid gap-3 sm:grid-cols-2">
                 {g.campos.map(({ campo, etiqueta }) => (
                   <div key={campo} className="space-y-1.5">
@@ -438,7 +501,9 @@ export default function ImportView() {
                     <Select
                       disabled={revisionMut.isPending}
                       value={mapeo[campo] || VACIO}
-                      onValueChange={(v) => setMapeo((m) => ({ ...m, [campo]: v === VACIO ? "" : v }))}
+                      onValueChange={(v) =>
+                        setMapeo((m) => ({ ...m, [campo]: v === VACIO ? "" : v }))
+                      }
                     >
                       <SelectTrigger id={`map-${campo}`} className="w-full">
                         <SelectValue />
@@ -462,14 +527,19 @@ export default function ImportView() {
 
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
-          <span className="font-semibold text-foreground">{camposMapeados}</span> de {TOTAL_CAMPOS} campos mapeados
+          <span className="font-semibold text-foreground">{camposMapeados}</span> de {TOTAL_CAMPOS}{" "}
+          campos mapeados
           {camposMapeados === 0 && " — mapee al menos una columna para continuar"}
         </p>
         <div className="flex gap-2">
           <Button variant="outline" disabled={revisionMut.isPending} onClick={() => setPaso(1)}>
             Atrás
           </Button>
-          <Button className="bg-teal-600 hover:bg-teal-700" disabled={camposMapeados === 0 || revisionMut.isPending} onClick={() => revisionMut.mutate(3)}>
+          <Button
+            className="bg-teal-600 hover:bg-teal-700"
+            disabled={camposMapeados === 0 || revisionMut.isPending}
+            onClick={() => revisionMut.mutate(3)}
+          >
             {revisionMut.isPending ? "Revisando calidad…" : "Continuar"}
           </Button>
         </div>
@@ -479,154 +549,200 @@ export default function ImportView() {
 
   const renderPasoDestino = (preview: PreviewResp) => (
     <div className="space-y-4">
-    <InformeCalidadArchivo informe={preview.calidad} archivo={preview.nombreArchivo} desactualizado={!calidadActualizada} />
-    {!calidadActualizada && <Button variant="outline" disabled={revisionMut.isPending} onClick={() => revisionMut.mutate(3)}>{revisionMut.isPending ? "Actualizando…" : "Actualizar informe con las opciones actuales"}</Button>}
-    <Card className="max-w-3xl">
-      <CardHeader className="pb-3">
-        <CardTitle className="text-base">Opciones de importación</CardTitle>
-        <CardDescription>
-          Asigne los casos a una IPS, vincúlelos a un brote y defina la clasificación por defecto. Se importarán{" "}
-          {preview.totalFilas} filas del archivo.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-5">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <Label htmlFor="imp-ips">IPS de destino (opcional)</Label>
-            <Select value={ipsId} onValueChange={setIpsId}>
-              <SelectTrigger id="imp-ips" className="w-full">
-                <SelectValue placeholder="— No asignar —" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={VACIO}>— No asignar —</SelectItem>
-                {(ipsActivas ?? []).map((i) => (
-                  <SelectItem key={i.id} value={i.id}>
-                    {i.nombre}
-                    {i.municipio ? ` (${i.municipio})` : ""}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <p className="text-xs text-muted-foreground">Todos los casos importados quedarán asociados a esta institución.</p>
+      <InformeCalidadArchivo
+        informe={preview.calidad}
+        archivo={preview.nombreArchivo}
+        desactualizado={!calidadActualizada}
+      />
+      {!calidadActualizada && (
+        <Button
+          variant="outline"
+          disabled={revisionMut.isPending}
+          onClick={() => revisionMut.mutate(3)}
+        >
+          {revisionMut.isPending ? "Actualizando…" : "Actualizar informe con las opciones actuales"}
+        </Button>
+      )}
+      <Card className="max-w-3xl">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base">Opciones de importación</CardTitle>
+          <CardDescription>
+            Asigne los casos a una IPS, vincúlelos a un brote y defina la clasificación por defecto.
+            Se importarán {preview.totalFilas} filas del archivo.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="imp-ips">IPS de destino (opcional)</Label>
+              <Select value={ipsId} onValueChange={setIpsId}>
+                <SelectTrigger id="imp-ips" className="w-full">
+                  <SelectValue placeholder="— No asignar —" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={VACIO}>— No asignar —</SelectItem>
+                  {(ipsActivas ?? []).map((i) => (
+                    <SelectItem key={i.id} value={i.id}>
+                      {i.nombre}
+                      {i.municipio ? ` (${i.municipio})` : ""}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                Todos los casos importados quedarán asociados a esta institución.
+              </p>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="imp-brote">Brote destino (opcional)</Label>
+              <Select value={broteId} onValueChange={setBroteId}>
+                <SelectTrigger id="imp-brote" className="w-full">
+                  <SelectValue placeholder="— Sin brote (casos individuales) —" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={VACIO}>— Sin brote (casos individuales) —</SelectItem>
+                  {(brotes ?? []).map((b) => (
+                    <SelectItem key={b.id} value={b.id}>
+                      {b.codigo} — {b.microorganismo ?? "En estudio"}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          {broteId && broteId !== VACIO && (
+            <div className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+              <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+              <p>
+                Vinculará <strong>TODOS</strong> los casos importados al brote{" "}
+                <span className="font-mono font-semibold">
+                  {brotes?.find((b) => b.id === broteId)?.codigo ?? ""}
+                </span>
+                . Verifique que los casos del archivo pertenezcan efectivamente a esta
+                investigación.
+              </p>
+            </div>
+          )}
+
+          <div className="space-y-2">
+            <Label>Clasificación por defecto</Label>
+            <p className="text-xs text-muted-foreground">
+              Esta opción se aplica a las celdas vacías de clasificación. Si cambia esta opción o el
+              prefijo, actualice el informe antes de importar.
+            </p>
+            <RadioGroup
+              value={clasificacionDefault}
+              onValueChange={setClasificacionDefault}
+              className="flex flex-col sm:flex-row gap-3"
+            >
+              <label
+                className={cn(
+                  "flex flex-1 cursor-pointer items-start gap-3 rounded-lg border p-3",
+                  clasificacionDefault === "PENDIENTE"
+                    ? "border-amber-300 bg-amber-50/60"
+                    : "border-zinc-200",
+                )}
+              >
+                <RadioGroupItem value="PENDIENTE" className="mt-1" />
+                <span>
+                  <span className="block text-sm font-medium">Pendiente de revisión</span>
+                  <span className="block text-xs text-muted-foreground">
+                    Conserva sin clasificar los registros que no traigan clasificación.
+                  </span>
+                </span>
+              </label>
+              <label
+                className={cn(
+                  "flex flex-1 cursor-pointer items-start gap-3 rounded-lg border p-3",
+                  clasificacionDefault === "INFECCION"
+                    ? "border-rose-300 bg-rose-50/60"
+                    : "border-zinc-200",
+                )}
+              >
+                <RadioGroupItem value="INFECCION" className="mt-1" />
+                <span>
+                  <span className="block text-sm font-medium">Infección</span>
+                  <span className="block text-xs text-muted-foreground">
+                    Se aplicará cuando el archivo no traiga la columna de clasificación
+                  </span>
+                </span>
+              </label>
+              <label
+                className={cn(
+                  "flex flex-1 cursor-pointer items-start gap-3 rounded-lg border p-3",
+                  clasificacionDefault === "COLONIZACION"
+                    ? "border-teal-400 bg-teal-50/60"
+                    : "border-zinc-200",
+                )}
+              >
+                <RadioGroupItem value="COLONIZACION" className="mt-1" />
+                <span>
+                  <span className="block text-sm font-medium">Colonización</span>
+                  <span className="block text-xs text-muted-foreground">
+                    Útil al importar cultivos de tamizaje o vigilancia
+                  </span>
+                </span>
+              </label>
+            </RadioGroup>
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="imp-brote">Brote destino (opcional)</Label>
-            <Select value={broteId} onValueChange={setBroteId}>
-              <SelectTrigger id="imp-brote" className="w-full">
-                <SelectValue placeholder="— Sin brote (casos individuales) —" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={VACIO}>— Sin brote (casos individuales) —</SelectItem>
-                {(brotes ?? []).map((b) => (
-                  <SelectItem key={b.id} value={b.id}>
-                    {b.codigo} — {b.microorganismo ?? "En estudio"}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-
-        {broteId && broteId !== VACIO && (
-          <div className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-            <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
-            <p>
-              Vinculará <strong>TODOS</strong> los casos importados al brote{" "}
-              <span className="font-mono font-semibold">{brotes?.find((b) => b.id === broteId)?.codigo ?? ""}</span>.
-              Verifique que los casos del archivo pertenezcan efectivamente a esta investigación.
+            <Label htmlFor="imp-prefijo">Prefijo de ID del sistema de vigilancia (opcional)</Label>
+            <Input
+              id="imp-prefijo"
+              value={prefijoSivigila}
+              onChange={(e) => setPrefijoSivigila(e.target.value)}
+              placeholder="Ej. EVT-2025-371"
+              className="max-w-xs font-mono"
+              maxLength={40}
+            />
+            <p className="text-xs text-muted-foreground">
+              Si el archivo no tiene ID de notificación, se generará PREFIJO-1, PREFIJO-2… para cada
+              fila.
             </p>
           </div>
-        )}
 
-        <div className="space-y-2">
-          <Label>Clasificación por defecto</Label>
-          <p className="text-xs text-muted-foreground">Esta opción se aplica a las celdas vacías de clasificación. Si cambia esta opción o el prefijo, actualice el informe antes de importar.</p>
-          <RadioGroup value={clasificacionDefault} onValueChange={setClasificacionDefault} className="flex flex-col sm:flex-row gap-3">
-            <label className={cn("flex flex-1 cursor-pointer items-start gap-3 rounded-lg border p-3", clasificacionDefault === "PENDIENTE" ? "border-amber-300 bg-amber-50/60" : "border-zinc-200")}>
-              <RadioGroupItem value="PENDIENTE" className="mt-1" />
-              <span><span className="block text-sm font-medium">Pendiente de revisión</span><span className="block text-xs text-muted-foreground">Conserva sin clasificar los registros que no traigan clasificación.</span></span>
-            </label>
-            <label
-              className={cn(
-                "flex flex-1 cursor-pointer items-start gap-3 rounded-lg border p-3",
-                clasificacionDefault === "INFECCION" ? "border-rose-300 bg-rose-50/60" : "border-zinc-200"
-              )}
+          {/* Trazabilidad de la importación */}
+          <div className="space-y-1.5">
+            <Label htmlFor="imp-motivo">Motivo de la importación (opcional)</Label>
+            <Textarea
+              id="imp-motivo"
+              rows={2}
+              value={motivoImportacion}
+              onChange={(e) => setMotivoImportacion(e.target.value)}
+              placeholder="Ej. Carga inicial del evento EVT-2025-371 notificado por la UPGD"
+              maxLength={500}
+            />
+            <p className="text-xs text-muted-foreground">
+              Se conserva junto con el responsable registrado y queda asociado a cada caso
+              importado.
+            </p>
+          </div>
+
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
+            <Button variant="outline" onClick={() => setPaso(2)} disabled={ejecutarMut.isPending}>
+              Atrás
+            </Button>
+            <Button
+              className="bg-teal-600 hover:bg-teal-700 min-w-[200px]"
+              disabled={ejecutarMut.isPending || revisionMut.isPending || !calidadActualizada}
+              onClick={() => ejecutarMut.mutate()}
             >
-              <RadioGroupItem value="INFECCION" className="mt-1" />
-              <span>
-                <span className="block text-sm font-medium">Infección</span>
-                <span className="block text-xs text-muted-foreground">Se aplicará cuando el archivo no traiga la columna de clasificación</span>
-              </span>
-            </label>
-            <label
-              className={cn(
-                "flex flex-1 cursor-pointer items-start gap-3 rounded-lg border p-3",
-                clasificacionDefault === "COLONIZACION" ? "border-teal-400 bg-teal-50/60" : "border-zinc-200"
+              {ejecutarMut.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Importando…
+                </>
+              ) : (
+                <>
+                  <Upload className="mr-2 h-4 w-4" /> Importar {preview.totalFilas} casos
+                </>
               )}
-            >
-              <RadioGroupItem value="COLONIZACION" className="mt-1" />
-              <span>
-                <span className="block text-sm font-medium">Colonización</span>
-                <span className="block text-xs text-muted-foreground">Útil al importar cultivos de tamizaje o vigilancia</span>
-              </span>
-            </label>
-          </RadioGroup>
-        </div>
-
-        <div className="space-y-1.5">
-          <Label htmlFor="imp-prefijo">Prefijo de ID del sistema de vigilancia (opcional)</Label>
-          <Input
-            id="imp-prefijo"
-            value={prefijoSivigila}
-            onChange={(e) => setPrefijoSivigila(e.target.value)}
-            placeholder="Ej. EVT-2025-371"
-            className="max-w-xs font-mono"
-            maxLength={40}
-          />
-          <p className="text-xs text-muted-foreground">
-            Si el archivo no tiene ID de notificación, se generará PREFIJO-1, PREFIJO-2… para cada fila.
-          </p>
-        </div>
-
-        {/* Trazabilidad de la importación */}
-        <div className="space-y-1.5">
-          <Label htmlFor="imp-motivo">Motivo de la importación (opcional)</Label>
-          <Textarea
-            id="imp-motivo"
-            rows={2}
-            value={motivoImportacion}
-            onChange={(e) => setMotivoImportacion(e.target.value)}
-            placeholder="Ej. Carga inicial del evento EVT-2025-371 notificado por la UPGD"
-            maxLength={500}
-          />
-          <p className="text-xs text-muted-foreground">
-            Se conserva junto con el responsable registrado y queda asociado a cada caso importado.
-          </p>
-        </div>
-
-        <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
-          <Button variant="outline" onClick={() => setPaso(2)} disabled={ejecutarMut.isPending}>
-            Atrás
-          </Button>
-          <Button
-            className="bg-teal-600 hover:bg-teal-700 min-w-[200px]"
-            disabled={ejecutarMut.isPending || revisionMut.isPending || !calidadActualizada}
-            onClick={() => ejecutarMut.mutate()}
-          >
-            {ejecutarMut.isPending ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Importando…
-              </>
-            ) : (
-              <>
-                <Upload className="mr-2 h-4 w-4" /> Importar {preview.totalFilas} casos
-              </>
-            )}
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 
@@ -665,7 +781,8 @@ export default function ImportView() {
               </>
             ) : (
               <>
-                <AlertTriangle className="h-5 w-5 text-amber-600" /> Importación sin casos registrados
+                <AlertTriangle className="h-5 w-5 text-amber-600" /> Importación sin casos
+                registrados
               </>
             )}
           </CardTitle>
@@ -682,13 +799,20 @@ export default function ImportView() {
                 <History className="h-4 w-4 text-teal-700 shrink-0" />
                 <div className="min-w-0">
                   <p className="text-xs font-medium text-teal-900">Lote de importación</p>
-                  <p className="font-mono text-sm font-semibold text-teal-800 truncate">{resultado.loteId}</p>
+                  <p className="font-mono text-sm font-semibold text-teal-800 truncate">
+                    {resultado.loteId}
+                  </p>
                   <p className="text-[11px] text-teal-800/80 mt-0.5">
                     Trazabilidad por registro disponible en Historial y respaldos.
                   </p>
                 </div>
               </div>
-              <Button variant="outline" size="sm" className="border-teal-300 text-teal-700 hover:bg-teal-100 shrink-0" onClick={copiarLote}>
+              <Button
+                variant="outline"
+                size="sm"
+                className="border-teal-300 text-teal-700 hover:bg-teal-100 shrink-0"
+                onClick={copiarLote}
+              >
                 <Copy className="mr-1.5 h-3.5 w-3.5" /> Copiar
               </Button>
             </div>
@@ -728,24 +852,16 @@ export default function ImportView() {
       <Stepper paso={paso} />
 
       {/* ---------------- Paso 1: Archivo ---------------- */}
-      {paso === 1 && (
-        renderPasoArchivo()
-      )}
+      {paso === 1 && renderPasoArchivo()}
 
       {/* ---------------- Paso 2: Mapeo ---------------- */}
-      {paso === 2 && preview && (
-        renderPasoColumnas(preview)
-      )}
+      {paso === 2 && preview && renderPasoColumnas(preview)}
 
       {/* ---------------- Paso 3: Opciones ---------------- */}
-      {paso === 3 && preview && (
-        renderPasoDestino(preview)
-      )}
+      {paso === 3 && preview && renderPasoDestino(preview)}
 
       {/* ---------------- Paso 4: Resultado ---------------- */}
-      {paso === 4 && resultado && (
-        renderPasoResultado(resultado)
-      )}
+      {paso === 4 && resultado && renderPasoResultado(resultado)}
 
       {/* Seguro de estado (no debería verse en condiciones normales) */}
       {paso > 1 && !preview && (
@@ -758,7 +874,10 @@ export default function ImportView() {
 
       {/* Indicador de archivo activo entre pasos */}
       {paso >= 2 && paso <= 3 && preview && (
-        <Badge variant="outline" className="bg-teal-50 text-teal-700 border-teal-200 font-mono mt-4">
+        <Badge
+          variant="outline"
+          className="bg-teal-50 text-teal-700 border-teal-200 font-mono mt-4"
+        >
           {preview.nombreArchivo}
         </Badge>
       )}
@@ -770,13 +889,19 @@ export default function ImportView() {
 
 function Stepper({ paso }: { paso: number }) {
   return (
-    <ol className="mb-6 flex items-start overflow-x-auto" aria-label="Pasos del asistente de importación">
+    <ol
+      className="mb-6 flex items-start overflow-x-auto"
+      aria-label="Pasos del asistente de importación"
+    >
       {PASOS.map((etiqueta, i) => {
         const n = i + 1;
         const hecho = paso > n;
         const actual = paso === n;
         return (
-          <li key={etiqueta} className={cn("flex items-start", i < PASOS.length - 1 && "flex-1 min-w-fit")}>
+          <li
+            key={etiqueta}
+            className={cn("flex items-start", i < PASOS.length - 1 && "flex-1 min-w-fit")}
+          >
             <div className="flex flex-col items-center gap-1.5 min-w-[88px] sm:min-w-[110px]">
               <div
                 aria-current={actual ? "step" : undefined}
@@ -786,7 +911,7 @@ function Stepper({ paso }: { paso: number }) {
                     ? "border-teal-600 bg-teal-600 text-white"
                     : actual
                       ? "border-teal-600 bg-teal-50 text-teal-700"
-                      : "border-zinc-200 bg-white text-zinc-400"
+                      : "border-zinc-200 bg-white text-zinc-400",
                 )}
               >
                 {hecho ? <Check className="h-4 w-4" /> : n}
@@ -794,14 +919,20 @@ function Stepper({ paso }: { paso: number }) {
               <span
                 className={cn(
                   "text-[11px] sm:text-xs font-medium text-center leading-tight whitespace-nowrap",
-                  actual ? "text-teal-700" : hecho ? "text-foreground" : "text-muted-foreground"
+                  actual ? "text-teal-700" : hecho ? "text-foreground" : "text-muted-foreground",
                 )}
               >
                 {n}. {etiqueta}
               </span>
             </div>
             {i < PASOS.length - 1 && (
-              <div aria-hidden="true" className={cn("mt-[17px] h-0.5 flex-1 min-w-4 rounded", hecho ? "bg-teal-600" : "bg-zinc-200")} />
+              <div
+                aria-hidden="true"
+                className={cn(
+                  "mt-[17px] h-0.5 flex-1 min-w-4 rounded",
+                  hecho ? "bg-teal-600" : "bg-zinc-200",
+                )}
+              />
             )}
           </li>
         );

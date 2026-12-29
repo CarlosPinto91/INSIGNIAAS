@@ -4,7 +4,6 @@ import { ok, bad, notFound, serverError } from "@/lib/iaas/api-helpers";
 import { rectificarEmision } from "@/lib/iaas/emisiones";
 import { autorYMotivo, entradaFormulario, registrarIntentoFallido } from "@/lib/iaas/auditoria";
 
-
 // POST /api/reportes-emitidos/[id]/rectificar — crea una NUEVA versión del
 // reporte a partir de los datos actuales, vinculada al original (que conserva
 // sus archivos y pasa a estado RECTIFICADO). Requiere motivo explícito.
@@ -37,7 +36,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       versionOriginal: orig.version,
       nuevaEmisionId: nueva.id,
       urlDescarga: `/api/reportes-emitidos/${nueva.id}/descargar`,
-      aviso: "El original conserva sus archivos con estado RECTIFICADO; la nueva versión queda vinculada a él.",
+      aviso:
+        "El original conserva sus archivos con estado RECTIFICADO; la nueva versión queda vinculada a él.",
     });
   } catch (e) {
     await registrarIntentoFallido(entrada, e);
@@ -54,25 +54,50 @@ type Generado = {
 };
 
 /** Regenera el documento de la emisión desde los datos actuales */
-async function regenerarDocumento(original: { tipo: string; referenciaId: string | null }): Promise<Generado | { error: ReturnType<typeof bad> }> {
+async function regenerarDocumento(original: {
+  tipo: string;
+  referenciaId: string | null;
+}): Promise<Generado | { error: ReturnType<typeof bad> }> {
   const refId = original.referenciaId ?? "";
   if (original.tipo === "SITREP") {
     const { generarSitrepDoc } = await import("@/app/api/export/sitrep/[sitrepId]/route");
     const r = await generarSitrepDoc(refId);
     if ("error" in r && r.error) return { error: r.error };
-    return { titulo: r.titulo, nombreArchivo: r.nombreArchivo, mimeType: r.mimeType, buffer: r.buffer, instantanea: r.instantanea };
+    return {
+      titulo: r.titulo,
+      nombreArchivo: r.nombreArchivo,
+      mimeType: r.mimeType,
+      buffer: r.buffer,
+      instantanea: r.instantanea,
+    };
   }
   if (original.tipo === "CAPSULA") {
     const { generarCapsulaDoc } = await import("@/app/api/export/capsula/[broteId]/route");
     const r = await generarCapsulaDoc(refId);
     if ("error" in r && r.error) return { error: r.error };
-    return { titulo: r.titulo, nombreArchivo: r.nombreArchivo, mimeType: r.mimeType, buffer: r.buffer, instantanea: r.instantanea };
+    return {
+      titulo: r.titulo,
+      nombreArchivo: r.nombreArchivo,
+      mimeType: r.mimeType,
+      buffer: r.buffer,
+      instantanea: r.instantanea,
+    };
   }
   if (original.tipo === "UDA") {
     const { generarUdaDoc } = await import("@/app/api/export/uda/[udaId]/route");
     const r = await generarUdaDoc(refId);
     if ("error" in r && r.error) return { error: r.error };
-    return { titulo: r.titulo, nombreArchivo: r.nombreArchivo, mimeType: r.mimeType, buffer: r.buffer, instantanea: r.instantanea };
+    return {
+      titulo: r.titulo,
+      nombreArchivo: r.nombreArchivo,
+      mimeType: r.mimeType,
+      buffer: r.buffer,
+      instantanea: r.instantanea,
+    };
   }
-  return { error: bad(`La rectificación automática no está disponible para el tipo '${original.tipo}'; genere una nueva emisión desde el expediente.`) };
+  return {
+    error: bad(
+      `La rectificación automática no está disponible para el tipo '${original.tipo}'; genere una nueva emisión desde el expediente.`,
+    ),
+  };
 }

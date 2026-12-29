@@ -8,14 +8,15 @@ import {
   AlertTriangle,
   ArrowLeft,
   Biohazard,
-  CalendarCheck, FileSpreadsheet,
+  CalendarCheck,
+  FileSpreadsheet,
   FileText,
   FlaskConical,
   ListChecks,
   Stethoscope,
   TrendingUp,
   TriangleAlert,
-  Users
+  Users,
 } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -58,7 +59,7 @@ const TIPOS_MICRO: Record<string, string> = {
   HONGO: "Hongo / levadura",
   VIRUS: "Virus",
   PARASITO: "Parásito",
-}
+};
 
 /** Brote del API con los campos de honestidad del cierre (curvaDetalle e indicadores provisionales) */
 type BroteDetalleHonesto = BroteDetalle & {
@@ -84,7 +85,12 @@ export default function BroteDetail({ broteId }: { broteId: string }) {
   const cerrarBroteDetalle = useUiStore((s) => s.cerrarBroteDetalle);
   const [editando, setEditando] = useState(false);
 
-  const { data: brote, isLoading, error, refetch } = useQuery<BroteDetalleHonesto>({
+  const {
+    data: brote,
+    isLoading,
+    error,
+    refetch,
+  } = useQuery<BroteDetalleHonesto>({
     queryKey: ["brote", broteId],
     queryFn: () => apiGet<BroteDetalleHonesto>(`/api/brotes/${broteId}`),
   });
@@ -130,7 +136,9 @@ export default function BroteDetail({ broteId }: { broteId: string }) {
     esHoyOFuturo(brote.fechaElegibleCierre) &&
     brote.estado !== "CERRADO" &&
     brote.estado !== "DESCARTADO";
-  const criterio = CRITERIOS_CONFIRMACION.find((c) => c.value === brote.criterioConfirmacion)?.label;
+  const criterio = CRITERIOS_CONFIRMACION.find(
+    (c) => c.value === brote.criterioConfirmacion,
+  )?.label;
 
   const renderResumenBrote = () => (
     <TabsContent value="resumen" className="mt-4 space-y-4">
@@ -158,7 +166,10 @@ export default function BroteDetail({ broteId }: { broteId: string }) {
               <Par etiqueta="Fecha del último caso" valor={fmtFecha(brote.fechaUltimoCaso)} />
               <Par etiqueta="Fecha de cierre" valor={fmtFecha(brote.fechaCierre)} />
               {elegibleCierre && (
-                <Par etiqueta="Elegible para cierre desde" valor={fmtFecha(brote.fechaElegibleCierre)} />
+                <Par
+                  etiqueta="Elegible para cierre desde"
+                  valor={fmtFecha(brote.fechaElegibleCierre)}
+                />
               )}
             </dl>
           </CardContent>
@@ -170,18 +181,29 @@ export default function BroteDetail({ broteId }: { broteId: string }) {
               <Par etiqueta="Microorganismo" valor={brote.microorganismo ?? "En estudio"} />
               <Par
                 etiqueta="Tipo de microorganismo"
-                valor={brote.tipoMicroorganismo ? TIPOS_MICRO[brote.tipoMicroorganismo] ?? brote.tipoMicroorganismo : "—"}
+                valor={
+                  brote.tipoMicroorganismo
+                    ? (TIPOS_MICRO[brote.tipoMicroorganismo] ?? brote.tipoMicroorganismo)
+                    : "—"
+                }
               />
               <Par etiqueta="Perfil de resistencia" valor={brote.perfilResistencia ?? "—"} />
               <Par etiqueta="Tipo de muestra" valor={brote.tipoMuestra ?? "—"} />
               <Par etiqueta="Servicio principal" valor={brote.servicioPrincipal ?? "—"} />
               <Par
                 etiqueta="Servicios afectados"
-                valor={brote.serviciosAfectadosArr.length > 0 ? brote.serviciosAfectadosArr.join(", ") : "—"}
+                valor={
+                  brote.serviciosAfectadosArr.length > 0
+                    ? brote.serviciosAfectadosArr.join(", ")
+                    : "—"
+                }
               />
               <Par etiqueta="Tipo de brote" valor={labelTipoBrote(brote.tipoBrote) || "—"} />
               <Par etiqueta="Criterio de confirmación" valor={criterio ?? "Sin definir"} />
-              <Par etiqueta="Grupo poblacional" valor={labelGrupoPoblacional(brote.grupoPoblacional) || "—"} />
+              <Par
+                etiqueta="Grupo poblacional"
+                valor={labelGrupoPoblacional(brote.grupoPoblacional) || "—"}
+              />
               <Par etiqueta="Número de expuestos" valor={brote.numeroExpuestos ?? "Sin dato"} />
               <Par etiqueta="Pseudobrote" valor={brote.esPseudobrote ? "Sí" : "No"} />
             </dl>
@@ -194,7 +216,8 @@ export default function BroteDetail({ broteId }: { broteId: string }) {
           <CardContent className="p-4 sm:p-5">
             <p className="text-sm font-semibold mb-2">Definición de caso</p>
             <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
-              {brote.definicionCaso ?? "Definición de caso pendiente (componente 5 de la investigación)."}
+              {brote.definicionCaso ??
+                "Definición de caso pendiente (componente 5 de la investigación)."}
             </p>
           </CardContent>
         </Card>
@@ -209,7 +232,8 @@ export default function BroteDetail({ broteId }: { broteId: string }) {
               )}
             </p>
             <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
-              {brote.hipotesis ?? "Hipótesis pendiente de formulación (componente 9 de la investigación)."}
+              {brote.hipotesis ??
+                "Hipótesis pendiente de formulación (componente 9 de la investigación)."}
             </p>
           </CardContent>
         </Card>
@@ -230,7 +254,9 @@ export default function BroteDetail({ broteId }: { broteId: string }) {
           <p className="text-xs text-muted-foreground mt-0.5">Muertes asociadas / expuestos</p>
         </div>
         <div className="rounded-lg border bg-card p-3">
-          <p className="text-xs uppercase tracking-wide text-muted-foreground">Letalidad atribuible</p>
+          <p className="text-xs uppercase tracking-wide text-muted-foreground">
+            Letalidad atribuible
+          </p>
           <p className="text-lg font-semibold mt-1">{fmtPorcentaje(ind.letalidadAtribuible)}</p>
           <p className="text-xs text-muted-foreground mt-0.5">Muertes atribuibles / infectados</p>
         </div>
@@ -301,7 +327,9 @@ export default function BroteDetail({ broteId }: { broteId: string }) {
             </Button>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl font-semibold tracking-tight font-mono text-teal-800">{brote.codigo}</h1>
+                <h1 className="text-2xl font-semibold tracking-tight font-mono text-teal-800">
+                  {brote.codigo}
+                </h1>
                 <BadgeEstadoBrote estado={brote.estado} />
                 {brote.esPseudobrote && (
                   <span className="text-xs font-medium text-zinc-600 border border-zinc-300 bg-zinc-100 rounded-full px-2 py-0.5">
@@ -323,7 +351,10 @@ export default function BroteDetail({ broteId }: { broteId: string }) {
             <Button variant="outline" onClick={() => window.open(`/api/export/matriz/${brote.id}`)}>
               <FileSpreadsheet className="mr-2 h-4 w-4" /> Matriz Excel
             </Button>
-            <Button className="bg-teal-600 hover:bg-teal-700" onClick={() => window.open(`/api/export/capsula/${brote.id}`)}>
+            <Button
+              className="bg-teal-600 hover:bg-teal-700"
+              onClick={() => window.open(`/api/export/capsula/${brote.id}`)}
+            >
               <FileText className="mr-2 h-4 w-4" /> Cápsula Word
             </Button>
           </div>
@@ -356,8 +387,9 @@ export default function BroteDetail({ broteId }: { broteId: string }) {
           <AlertTriangle className="h-4 w-4" />
           <AlertTitle>Notificación fuera del plazo de 24 h</AlertTitle>
           <AlertDescription>
-            La notificación se realizó {fmtFecha(brote.fechaNotificacion)}, superando las 24 horas desde la identificación del
-            brote ({fmtFecha(brote.fechaIdentificacion)}). Registre la situación en el SITREP.
+            La notificación se realizó {fmtFecha(brote.fechaNotificacion)}, superando las 24 horas
+            desde la identificación del brote ({fmtFecha(brote.fechaIdentificacion)}). Registre la
+            situación en el SITREP.
           </AlertDescription>
         </Alert>
       )}
@@ -366,8 +398,9 @@ export default function BroteDetail({ broteId }: { broteId: string }) {
           <CalendarCheck className="h-4 w-4" />
           <AlertTitle>Elegible para cierre</AlertTitle>
           <AlertDescription className="text-teal-800">
-            Han transcurrido 4 semanas sin casos relacionados (cierre sugerido: {fmtFecha(brote.fechaElegibleCierre)}). Genere el
-            SITREP de cierre y actualice el estado del brote.
+            Han transcurrido 4 semanas sin casos relacionados (cierre sugerido:{" "}
+            {fmtFecha(brote.fechaElegibleCierre)}). Genere el SITREP de cierre y actualice el estado
+            del brote.
           </AlertDescription>
         </Alert>
       )}
@@ -376,7 +409,8 @@ export default function BroteDetail({ broteId }: { broteId: string }) {
           <CalendarCheck className="h-4 w-4" />
           <AlertTitle>Brote cerrado</AlertTitle>
           <AlertDescription className="text-emerald-800">
-            Cierre registrado el {fmtFecha(brote.fechaCierre)} — 4 semanas sin nuevos casos relacionados.
+            Cierre registrado el {fmtFecha(brote.fechaCierre)} — 4 semanas sin nuevos casos
+            relacionados.
           </AlertDescription>
         </Alert>
       )}

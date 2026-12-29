@@ -25,39 +25,48 @@ const CONTROLES_IMPLEMENTADOS = [
 const CONTROLES_PENDIENTES = [
   {
     titulo: "Necesidad y minimización de los datos",
-    detalle: "Definir qué datos personales son estrictamente necesarios para la investigación y dejar de recolectar el resto.",
+    detalle:
+      "Definir qué datos personales son estrictamente necesarios para la investigación y dejar de recolectar el resto.",
   },
   {
     titulo: "Acceso al dispositivo, al navegador y a los archivos exportados",
-    detalle: "Controlar quién puede usar el equipo y leer los respaldos o reportes descargados (candados de sesión, cifrado de disco, carpetas restringidas).",
+    detalle:
+      "Controlar quién puede usar el equipo y leer los respaldos o reportes descargados (candados de sesión, cifrado de disco, carpetas restringidas).",
   },
   {
     titulo: "Autenticación y permisos reales",
-    detalle: "El nombre del responsable es una declaración, no una identidad verificada. Se necesitan credenciales y roles antes de datos reales.",
+    detalle:
+      "El nombre del responsable es una declaración, no una identidad verificada. Se necesitan credenciales y roles antes de datos reales.",
   },
   {
     titulo: "Protección de respaldos y documentos",
-    detalle: "Cifrado en reposo y en tránsito verificado para respaldos y reportes, incluidas las copias externas que usted custodia.",
+    detalle:
+      "Cifrado en reposo y en tránsito verificado para respaldos y reportes, incluidas las copias externas que usted custodia.",
   },
   {
     titulo: "Retención, eliminación y recuperación",
-    detalle: "Definir cuánto tiempo se conservan datos, respaldos y puntos de recuperación, y cómo eliminarlos de forma verificable cuando corresponda.",
+    detalle:
+      "Definir cuánto tiempo se conservan datos, respaldos y puntos de recuperación, y cómo eliminarlos de forma verificable cuando corresponda.",
   },
   {
     titulo: "Riesgos de archivos manipulados y ejecución de contenido",
-    detalle: "Un respaldo o reporte puede venir alterado: se validan checksums y estructura, pero hace falta revisar el manejo de contenido activo en otros programas.",
+    detalle:
+      "Un respaldo o reporte puede venir alterado: se validan checksums y estructura, pero hace falta revisar el manejo de contenido activo en otros programas.",
   },
   {
     titulo: "Exposición accidental en mensajes, registros o nombres de archivo",
-    detalle: "Los nombres de pacientes pueden quedar en nombres de archivo, rutas o pantallas compartidas: falta una revisión de fugas por canales colaterales.",
+    detalle:
+      "Los nombres de pacientes pueden quedar en nombres de archivo, rutas o pantallas compartidas: falta una revisión de fugas por canales colaterales.",
   },
   {
     titulo: "Dependencias y flujo de información hacia terceros",
-    detalle: "Documentar qué librerías y componentes participan en generar, abrir o transmitir los datos y qué garantías ofrecen.",
+    detalle:
+      "Documentar qué librerías y componentes participan en generar, abrir o transmitir los datos y qué garantías ofrecen.",
   },
   {
     titulo: "Procedimiento ante pérdida, corrupción o acceso indebido",
-    detalle: "Definir los pasos a seguir (a quién notificar, cómo contener, cómo reconstruir) antes de que ocurra un incidente.",
+    detalle:
+      "Definir los pasos a seguir (a quién notificar, cómo contener, cómo reconstruir) antes de que ocurra un incidente.",
   },
 ];
 
@@ -78,8 +87,9 @@ export default function TabLimites() {
         <ShieldAlert className="text-amber-600" />
         <AlertTitle className="font-semibold">Prototipo para pruebas</AlertTitle>
         <AlertDescription className="font-medium text-amber-900">
-          Esta edición es un PROTOTIPO PARA PRUEBAS y no cuenta, por esta reforma, con validación clínica, normativa ni de
-          seguridad para uso asistencial. NO debe utilizarse con datos identificables de pacientes reales.
+          Esta edición es un PROTOTIPO PARA PRUEBAS y no cuenta, por esta reforma, con validación
+          clínica, normativa ni de seguridad para uso asistencial. NO debe utilizarse con datos
+          identificables de pacientes reales.
         </AlertDescription>
       </Alert>
 
@@ -90,13 +100,18 @@ export default function TabLimites() {
             <CardTitle className="flex items-center gap-2 text-base text-emerald-800">
               <CheckCircle2 className="h-4 w-4" /> Controles implementados
             </CardTitle>
-            <CardDescription>Lo que esta reforma ya hace verificablemente dentro del equipo local.</CardDescription>
+            <CardDescription>
+              Lo que esta reforma ya hace verificablemente dentro del equipo local.
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <ul className="space-y-2.5">
               {CONTROLES_IMPLEMENTADOS.map((c) => (
                 <li key={c} className="flex gap-2.5 text-sm">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+                  <CheckCircle2
+                    className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
+                    aria-hidden="true"
+                  />
                   <span>{c}</span>
                 </li>
               ))}
@@ -108,17 +123,22 @@ export default function TabLimites() {
         <Card className="border shadow-sm">
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-base text-amber-800">
-              <AlertTriangle className="h-4 w-4" /> Controles PENDIENTES antes de usar datos identificables
+              <AlertTriangle className="h-4 w-4" /> Controles PENDIENTES antes de usar datos
+              identificables
             </CardTitle>
             <CardDescription>
-              Cada ítem debe resolverse y verificarse fuera de la aplicación antes de cualquier uso con pacientes reales.
+              Cada ítem debe resolverse y verificarse fuera de la aplicación antes de cualquier uso
+              con pacientes reales.
             </CardDescription>
           </CardHeader>
           <CardContent>
             <ul className="space-y-3">
               {CONTROLES_PENDIENTES.map((p) => (
                 <li key={p.titulo} className="flex gap-2.5 text-sm">
-                  <Circle className="mt-0.5 h-4 w-4 shrink-0 fill-amber-200 text-amber-600" aria-hidden="true" />
+                  <Circle
+                    className="mt-0.5 h-4 w-4 shrink-0 fill-amber-200 text-amber-600"
+                    aria-hidden="true"
+                  />
                   <div>
                     <p className="font-medium">{p.titulo}</p>
                     <p className="text-muted-foreground">{p.detalle}</p>

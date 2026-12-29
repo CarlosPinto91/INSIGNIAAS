@@ -5,7 +5,17 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Info, Archive, Link2, Loader2, MoreVertical, Pencil, Plus, Search, UserPlus } from "lucide-react";
+import {
+  Info,
+  Archive,
+  Link2,
+  Loader2,
+  MoreVertical,
+  Pencil,
+  Plus,
+  Search,
+  UserPlus,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,7 +33,14 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { labelDiagnosticoIaas } from "@/lib/iaas/constants";
 import {
   BadgeClasificacion,
@@ -38,8 +55,7 @@ import BroteCasoDialog from "./brote-caso-dialog";
 
 function edadTexto(caso: CasoBrote): string {
   if (caso.edad == null) return "—";
-  const unidad =
-    caso.unidadEdad === "MESES" ? "m" : caso.unidadEdad === "DIAS" ? "d" : "a";
+  const unidad = caso.unidadEdad === "MESES" ? "m" : caso.unidadEdad === "DIAS" ? "d" : "a";
   return `${caso.edad} ${unidad}`;
 }
 
@@ -54,9 +70,10 @@ export default function CasosBrotePanel({ brote }: { brote: BroteDetalle }) {
   const [busqueda, setBusqueda] = useState("");
   const [busquedaDebounce, setBusquedaDebounce] = useState("");
   // Operación sensible pendiente de confirmar con motivo (vínculo / desvinculación / anulación)
-  const [pendiente, setPendiente] = useState<
-    { tipo: "vincular" | "desvincular" | "anular"; caso: CasoBrote } | null
-  >(null);
+  const [pendiente, setPendiente] = useState<{
+    tipo: "vincular" | "desvincular" | "anular";
+    caso: CasoBrote;
+  } | null>(null);
 
   // Debounce de la búsqueda de casos disponibles
   useEffect(() => {
@@ -85,7 +102,9 @@ export default function CasosBrotePanel({ brote }: { brote: BroteDetalle }) {
       return cambiarBroteCaso(caso, brote.id, responsable, motivo);
     },
     onSuccess: (_d, vars) => {
-      toast.success("Caso vinculado al brote", { description: `${vars.caso.nombres} ${vars.caso.apellidos ?? ""}` });
+      toast.success("Caso vinculado al brote", {
+        description: `${vars.caso.nombres} ${vars.caso.apellidos ?? ""}`,
+      });
       setPendiente(null);
       invalidar();
     },
@@ -139,12 +158,18 @@ export default function CasosBrotePanel({ brote }: { brote: BroteDetalle }) {
   const renderFilasCasos = () => (
     <TableBody>
       {brote.casos.map((caso) => (
-        <TableRow key={caso.id} className="cursor-pointer hover:bg-teal-50/40" onClick={() => abrirEditar(caso)}>
+        <TableRow
+          key={caso.id}
+          className="cursor-pointer hover:bg-teal-50/40"
+          onClick={() => abrirEditar(caso)}
+        >
           <TableCell>
             <p className="font-medium text-sm">
               {caso.nombres} {caso.apellidos ?? ""}
             </p>
-            <p className="text-xs text-muted-foreground">{caso.numeroDocumento ?? "Sin documento"}</p>
+            <p className="text-xs text-muted-foreground">
+              {caso.numeroDocumento ?? "Sin documento"}
+            </p>
             {(caso.esCasoIndice || caso.esCasoPrimario) && (
               <div className="flex flex-wrap gap-1 mt-1">
                 {caso.esCasoIndice && (
@@ -163,20 +188,33 @@ export default function CasosBrotePanel({ brote }: { brote: BroteDetalle }) {
           <TableCell className="hidden sm:table-cell text-sm">
             {edadTexto(caso)} · {caso.sexo ?? "—"}
           </TableCell>
-          <TableCell className="hidden lg:table-cell text-sm">{caso.servicioDiagnostico ?? "—"}</TableCell>
-          <TableCell className="hidden md:table-cell text-sm">{caso.microorganismo ?? "En estudio"}</TableCell>
-          <TableCell className="hidden lg:table-cell text-sm">{labelDiagnosticoIaas(caso.diagnosticoIaas) || "—"}</TableCell>
+          <TableCell className="hidden lg:table-cell text-sm">
+            {caso.servicioDiagnostico ?? "—"}
+          </TableCell>
+          <TableCell className="hidden md:table-cell text-sm">
+            {caso.microorganismo ?? "En estudio"}
+          </TableCell>
+          <TableCell className="hidden lg:table-cell text-sm">
+            {labelDiagnosticoIaas(caso.diagnosticoIaas) || "—"}
+          </TableCell>
           <TableCell>
             <BadgeClasificacion tipo={caso.tipoClasificacion} />
           </TableCell>
-          <TableCell className="hidden xl:table-cell text-sm">{fmtFecha(caso.fechaInicioSintomas)}</TableCell>
+          <TableCell className="hidden xl:table-cell text-sm">
+            {fmtFecha(caso.fechaInicioSintomas)}
+          </TableCell>
           <TableCell>
             <BadgeEstadoPaciente estado={caso.estadoPaciente} />
           </TableCell>
           <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Acciones del caso">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8"
+                  aria-label="Acciones del caso"
+                >
                   <MoreVertical className="h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
@@ -241,7 +279,10 @@ export default function CasosBrotePanel({ brote }: { brote: BroteDetalle }) {
               size="sm"
               className="border-teal-300 text-teal-700 hover:bg-teal-50 shrink-0"
               onClick={() => setPendiente({ tipo: "vincular", caso })}
-              disabled={(vincular.isPending && vincular.variables?.caso.id === caso.id) || pendiente !== null}
+              disabled={
+                (vincular.isPending && vincular.variables?.caso.id === caso.id) ||
+                pendiente !== null
+              }
             >
               {vincular.isPending && vincular.variables?.caso.id === caso.id ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -286,7 +327,8 @@ export default function CasosBrotePanel({ brote }: { brote: BroteDetalle }) {
       onConfirmar={(motivo) => {
         if (!pendiente) return;
         if (pendiente.tipo === "vincular") vincular.mutate({ caso: pendiente.caso, motivo });
-        else if (pendiente.tipo === "desvincular") desvincular.mutate({ caso: pendiente.caso, motivo });
+        else if (pendiente.tipo === "desvincular")
+          desvincular.mutate({ caso: pendiente.caso, motivo });
         else anular.mutate({ caso: pendiente.caso, motivo });
       }}
     />
@@ -363,7 +405,8 @@ export default function CasosBrotePanel({ brote }: { brote: BroteDetalle }) {
           <DialogHeader>
             <DialogTitle>Agregar caso existente</DialogTitle>
             <DialogDescription>
-              Busque entre los casos registrados sin brote (p. ej., importados del sistema de vigilancia) y vincúlelos a {brote.codigo}.
+              Busque entre los casos registrados sin brote (p. ej., importados del sistema de
+              vigilancia) y vincúlelos a {brote.codigo}.
             </DialogDescription>
           </DialogHeader>
           <div className="relative">

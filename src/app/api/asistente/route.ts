@@ -134,14 +134,17 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Cuerpo de la solicitud inválido" }, { status: 400 });
   }
 
-  const entrantes: MensajeEntrada[] = Array.isArray(cuerpo.mensajes) ? (cuerpo.mensajes as MensajeEntrada[]) : [];
+  const entrantes: MensajeEntrada[] = Array.isArray(cuerpo.mensajes)
+    ? (cuerpo.mensajes as MensajeEntrada[])
+    : [];
   const historial = entrantes
     .filter(
       (m): m is { rol: "usuario" | "asistente"; texto: string } =>
-        !!m && typeof m === "object" &&
+        !!m &&
+        typeof m === "object" &&
         (m.rol === "usuario" || m.rol === "asistente") &&
         typeof m.texto === "string" &&
-        m.texto.trim().length > 0
+        m.texto.trim().length > 0,
     )
     .map((m) => ({ rol: m.rol, texto: m.texto.slice(0, MAX_CARACTERES) }))
     .slice(-MAX_MENSAJES);
@@ -149,7 +152,7 @@ export async function POST(req: Request) {
   if (historial.length === 0 || historial[historial.length - 1].rol !== "usuario") {
     return NextResponse.json(
       { error: "La conversación debe incluir al menos un mensaje del usuario al final" },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -168,18 +171,21 @@ export async function POST(req: Request) {
     console.error("[api/asistente] error construyendo el contexto de datos");
     return NextResponse.json(
       { error: "No fue posible consultar los datos del sistema en este momento." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 
   // Una consulta explícita inicial del total no necesita inferencia ni latencia del proveedor.
-  const conteo = historial.length === 1
-    ? responderConteoSexo(historial[0].texto, contexto.perfiles.casosEnBrotes) : null;
+  const conteo =
+    historial.length === 1
+      ? responderConteoSexo(historial[0].texto, contexto.perfiles.casosEnBrotes)
+      : null;
   if (conteo) return NextResponse.json({ respuesta: conteo, acciones: [] });
 
   try {
     const bruto = await consultarModelo(
-      prepararMensajes(PROMPT_SISTEMA, contexto, historial, vista), req.signal,
+      prepararMensajes(PROMPT_SISTEMA, contexto, historial, vista),
+      req.signal,
       prepararMensajes(PROMPT_SISTEMA, contexto, historial, vista, true),
     );
 
@@ -194,8 +200,13 @@ export async function POST(req: Request) {
   } catch (e) {
     console.error("[api/asistente] consulta no disponible");
     return NextResponse.json(
-      { error: e instanceof AsistenteNoDisponible ? e.message : "No fue posible consultar el asistente en este momento. Intenta de nuevo más tarde." },
-      { status: 503 }
+      {
+        error:
+          e instanceof AsistenteNoDisponible
+            ? e.message
+            : "No fue posible consultar el asistente en este momento. Intenta de nuevo más tarde.",
+      },
+      { status: 503 },
     );
   }
 }

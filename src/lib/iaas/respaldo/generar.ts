@@ -24,7 +24,10 @@ export interface ResultadoGeneracion {
 }
 
 /** Genera y persiste un respaldo completo del conjunto de datos activo */
-export async function generarRespaldo(descripcion: string, responsable: string): Promise<ResultadoGeneracion> {
+export async function generarRespaldo(
+  descripcion: string,
+  responsable: string,
+): Promise<ResultadoGeneracion> {
   await asegurarDataset(db);
   await asegurarLineaBase(); // el respaldo debe incluir la línea base si faltaba
 
@@ -66,7 +69,9 @@ export async function generarRespaldo(descripcion: string, responsable: string):
 }
 
 /** Lee un respaldo previamente generado (por backupId) */
-export async function leerRespaldoGenerado(backupId: string): Promise<{ objeto: RespaldoV1; buffer: Buffer } | null> {
+export async function leerRespaldoGenerado(
+  backupId: string,
+): Promise<{ objeto: RespaldoV1; buffer: Buffer } | null> {
   const ruta = path.join(dirRespaldo(), "backups", `${backupId}.json`);
   try {
     const buffer = await fs.readFile(ruta);

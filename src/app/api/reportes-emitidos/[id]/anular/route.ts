@@ -2,7 +2,10 @@ import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { ok, bad, notFound, serverError } from "@/lib/iaas/api-helpers";
 import {
-  autorYMotivo, entradaFormulario, registrarEvento, registrarIntentoFallido,
+  autorYMotivo,
+  entradaFormulario,
+  registrarEvento,
+  registrarIntentoFallido,
   calcularDiff,
 } from "@/lib/iaas/auditoria";
 
@@ -48,7 +51,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     });
 
     if ("error" in resultado) return resultado.error;
-    return ok({ anulado: true, reporte: resultado.data, aviso: "El documento histórico se conserva con su estado y fundamento de anulación." });
+    return ok({
+      anulado: true,
+      reporte: resultado.data,
+      aviso: "El documento histórico se conserva con su estado y fundamento de anulación.",
+    });
   } catch (e) {
     await registrarIntentoFallido(entrada, e);
     return serverError(e);

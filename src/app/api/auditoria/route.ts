@@ -62,7 +62,11 @@ export async function GET(req: NextRequest) {
         take: porPagina,
       }),
       db.eventoAuditoria.count({ where }),
-      db.eventoAuditoria.groupBy({ by: ["tipoOperacion"], _count: true, where: { resultado: "EXITOSA" } }),
+      db.eventoAuditoria.groupBy({
+        by: ["tipoOperacion"],
+        _count: true,
+        where: { resultado: "EXITOSA" },
+      }),
     ]);
 
     return ok({

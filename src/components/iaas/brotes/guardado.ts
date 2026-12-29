@@ -2,8 +2,10 @@ import type { QueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 export function alGuardarEnBrote(
-  cliente: QueryClient, clave: readonly ["brote", string],
-  alternar: (abierto: boolean) => void, mensaje: string,
+  cliente: QueryClient,
+  clave: readonly ["brote", string],
+  alternar: (abierto: boolean) => void,
+  mensaje: string,
 ) {
   return {
     onSuccess() {

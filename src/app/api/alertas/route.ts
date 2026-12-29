@@ -124,7 +124,9 @@ export async function GET() {
           const limite = fechaLimiteUda(caso.fechaDefuncion);
           if (!limite) continue;
           if (caso.uda?.fechaEnvio) continue; // ya enviada
-          const diasRestantes = Math.ceil((limite.getTime() - ahora.getTime()) / (24 * 60 * 60 * 1000));
+          const diasRestantes = Math.ceil(
+            (limite.getTime() - ahora.getTime()) / (24 * 60 * 60 * 1000),
+          );
           const vencida = ahora > limite;
           alertas.push({
             id: `uda-${caso.id}`,
@@ -172,7 +174,9 @@ export async function GET() {
             broteId: b.id,
             broteCodigo: b.codigo,
             ipsNombre: b.ips.nombre,
-            fechaLimite: b.fechaCierre ? new Date(new Date(b.fechaCierre).getTime() + 28 * 86400000).toISOString() : null,
+            fechaLimite: b.fechaCierre
+              ? new Date(new Date(b.fechaCierre).getTime() + 28 * 86400000).toISOString()
+              : null,
           });
         }
 
@@ -231,7 +235,11 @@ export async function GET() {
         advertencias: alertas.filter((a) => a.severidad === "ADVERTENCIA").length,
         informativas: alertas.filter((a) => a.severidad === "INFO").length,
       },
-      estadosBrote: brotes.map((b) => ({ id: b.id, codigo: b.codigo, estado: labelEstadoBrote(b.estado) })),
+      estadosBrote: brotes.map((b) => ({
+        id: b.id,
+        codigo: b.codigo,
+        estado: labelEstadoBrote(b.estado),
+      })),
     });
   } catch (e) {
     return serverError(e);

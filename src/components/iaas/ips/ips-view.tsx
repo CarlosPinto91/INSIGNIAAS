@@ -1,13 +1,31 @@
 "use client";
 
 import {
-  Button, Input, Label, Switch, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Button,
+  Input,
+  Label,
+  Switch,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/controles";
 import { CargaResumen } from "../carga";
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Building2, Hospital, Loader2, MoreHorizontal, Pencil, Plus, Power, Save, Trash2 } from "lucide-react";
+import {
+  Building2,
+  Hospital,
+  Loader2,
+  MoreHorizontal,
+  Pencil,
+  Plus,
+  Power,
+  Save,
+  Trash2,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -28,7 +46,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { DialogoMotivo } from "@/components/iaas/dialogo-motivo";
-import { leerConfirmacion, fetchAudit, leerError, useResponsableStore } from "@/hooks/cliente-audit";
+import {
+  leerConfirmacion,
+  fetchAudit,
+  leerError,
+  useResponsableStore,
+} from "@/hooks/cliente-audit";
 import { EmptyState, PageHeader, StatCard } from "@/components/iaas/shared";
 import { labelCaracterIps, labelNivelIps, type IpsItem } from "../casos/tipos";
 
@@ -64,7 +87,11 @@ export default function IpsView() {
   const [ipsEstado, setIpsEstado] = useState<IpsItem | null>(null);
   const [ipsBaja, setIpsBaja] = useState<IpsItem | null>(null);
 
-  const { data: ipsList, isLoading, error } = useQuery<IpsItem[]>({
+  const {
+    data: ipsList,
+    isLoading,
+    error,
+  } = useQuery<IpsItem[]>({
     queryKey: ["ips"],
     queryFn: async () => {
       const r = await fetch("/api/ips");
@@ -75,7 +102,15 @@ export default function IpsView() {
   });
 
   const cambiarEstadoMut = useMutation({
-    mutationFn: async ({ ips, activo, motivo }: { ips: IpsItem; activo: boolean; motivo: string }) => {
+    mutationFn: async ({
+      ips,
+      activo,
+      motivo,
+    }: {
+      ips: IpsItem;
+      activo: boolean;
+      motivo: string;
+    }) => {
       const r = await fetchAudit(`/api/ips/${ips.id}`, "PUT", {
         responsable,
         motivo,
@@ -112,7 +147,9 @@ export default function IpsView() {
     },
     onSuccess: (data) => {
       if (data.desactivada) {
-        toast.info(data.message ?? "La IPS tiene datos asociados; se desactivó en lugar de eliminarse.");
+        toast.info(
+          data.message ?? "La IPS tiene datos asociados; se desactivó en lugar de eliminarse.",
+        );
       } else {
         toast.success("IPS eliminada correctamente");
       }
@@ -156,7 +193,12 @@ export default function IpsView() {
               </div>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0" aria-label={`Acciones para ${ips.nombre}`}>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-9 w-9 shrink-0"
+                    aria-label={`Acciones para ${ips.nombre}`}
+                  >
                     <MoreHorizontal className="h-4 w-4" />
                   </Button>
                 </DropdownMenuTrigger>
@@ -207,8 +249,8 @@ export default function IpsView() {
             </div>
 
             <p className="text-xs text-muted-foreground mt-auto pt-4">
-              <span className="font-medium text-foreground">{ips._count?.brotes ?? 0}</span> brotes ·{" "}
-              <span className="font-medium text-foreground">{ips._count?.casos ?? 0}</span> casos
+              <span className="font-medium text-foreground">{ips._count?.brotes ?? 0}</span> brotes
+              · <span className="font-medium text-foreground">{ips._count?.casos ?? 0}</span> casos
             </p>
           </CardContent>
         </Card>
@@ -233,10 +275,34 @@ export default function IpsView() {
           <CargaResumen />
         ) : (
           <>
-            <StatCard titulo="Total IPS" valor={stats.total} detalle="Registradas en el territorio" icono={<Hospital className="h-5 w-5" />} tono="teal" />
-            <StatCard titulo="IPS activas" valor={stats.activas} detalle="En vigilancia actual" icono={<Hospital className="h-5 w-5" />} tono="emerald" />
-            <StatCard titulo="Con UCI" valor={stats.conUci} detalle="Servicios de cuidado intensivo" icono={<Building2 className="h-5 w-5" />} tono="amber" />
-            <StatCard titulo="Brotes acumulados" valor={stats.brotes} detalle="Histórico en todas las IPS" icono={<Building2 className="h-5 w-5" />} tono="zinc" />
+            <StatCard
+              titulo="Total IPS"
+              valor={stats.total}
+              detalle="Registradas en el territorio"
+              icono={<Hospital className="h-5 w-5" />}
+              tono="teal"
+            />
+            <StatCard
+              titulo="IPS activas"
+              valor={stats.activas}
+              detalle="En vigilancia actual"
+              icono={<Hospital className="h-5 w-5" />}
+              tono="emerald"
+            />
+            <StatCard
+              titulo="Con UCI"
+              valor={stats.conUci}
+              detalle="Servicios de cuidado intensivo"
+              icono={<Building2 className="h-5 w-5" />}
+              tono="amber"
+            />
+            <StatCard
+              titulo="Brotes acumulados"
+              valor={stats.brotes}
+              detalle="Histórico en todas las IPS"
+              icono={<Building2 className="h-5 w-5" />}
+              tono="zinc"
+            />
           </>
         )}
       </div>
@@ -245,7 +311,9 @@ export default function IpsView() {
       {error ? (
         <EmptyState
           titulo="No fue posible cargar las IPS"
-          descripcion={error instanceof Error ? error.message : "Verifique la conexión con el servidor."}
+          descripcion={
+            error instanceof Error ? error.message : "Verifique la conexión con el servidor."
+          }
         />
       ) : isLoading ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -288,7 +356,8 @@ export default function IpsView() {
         textoBoton={ipsEstado?.activo ? "Desactivar IPS" : "Activar IPS"}
         cargando={cambiarEstadoMut.isPending}
         onConfirmar={(motivo) => {
-          if (ipsEstado) cambiarEstadoMut.mutate({ ips: ipsEstado, activo: !ipsEstado.activo, motivo });
+          if (ipsEstado)
+            cambiarEstadoMut.mutate({ ips: ipsEstado, activo: !ipsEstado.activo, motivo });
         }}
       />
 
@@ -325,7 +394,11 @@ function IpsFormDialogo({
   return (
     <Dialog open={abierto} onOpenChange={(o) => !o && onCerrar()}>
       <DialogContent className="sm:max-w-lg">
-        <IpsFormCuerpo key={`${abierto ? "abierto" : "cerrado"}-${ips?.id ?? "nueva"}`} ips={ips} onCerrar={onCerrar} />
+        <IpsFormCuerpo
+          key={`${abierto ? "abierto" : "cerrado"}-${ips?.id ?? "nueva"}`}
+          ips={ips}
+          onCerrar={onCerrar}
+        />
       </DialogContent>
     </Dialog>
   );
@@ -383,7 +456,8 @@ function IpsFormCuerpo({ ips, onCerrar }: { ips: IpsItem | null; onCerrar: () =>
       <DialogHeader className="text-left">
         <DialogTitle>{ips ? "Editar IPS" : "Nueva IPS"}</DialogTitle>
         <DialogDescription>
-          Datos de la Unidad Notificadora / UPGD del territorio. Los campos con asterisco son obligatorios.
+          Datos de la Unidad Notificadora / UPGD del territorio. Los campos con asterisco son
+          obligatorios.
         </DialogDescription>
       </DialogHeader>
       <form onSubmit={manejarSubmit} className="space-y-4">
@@ -465,15 +539,30 @@ function IpsFormCuerpo({ ips, onCerrar }: { ips: IpsItem | null; onCerrar: () =>
             <Label htmlFor="ips-uci" className="text-sm font-medium">
               Cuenta con UCI
             </Label>
-            <p className="text-xs text-muted-foreground mt-0.5">Unidad de cuidados intensivos propia o referida</p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Unidad de cuidados intensivos propia o referida
+            </p>
           </div>
-          <Switch id="ips-uci" checked={form.tieneUci} onCheckedChange={(v) => set("tieneUci", v)} />
+          <Switch
+            id="ips-uci"
+            checked={form.tieneUci}
+            onCheckedChange={(v) => set("tieneUci", v)}
+          />
         </div>
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={onCerrar} disabled={guardarMut.isPending}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onCerrar}
+            disabled={guardarMut.isPending}
+          >
             Cancelar
           </Button>
-          <Button type="submit" className="bg-teal-600 hover:bg-teal-700" disabled={guardarMut.isPending}>
+          <Button
+            type="submit"
+            className="bg-teal-600 hover:bg-teal-700"
+            disabled={guardarMut.isPending}
+          >
             {guardarMut.isPending ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Guardando…

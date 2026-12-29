@@ -18,10 +18,18 @@ export async function PUT(req: NextRequest, { params }: RutaPorId) {
     if (body.destinatario !== undefined) data.destinatario = toStringOrNull(body.destinatario);
     if (body.contenido !== undefined) {
       // Instrumento Anexo 2: saneado con blanquealista de claves
-      if (body.contenido !== null && (typeof body.contenido !== "object" || Array.isArray(body.contenido))) {
-        return bad("El contenido del SITREP debe ser un objeto con los campos del instrumento del Anexo 2");
+      if (
+        body.contenido !== null &&
+        (typeof body.contenido !== "object" || Array.isArray(body.contenido))
+      ) {
+        return bad(
+          "El contenido del SITREP debe ser un objeto con los campos del instrumento del Anexo 2",
+        );
       }
-      data.contenido = body.contenido === null ? null : JSON.stringify(parseContenidoSitrep(JSON.stringify(body.contenido)));
+      data.contenido =
+        body.contenido === null
+          ? null
+          : JSON.stringify(parseContenidoSitrep(JSON.stringify(body.contenido)));
     }
     if (body.enviado !== undefined) {
       data.enviado = Boolean(body.enviado);
@@ -46,8 +54,18 @@ export async function PUT(req: NextRequest, { params }: RutaPorId) {
           campos: esEnvio
             ? [
                 { campo: "enviado", anterior: existente.enviado, posterior: true, sensible: false },
-                { campo: "fechaEnvio", anterior: existente.fechaEnvio, posterior: actualizado.fechaEnvio, sensible: false },
-                { campo: "destinatario", anterior: existente.destinatario, posterior: actualizado.destinatario, sensible: false },
+                {
+                  campo: "fechaEnvio",
+                  anterior: existente.fechaEnvio,
+                  posterior: actualizado.fechaEnvio,
+                  sensible: false,
+                },
+                {
+                  campo: "destinatario",
+                  anterior: existente.destinatario,
+                  posterior: actualizado.destinatario,
+                  sensible: false,
+                },
               ]
             : diff,
         });
@@ -63,7 +81,10 @@ export async function PUT(req: NextRequest, { params }: RutaPorId) {
 export async function DELETE(req: NextRequest, { params }: RutaPorId) {
   const { id } = await params;
   return darDeBaja(req, id, "Sitrep", "BAJA_FISICA", async (ctx) => {
-    if (!ctx.motivo) return bad("La baja de un SITREP exige un motivo explícito. El documento emitido y archivado se conserva.");
+    if (!ctx.motivo)
+      return bad(
+        "La baja de un SITREP exige un motivo explícito. El documento emitido y archivado se conserva.",
+      );
 
     const existente = await db.sitrep.findUnique({ where: { id }, include: { brote: true } });
     if (!existente) return notFound("SITREP no encontrado");
@@ -83,6 +104,10 @@ export async function DELETE(req: NextRequest, { params }: RutaPorId) {
         campos: [{ campo: "tipo", anterior: existente.tipo, posterior: null, sensible: false }],
       });
     });
-    return ok({ eliminado: true, aviso: "El registro del flujo se eliminó con trazabilidad; los reportes emitidos archivados se conservan." });
+    return ok({
+      eliminado: true,
+      aviso:
+        "El registro del flujo se eliminó con trazabilidad; los reportes emitidos archivados se conservan.",
+    });
   });
 }

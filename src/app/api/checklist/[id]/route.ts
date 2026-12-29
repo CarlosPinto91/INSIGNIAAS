@@ -8,14 +8,18 @@ import { cambioFormulario, registrarEvento, calcularDiff } from "@/lib/iaas/audi
 export async function PUT(req: NextRequest, { params }: RutaPorId) {
   const { id } = await params;
   return actualizarRegistro(req, id, "ChecklistItem", async (body, ctx) => {
-    const existente = await db.checklistItem.findUnique({ where: { id }, include: { brote: true } });
+    const existente = await db.checklistItem.findUnique({
+      where: { id },
+      include: { brote: true },
+    });
     if (!existente) return notFound("Componente no encontrado");
 
     const item = await conTransaccion(async (tx) => {
       const actualizado = await tx.checklistItem.update({
         where: { id },
         data: {
-          completado: body.completado !== undefined ? Boolean(body.completado) : existente.completado,
+          completado:
+            body.completado !== undefined ? Boolean(body.completado) : existente.completado,
           fechaCompletado: body.completado ? (existente.fechaCompletado ?? new Date()) : null,
           notas: body.notas !== undefined ? toStringOrNull(body.notas) : existente.notas,
         },

@@ -1,7 +1,15 @@
 "use client";
 
 import {
-  Button, Input, Label, Switch, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Button,
+  Input,
+  Label,
+  Switch,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/controles";
 import { CargaResumen } from "../carga";
 import { useBrotes, useIpsActivas } from "./catalogos";
@@ -28,7 +36,14 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -65,7 +80,8 @@ import {
   etiquetaInsCorta,
   etiquetaPeorEstado,
   nombrePaciente,
-  documentoTexto, type CasoListItem
+  documentoTexto,
+  type CasoListItem,
 } from "./tipos";
 
 const VACIO = "__sin_valor__";
@@ -94,8 +110,22 @@ export default function CasosView() {
   }, [qInput]);
 
   // ---------- Consultas ----------
-  const { data: casos, isLoading, error } = useQuery<CasoListItem[]>({
-    queryKey: ["casos", q, filtroBrote, filtroIps, filtroFuente, filtroClasif, filtroEstado, filtroEtiquetaIns, mostrarAnulados],
+  const {
+    data: casos,
+    isLoading,
+    error,
+  } = useQuery<CasoListItem[]>({
+    queryKey: [
+      "casos",
+      q,
+      filtroBrote,
+      filtroIps,
+      filtroFuente,
+      filtroClasif,
+      filtroEstado,
+      filtroEtiquetaIns,
+      mostrarAnulados,
+    ],
     queryFn: async () => {
       const sp = new URLSearchParams();
       if (q) sp.set("q", q);
@@ -123,7 +153,7 @@ export default function CasosView() {
   // El filtro "Con brote vinculado" se resuelve en el cliente (la API no tiene el parámetro)
   const casosFiltrados = useMemo(
     () => (casos ?? []).filter((c) => filtroBrote !== "CON" || c.brote !== null),
-    [casos, filtroBrote]
+    [casos, filtroBrote],
   );
 
   const stats = useMemo(
@@ -133,14 +163,14 @@ export default function CasosView() {
       colonizados: casosFiltrados.filter((c) => c.tipoClasificacion === "COLONIZACION").length,
       fallecidos: casosFiltrados.filter((c) => c.estadoPaciente === "FALLECIDO").length,
     }),
-    [casosFiltrados]
+    [casosFiltrados],
   );
 
   const totalPaginas = Math.max(1, Math.ceil(casosFiltrados.length / CASOS_POR_PAGINA));
   const paginaActual = Math.min(pagina, totalPaginas);
   const casosPagina = casosFiltrados.slice(
     (paginaActual - 1) * CASOS_POR_PAGINA,
-    paginaActual * CASOS_POR_PAGINA
+    paginaActual * CASOS_POR_PAGINA,
   );
 
   // ---------- Diálogos ----------
@@ -150,18 +180,31 @@ export default function CasosView() {
   const [casoVincular, setCasoVincular] = useState<CasoListItem | null>(null);
   const [broteDestino, setBroteDestino] = useState("");
   // Confirmación de motivo previa al envío (pertenencia al brote es sensible)
-  const [vinculoPendiente, setVinculoPendiente] = useState<{ caso: CasoListItem; broteId: string | null } | null>(null);
+  const [vinculoPendiente, setVinculoPendiente] = useState<{
+    caso: CasoListItem;
+    broteId: string | null;
+  } | null>(null);
   // Anulación (baja trazable) del caso
   const [casoAnular, setCasoAnular] = useState<CasoListItem | null>(null);
 
   const vincularMut = useMutation({
-    mutationFn: async ({ caso, broteId, motivo }: { caso: CasoListItem; broteId: string | null; motivo: string }) => {
+    mutationFn: async ({
+      caso,
+      broteId,
+      motivo,
+    }: {
+      caso: CasoListItem;
+      broteId: string | null;
+      motivo: string;
+    }) => {
       // PUT con el caso completo (la API reemplaza los campos no enviados)
       return cambiarBroteCaso(caso, broteId, responsable, motivo);
     },
     onSuccess: (_d, vars) => {
       toast.success(
-        vars.broteId ? "Caso vinculado al brote correctamente" : "Caso desvinculado; ahora es un caso individual"
+        vars.broteId
+          ? "Caso vinculado al brote correctamente"
+          : "Caso desvinculado; ahora es un caso individual",
       );
       queryClient.invalidateQueries({ queryKey: ["casos"] });
       queryClient.invalidateQueries({ queryKey: ["brotes"] });
@@ -203,7 +246,9 @@ export default function CasosView() {
     <div className="mt-3 flex flex-wrap items-center gap-2">
       <span className="text-xs text-muted-foreground">Filtros activos:</span>
       {q !== "" && (
-        <Badge variant="outline" className="bg-teal-50 text-teal-700 border-teal-200">Búsqueda: “{q}”</Badge>
+        <Badge variant="outline" className="bg-teal-50 text-teal-700 border-teal-200">
+          Búsqueda: “{q}”
+        </Badge>
       )}
       {filtroBrote !== "TODOS" && (
         <Badge variant="outline" className="bg-teal-50 text-teal-700 border-teal-200">
@@ -231,7 +276,11 @@ export default function CasosView() {
       )}
       {filtroEstado !== "TODOS" && (
         <Badge variant="outline" className="bg-teal-50 text-teal-700 border-teal-200">
-          {filtroEstado === "HOSPITALIZADO" ? "Hospitalizados" : filtroEstado === "EGRESADO" ? "Egresados" : "Fallecidos"}
+          {filtroEstado === "HOSPITALIZADO"
+            ? "Hospitalizados"
+            : filtroEstado === "EGRESADO"
+              ? "Egresados"
+              : "Fallecidos"}
         </Badge>
       )}
       {filtroEtiquetaIns !== "TODAS" && (
@@ -277,12 +326,16 @@ export default function CasosView() {
               <TableHead className="hidden sm:table-cell min-w-[150px]">IPS</TableHead>
               <TableHead className="hidden lg:table-cell">Servicio al diagnóstico</TableHead>
               <TableHead className="hidden md:table-cell min-w-[160px]">Microorganismo</TableHead>
-              <TableHead className="hidden lg:table-cell min-w-[125px] whitespace-nowrap">Remisión INS</TableHead>
+              <TableHead className="hidden lg:table-cell min-w-[125px] whitespace-nowrap">
+                Remisión INS
+              </TableHead>
               <TableHead className="hidden lg:table-cell min-w-[170px]">Dx IAAS</TableHead>
               <TableHead>Clasificación</TableHead>
               <TableHead className="min-w-[130px]">Brote</TableHead>
               <TableHead>Estado</TableHead>
-              <TableHead className="hidden xl:table-cell whitespace-nowrap">Inicio síntomas</TableHead>
+              <TableHead className="hidden xl:table-cell whitespace-nowrap">
+                Inicio síntomas
+              </TableHead>
               <TableHead className="hidden md:table-cell">Fuente</TableHead>
               <TableHead className="w-[50px] sticky right-0 bg-muted" aria-label="Acciones" />
             </TableRow>
@@ -297,9 +350,14 @@ export default function CasosView() {
                 <TableCell>
                   <p className="font-medium text-sm leading-tight">{nombrePaciente(c)}</p>
                   <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
-                    <p className="text-xs text-muted-foreground font-mono">{documentoTexto(c) || "Sin documento"}</p>
+                    <p className="text-xs text-muted-foreground font-mono">
+                      {documentoTexto(c) || "Sin documento"}
+                    </p>
                     {c.anulado && (
-                      <Badge variant="outline" className="bg-zinc-100 text-zinc-600 border-zinc-300">
+                      <Badge
+                        variant="outline"
+                        className="bg-zinc-100 text-zinc-600 border-zinc-300"
+                      >
                         Anulado
                       </Badge>
                     )}
@@ -313,11 +371,15 @@ export default function CasosView() {
                   <p className="text-sm truncate max-w-[150px]">{c.ips?.nombre ?? "—"}</p>
                   <p className="text-xs text-muted-foreground">{c.ips?.municipio ?? ""}</p>
                 </TableCell>
-                <TableCell className="hidden lg:table-cell text-sm">{c.servicioDiagnostico ?? "—"}</TableCell>
+                <TableCell className="hidden lg:table-cell text-sm">
+                  {c.servicioDiagnostico ?? "—"}
+                </TableCell>
                 <TableCell className="hidden md:table-cell">
                   <p className="text-sm">{c.microorganismo ?? "—"}</p>
                   {c.perfilResistencia && (
-                    <p className="text-xs text-muted-foreground truncate max-w-[170px]">{c.perfilResistencia}</p>
+                    <p className="text-xs text-muted-foreground truncate max-w-[170px]">
+                      {c.perfilResistencia}
+                    </p>
                   )}
                 </TableCell>
                 <TableCell className="hidden lg:table-cell">
@@ -327,7 +389,9 @@ export default function CasosView() {
                     <span className="text-sm text-muted-foreground">—</span>
                   )}
                 </TableCell>
-                <TableCell className="hidden lg:table-cell text-sm">{labelDiagnosticoIaas(c.diagnosticoIaas) || "—"}</TableCell>
+                <TableCell className="hidden lg:table-cell text-sm">
+                  {labelDiagnosticoIaas(c.diagnosticoIaas) || "—"}
+                </TableCell>
                 <TableCell>
                   <BadgeClasificacion tipo={c.tipoClasificacion} />
                 </TableCell>
@@ -351,7 +415,9 @@ export default function CasosView() {
                 <TableCell>
                   <BadgeEstadoPaciente estado={c.estadoPaciente} />
                 </TableCell>
-                <TableCell className="hidden xl:table-cell text-sm whitespace-nowrap">{fmtFecha(c.fechaInicioSintomas)}</TableCell>
+                <TableCell className="hidden xl:table-cell text-sm whitespace-nowrap">
+                  {fmtFecha(c.fechaInicioSintomas)}
+                </TableCell>
                 <TableCell className="hidden md:table-cell">
                   <Badge
                     variant="outline"
@@ -364,10 +430,18 @@ export default function CasosView() {
                     {c.fuente === "SIVIGILA" ? "Sistema de vigilancia" : "Manual"}
                   </Badge>
                 </TableCell>
-                <TableCell className="sticky right-0 bg-background group-hover:bg-teal-50/40" onClick={(e) => e.stopPropagation()}>
+                <TableCell
+                  className="sticky right-0 bg-background group-hover:bg-teal-50/40"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="h-9 w-9" aria-label={`Acciones para ${nombrePaciente(c)}`}>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-9 w-9"
+                        aria-label={`Acciones para ${nombrePaciente(c)}`}
+                      >
                         <MoreHorizontal className="h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>
@@ -375,14 +449,27 @@ export default function CasosView() {
                       <DropdownMenuItem onSelect={() => setCasoVerId(c.id)}>
                         <Eye className="mr-2 h-4 w-4" /> Ver detalle
                       </DropdownMenuItem>
-                      <DropdownMenuItem onSelect={() => { setCasoEditar(c); setFormAbierto(true); }}>
+                      <DropdownMenuItem
+                        onSelect={() => {
+                          setCasoEditar(c);
+                          setFormAbierto(true);
+                        }}
+                      >
                         <Pencil className="mr-2 h-4 w-4" /> Editar
                       </DropdownMenuItem>
-                      <DropdownMenuItem onSelect={() => { setCasoVincular(c); setBroteDestino(c.broteId ?? ""); }}>
-                        <Link2 className="mr-2 h-4 w-4" /> {c.brote ? "Cambiar de brote" : "Vincular a brote"}
+                      <DropdownMenuItem
+                        onSelect={() => {
+                          setCasoVincular(c);
+                          setBroteDestino(c.broteId ?? "");
+                        }}
+                      >
+                        <Link2 className="mr-2 h-4 w-4" />{" "}
+                        {c.brote ? "Cambiar de brote" : "Vincular a brote"}
                       </DropdownMenuItem>
                       {c.brote && (
-                        <DropdownMenuItem onSelect={() => setVinculoPendiente({ caso: c, broteId: null })}>
+                        <DropdownMenuItem
+                          onSelect={() => setVinculoPendiente({ caso: c, broteId: null })}
+                        >
                           <Unlink className="mr-2 h-4 w-4" /> Desvincular del brote
                         </DropdownMenuItem>
                       )}
@@ -406,7 +493,8 @@ export default function CasosView() {
       <div className="flex flex-col sm:flex-row items-center justify-between gap-2 border-t px-4 py-3">
         <p className="text-xs text-muted-foreground">
           Mostrando {casosFiltrados.length === 0 ? 0 : (paginaActual - 1) * CASOS_POR_PAGINA + 1}–
-          {Math.min(paginaActual * CASOS_POR_PAGINA, casosFiltrados.length)} de {casosFiltrados.length} casos
+          {Math.min(paginaActual * CASOS_POR_PAGINA, casosFiltrados.length)} de{" "}
+          {casosFiltrados.length} casos
         </p>
         <div className="flex items-center gap-3">
           <Button
@@ -449,7 +537,8 @@ export default function CasosView() {
         <DialogHeader>
           <DialogTitle>Vincular a brote</DialogTitle>
           <DialogDescription>
-            Seleccione el brote al cual se vinculará el caso de {casoVincular ? nombrePaciente(casoVincular) : ""}.
+            Seleccione el brote al cual se vinculará el caso de{" "}
+            {casoVincular ? nombrePaciente(casoVincular) : ""}.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-1.5">
@@ -467,19 +556,29 @@ export default function CasosView() {
               ))}
             </SelectContent>
           </Select>
-          {casoVincular?.brote && broteDestino !== casoVincular.brote.id && broteDestino !== VACIO && (
-            <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-md p-2.5">
-              El caso cambiará del brote {casoVincular.brote.codigo} al brote seleccionado.
-            </p>
-          )}
+          {casoVincular?.brote &&
+            broteDestino !== casoVincular.brote.id &&
+            broteDestino !== VACIO && (
+              <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-md p-2.5">
+                El caso cambiará del brote {casoVincular.brote.codigo} al brote seleccionado.
+              </p>
+            )}
           {casoVincular?.brote && broteDestino === VACIO && (
             <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-md p-2.5">
-              El caso quedará como caso individual, desvinculado del brote {casoVincular.brote.codigo}.
+              El caso quedará como caso individual, desvinculado del brote{" "}
+              {casoVincular.brote.codigo}.
             </p>
           )}
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => { setCasoVincular(null); setBroteDestino(""); }} disabled={vincularMut.isPending}>
+          <Button
+            variant="outline"
+            onClick={() => {
+              setCasoVincular(null);
+              setBroteDestino("");
+            }}
+            disabled={vincularMut.isPending}
+          >
             Cancelar
           </Button>
           <Button
@@ -487,7 +586,10 @@ export default function CasosView() {
             disabled={vincularMut.isPending || !casoVincular || broteDestino === ""}
             onClick={() =>
               casoVincular &&
-              setVinculoPendiente({ caso: casoVincular, broteId: broteDestino === VACIO ? null : broteDestino })
+              setVinculoPendiente({
+                caso: casoVincular,
+                broteId: broteDestino === VACIO ? null : broteDestino,
+              })
             }
           >
             {vincularMut.isPending ? "Vinculando…" : "Vincular caso"}
@@ -501,7 +603,11 @@ export default function CasosView() {
     <DialogoMotivo
       open={vinculoPendiente !== null}
       onOpenChange={(o) => !o && setVinculoPendiente(null)}
-      titulo={vinculoPendiente?.broteId ? "Motivo del vínculo al brote" : "Motivo de la desvinculación del brote"}
+      titulo={
+        vinculoPendiente?.broteId
+          ? "Motivo del vínculo al brote"
+          : "Motivo de la desvinculación del brote"
+      }
       descripcion={
         vinculoPendiente?.broteId
           ? "La pertenencia de un caso a un brote es información sensible: describe por qué el caso entra a la investigación."
@@ -511,7 +617,11 @@ export default function CasosView() {
       cargando={vincularMut.isPending}
       onConfirmar={(motivo) => {
         if (vinculoPendiente) {
-          vincularMut.mutate({ caso: vinculoPendiente.caso, broteId: vinculoPendiente.broteId, motivo });
+          vincularMut.mutate({
+            caso: vinculoPendiente.caso,
+            broteId: vinculoPendiente.broteId,
+            motivo,
+          });
         }
       }}
     />
@@ -542,7 +652,13 @@ export default function CasosView() {
         title="Casos IAAS"
         description="Matriz de caracterización de casos (Anexo 1 del protocolo INS 2024)."
       >
-        <Button className="bg-teal-600 hover:bg-teal-700" onClick={() => { setCasoEditar(null); setFormAbierto(true); }}>
+        <Button
+          className="bg-teal-600 hover:bg-teal-700"
+          onClick={() => {
+            setCasoEditar(null);
+            setFormAbierto(true);
+          }}
+        >
           <Plus className="mr-2 h-4 w-4" /> Nuevo caso
         </Button>
         <Button variant="outline" onClick={() => window.open("/api/export/matriz/all", "_blank")}>
@@ -606,8 +722,14 @@ export default function CasosView() {
                 <SelectItem value="MANUAL">Manual</SelectItem>
               </SelectContent>
             </Select>
-            <Select value={filtroEtiquetaIns} onValueChange={(v) => cambiarFiltro(setFiltroEtiquetaIns, v)}>
-              <SelectTrigger className="w-full" aria-label="Filtrar por etiqueta de remisión al INS">
+            <Select
+              value={filtroEtiquetaIns}
+              onValueChange={(v) => cambiarFiltro(setFiltroEtiquetaIns, v)}
+            >
+              <SelectTrigger
+                className="w-full"
+                aria-label="Filtrar por etiqueta de remisión al INS"
+              >
                 <SelectValue placeholder="Etiqueta remisión INS" />
               </SelectTrigger>
               <SelectContent>
@@ -650,9 +772,8 @@ export default function CasosView() {
             filtroClasif !== "TODAS" ||
             filtroEstado !== "TODOS" ||
             filtroEtiquetaIns !== "TODAS" ||
-            mostrarAnulados) && (
-            renderFiltrosActivos()
-          )}
+            mostrarAnulados) &&
+            renderFiltrosActivos()}
 
           {/* Bajas lógicas: mostrar u ocultar los casos anulados */}
           <div className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-zinc-200 bg-zinc-50/50 px-3 py-2">
@@ -665,7 +786,10 @@ export default function CasosView() {
                   setPagina(1);
                 }}
               />
-              <Label htmlFor="mostrar-anulados" className="text-xs font-normal text-muted-foreground cursor-pointer">
+              <Label
+                htmlFor="mostrar-anulados"
+                className="text-xs font-normal text-muted-foreground cursor-pointer"
+              >
                 Mostrar casos anulados (bajas)
               </Label>
             </div>
@@ -682,10 +806,34 @@ export default function CasosView() {
           <CargaResumen />
         ) : (
           <>
-            <StatCard titulo="Total casos" valor={stats.total} detalle="Casos en el resultado actual" icono={<Users className="h-5 w-5" />} tono="teal" />
-            <StatCard titulo="Infectados" valor={stats.infectados} detalle="Con enfermedad asociada" icono={<ShieldAlert className="h-5 w-5" />} tono="rose" />
-            <StatCard titulo="Colonizados" valor={stats.colonizados} detalle="Portadores asintomáticos" icono={<Biohazard className="h-5 w-5" />} tono="teal" />
-            <StatCard titulo="Fallecidos" valor={stats.fallecidos} detalle="Requieren UDA (Anexo 4)" icono={<ShieldAlert className="h-5 w-5" />} tono="rose" />
+            <StatCard
+              titulo="Total casos"
+              valor={stats.total}
+              detalle="Casos en el resultado actual"
+              icono={<Users className="h-5 w-5" />}
+              tono="teal"
+            />
+            <StatCard
+              titulo="Infectados"
+              valor={stats.infectados}
+              detalle="Con enfermedad asociada"
+              icono={<ShieldAlert className="h-5 w-5" />}
+              tono="rose"
+            />
+            <StatCard
+              titulo="Colonizados"
+              valor={stats.colonizados}
+              detalle="Portadores asintomáticos"
+              icono={<Biohazard className="h-5 w-5" />}
+              tono="teal"
+            />
+            <StatCard
+              titulo="Fallecidos"
+              valor={stats.fallecidos}
+              detalle="Requieren UDA (Anexo 4)"
+              icono={<ShieldAlert className="h-5 w-5" />}
+              tono="rose"
+            />
           </>
         )}
       </div>
@@ -694,7 +842,9 @@ export default function CasosView() {
       {error ? (
         <EmptyState
           titulo="No fue posible cargar los casos"
-          descripcion={error instanceof Error ? error.message : "Verifique la conexión con el servidor."}
+          descripcion={
+            error instanceof Error ? error.message : "Verifique la conexión con el servidor."
+          }
         />
       ) : isLoading ? (
         <Card>
@@ -715,7 +865,13 @@ export default function CasosView() {
           icono={<Users className="h-10 w-10" />}
           accion={
             <div className="flex flex-wrap justify-center gap-2">
-              <Button className="bg-teal-600 hover:bg-teal-700" onClick={() => { setCasoEditar(null); setFormAbierto(true); }}>
+              <Button
+                className="bg-teal-600 hover:bg-teal-700"
+                onClick={() => {
+                  setCasoEditar(null);
+                  setFormAbierto(true);
+                }}
+              >
                 <Plus className="mr-2 h-4 w-4" /> Nuevo caso
               </Button>
               <Button variant="outline" onClick={() => setVista("importar")}>
@@ -725,9 +881,7 @@ export default function CasosView() {
           }
         />
       ) : (
-        <Card>
-          {renderTablaCasos()}
-        </Card>
+        <Card>{renderTablaCasos()}</Card>
       )}
 
       {/* Formulario de creación / edición */}
@@ -740,7 +894,11 @@ export default function CasosView() {
       />
 
       {/* Detalle de solo lectura */}
-      <CasoDetallePanel casoId={casoVerId} abierto={!!casoVerId} onCerrar={() => setCasoVerId(null)} />
+      <CasoDetallePanel
+        casoId={casoVerId}
+        abierto={!!casoVerId}
+        onCerrar={() => setCasoVerId(null)}
+      />
 
       {/* Vincular a brote */}
       {renderVincularCaso()}

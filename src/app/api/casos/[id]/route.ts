@@ -15,7 +15,15 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
       where: { id },
       include: {
         ips: true,
-        brote: { select: { id: true, codigo: true, estado: true, microorganismo: true, ips: { select: { nombre: true } } } },
+        brote: {
+          select: {
+            id: true,
+            codigo: true,
+            estado: true,
+            microorganismo: true,
+            ips: { select: { nombre: true } },
+          },
+        },
         uda: true,
         aislamientos: { orderBy: { createdAt: "asc" } },
       },
@@ -40,53 +48,61 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
 // y su trazabilidad se confirman juntas o ninguna).
 export async function PUT(req: NextRequest, { params }: RutaPorId) {
   const { id } = await params;
-  return actualizarRegistro(req, id, "Caso", async (body, ctx) => {
+  return actualizarRegistro(
+    req,
+    id,
+    "Caso",
+    async (body, ctx) => {
+      // Fechas estrictas: una fecha imposible (31/02/2026...) se rechaza con
+      // mensaje legible ANTES de escribir nada (no se normaliza en silencio)
+      const erroresFecha = validarFechasCaso(body);
+      if (erroresFecha.length > 0) return bad(`Fechas inválidas: ${erroresFecha.join("; ")}`);
 
-    // Fechas estrictas: una fecha imposible (31/02/2026...) se rechaza con
-    // mensaje legible ANTES de escribir nada (no se normaliza en silencio)
-    const erroresFecha = validarFechasCaso(body);
-    if (erroresFecha.length > 0) return bad(`Fechas inválidas: ${erroresFecha.join("; ")}`);
+      const existente = await db.caso.findUnique({ where: { id } });
+      if (!existente) return notFound("Caso no encontrado");
 
-    const existente = await db.caso.findUnique({ where: { id } });
-    if (!existente) return notFound("Caso no encontrado");
+      if (body.broteId) {
+        const brote = await db.brote.findUnique({ where: { id: body.broteId } });
+        if (!brote) return bad("Brote no encontrado");
+      }
 
-    if (body.broteId) {
-      const brote = await db.brote.findUnique({ where: { id: body.broteId } });
-      if (!brote) return bad("Brote no encontrado");
-    }
-
-    const caso = await conCandado(() =>
-      db.$transaction(async (tx) => {
-        const actualizado = await tx.caso.update({
-          where: { id },
-          data: {
-            broteId: body.broteId === null ? null : toStringOrNull(body.broteId) ?? existente.broteId,
-            ipsId: body.ipsId === null ? null : toStringOrNull(body.ipsId) ?? existente.ipsId,
-            sivigilaId: toStringOrNull(body.sivigilaId),
-            semanaEpidemiologica: toInt(body.semanaEpidemiologica),
-            nombres: toStringOrNull(body.nombres) ?? existente.nombres,
-            ...camposCaso(body, existente),
-          },
-          include: relacionesCaso,
-        });
-
-        const brote = actualizado.broteId ? await tx.brote.findUnique({ where: { id: actualizado.broteId } }) : null;
-        const diff = calcularDiff(existente, actualizado);
-        if (diff.length > 0) {
-          await registrarEvento(tx, {
-            entidad: "Caso",
-            registroId: id,
-            registroEtiqueta: `${actualizado.nombres} ${actualizado.apellidos ?? ""}`.trim(),
-            broteId: actualizado.broteId,
-            broteCodigo: brote?.codigo ?? null,
-            ...cambioFormulario(diff, ctx),
+      const caso = await conCandado(() =>
+        db.$transaction(async (tx) => {
+          const actualizado = await tx.caso.update({
+            where: { id },
+            data: {
+              broteId:
+                body.broteId === null ? null : (toStringOrNull(body.broteId) ?? existente.broteId),
+              ipsId: body.ipsId === null ? null : (toStringOrNull(body.ipsId) ?? existente.ipsId),
+              sivigilaId: toStringOrNull(body.sivigilaId),
+              semanaEpidemiologica: toInt(body.semanaEpidemiologica),
+              nombres: toStringOrNull(body.nombres) ?? existente.nombres,
+              ...camposCaso(body, existente),
+            },
+            include: relacionesCaso,
           });
-        }
-        return actualizado;
-      }),
-    );
-    return ok(caso);
-  }, avisoCambio);
+
+          const brote = actualizado.broteId
+            ? await tx.brote.findUnique({ where: { id: actualizado.broteId } })
+            : null;
+          const diff = calcularDiff(existente, actualizado);
+          if (diff.length > 0) {
+            await registrarEvento(tx, {
+              entidad: "Caso",
+              registroId: id,
+              registroEtiqueta: `${actualizado.nombres} ${actualizado.apellidos ?? ""}`.trim(),
+              broteId: actualizado.broteId,
+              broteCodigo: brote?.codigo ?? null,
+              ...cambioFormulario(diff, ctx),
+            });
+          }
+          return actualizado;
+        }),
+      );
+      return ok(caso);
+    },
+    avisoCambio,
+  );
 }
 
 // DELETE /api/casos/[id] — BAJA LÓGICA TRAZABLE (anulación).
@@ -96,7 +112,9 @@ export async function DELETE(req: NextRequest, { params }: RutaPorId) {
   const { id } = await params;
   return darDeBaja(req, id, "Caso", "ANULACION", async (ctx) => {
     if (!ctx.motivo) {
-      return bad("La anulación (baja) de un caso exige un motivo explícito. El caso se retirará del conjunto activo conservando su historial, UDA y reportes emitidos.");
+      return bad(
+        "La anulación (baja) de un caso exige un motivo explícito. El caso se retirará del conjunto activo conservando su historial, UDA y reportes emitidos.",
+      );
     }
     const existente = await db.caso.findUnique({ where: { id }, include: { brote: true } });
     if (!existente) return notFound("Caso no encontrado");
@@ -134,7 +152,8 @@ export async function DELETE(req: NextRequest, { params }: RutaPorId) {
     return ok({
       anulado: true,
       caso,
-      aviso: "El caso se retiró del conjunto activo (baja lógica). Su historial, UDA y reportes emitidos se conservan.",
+      aviso:
+        "El caso se retiró del conjunto activo (baja lógica). Su historial, UDA y reportes emitidos se conservan.",
     });
   });
 }

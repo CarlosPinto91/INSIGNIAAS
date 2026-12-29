@@ -4,11 +4,24 @@
 // servicio, población e investigación). Al crear, el código BR-YYYY-NNN lo
 // genera la API automáticamente.
 import {
-  Input, Label, Textarea, Checkbox, Switch, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Input,
+  Label,
+  Textarea,
+  Checkbox,
+  Switch,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/controles";
 import {
-  actualizarCampo, Campo, CampoCatalogo, Opciones,
-  PieFormulario, useMotivoCambio,
+  actualizarCampo,
+  Campo,
+  CampoCatalogo,
+  Opciones,
+  PieFormulario,
+  useMotivoCambio,
 } from "../formularios";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -16,8 +29,9 @@ import { toast } from "sonner";
 import {
   Dialog,
   DialogContent,
-  DialogDescription, DialogHeader,
-  DialogTitle
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DialogoMotivo } from "@/components/iaas/dialogo-motivo";
@@ -69,7 +83,9 @@ interface FormState {
 }
 
 function estadoInicial(brote?: BroteDetalle | null): FormState {
-  const microConocido = brote?.microorganismo ? MICROORGANISMOS.includes(brote.microorganismo) : false;
+  const microConocido = brote?.microorganismo
+    ? MICROORGANISMOS.includes(brote.microorganismo)
+    : false;
   return {
     ipsId: brote?.ipsId ?? "",
     estado: brote?.estado ?? "SOSPECHA",
@@ -80,7 +96,11 @@ function estadoInicial(brote?: BroteDetalle | null): FormState {
     fechaCierre: fechaInput(brote?.fechaCierre),
     criterioConfirmacion: brote?.criterioConfirmacion ?? SIN_VALOR,
     esPseudobrote: brote?.esPseudobrote ?? false,
-    microorganismo: brote?.microorganismo ? (microConocido ? brote.microorganismo : "Otro") : SIN_VALOR,
+    microorganismo: brote?.microorganismo
+      ? microConocido
+        ? brote.microorganismo
+        : "Otro"
+      : SIN_VALOR,
     microorganismoOtro: brote?.microorganismo && !microConocido ? brote.microorganismo : "",
     tipoMicroorganismo: brote?.tipoMicroorganismo ?? SIN_VALOR,
     perfilResistencia: brote?.perfilResistencia ?? SIN_VALOR,
@@ -109,8 +129,16 @@ export default function BroteForm({ open, onOpenChange, brote, onGuardado }: Bro
   const qc = useQueryClient();
   const { responsable } = useResponsableStore();
   const [form, setForm] = useState<FormState>(() => estadoInicial(brote));
-  const { motivoCambio, setMotivoCambio, errorMotivo, setErrorMotivo, dialogoMotivoAbierto,
-    setDialogoMotivoAbierto, errorAlGuardar, guardarConMotivo } = useMotivoCambio();
+  const {
+    motivoCambio,
+    setMotivoCambio,
+    errorMotivo,
+    setErrorMotivo,
+    dialogoMotivoAbierto,
+    setDialogoMotivoAbierto,
+    errorAlGuardar,
+    guardarConMotivo,
+  } = useMotivoCambio();
 
   const { data: ipsList, isLoading: cargandoIps } = useQuery<IpsLista[]>({
     queryKey: ["ips-activas"],
@@ -139,13 +167,18 @@ export default function BroteForm({ open, onOpenChange, brote, onGuardado }: Bro
         fechaInicio: form.fechaInicio || null,
         fechaUltimoCaso: form.fechaUltimoCaso || null,
         fechaCierre: form.fechaCierre || null,
-        criterioConfirmacion: form.criterioConfirmacion === SIN_VALOR ? null : form.criterioConfirmacion,
+        criterioConfirmacion:
+          form.criterioConfirmacion === SIN_VALOR ? null : form.criterioConfirmacion,
         esPseudobrote: form.esPseudobrote,
       });
       const body = {
         ...fechasBrote(),
         microorganismo:
-          form.microorganismo === SIN_VALOR ? null : form.microorganismo === "Otro" ? form.microorganismoOtro || null : form.microorganismo,
+          form.microorganismo === SIN_VALOR
+            ? null
+            : form.microorganismo === "Otro"
+              ? form.microorganismoOtro || null
+              : form.microorganismo,
         tipoMicroorganismo: form.tipoMicroorganismo === SIN_VALOR ? null : form.tipoMicroorganismo,
         perfilResistencia: form.perfilResistencia === SIN_VALOR ? null : form.perfilResistencia,
         tipoMuestra: form.tipoMuestra === SIN_VALOR ? null : form.tipoMuestra,
@@ -161,14 +194,18 @@ export default function BroteForm({ open, onOpenChange, brote, onGuardado }: Bro
       };
       const url = brote ? `/api/brotes/${brote.id}` : "/api/brotes";
       const r = await fetchAudit(url, brote ? "PUT" : "POST", {
-        responsable, motivo: motivo ?? (motivoCambio.trim() || undefined), body,
+        responsable,
+        motivo: motivo ?? (motivoCambio.trim() || undefined),
+        body,
       });
       if (!r.ok) throw new Error(await leerError(r));
       return (await r.json()) as { id: string };
     },
     onSuccess: (resultado) => {
       toast.success(esEdicion ? "Brote actualizado" : "Brote creado", {
-        description: esEdicion ? brote?.codigo : "Se generó el código y el checklist de 14 componentes.",
+        description: esEdicion
+          ? brote?.codigo
+          : "Se generó el código y el checklist de 14 componentes.",
       });
       qc.invalidateQueries({ queryKey: ["brotes"] });
       if (esEdicion && brote) qc.invalidateQueries({ queryKey: ["brote", brote.id] });
@@ -197,7 +234,9 @@ export default function BroteForm({ open, onOpenChange, brote, onGuardado }: Bro
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{esEdicion ? `Editar brote ${brote?.codigo}` : "Nuevo brote de IAAS"}</DialogTitle>
+          <DialogTitle>
+            {esEdicion ? `Editar brote ${brote?.codigo}` : "Nuevo brote de IAAS"}
+          </DialogTitle>
           <DialogDescription>
             {esEdicion
               ? "Actualice los datos de identificación, agente y servicio del brote."
@@ -213,7 +252,10 @@ export default function BroteForm({ open, onOpenChange, brote, onGuardado }: Bro
               {cargandoIps ? (
                 <Skeleton className="h-9 w-full" />
               ) : (
-                <Select value={form.ipsId || SIN_VALOR} onValueChange={(v) => set("ipsId", v === SIN_VALOR ? "" : v)}>
+                <Select
+                  value={form.ipsId || SIN_VALOR}
+                  onValueChange={(v) => set("ipsId", v === SIN_VALOR ? "" : v)}
+                >
                   <SelectTrigger aria-label="IPS" className="w-full">
                     <SelectValue placeholder="Seleccione la IPS" />
                   </SelectTrigger>
@@ -232,21 +274,47 @@ export default function BroteForm({ open, onOpenChange, brote, onGuardado }: Bro
                 <Opciones etiqueta="Estado del brote" opciones={ESTADOS_BROTE} />
               </Select>
             </Campo>
-            <CampoCatalogo etiqueta="Criterio de confirmación" opciones={CRITERIOS_CONFIRMACION} valor={form.criterioConfirmacion} cambiar={(v) => set("criterioConfirmacion", v)} vacio={SIN_VALOR} />
+            <CampoCatalogo
+              etiqueta="Criterio de confirmación"
+              opciones={CRITERIOS_CONFIRMACION}
+              valor={form.criterioConfirmacion}
+              cambiar={(v) => set("criterioConfirmacion", v)}
+              vacio={SIN_VALOR}
+            />
             <Campo label="Fecha de identificación">
-              <Input type="date" value={form.fechaIdentificacion} onChange={(e) => set("fechaIdentificacion", e.target.value)} />
+              <Input
+                type="date"
+                value={form.fechaIdentificacion}
+                onChange={(e) => set("fechaIdentificacion", e.target.value)}
+              />
             </Campo>
             <Campo label="Fecha de notificación">
-              <Input type="date" value={form.fechaNotificacion} onChange={(e) => set("fechaNotificacion", e.target.value)} />
+              <Input
+                type="date"
+                value={form.fechaNotificacion}
+                onChange={(e) => set("fechaNotificacion", e.target.value)}
+              />
             </Campo>
             <Campo label="Fecha de inicio (caso índice)">
-              <Input type="date" value={form.fechaInicio} onChange={(e) => set("fechaInicio", e.target.value)} />
+              <Input
+                type="date"
+                value={form.fechaInicio}
+                onChange={(e) => set("fechaInicio", e.target.value)}
+              />
             </Campo>
             <Campo label="Fecha del último caso">
-              <Input type="date" value={form.fechaUltimoCaso} onChange={(e) => set("fechaUltimoCaso", e.target.value)} />
+              <Input
+                type="date"
+                value={form.fechaUltimoCaso}
+                onChange={(e) => set("fechaUltimoCaso", e.target.value)}
+              />
             </Campo>
             <Campo label="Fecha de cierre">
-              <Input type="date" value={form.fechaCierre} onChange={(e) => set("fechaCierre", e.target.value)} />
+              <Input
+                type="date"
+                value={form.fechaCierre}
+                onChange={(e) => set("fechaCierre", e.target.value)}
+              />
             </Campo>
             <div className="flex items-center justify-between rounded-lg border p-3 sm:col-span-2">
               <div>
@@ -257,7 +325,11 @@ export default function BroteForm({ open, onOpenChange, brote, onGuardado }: Bro
                   Cuando se demuestra que no hay un brote real (p. ej., contaminación de muestras).
                 </p>
               </div>
-              <Switch id="pseudobrote" checked={form.esPseudobrote} onCheckedChange={(v) => set("esPseudobrote", v)} />
+              <Switch
+                id="pseudobrote"
+                checked={form.esPseudobrote}
+                onCheckedChange={(v) => set("esPseudobrote", v)}
+              />
             </div>
           </div>
         </fieldset>
@@ -266,7 +338,13 @@ export default function BroteForm({ open, onOpenChange, brote, onGuardado }: Bro
         <fieldset className="space-y-4 border-t pt-4">
           <legend className="text-sm font-semibold text-teal-800 mb-1">2. Agente y servicio</legend>
           <div className="grid gap-4 sm:grid-cols-2">
-            <CampoCatalogo etiqueta="Microorganismo" opciones={MICROORGANISMOS} valor={form.microorganismo} cambiar={(v) => set("microorganismo", v)} vacio={SIN_VALOR} />
+            <CampoCatalogo
+              etiqueta="Microorganismo"
+              opciones={MICROORGANISMOS}
+              valor={form.microorganismo}
+              cambiar={(v) => set("microorganismo", v)}
+              vacio={SIN_VALOR}
+            />
             {form.microorganismo === "Otro" && (
               <Campo label="Nombre del microorganismo" requerido>
                 <Input
@@ -276,17 +354,58 @@ export default function BroteForm({ open, onOpenChange, brote, onGuardado }: Bro
                 />
               </Campo>
             )}
-            <CampoCatalogo etiqueta="Tipo de microorganismo" opciones={TIPOS_MICROORGANISMO} valor={form.tipoMicroorganismo} cambiar={(v) => set("tipoMicroorganismo", v)} vacio={SIN_VALOR} />
-            <CampoCatalogo etiqueta="Perfil de resistencia" opciones={PERFILES_RESISTENCIA} valor={form.perfilResistencia} cambiar={(v) => set("perfilResistencia", v)} vacio={SIN_VALOR} />
-            <CampoCatalogo etiqueta="Tipo de muestra" opciones={TIPOS_MUESTRA} valor={form.tipoMuestra} cambiar={(v) => set("tipoMuestra", v)} vacio={SIN_VALOR} />
-            <CampoCatalogo etiqueta="Servicio principal" opciones={SERVICIOS} valor={form.servicioPrincipal} cambiar={(v) => set("servicioPrincipal", v)} vacio={SIN_VALOR} />
-            <CampoCatalogo etiqueta="Tipo de brote" opciones={TIPOS_BROTE} valor={form.tipoBrote} cambiar={(v) => set("tipoBrote", v)} vacio={SIN_VALOR} />
-            <CampoCatalogo etiqueta="Grupo poblacional" opciones={GRUPOS_POBLACIONALES} valor={form.grupoPoblacional} cambiar={(v) => set("grupoPoblacional", v)} vacio={SIN_VALOR} />
+            <CampoCatalogo
+              etiqueta="Tipo de microorganismo"
+              opciones={TIPOS_MICROORGANISMO}
+              valor={form.tipoMicroorganismo}
+              cambiar={(v) => set("tipoMicroorganismo", v)}
+              vacio={SIN_VALOR}
+            />
+            <CampoCatalogo
+              etiqueta="Perfil de resistencia"
+              opciones={PERFILES_RESISTENCIA}
+              valor={form.perfilResistencia}
+              cambiar={(v) => set("perfilResistencia", v)}
+              vacio={SIN_VALOR}
+            />
+            <CampoCatalogo
+              etiqueta="Tipo de muestra"
+              opciones={TIPOS_MUESTRA}
+              valor={form.tipoMuestra}
+              cambiar={(v) => set("tipoMuestra", v)}
+              vacio={SIN_VALOR}
+            />
+            <CampoCatalogo
+              etiqueta="Servicio principal"
+              opciones={SERVICIOS}
+              valor={form.servicioPrincipal}
+              cambiar={(v) => set("servicioPrincipal", v)}
+              vacio={SIN_VALOR}
+            />
+            <CampoCatalogo
+              etiqueta="Tipo de brote"
+              opciones={TIPOS_BROTE}
+              valor={form.tipoBrote}
+              cambiar={(v) => set("tipoBrote", v)}
+              vacio={SIN_VALOR}
+            />
+            <CampoCatalogo
+              etiqueta="Grupo poblacional"
+              opciones={GRUPOS_POBLACIONALES}
+              valor={form.grupoPoblacional}
+              cambiar={(v) => set("grupoPoblacional", v)}
+              vacio={SIN_VALOR}
+            />
             <div className="sm:col-span-2 space-y-1.5">
-              <Label className="text-xs font-medium text-muted-foreground">Servicios afectados</Label>
+              <Label className="text-xs font-medium text-muted-foreground">
+                Servicios afectados
+              </Label>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2 rounded-lg border p-3">
                 {SERVICIOS.map((s) => (
-                  <label key={s} className="flex items-center gap-2 text-sm font-normal cursor-pointer min-h-[32px]">
+                  <label
+                    key={s}
+                    className="flex items-center gap-2 text-sm font-normal cursor-pointer min-h-[32px]"
+                  >
                     <Checkbox
                       checked={form.serviciosAfectados.includes(s)}
                       onCheckedChange={(v) => toggleServicio(s, v === true)}
@@ -302,7 +421,9 @@ export default function BroteForm({ open, onOpenChange, brote, onGuardado }: Bro
 
         {/* 3. Población e investigación */}
         <fieldset className="space-y-4 border-t pt-4">
-          <legend className="text-sm font-semibold text-teal-800 mb-1">3. Población e investigación</legend>
+          <legend className="text-sm font-semibold text-teal-800 mb-1">
+            3. Población e investigación
+          </legend>
           <div className="grid gap-4 sm:grid-cols-2">
             <Campo label="Número de expuestos">
               <Input
@@ -313,7 +434,13 @@ export default function BroteForm({ open, onOpenChange, brote, onGuardado }: Bro
                 placeholder="Pacientes expuestos en el servicio"
               />
             </Campo>
-            <CampoCatalogo etiqueta="Estado de la hipótesis" opciones={ESTADOS_HIPOTESIS} valor={form.hipotesisEstado} cambiar={(v) => set("hipotesisEstado", v)} vacio={SIN_VALOR} />
+            <CampoCatalogo
+              etiqueta="Estado de la hipótesis"
+              opciones={ESTADOS_HIPOTESIS}
+              valor={form.hipotesisEstado}
+              cambiar={(v) => set("hipotesisEstado", v)}
+              vacio={SIN_VALOR}
+            />
             <Campo label="Definición de caso" className="sm:col-span-2">
               <Textarea
                 rows={3}
@@ -331,14 +458,20 @@ export default function BroteForm({ open, onOpenChange, brote, onGuardado }: Bro
               />
             </Campo>
             <Campo label="Notas" className="sm:col-span-2">
-              <Textarea rows={2} value={form.notas} onChange={(e) => set("notas", e.target.value)} />
+              <Textarea
+                rows={2}
+                value={form.notas}
+                onChange={(e) => set("notas", e.target.value)}
+              />
             </Campo>
           </div>
         </fieldset>
 
         {/* 4. Trazabilidad del cambio (creación y edición: la API exige motivo) */}
         <fieldset className="space-y-4 border-t pt-4">
-          <legend className="text-sm font-semibold text-teal-800 mb-1">4. Trazabilidad del cambio</legend>
+          <legend className="text-sm font-semibold text-teal-800 mb-1">
+            4. Trazabilidad del cambio
+          </legend>
           <Campo label="Motivo del cambio (obligatorio)" className="sm:col-span-2">
             <Textarea
               rows={3}
@@ -349,14 +482,17 @@ export default function BroteForm({ open, onOpenChange, brote, onGuardado }: Bro
             />
           </Campo>
           <p className="text-xs text-muted-foreground sm:col-span-2 -mt-2">
-            El estado del brote, las fechas de identificación/notificación, el número de expuestos y el criterio de confirmación
-            son información sensible: el motivo se conserva con el responsable y los valores anteriores y posteriores.
+            El estado del brote, las fechas de identificación/notificación, el número de expuestos y
+            el criterio de confirmación son información sensible: el motivo se conserva con el
+            responsable y los valores anteriores y posteriores.
           </p>
         </fieldset>
 
         <PieFormulario
-          responsable={responsable} cancelar={() => onOpenChange(false)}
-          enviar={enviar} guardando={guardar.isPending}
+          responsable={responsable}
+          cancelar={() => onOpenChange(false)}
+          enviar={enviar}
+          guardando={guardar.isPending}
           accion={esEdicion ? "Guardar cambios" : "Crear brote"}
         />
       </DialogContent>

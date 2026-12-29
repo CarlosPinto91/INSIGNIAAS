@@ -38,7 +38,10 @@ interface OpcionesRouter {
   fetch?: typeof fetch;
   ahora?: () => number;
   tiempoIntentoMs?: number;
-  registrar?: (evento: { proveedor: string; estado: number | "conexion" | "respuesta_invalida" }) => void;
+  registrar?: (evento: {
+    proveedor: string;
+    estado: number | "conexion" | "respuesta_invalida";
+  }) => void;
 }
 
 /** Conmutación automática; un 413 admite un solo reintento con contexto reducido. */
@@ -49,8 +52,13 @@ export function crearRouter(proveedores: ProveedorIA[], opciones: OpcionesRouter
   const enPrueba = new Set<string>();
   const tiempoIntentoMs = opciones.tiempoIntentoMs ?? 15_000;
 
-  function pausar(p: ProveedorIA, estado: number | "conexion" | "respuesta_invalida", respuesta?: Response) {
-    let pausa = typeof estado === "number" && [401, 402, 403, 404].includes(estado) ? 300_000 : 30_000;
+  function pausar(
+    p: ProveedorIA,
+    estado: number | "conexion" | "respuesta_invalida",
+    respuesta?: Response,
+  ) {
+    let pausa =
+      typeof estado === "number" && [401, 402, 403, 404].includes(estado) ? 300_000 : 30_000;
     if (estado === 429) pausa = 60_000;
     const retryAfter = respuesta?.headers.get("retry-after");
     if (retryAfter) {
@@ -63,10 +71,15 @@ export function crearRouter(proveedores: ProveedorIA[], opciones: OpcionesRouter
     opciones.registrar?.({ proveedor: p.nombre, estado });
   }
 
-  return async function consultar(mensajes: MensajeModelo[], signal?: AbortSignal, mensajesReducidos?: MensajeModelo[]): Promise<string> {
+  return async function consultar(
+    mensajes: MensajeModelo[],
+    signal?: AbortSignal,
+    mensajesReducidos?: MensajeModelo[],
+  ): Promise<string> {
     for (const p of proveedores) {
       signal?.throwIfAborted();
-      if (!p.apiKey.trim() || (pausaHasta.get(p.nombre) ?? 0) > ahora() || enPrueba.has(p.nombre)) continue;
+      if (!p.apiKey.trim() || (pausaHasta.get(p.nombre) ?? 0) > ahora() || enPrueba.has(p.nombre))
+        continue;
       const url = endpoint(p);
       if (!url) continue;
       // Tras una pausa, solo una solicitud prueba la recuperación del proveedor.
@@ -77,23 +90,27 @@ export function crearRouter(proveedores: ProveedorIA[], opciones: OpcionesRouter
       const cancelar = () => limite.abort();
       signal?.addEventListener("abort", cancelar, { once: true });
       try {
-        const razonamiento = p.nombre === "cerebras" || p.nombre === "groq" || p.nombre === "cloudflare";
-        const enviar = (contenido: MensajeModelo[]) => solicitar(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${p.apiKey}` },
-          redirect: "error",
-          cache: "no-store",
-          signal: limite.signal,
-          body: JSON.stringify({
-            model: p.modelo,
-            messages: contenido,
-            max_tokens: 2048,
-            stream: false,
-            ...(razonamiento ? { reasoning_effort: "low" } : {}),
-            // Nemotron permite desactivar el razonamiento extendido para respuestas ágiles.
-            ...(p.nombre === "nvidia" ? { chat_template_kwargs: { enable_thinking: false } } : {}),
-          }),
-        });
+        const razonamiento =
+          p.nombre === "cerebras" || p.nombre === "groq" || p.nombre === "cloudflare";
+        const enviar = (contenido: MensajeModelo[]) =>
+          solicitar(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${p.apiKey}` },
+            redirect: "error",
+            cache: "no-store",
+            signal: limite.signal,
+            body: JSON.stringify({
+              model: p.modelo,
+              messages: contenido,
+              max_tokens: 2048,
+              stream: false,
+              ...(razonamiento ? { reasoning_effort: "low" } : {}),
+              // Nemotron permite desactivar el razonamiento extendido para respuestas ágiles.
+              ...(p.nombre === "nvidia"
+                ? { chat_template_kwargs: { enable_thinking: false } }
+                : {}),
+            }),
+          });
         let respuesta = await enviar(mensajes);
         if (respuesta.status === 413 && mensajesReducidos) {
           opciones.registrar?.({ proveedor: p.nombre, estado: 413 });
@@ -104,7 +121,8 @@ export function crearRouter(proveedores: ProveedorIA[], opciones: OpcionesRouter
         if (!respuesta.ok) {
           // Errores de una petición concreta no vuelven indisponible al proveedor
           // para el resto de consultas (un 413 no es una caída ni falta de saldo).
-          if ([400, 413, 422].includes(respuesta.status)) opciones.registrar?.({ proveedor: p.nombre, estado: respuesta.status });
+          if ([400, 413, 422].includes(respuesta.status))
+            opciones.registrar?.({ proveedor: p.nombre, estado: respuesta.status });
           else pausar(p, respuesta.status, respuesta);
           await respuesta.body?.cancel();
           continue;
@@ -112,7 +130,12 @@ export function crearRouter(proveedores: ProveedorIA[], opciones: OpcionesRouter
         const data = await respuesta.json();
         const choice = data?.choices?.[0];
         const contenido = choice?.message?.content;
-        if (typeof contenido !== "string" || !contenido.trim() || choice.finish_reason === "length" || data.error) {
+        if (
+          typeof contenido !== "string" ||
+          !contenido.trim() ||
+          choice.finish_reason === "length" ||
+          data.error
+        ) {
           pausar(p, "respuesta_invalida");
           continue;
         }
