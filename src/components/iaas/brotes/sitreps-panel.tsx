@@ -16,44 +16,41 @@ import {
   Send,
   Trash2,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import {
+  Label,
+  Textarea,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import {
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from "@/components/ui/controles";
 import { TIPOS_SITREP } from "@/lib/iaas/constants";
 import { BadgeTipoSitrep, EmptyState, fmtFechaHora } from "@/components/iaas/shared";
-import { DialogoMotivo } from "@/components/iaas/dialogo-motivo";
+import { DialogoMotivo } from "../formularios";
 import {
   leerConfirmacion,
   bajaConAviso,
   fetchAudit,
   leerError,
   useResponsableStore,
-} from "@/hooks/cliente-audit";
+} from "@/hooks";
 import { SIN_VALOR, type BroteDetalle, type Sitrep } from "./tipos";
 
 /** Indicadores del brote con el desglose de fallecidos pendientes que entrega el API */

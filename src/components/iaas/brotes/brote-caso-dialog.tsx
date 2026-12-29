@@ -15,6 +15,13 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  RadioGroup,
+  RadioGroupItem,
 } from "@/components/ui/controles";
 import type { SeguimientoCaso } from "../campos-caso";
 import {
@@ -24,20 +31,12 @@ import {
   Opciones,
   PieFormulario,
   useMotivoCambio,
+  DialogoMotivo,
 } from "../formularios";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { DialogoMotivo } from "@/components/iaas/dialogo-motivo";
-import { leerConfirmacion, fetchAudit, useResponsableStore } from "@/hooks/cliente-audit";
+import { leerConfirmacion, fetchAudit, useResponsableStore } from "@/hooks";
 import * as catalogo from "@/lib/iaas/constants";
 import { parseJsonArr } from "@/components/iaas/shared";
 import { fechaInput, SIN_VALOR, type BroteDetalle, type CasoBrote } from "./tipos";

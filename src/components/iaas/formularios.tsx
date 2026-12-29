@@ -3,17 +3,17 @@
 import { cloneElement, isValidElement, useId, useState } from "react";
 import { toast } from "sonner";
 import { Loader2, Save } from "lucide-react";
-import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { DialogFooter } from "@/components/ui/dialog";
 import {
+  Label,
+  Button,
+  Badge,
+  DialogFooter,
   Select,
   SelectTrigger,
   SelectItem,
   SelectContent,
   SelectValue,
-} from "@/components/ui/select";
+} from "@/components/ui/controles";
 
 export function Campo({
   label,
@@ -252,3 +252,5 @@ export function actualizarCampo<T extends object>(
   return <K extends keyof T>(campo: K, valor: T[K]) =>
     setForm((anterior) => ({ ...anterior, [campo]: valor }));
 }
+
+export { DialogoMotivo } from "./dialogo-motivo";

@@ -1,6 +1,6 @@
 "use client";
 
-import { ItemsSelect } from "../formularios";
+import { ItemsSelect, DialogoMotivo } from "../formularios";
 
 // ============================================================================
 // QUINTA REFORMA — Tab 4: Reportes emitidos
@@ -18,8 +18,31 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Badge,
+  Card,
+  CardContent,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@/components/ui/controles";
-import { CargaHistorial } from "../carga";
+import { CargaHistorial, EmptyState, fmtFechaHora } from "@/components/iaas/shared";
 import { useMemo, useState } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -33,35 +56,7 @@ import {
   SearchX,
   Ban,
 } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { fetchAudit, leerError, useResponsableStore } from "@/hooks/cliente-audit";
-import { DialogoMotivo } from "@/components/iaas/dialogo-motivo";
-import { EmptyState, fmtFechaHora } from "@/components/iaas/shared";
+import { fetchAudit, leerError, useResponsableStore } from "@/hooks";
 import { CLASES_SCROLL, fmtBytes, normalizarNombreResponsable, useDebouncedValue } from "./formato";
 import type { ReporteEmitidoItem, RespuestaRectificar, RespuestaReportesEmitidos } from "./tipos";
 

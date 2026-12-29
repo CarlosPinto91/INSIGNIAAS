@@ -20,7 +20,7 @@ import {
   type SitrepContenido,
 } from "@/lib/iaas/sitrep-instrumento";
 import { db } from "@/lib/db";
-import { sha256hex } from "@/lib/iaas/respaldo/formato";
+import { sha256hex } from "@/lib/iaas/respaldo";
 import { registrarEvento, responsableRegistrado } from "@/lib/iaas/auditoria";
 import { conCandado } from "@/lib/iaas/respaldo/candado";
 import { APP_VERSION, ESQUEMA_DATOS_VERSION } from "@/lib/iaas/versiones";
@@ -463,3 +463,25 @@ export async function cargarSitrep(sitrepId: string) {
     totales,
   };
 }
+
+export {
+  antecedentesSitrep,
+  empaquetarDocx,
+  fmtDate,
+  fmtFechaCorta,
+  imagenCentrada,
+  notaOperativa,
+  parrafo,
+  pendienteDoc,
+  pieDoc,
+  seccion,
+  subseccion,
+  subtituloDoc,
+  tablaDatos,
+  tablaEncabezado,
+  tablaFila,
+  termino,
+  tituloDoc,
+  vacio,
+  vineta,
+} from "./docx-helpers";

@@ -17,33 +17,29 @@ import {
   TrendingUp,
   Users,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import {
+  Button,
+  Badge,
+  Label,
+  Switch,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
-import {
+  Input,
+  Skeleton,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import {
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from "@/components/ui/controles";
 import { ESTADOS_BROTE } from "@/lib/iaas/constants";
 import {
   BadgeEstadoBrote,
@@ -54,9 +50,8 @@ import {
   StatCard,
   ColumnasIdentificacionBrote,
 } from "@/components/iaas/shared";
-import { useUiStore } from "@/hooks/ui-store";
-import { DialogoMotivo } from "@/components/iaas/dialogo-motivo";
-import { fetchAudit, leerError, useResponsableStore } from "@/hooks/cliente-audit";
+import { useUiStore, fetchAudit, leerError, useResponsableStore } from "@/hooks";
+import { DialogoMotivo } from "../formularios";
 import { apiGet, type BroteLista, type IpsLista } from "./tipos";
 import BroteDetail from "./brote-detail";
 import BroteForm from "./brote-form";

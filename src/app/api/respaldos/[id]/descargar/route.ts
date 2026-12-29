@@ -1,7 +1,6 @@
 import { NextRequest } from "next/server";
 import { notFound, serverError } from "@/lib/iaas/api-helpers";
-import { leerRespaldoGenerado } from "@/lib/iaas/respaldo/generar";
-import { anotar } from "@/lib/iaas/respaldo/journal";
+import { leerRespaldoGenerado, anotar } from "@/lib/iaas/respaldo";
 import { decodificarCabecera, responsableRegistrado } from "@/lib/iaas/auditoria";
 
 // GET /api/respaldos/[id]/descargar — descarga un respaldo generado.

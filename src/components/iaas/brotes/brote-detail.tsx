@@ -18,11 +18,19 @@ import {
   TriangleAlert,
   Users,
 } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Button,
+  Card,
+  CardContent,
+  Skeleton,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui/controles";
 import {
   CRITERIOS_CONFIRMACION,
   labelEstadoBrote,
@@ -36,7 +44,7 @@ import {
   fmtPorcentaje,
   StatCard,
 } from "@/components/iaas/shared";
-import { useUiStore } from "@/hooks/ui-store";
+import { useUiStore } from "@/hooks";
 import { apiGet, esHoyOFuturo, type BroteDetalle } from "./tipos";
 import BroteForm from "./brote-form";
 import ChecklistPanel from "./checklist-panel";

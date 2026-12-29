@@ -7,6 +7,7 @@ import {
   OpcionesBrote,
   OpcionesIps,
   useMotivoCambio,
+  DialogoMotivo,
 } from "../formularios";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -18,23 +19,21 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { Checkbox } from "@/components/ui/checkbox";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import {
+  Input,
+  Textarea,
+  Label,
+  Switch,
+  Checkbox,
+  RadioGroup,
+  RadioGroupItem,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
-import { DialogoMotivo } from "@/components/iaas/dialogo-motivo";
-import { leerConfirmacion, fetchAudit, useResponsableStore } from "@/hooks/cliente-audit";
+  Badge,
+} from "@/components/ui/controles";
+import { leerConfirmacion, fetchAudit, useResponsableStore } from "@/hooks";
 import * as catalogo from "@/lib/iaas/constants";
 import { parseJsonArr } from "@/components/iaas/shared";
 import { toInputFecha, type BroteRef, type CasoListItem, type IpsItem } from "./tipos";

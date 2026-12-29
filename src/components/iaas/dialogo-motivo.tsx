@@ -15,13 +15,13 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
+  Button,
+  Textarea,
+  Label,
+  Badge,
+} from "@/components/ui/controles";
 import { Loader2 } from "lucide-react";
-import { useResponsableStore } from "@/hooks/cliente-audit";
+import { useResponsableStore } from "@/hooks";
 
 interface DialogoMotivoProps {
   open: boolean;

@@ -9,17 +9,17 @@ import {
   SheetHeader,
   SheetTitle,
   SheetDescription,
-} from "@/components/ui/sheet";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
-import { Skeleton } from "@/components/ui/skeleton";
+  Badge,
+  Button,
+  Separator,
+  Skeleton,
+} from "@/components/ui/controles";
 import {
   labelDiagnosticoIaas,
   labelDispositivo,
   labelGrupoPoblacional,
 } from "@/lib/iaas/constants";
-import { useUiStore } from "@/hooks/ui-store";
+import { useUiStore } from "@/hooks";
 import {
   BadgeClasificacion,
   BadgeEstadoPaciente,

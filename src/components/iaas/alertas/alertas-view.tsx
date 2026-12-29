@@ -15,12 +15,17 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useUiStore } from "@/hooks/ui-store";
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  Skeleton,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui/controles";
+import { useUiStore } from "@/hooks";
 import { DIAS_CIERRE_BROTE, DIAS_PLAZO_UDA, HORAS_NOTIFICACION } from "@/lib/iaas/constants";
 import {
   BadgeSeveridad,

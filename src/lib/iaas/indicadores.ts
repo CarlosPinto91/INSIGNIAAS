@@ -265,3 +265,18 @@ export function construirCurvaEpidemica(
 ): PuntoCurvaEpidemica[] {
   return construirCurvaEpidemicaDetallada(casos).serie;
 }
+
+export {
+  FILTROS_VACIOS,
+  type FiltrosIndicadores,
+  filtrarBrotes,
+  leerFiltrosIndicadores,
+  opcionesIndicadores,
+  tieneFiltroDeCasos,
+} from "./indicadores-filtros";
+export {
+  type BroteGeografico,
+  type ZonaMapa,
+  agruparBrotesMapa,
+  proyectarZonas,
+} from "./mapa-brotes";

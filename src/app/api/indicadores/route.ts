@@ -3,11 +3,12 @@ import {
   filtrarBrotes,
   opcionesIndicadores,
   tieneFiltroDeCasos,
-} from "@/lib/iaas/indicadores-filtros";
+  calcularIndicadoresBrote,
+  esNotificacionOportuna,
+} from "@/lib/iaas/indicadores";
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { ok, bad, serverError } from "@/lib/iaas/api-helpers";
-import { calcularIndicadoresBrote, esNotificacionOportuna } from "@/lib/iaas/indicadores";
 
 // GET /api/indicadores - indicadores de vigilancia (Tabla 5 del protocolo)
 // Query: anio (default año actual)

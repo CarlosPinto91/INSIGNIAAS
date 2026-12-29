@@ -1,6 +1,6 @@
 "use client";
 
-import { OpcionesBrote } from "../formularios";
+import { OpcionesBrote, DialogoMotivo } from "../formularios";
 
 import {
   Button,
@@ -12,8 +12,37 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Card,
+  CardContent,
+  Badge,
+  Skeleton,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/ui/controles";
-import { CargaResumen } from "../carga";
+import {
+  CargaResumen,
+  BadgeClasificacion,
+  BadgeEstadoPaciente,
+  EmptyState,
+  PageHeader,
+  StatCard,
+  fmtFecha,
+} from "@/components/iaas/shared";
 import { useBrotes, useIpsActivas } from "./catalogos";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -35,45 +64,9 @@ import {
   Users,
   Eye,
 } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { DialogoMotivo } from "@/components/iaas/dialogo-motivo";
-import { bajaConAviso, cambiarBroteCaso, useResponsableStore } from "@/hooks/cliente-audit";
-import { useUiStore } from "@/hooks/ui-store";
+import { bajaConAviso, cambiarBroteCaso, useResponsableStore, useUiStore } from "@/hooks";
 import { labelDiagnosticoIaas } from "@/lib/iaas/constants";
 import { ESTADOS_EVALUACION } from "@/lib/iaas/remision-ins";
-import {
-  BadgeClasificacion,
-  BadgeEstadoPaciente,
-  EmptyState,
-  PageHeader,
-  StatCard,
-  fmtFecha,
-} from "@/components/iaas/shared";
 import { CasoForm } from "./caso-form";
 import { CasoDetallePanel } from "./caso-detalle";
 import { BadgeEvaluacionIns } from "./caso-aislamientos";

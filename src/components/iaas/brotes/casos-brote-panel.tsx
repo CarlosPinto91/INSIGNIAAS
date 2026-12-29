@@ -16,31 +16,27 @@ import {
   Search,
   UserPlus,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
+  Badge,
+  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
-import {
+  Input,
+  Skeleton,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from "@/components/ui/controles";
 import { labelDiagnosticoIaas } from "@/lib/iaas/constants";
 import {
   BadgeClasificacion,
@@ -49,8 +45,8 @@ import {
   fmtFecha,
 } from "@/components/iaas/shared";
 import { apiGet, type BroteDetalle, type CasoBrote } from "./tipos";
-import { DialogoMotivo } from "@/components/iaas/dialogo-motivo";
-import { bajaConAviso, cambiarBroteCaso, useResponsableStore } from "@/hooks/cliente-audit";
+import { DialogoMotivo } from "../formularios";
+import { bajaConAviso, cambiarBroteCaso, useResponsableStore } from "@/hooks";
 import BroteCasoDialog from "./brote-caso-dialog";
 
 function edadTexto(caso: CasoBrote): string {

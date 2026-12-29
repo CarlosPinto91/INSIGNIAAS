@@ -4,7 +4,7 @@
 // (infectados y colonizados apilados). Protocolo INS, sección 4.2.
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Info } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/controles";
 import { EmptyState, fmtFecha } from "@/components/iaas/shared";
 import type { PuntoCurvaEpidemica } from "./tipos";
 

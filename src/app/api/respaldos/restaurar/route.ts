@@ -2,11 +2,13 @@ import { NextRequest } from "next/server";
 import { promises as fs } from "@/../sites/files";
 import path from "node:path";
 import { ok, bad, serverError } from "@/lib/iaas/api-helpers";
-import { ejecutarRestauracion } from "@/lib/iaas/respaldo/restaurar";
-import { validarRespaldo } from "@/lib/iaas/respaldo/validar";
-import { dirRespaldo } from "@/lib/iaas/respaldo/constantes";
-import type { RespaldoV1 } from "@/lib/iaas/respaldo/formato";
-import { sha256hex } from "@/lib/iaas/respaldo/formato";
+import {
+  ejecutarRestauracion,
+  validarRespaldo,
+  dirRespaldo,
+  type RespaldoV1,
+  sha256hex,
+} from "@/lib/iaas/respaldo";
 import { autorYMotivo, registrarIntentoFallido } from "@/lib/iaas/auditoria";
 
 // POST /api/respaldos/restaurar — ejecuta la restauración ATÓMICA del archivo

@@ -1,6 +1,6 @@
 "use client";
 
-import { AccionesGuardado } from "../formularios";
+import { AccionesGuardado, DialogoMotivo } from "../formularios";
 
 import {
   Button,
@@ -12,40 +12,30 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/controles";
-import { CargaResumen } from "../carga";
-import { useState, type FormEvent } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { Building2, Hospital, MoreHorizontal, Pencil, Plus, Power, Trash2 } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
-import {
+  Card,
+  CardContent,
+  Badge,
+  Skeleton,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { DialogoMotivo } from "@/components/iaas/dialogo-motivo";
-import {
-  leerConfirmacion,
-  fetchAudit,
-  leerError,
-  useResponsableStore,
-} from "@/hooks/cliente-audit";
-import { EmptyState, PageHeader, StatCard } from "@/components/iaas/shared";
-import { labelCaracterIps, labelNivelIps, type IpsItem } from "../casos/tipos";
+} from "@/components/ui/controles";
+import { CargaResumen, EmptyState, PageHeader, StatCard } from "@/components/iaas/shared";
+import { useState, type FormEvent } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Building2, Hospital, MoreHorizontal, Pencil, Plus, Power, Trash2 } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { leerConfirmacion, fetchAudit, leerError, useResponsableStore } from "@/hooks";
+import { labelCaracterIps, labelNivelIps, type IpsItem } from "../casos/catalogos";
 
 interface IpsFormState {
   codigo: string;

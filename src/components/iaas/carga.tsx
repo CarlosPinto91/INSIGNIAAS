@@ -1,4 +1,4 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@/components/ui/controles";
 
 export function CargaResumen() {
   return Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-28" />);

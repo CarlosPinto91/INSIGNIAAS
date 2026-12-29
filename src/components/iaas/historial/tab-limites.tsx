@@ -7,8 +7,16 @@
 // la arquitectura local. No existe un "modo de producción".
 
 import { AlertTriangle, CheckCircle2, Circle, MinusCircle, ShieldAlert } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/controles";
 
 const CONTROLES_IMPLEMENTADOS = [
   "Auditoría append-only que cubre todos los caminos de modificación (formularios, importaciones, anulaciones, emisiones, migraciones y restauraciones).",

@@ -16,11 +16,17 @@ import {
   ShieldAlert,
   ArchiveRestore,
 } from "lucide-react";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+  Button,
+  Badge,
+} from "@/components/ui/controles";
 import { cn } from "@/lib/utils";
-import { useUiStore, type Vista } from "@/hooks/ui-store";
+import { useUiStore, type Vista } from "@/hooks";
 import { VistaCargando, fmtFechaLarga } from "@/components/iaas/shared";
 import AsistenteIA from "@/components/iaas/asistente/asistente-panel";
 

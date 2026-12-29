@@ -2,15 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { Filter, RotateCcw } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button, Input, Card, CardContent, CardHeader, CardTitle } from "@/components/ui/controles";
 import {
   FILTROS_VACIOS,
   leerFiltrosIndicadores,
   type FiltrosIndicadores,
   type opcionesIndicadores,
-} from "@/lib/iaas/indicadores-filtros";
+} from "@/lib/iaas/indicadores";
 import { GRUPOS_EDAD } from "@/lib/iaas/demografia";
 
 type Opciones = ReturnType<typeof opcionesIndicadores>;

@@ -11,21 +11,27 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { CheckCircle2, DatabaseBackup, Eye, Loader2, RotateCcw, ShieldAlert } from "lucide-react";
-import { fetchAudit, leerError, useResponsableStore } from "@/hooks/cliente-audit";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { fetchAudit, leerError, useResponsableStore } from "@/hooks";
 import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Skeleton,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
-import { DialogoMotivo } from "@/components/iaas/dialogo-motivo";
+} from "@/components/ui/controles";
+import { DialogoMotivo } from "../formularios";
 import { EmptyState, fmtFechaHora } from "@/components/iaas/shared";
 import { useMeta } from "./use-meta";
 import {

@@ -3,35 +3,33 @@
 // Trazabilidad de medicamentos e insumos posiblemente contaminados — Anexo 3
 // del protocolo INS 2024.
 import { alGuardarEnBrote } from "./guardado";
-import { actualizarCampo, Campo, Opciones, PieFormulario } from "../formularios";
+import { actualizarCampo, Campo, Opciones, PieFormulario, DialogoMotivo } from "../formularios";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { FlaskConical, Pencil, Plus, Search, Trash2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Select } from "@/components/ui/select";
-import {
+  Input,
+  Textarea,
+  Select,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from "@/components/ui/controles";
 import { EmptyState, fmtFecha } from "@/components/iaas/shared";
-import { DialogoMotivo } from "@/components/iaas/dialogo-motivo";
-import { leerConfirmacion, fetchAudit, useResponsableStore } from "@/hooks/cliente-audit";
+import { leerConfirmacion, fetchAudit, useResponsableStore } from "@/hooks";
 import { fechaInput, type Trazabilidad } from "./tipos";
 
 const TIPOS_TRAZABILIDAD = [

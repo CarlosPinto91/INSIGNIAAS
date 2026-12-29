@@ -4,9 +4,13 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { db } from "@/lib/db";
 import { ok, bad, serverError } from "@/lib/iaas/api-helpers";
-import { validarRespaldo } from "@/lib/iaas/respaldo/validar";
-import { dirRespaldo, LIMITE_TAMANO_RESPALDO_BYTES } from "@/lib/iaas/respaldo/constantes";
-import { sha256hex, type RespaldoV1 } from "@/lib/iaas/respaldo/formato";
+import {
+  validarRespaldo,
+  dirRespaldo,
+  LIMITE_TAMANO_RESPALDO_BYTES,
+  sha256hex,
+  type RespaldoV1,
+} from "@/lib/iaas/respaldo";
 
 // POST /api/respaldos/validar — valida un archivo de respaldo SIN modificar la base.
 // Trata el archivo como entrada NO confiable. Deviene la vista previa completa.

@@ -7,13 +7,11 @@ import {
   ESQUEMA_DATOS_VERSION,
   FORMATO_RESPALDO_VERSION,
   dirRespaldo,
-} from "@/lib/iaas/respaldo/constantes";
-import {
   leerJournal,
   ultimoRespaldo,
   preparacionesInterrumpidas,
-} from "@/lib/iaas/respaldo/journal";
-import { verificarIntegridad } from "@/lib/iaas/respaldo/restaurar";
+  verificarIntegridad,
+} from "@/lib/iaas/respaldo";
 import { promises as fs } from "@/../sites/files";
 import path from "node:path";
 

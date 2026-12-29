@@ -6,14 +6,10 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { CheckCircle2, Loader2, Save } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Progress } from "@/components/ui/progress";
-import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
+import { Card, CardContent, Checkbox, Progress, Textarea, Button } from "@/components/ui/controles";
 import { COMPONENTES_INVESTIGACION } from "@/lib/iaas/constants";
 import { fmtFechaHora } from "@/components/iaas/shared";
-import { leerConfirmacion, fetchAudit, useResponsableStore } from "@/hooks/cliente-audit";
+import { leerConfirmacion, fetchAudit, useResponsableStore } from "@/hooks";
 import type { BroteDetalle, ChecklistItem } from "./tipos";
 
 export default function ChecklistPanel({

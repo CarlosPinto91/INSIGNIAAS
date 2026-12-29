@@ -7,11 +7,32 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Badge,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Skeleton,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@/components/ui/controles";
-import { CargaIndicadores } from "../carga";
+import {
+  CargaIndicadores,
+  BadgeEstadoBrote,
+  EmptyState,
+  PageHeader,
+  StatCard,
+  fmtFecha,
+  fmtPorcentaje,
+} from "@/components/iaas/shared";
 import { useState } from "react";
 import { FiltrosIndicadoresPanel } from "./filtros-indicadores";
-import { FILTROS_VACIOS, type FiltrosIndicadores } from "@/lib/iaas/indicadores-filtros";
+import { FILTROS_VACIOS, type FiltrosIndicadores } from "@/lib/iaas/indicadores";
 import { MapaBrotes } from "./mapa-brotes";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -29,26 +50,7 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { useUiStore } from "@/hooks/ui-store";
-import {
-  BadgeEstadoBrote,
-  EmptyState,
-  PageHeader,
-  StatCard,
-  fmtFecha,
-  fmtPorcentaje,
-} from "@/components/iaas/shared";
+import { useUiStore } from "@/hooks";
 import {
   MESES_CORTOS,
   type FilaBroteIndicadores,

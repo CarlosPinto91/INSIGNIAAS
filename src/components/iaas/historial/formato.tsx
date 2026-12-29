@@ -7,7 +7,7 @@
 // render del diff conservando la distinción null / "" / 0 / false, y debounce.
 
 import { useEffect, useState } from "react";
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/components/ui/controles";
 import { cn } from "@/lib/utils";
 import type { CampoDiff } from "./tipos";
 

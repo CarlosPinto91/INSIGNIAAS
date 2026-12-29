@@ -2,36 +2,32 @@
 
 // Panel de unidades de análisis (UDA) de casos fallecidos — Anexo 4 del
 // protocolo. Plazo de envío al INS: 30 días desde la defunción.
-import { actualizarCampo } from "../formularios";
+import { actualizarCampo, DialogoMotivo } from "../formularios";
 import { cloneElement, isValidElement, useId, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Download, FileWarning, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+  Input,
+  Label,
+  Textarea,
+  Switch,
+  RadioGroup,
+  RadioGroupItem,
+} from "@/components/ui/controles";
 import { EmptyState, fmtFecha } from "@/components/iaas/shared";
 import { DIAS_PLAZO_UDA } from "@/lib/iaas/constants";
-import { DialogoMotivo } from "@/components/iaas/dialogo-motivo";
-import {
-  leerConfirmacion,
-  bajaConAviso,
-  fetchAudit,
-  useResponsableStore,
-} from "@/hooks/cliente-audit";
+import { leerConfirmacion, bajaConAviso, fetchAudit, useResponsableStore } from "@/hooks";
 import { fechaInput, type BroteDetalle, type CasoBrote, type Uda } from "./tipos";
 
 const CLASIFICACIONES_UDA = [

@@ -22,31 +22,33 @@ import {
   Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import {
+  Button,
+  Input,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  Badge,
+  Label,
+  RadioGroup,
+  RadioGroupItem,
+  ScrollArea,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import {
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
-import { Textarea } from "@/components/ui/textarea";
-import { useUiStore } from "@/hooks/ui-store";
-import { fetchAudit, leerError, useResponsableStore } from "@/hooks/cliente-audit";
+  Textarea,
+} from "@/components/ui/controles";
+import { useUiStore, fetchAudit, leerError, useResponsableStore } from "@/hooks";
 import { EmptyState, PageHeader, StatCard } from "@/components/iaas/shared";
 
 import type { InformeCalidad } from "@/lib/iaas/importacion-calidad";

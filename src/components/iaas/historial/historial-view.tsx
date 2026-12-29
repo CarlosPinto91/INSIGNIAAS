@@ -8,16 +8,26 @@
 // de datos. Cabecera común: responsable registrado (declarado, NO autenticado)
 // y detección de preparaciones de restauración interrumpidas.
 
-import { Button, Input, Label } from "@/components/ui/controles";
+import {
+  Button,
+  Input,
+  Label,
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Badge,
+  Card,
+  CardContent,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui/controles";
 import { useMeta } from "./use-meta";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Save, ShieldAlert, UserRound } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useResponsableStore } from "@/hooks/cliente-audit";
+import { useResponsableStore } from "@/hooks";
 import { fmtFechaHora, PageHeader } from "@/components/iaas/shared";
 import { normalizarNombreResponsable } from "./formato";
 import TabAuditoria from "./tab-auditoria";

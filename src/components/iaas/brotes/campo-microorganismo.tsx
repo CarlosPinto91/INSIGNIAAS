@@ -1,6 +1,6 @@
 "use client";
 
-import { Input } from "@/components/ui/input";
+import { Input } from "@/components/ui/controles";
 import { MICROORGANISMOS } from "@/lib/iaas/constants";
 import { Campo, CampoCatalogo } from "../formularios";
 import { SIN_VALOR } from "./tipos";

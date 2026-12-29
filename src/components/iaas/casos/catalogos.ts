@@ -22,3 +22,5 @@ export function useIpsActivas() {
     },
   });
 }
+
+export { type IpsItem, labelCaracterIps, labelNivelIps } from "./tipos";

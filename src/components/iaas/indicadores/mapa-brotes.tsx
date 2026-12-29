@@ -7,19 +7,23 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Badge,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Skeleton,
 } from "@/components/ui/controles";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronRight, MapPin } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   agruparBrotesMapa,
   proyectarZonas,
   type BroteGeografico,
   type ZonaMapa,
-} from "@/lib/iaas/mapa-brotes";
+} from "@/lib/iaas/indicadores";
 
 const VACIO: ZonaMapa[] = [];
 const COLORES = ["#f1f5f4", "#99d5ca", "#38988d", "#115e59"];

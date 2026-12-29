@@ -8,18 +8,6 @@ import {
   obtenerEmisionActiva,
   respuestaEmision,
   siguienteVersionEmision,
-} from "@/lib/iaas/emisiones";
-import { generarSitrepPdf } from "@/lib/iaas/pdf-sitrep";
-import {
-  camposPendientes,
-  fechaDdMmAaaa,
-  filasCapsula,
-  descripcionSociodemograficaAuto,
-  textoCriterioConfiguracion,
-  type SitrepContenido,
-} from "@/lib/iaas/sitrep-instrumento";
-
-import {
   tituloDoc,
   subtituloDoc,
   seccion,
@@ -38,7 +26,17 @@ import {
   tablaFila,
   pieDoc,
   notaOperativa,
-} from "@/lib/iaas/docx-helpers";
+} from "@/lib/iaas/emisiones";
+import { generarSitrepPdf } from "@/lib/iaas/pdf-sitrep";
+import {
+  camposPendientes,
+  fechaDdMmAaaa,
+  filasCapsula,
+  descripcionSociodemograficaAuto,
+  textoCriterioConfiguracion,
+  type SitrepContenido,
+} from "@/lib/iaas/sitrep-instrumento";
+
 import {
   Document,
   Packer,

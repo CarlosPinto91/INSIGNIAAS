@@ -2,7 +2,7 @@ import { descargaConservada } from "@/lib/iaas/emisiones";
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { notFound, serverError } from "@/lib/iaas/api-helpers";
-import { sha256hex } from "@/lib/iaas/respaldo/formato";
+import { sha256hex } from "@/lib/iaas/respaldo";
 
 // GET /api/reportes-emitidos/[id]/descargar — sirve los BYTES CONSERVADOS de la
 // emisión (no se regenera). Verifica el checksum en lectura: si el contenido

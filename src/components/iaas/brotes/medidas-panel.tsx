@@ -2,39 +2,32 @@
 
 // Panel de medidas de prevención y control del brote (bundles del protocolo).
 import { alGuardarEnBrote } from "./guardado";
-import { actualizarCampo, Campo, Opciones, PieFormulario } from "../formularios";
+import { actualizarCampo, Campo, Opciones, PieFormulario, DialogoMotivo } from "../formularios";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { MoreVertical, Pencil, Plus, ShieldCheck, Trash2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Select } from "@/components/ui/select";
+  Input,
+  Textarea,
+  Select,
+} from "@/components/ui/controles";
 import { CATEGORIAS_MEDIDA, ESTADOS_MEDIDA, labelCategoriaMedida } from "@/lib/iaas/constants";
 import { EmptyState, fmtFecha } from "@/components/iaas/shared";
-import { DialogoMotivo } from "@/components/iaas/dialogo-motivo";
-import {
-  leerConfirmacion,
-  cabecerasAudit,
-  fetchAudit,
-  useResponsableStore,
-} from "@/hooks/cliente-audit";
+import { leerConfirmacion, cabecerasAudit, fetchAudit, useResponsableStore } from "@/hooks";
 import { fechaInput, SIN_VALOR, type Medida } from "./tipos";
 
 const CLASES_ESTADO: Record<string, string> = {

@@ -1,7 +1,6 @@
 import { NextRequest } from "next/server";
 import { ok, serverError } from "@/lib/iaas/api-helpers";
-import { generarRespaldo } from "@/lib/iaas/respaldo/generar";
-import { leerJournal, ultimoRespaldo } from "@/lib/iaas/respaldo/journal";
+import { generarRespaldo, leerJournal, ultimoRespaldo } from "@/lib/iaas/respaldo";
 import { decodificarCabecera, responsableRegistrado } from "@/lib/iaas/auditoria";
 
 // GET /api/respaldos — historial de respaldos generados (journal externo)

@@ -9,8 +9,7 @@
 
 import type { ReactNode } from "react";
 import { AlertTriangle, CheckCircle2, FileWarning, ListX, XCircle } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Card, CardContent } from "@/components/ui/card";
+import { Alert, AlertDescription, AlertTitle, Card, CardContent } from "@/components/ui/controles";
 import { CLASES_SCROLL, etiquetaConteo } from "./formato";
 import type { EfectoRestauracion, ResultadoValidacion } from "./tipos";
 

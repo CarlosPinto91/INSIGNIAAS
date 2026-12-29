@@ -1,8 +1,14 @@
 "use client";
 
 import { AlertTriangle, CheckCircle2, ClipboardCheck } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Badge,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/controles";
 import type { InformeCalidad } from "@/lib/iaas/importacion-calidad";
 
 const etiquetas: Record<string, string> = {

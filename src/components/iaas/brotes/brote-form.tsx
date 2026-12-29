@@ -16,6 +16,12 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  Skeleton,
 } from "@/components/ui/controles";
 import {
   actualizarCampo,
@@ -24,20 +30,12 @@ import {
   Opciones,
   PieFormulario,
   useMotivoCambio,
+  DialogoMotivo,
 } from "../formularios";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Skeleton } from "@/components/ui/skeleton";
-import { DialogoMotivo } from "@/components/iaas/dialogo-motivo";
-import { fetchAudit, leerError, useResponsableStore } from "@/hooks/cliente-audit";
+import { fetchAudit, leerError, useResponsableStore } from "@/hooks";
 import {
   CRITERIOS_CONFIRMACION,
   ESTADOS_BROTE,

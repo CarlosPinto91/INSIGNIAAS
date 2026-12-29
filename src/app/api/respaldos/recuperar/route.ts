@@ -3,10 +3,12 @@ import { NextRequest } from "next/server";
 import { promises as fs } from "@/../sites/files";
 import path from "node:path";
 import { ok, bad, serverError } from "@/lib/iaas/api-helpers";
-import { recuperarPunto } from "@/lib/iaas/respaldo/restaurar";
-import { construirRespaldo } from "@/lib/iaas/respaldo/formato";
-import { validarRespaldo } from "@/lib/iaas/respaldo/validar";
-import { dirRespaldo } from "@/lib/iaas/respaldo/constantes";
+import {
+  recuperarPunto,
+  construirRespaldo,
+  validarRespaldo,
+  dirRespaldo,
+} from "@/lib/iaas/respaldo";
 import { autorYMotivo, registrarIntentoFallido } from "@/lib/iaas/auditoria";
 
 // POST /api/respaldos/recuperar

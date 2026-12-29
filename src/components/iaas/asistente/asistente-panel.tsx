@@ -12,11 +12,16 @@ import {
   SendHorizonal,
   Trash2,
 } from "lucide-react";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  Button,
+  Textarea,
+} from "@/components/ui/controles";
 import { cn } from "@/lib/utils";
-import { useUiStore } from "@/hooks/ui-store";
+import { useUiStore } from "@/hooks";
 
 /**
  * Asistente IA de ayuda de INSIGNIAAS.

@@ -13,9 +13,6 @@ import {
   tablaDatos,
   pieDoc,
   notaOperativa,
-} from "@/lib/iaas/docx-helpers";
-import { decodificarCabecera } from "@/lib/iaas/auditoria";
-import {
   archivarEmision,
   calcularHuellaBrote,
   huellaCoincide,
@@ -24,6 +21,7 @@ import {
   respuestaEmision,
   siguienteVersionEmision,
 } from "@/lib/iaas/emisiones";
+import { decodificarCabecera } from "@/lib/iaas/auditoria";
 
 // GET /api/export/capsula/[broteId] — cápsula de información en Word.
 // CIERRE MVP — descarga operativa vs histórica: sirve la EMISIÓN CONSERVADA si

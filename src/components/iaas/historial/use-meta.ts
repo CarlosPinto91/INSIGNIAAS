@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { leerError } from "@/hooks/cliente-audit";
+import { leerError } from "@/hooks";
 import type { RespuestaMeta } from "./tipos";
 
 export function useMeta() {

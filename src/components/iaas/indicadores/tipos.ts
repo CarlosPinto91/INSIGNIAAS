@@ -1,4 +1,4 @@
-import type { FiltrosIndicadores, opcionesIndicadores } from "@/lib/iaas/indicadores-filtros";
+import type { FiltrosIndicadores, opcionesIndicadores } from "@/lib/iaas/indicadores";
 // Tipos del contrato de GET /api/indicadores (Tabla 5 del protocolo INS 2024)
 
 export interface IndicadoresGlobal {

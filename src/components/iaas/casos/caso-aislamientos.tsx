@@ -1,6 +1,6 @@
 "use client";
 
-import { ItemsSelect } from "../formularios";
+import { ItemsSelect, DialogoMotivo } from "../formularios";
 
 // ============================================================================
 // CIERRE MVP — Aislamientos microbiológicos y etiqueta de posible remisión al
@@ -15,37 +15,33 @@ import { useMemo, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { FlaskConical, Info, Loader2, Plus, Send, TriangleAlert, X } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
+  Input,
+  Label,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
-import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
-import { DialogoMotivo } from "@/components/iaas/dialogo-motivo";
-import { fetchAudit, leerError, useResponsableStore } from "@/hooks/cliente-audit";
+  Separator,
+  Switch,
+  Textarea,
+} from "@/components/ui/controles";
+import { fetchAudit, leerError, useResponsableStore } from "@/hooks";
 import { fmtFecha, fmtFechaHora } from "@/components/iaas/shared";
 import { MICROORGANISMOS, SERVICIOS, TIPOS_MUESTRA } from "@/lib/iaas/constants";
 import {

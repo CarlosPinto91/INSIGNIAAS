@@ -22,18 +22,22 @@ import {
   TrendingUp,
   Hospital,
 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  Button,
+  Skeleton,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
-import { useUiStore } from "@/hooks/ui-store";
+} from "@/components/ui/controles";
+import { useUiStore } from "@/hooks";
 import {
   PageHeader,
   StatCard,
