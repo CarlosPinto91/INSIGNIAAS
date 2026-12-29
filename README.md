@@ -49,6 +49,10 @@ Los recuentos directos y la descarga completa funcionan sin credenciales de IA. 
 
 ## Arquitectura del Worker
 
+**[Explorar el mapa interactivo de INSIGNIAAS →](https://carlospinto91.github.io/INSIGNIAAS/)**
+
+En **Vistas** puedes elegir una de las ocho pantallas. Toca un bloque para ver qué hace o inicia el **Recorrido** para seguir un brote desde el panel hasta el expediente.
+
 Cuando abres INSIGNIAAS, el [Worker de Cloudflare](sites/worker.ts) carga la aplicación en tu navegador. Después elige la ruta adecuada para cada tarea. Por ejemplo, usa una de las [39 rutas del sistema](docs/api.md) para consultar un brote y otra para registrar un caso.
 
 **R2** guarda las distintas versiones del expediente y sus archivos. **D1** indica cuál es la versión actual. Cada vez que consultas o editas el expediente, INSIGNIAAS trabaja con una copia temporal de esa versión.
