@@ -58,12 +58,12 @@ El [Worker de Cloudflare](sites/worker.ts) sirve la interfaz de React y dirige l
 config:
   theme: base
   themeVariables:
-    background: "#070b12"
-    lineColor: "#8fa8bf"
-    edgeLabelBackground: "#070b12"
-    primaryTextColor: "#eaf3fc"
-    secondaryTextColor: "#b6c6d8"
-    tertiaryTextColor: "#b6c6d8"
+    background: "#060909"
+    lineColor: "#778585"
+    edgeLabelBackground: "#060909"
+    primaryTextColor: "#faf7ef"
+    secondaryTextColor: "#bdc8c7"
+    tertiaryTextColor: "#bdc8c7"
     darkMode: true
   themeCSS: |
     .composite {
@@ -73,24 +73,36 @@ config:
       rx: 18px;
       ry: 14px;
     }
-    .node rect:not(.composite) { rx: 16px; ry: 16px; }
+    .node rect:not(.composite) { rx: 14px; ry: 14px; }
     .node:not(.default) .nodeLabel p {
-      position: relative;
-      font-family: Arial, sans-serif;
+      display: grid;
+      grid-template-rows: 46px 42px;
+      font-family: system-ui, sans-serif;
       width: 164px;
       height: 88px;
       line-height: 1.2;
     }
-    .nodeLabel b { display: block; line-height: 46px; font-size: 27px; color: #f6fbff; }
-    .nodeLabel i { display: block; line-height: 32px; font-size: 18px; font-style: normal; }
-    .nodeLabel em { position: absolute; left: 0; top: 46px; width: 100%; font-size: 15px; font-style: normal; visibility: hidden; }
-    .core .nodeLabel b { color: #022123; }
-    .flowchart-link { stroke-width: 2.3px; }
-    .flowchart-link:is([data-id$="-web-worker"], [data-id$="-worker-api"], [data-id$="-api-sesion"]) {
-      stroke: #62e5cc;
-      stroke-width: 3.1px;
+    .nodeLabel b { display: block; line-height: 46px; font-size: 26px; font-weight: 650; letter-spacing: -0.4px; color: #faf7ef; }
+    .nodeLabel i, .nodeLabel em { grid-area: 2 / 1; font-style: normal; }
+    .nodeLabel i { display: block; line-height: 32px; font-size: 18px; }
+    .nodeLabel em { font-size: 15px; visibility: hidden; }
+    linearGradient stop:first-child { stop-color: #0b6863; }
+    linearGradient stop:last-child { stop-color: #064440; }
+    .core { filter: drop-shadow(0 0 18px rgba(19,147,131,0.25)); }
+    .core .nodeLabel b { color: #fff9ed; }
+    .flowchart-link { stroke-width: 2.5px; }
+    marker { overflow: visible; }
+    marker .arrowMarkerPath {
+      fill: #abc3c0;
+      transform-box: fill-box;
+      transform-origin: right center;
+      transform: scale(1.65);
     }
-    .flowchart-link[data-id$="-chat-ia"] { stroke: #fc9cbd; stroke-dasharray: 6 5; }
+    .flowchart-link:is([data-id$="-web-worker"], [data-id$="-worker-api"], [data-id$="-api-sesion"]) {
+      stroke: #59c4ae;
+      stroke-width: 3.3px;
+    }
+    .flowchart-link[data-id$="-chat-ia"] { stroke-dasharray: 7 6; }
     .node:not(.default) {
       cursor: pointer;
       transform-box: fill-box;
@@ -100,9 +112,9 @@ config:
     .node:not(.default):is(:hover, :active) i { visibility: hidden; }
     .node:not(.default):is(:hover, :active) em { visibility: visible; }
     @media (hover: hover) and (pointer: fine) {
-      .node:not(.default):hover { filter: brightness(1.18); }
+      .node:not(.default):hover { filter: drop-shadow(0 0 14px rgba(90,217,191,0.42)); }
       .node:not(.default):hover .label { scale: 1.1; }
-      .block:has(.node:not(.default):hover) .flowchart-link { opacity: 0.2; }
+      .block:has(.node:not(.default):hover) .flowchart-link { opacity: 0.24; }
       .block:has(.node[id$="-web"]:hover) [data-id*="-web"],
       .block:has(.node[id$="-worker"]:hover) [data-id*="-worker"],
       .block:has(.node[id$="-api"]:hover) [data-id*="-api"],
@@ -115,7 +127,7 @@ config:
       .block:has(.node[id$="-d1"]:hover) [data-id*="-d1"],
       .block:has(.node[id$="-r2"]:hover) [data-id*="-r2"] {
         opacity: 1;
-        stroke: #95ffea;
+        stroke: #bcf4e6;
         stroke-width: 3.6px;
       }
     }
@@ -125,6 +137,10 @@ config:
     @media (pointer: coarse), (max-device-width: 539px) {
       .composite { transform: scale(1.07, 1.98) translateY(75px); }
       .block { touch-action: manipulation; user-select: none; }
+      .block .flowchart-link { stroke-width: 4.5px; }
+      marker .arrowMarkerPath { transform: scale(2.5); }
+      .nodeLabel b { font-size: 28px; }
+      .core { filter: none; }
       .block:has(.composite) .node:not(.default):is(:hover, :active) {
         pointer-events: bounding-box;
         transform: translate(288%, 0) scale(5.7);
@@ -183,19 +199,13 @@ block-beta
     sesion --> r2
     sesion --> sql
 
-    style lienzo fill:#070b12,stroke:#223045
-    classDef client fill:#0b2539,stroke:#57c8ff,color:#aadaff,stroke-width:1.8px
-    classDef core fill:#57ebce,stroke:#95ffe8,color:#063835,stroke-width:2px
-    classDef service fill:#092d2c,stroke:#4fdec5,color:#97f2dc,stroke-width:1.8px
-    classDef data fill:#211d39,stroke:#aa93ff,color:#d3c5ff,stroke-width:1.8px
-    classDef assistant fill:#31192b,stroke:#fd87b5,color:#ffbdd7,stroke-width:1.8px
-    classDef extra fill:#302111,stroke:#ffb461,color:#ffce94,stroke-width:1.8px
-    class web,assets client
+    style lienzo fill:#060909,stroke:#293132
+    classDef secondary fill:#151a1c,stroke:#5e6b6f,color:#c1cbcc,stroke-width:1.9px
+    classDef primary fill:#0e2222,stroke:#3e827a,color:#bfdbd6,stroke-width:2px
+    classDef core fill:url(#diagram-gradient) #085753,stroke:#63c2ad,color:#e3f6ef,stroke-width:2.3px
+    class ia,chat,informe,d1,assets,sql,r2 secondary
+    class web,api,sesion primary
     class worker core
-    class api service
-    class sesion,sql,d1,r2 data
-    class chat,ia assistant
-    class informe extra
 ```
 
 **Toca un bloque** para ampliarlo y ver qué hace. Si hace falta, mantén el dedo un instante. Toca el fondo negro para volver. En el computador, pasa el cursor sobre un bloque para destacar sus conexiones.
