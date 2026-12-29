@@ -14,7 +14,9 @@ import {
   siguienteVersionEmision,
   type HuellaConjunto,
 } from "@/lib/iaas/emisiones";
-import { etiquetaEstadoEvaluacion, resumenEstadosAislamientos } from "@/lib/iaas/remision-ins";
+import {
+  parsearJsonObjeto as safeParseObj, etiquetaEstadoEvaluacion, resumenEstadosAislamientos,
+} from "@/lib/iaas/remision-ins";
 
 import ExcelJS from "exceljs";
 
@@ -35,16 +37,6 @@ function safeParseArr(s?: string | null): string[] {
   }
 }
 
-/** Parseo seguro de un JSON objeto (p. ej. remisión por brote). */
-function safeParseObj(s?: string | null): Record<string, unknown> | null {
-  if (!s) return null;
-  try {
-    const v = JSON.parse(s);
-    return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
-  } catch {
-    return null;
-  }
-}
 
 /** Parseo seguro de un JSON arreglo de objetos (p. ej. reglas activadas). */
 function safeParseObjArr(s?: string | null): Record<string, unknown>[] {
@@ -255,54 +247,63 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ brot
     headerRow.height = 32;
 
     const broteFijo = esGlobal ? null : brote!.codigo;
+    const identificacionFila = (c: (typeof casos)[number], i: number) => ({
+      n: i + 1,
+      brote: esGlobal ? (c.brote?.codigo ?? "Caso individual") : broteFijo,
+      fuente: c.fuente === "SIVIGILA" ? "Sistema de vigilancia" : c.fuente,
+      sivigilaId: c.sivigilaId ?? "",
+      semana: c.semanaEpidemiologica ?? "",
+      nombres: c.nombres,
+      apellidos: c.apellidos ?? "",
+      tipoDoc: c.tipoDocumento ?? "",
+      documento: c.numeroDocumento ?? "",
+      edad: c.edad ?? "",
+      unidadEdad: c.unidadEdad ?? "",
+      sexo: c.sexo ?? "",
+      grupo: labelGrupoPoblacional(c.grupoPoblacional),
+      municipio: c.municipioResidencia ?? "",
+    });
+    const datosIngresoFila = (c: (typeof casos)[number]) => ({
+      fechaIngresoIps: fmtDate(c.fechaIngresoIps),
+      servicioDx: c.servicioDiagnostico ?? "",
+      servicio48h: c.servicio48h ?? "",
+      fechaIngresoServ: fmtDate(c.fechaIngresoServicio),
+      dxCli: c.diagnosticoBase ?? "",
+      comorbilidades: c.comorbilidades ?? "",
+      fechaInicio: fmtDate(c.fechaInicioSintomas),
+      fechaMuestra: fmtDate(c.fechaTomaMuestra),
+      tipoMuestra: c.tipoMuestra ?? "",
+      micro: c.microorganismo ?? "",
+      resistencia: c.perfilResistencia ?? "",
+      dxIaas: labelDiagnosticoIaas(c.diagnosticoIaas),
+    });
+    const seguimientoFila = (c: (typeof casos)[number]) => ({
+      // Clasificación honesta: PENDIENTE/desconocida NO se muestra como
+      // colonización (coherente con sinClasificar de la instantánea).
+      clasificacion:
+        c.tipoClasificacion === "INFECCION"
+          ? "Infección"
+          : c.tipoClasificacion === "COLONIZACION"
+            ? "Colonización"
+            : "Pendiente",
+      iaasTipo: c.clasificacionIaas === "REINCIDENTE" ? "Reincidente" : c.clasificacionIaas === "PRIMARIA" ? "Primaria" : "",
+      casoIndice: c.esCasoIndice ? "Sí" : "",
+      casoPrimario: c.esCasoPrimario ? "Sí" : "",
+      dispositivos: safeParseArr(c.dispositivos).join(", "),
+      medicamentos: c.medicamentosComunes ?? "",
+      antibioticos: c.antibioticos ?? "",
+      estadoPaciente: c.estadoPaciente,
+      fechaDefuncion: fmtDate(c.fechaDefuncion),
+      uda: c.uda ? c.uda.clasificacion : "",
+      notas: c.notas ?? "",
+      etiquetaIns: etiquetaRemisionIns(c.aislamientos ?? []),
+      detalleIns: detalleRemisionIns(c.aislamientos ?? []),
+    });
     casos.forEach((c, i) => {
       const row = ws.addRow({
-        n: i + 1,
-        brote: esGlobal ? (c.brote?.codigo ?? "Caso individual") : broteFijo,
-        fuente: c.fuente === "SIVIGILA" ? "Sistema de vigilancia" : c.fuente,
-        sivigilaId: c.sivigilaId ?? "",
-        semana: c.semanaEpidemiologica ?? "",
-        nombres: c.nombres,
-        apellidos: c.apellidos ?? "",
-        tipoDoc: c.tipoDocumento ?? "",
-        documento: c.numeroDocumento ?? "",
-        edad: c.edad ?? "",
-        unidadEdad: c.unidadEdad ?? "",
-        sexo: c.sexo ?? "",
-        grupo: labelGrupoPoblacional(c.grupoPoblacional),
-        municipio: c.municipioResidencia ?? "",
-        fechaIngresoIps: fmtDate(c.fechaIngresoIps),
-        servicioDx: c.servicioDiagnostico ?? "",
-        servicio48h: c.servicio48h ?? "",
-        fechaIngresoServ: fmtDate(c.fechaIngresoServicio),
-        dxCli: c.diagnosticoBase ?? "",
-        comorbilidades: c.comorbilidades ?? "",
-        fechaInicio: fmtDate(c.fechaInicioSintomas),
-        fechaMuestra: fmtDate(c.fechaTomaMuestra),
-        tipoMuestra: c.tipoMuestra ?? "",
-        micro: c.microorganismo ?? "",
-        resistencia: c.perfilResistencia ?? "",
-        dxIaas: labelDiagnosticoIaas(c.diagnosticoIaas),
-        // Clasificación honesta: PENDIENTE/desconocida NO se muestra como
-        // colonización (coherente con sinClasificar de la instantánea).
-        clasificacion:
-          c.tipoClasificacion === "INFECCION"
-            ? "Infección"
-            : c.tipoClasificacion === "COLONIZACION"
-              ? "Colonización"
-              : "Pendiente",
-        iaasTipo: c.clasificacionIaas === "REINCIDENTE" ? "Reincidente" : c.clasificacionIaas === "PRIMARIA" ? "Primaria" : "",
-        casoIndice: c.esCasoIndice ? "Sí" : "",
-        casoPrimario: c.esCasoPrimario ? "Sí" : "",
-        dispositivos: safeParseArr(c.dispositivos).join(", "),
-        medicamentos: c.medicamentosComunes ?? "",
-        antibioticos: c.antibioticos ?? "",
-        estadoPaciente: c.estadoPaciente,
-        fechaDefuncion: fmtDate(c.fechaDefuncion),
-        uda: c.uda ? c.uda.clasificacion : "",
-        notas: c.notas ?? "",
-        etiquetaIns: etiquetaRemisionIns(c.aislamientos ?? []),
-        detalleIns: detalleRemisionIns(c.aislamientos ?? []),
+        ...identificacionFila(c, i),
+        ...datosIngresoFila(c),
+        ...seguimientoFila(c),
       });
       row.font = { size: 9 };
       if (i % 2 === 1) {
@@ -322,7 +323,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ brot
       const ind = calcularIndicadoresBrote(brote.casos, brote.numeroExpuestos, brote.udas);
       const oportuna = esNotificacionOportuna(brote.fechaIdentificacion, brote.fechaNotificacion);
 
-      const datos: [string, string][] = [
+      const datosDelBrote = (): [string, string][] => [
         ["CÁPSULA DE INFORMACIÓN - Brote de IAAS", ""],
         ["", ""],
         ["Código del brote", brote.codigo],
@@ -341,6 +342,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ brot
         ["Tipo de brote", labelTipoBrote(brote.tipoBrote)],
         ["Fecha del último caso", fmtDate(brote.fechaUltimoCaso)],
         ["Grupo poblacional afectado", labelGrupoPoblacional(brote.grupoPoblacional)],
+      ];
+      const indicadoresDelBrote = (): [string, string][] => [
         ["", ""],
         ["INDICADORES", ""],
         ["Número de afectados (infectados)", String(ind.infectados)],
@@ -357,6 +360,10 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ brot
         ["Hipótesis de contagio", brote.hipotesis ?? ""],
         ["Estado de la hipótesis", brote.hipotesisEstado ?? ""],
         ["Definición de caso", brote.definicionCaso ?? ""],
+      ];
+      const datos: [string, string][] = [
+        ...datosDelBrote(),
+        ...indicadoresDelBrote(),
       ];
 
       ws2.columns = [{ width: 38 }, { width: 70 }];
@@ -385,12 +392,16 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ brot
     }
 
     // Emisión por brote: se archiva con su instantánea y se sirven los bytes conservados
-    const ind = calcularIndicadoresBrote(brote!.casos, brote!.numeroExpuestos, brote!.udas);
-    const oportuna = esNotificacionOportuna(brote!.fechaIdentificacion, brote!.fechaNotificacion);
-    const advertencias: string[] = [];
-    if (brote!.numeroExpuestos === null || brote!.numeroExpuestos === 0) advertencias.push("Población expuesta sin dato: indicadores con denominador incompleto.");
-    if (oportuna === false) advertencias.push("Notificación fuera del plazo de 24 horas.");
-    if (ind.notasProvisional.length > 0) advertencias.push(...ind.notasProvisional);
+    function resumenDeEmision() {
+      const ind = calcularIndicadoresBrote(brote!.casos, brote!.numeroExpuestos, brote!.udas);
+      const oportuna = esNotificacionOportuna(brote!.fechaIdentificacion, brote!.fechaNotificacion);
+      const advertencias: string[] = [];
+      if (brote!.numeroExpuestos === null || brote!.numeroExpuestos === 0) advertencias.push("Población expuesta sin dato: indicadores con denominador incompleto.");
+      if (oportuna === false) advertencias.push("Notificación fuera del plazo de 24 horas.");
+      if (ind.notasProvisional.length > 0) advertencias.push(...ind.notasProvisional);
+      return { ind, oportuna, advertencias };
+    }
+    const { ind, oportuna, advertencias } = resumenDeEmision();
 
     const emision = await archivarEmision({
       tipo: "MATRIZ",

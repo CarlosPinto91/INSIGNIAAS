@@ -1,13 +1,13 @@
+import type { Aislamiento } from "@prisma/client";
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { ok, bad, serverError, toStringOrNull, parsearFecha } from "@/lib/iaas/api-helpers";
-import { registrarEvento, registrarIntentoFallido, contextoDePeticion } from "@/lib/iaas/auditoria";
+import {
+  entradaFormulario, registrarEvento, registrarIntentoFallido, contextoDePeticion,
+} from "@/lib/iaas/auditoria";
 import { conCandado } from "@/lib/iaas/respaldo/candado";
 import {
-  evaluarRemisionIns,
-  etiquetaEstadoEvaluacion,
-  type PruebaDocumentada,
-  type ResultadoSusceptibilidad,
+  metadatosAislamiento, evaluarRemisionIns, type PruebaDocumentada, type ResultadoSusceptibilidad,
   type ReglaActivada,
 } from "@/lib/iaas/remision-ins";
 
@@ -78,6 +78,18 @@ export function sanearRemisionPorBrote(v: unknown): { motivo: string; evidencia?
   };
 }
 
+export function camposEvaluacion(evaluacion: ReturnType<typeof evaluarRemisionIns>, responsable: string) {
+  return {
+    estadoEvaluacion: evaluacion.estado,
+    reglasActivadas: JSON.stringify(evaluacion.reglasActivadas),
+    requisitosPendientes: JSON.stringify(evaluacion.requisitosPendientes),
+    advertencias: JSON.stringify(evaluacion.advertencias),
+    versionReglas: evaluacion.versionReglas,
+    evaluadoEn: new Date(),
+    evaluadoPor: responsable,
+  };
+}
+
 export interface AislamientoRespuesta {
   id: string;
   casoId: string;
@@ -116,62 +128,21 @@ function parsearArr(s: string | null): string[] {
   }
 }
 
-/** Parsea un JSON objeto de forma segura. */
-function parsearObj(s: string | null): Record<string, unknown> | null {
-  if (!s) return null;
-  try {
-    const v = JSON.parse(s);
-    return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
-  } catch {
-    return null;
-  }
-}
 
 /** Presenta un aislamiento con sus JSON parseados y la etiqueta legible. */
-export function presentarAislamiento(a: {
-  id: string;
-  casoId: string;
-  microorganismo: string;
-  metodoIdentificacion: string | null;
-  tipoMuestra: string | null;
-  fechaTomaMuestra: Date | null;
-  servicio: string | null;
-  numeroAislamiento: string | null;
-  susceptibilidad: string | null;
-  pruebasDocumentadas: string | null;
-  mecanismoResistencia: string | null;
-  estadoEvaluacion: string;
-  reglasActivadas: string | null;
-  requisitosPendientes: string | null;
-  advertencias: string | null;
-  versionReglas: string | null;
-  evaluadoEn: Date | null;
-  evaluadoPor: string | null;
-  remisionPorBrote: string | null;
-  registroEnvio: string | null;
-  notas: string | null;
-  createdAt: Date;
-  updatedAt: Date;
-}): AislamientoRespuesta {
-  const rb = parsearObj(a.remisionPorBrote);
-  const envio = parsearObj(a.registroEnvio);
+export function presentarAislamiento(a: Aislamiento): AislamientoRespuesta {
   return {
     ...a,
     susceptibilidad: sanearSusceptibilidad(parsearArr(a.susceptibilidad)),
     pruebasDocumentadas: sanearPruebas(parsearArr(a.pruebasDocumentadas)),
-    reglasActivadas: parsearArr(a.reglasActivadas) as unknown as ReglaActivada[],
-    requisitosPendientes: parsearArr(a.requisitosPendientes).filter((x): x is string => typeof x === "string"),
-    advertencias: parsearArr(a.advertencias).filter((x): x is string => typeof x === "string"),
-    estadoEvaluacionEtiqueta: etiquetaEstadoEvaluacion(a.estadoEvaluacion),
-    remisionPorBrote: rb && typeof rb.motivo === "string" ? (rb as { motivo: string; evidencia?: string; fuente?: string }) : null,
-    registroEnvio: envio ? (envio as { fecha?: string; responsable?: string; destino?: string; notas?: string }) : null,
+    ...metadatosAislamiento(a),
   };
 }
 
 // POST /api/aislamientos
 export async function POST(req: NextRequest) {
   const ctx = contextoDePeticion(req);
-  const entrada = { entidad: "Aislamiento", tipoOperacion: "CREACION" as const, responsable: ctx.responsable, procedencia: "FORMULARIO" as const };
+  const entrada = entradaFormulario("Aislamiento", "CREACION", ctx.responsable);
   try {
     const body = await req.json();
 
@@ -224,13 +195,7 @@ export async function POST(req: NextRequest) {
             susceptibilidad: JSON.stringify(susceptibilidad),
             pruebasDocumentadas: JSON.stringify(pruebasDocumentadas),
             mecanismoResistencia: toStringOrNull(body.mecanismoResistencia),
-            estadoEvaluacion: evaluacion.estado,
-            reglasActivadas: JSON.stringify(evaluacion.reglasActivadas),
-            requisitosPendientes: JSON.stringify(evaluacion.requisitosPendientes),
-            advertencias: JSON.stringify(evaluacion.advertencias),
-            versionReglas: evaluacion.versionReglas,
-            evaluadoEn: new Date(),
-            evaluadoPor: ctx.responsable,
+            ...camposEvaluacion(evaluacion, ctx.responsable),
             remisionPorBrote: remisionPorBrote ? JSON.stringify(remisionPorBrote) : null,
             notas: toStringOrNull(body.notas),
           },

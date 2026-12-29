@@ -1,39 +1,11 @@
+import { camposCaso, validarFechasCaso, relacionesCaso } from "./campos";
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
-import { ok, bad, serverError, toDate, toInt, toStringOrNull, erroresFechas } from "@/lib/iaas/api-helpers";
-import { registrarEvento, registrarIntentoFallido, contextoDePeticion } from "@/lib/iaas/auditoria";
+import { ok, bad, serverError, toInt, toStringOrNull } from "@/lib/iaas/api-helpers";
+import {
+  entradaFormulario, registrarEvento, registrarIntentoFallido, contextoDePeticion,
+} from "@/lib/iaas/auditoria";
 import { conCandado } from "@/lib/iaas/respaldo/candado";
-
-/** Fechas de calendario del caso con su etiqueta legible para los errores */
-const FECHAS_CASO: Array<[campo: string, etiqueta: string]> = [
-  ["fechaNacimiento", "fecha de nacimiento"],
-  ["fechaIngresoIps", "fecha de ingreso a la IPS"],
-  ["fechaIngresoServicio", "fecha de ingreso al servicio"],
-  ["fechaInicioSintomas", "fecha de inicio de síntomas"],
-  ["fechaTomaMuestra", "fecha de toma de muestra"],
-  ["fechaDefuncion", "fecha de defunción"],
-];
-
-/** Valida los 6 campos de fecha del body (estricto: rechaza fechas imposibles) */
-function validarFechasCaso(body: Record<string, unknown>): string[] {
-  const campos: Record<string, unknown> = {};
-  for (const [campo, etiqueta] of FECHAS_CASO) campos[etiqueta] = body[campo];
-  return erroresFechas(campos);
-}
-
-/** tipoClasificacion: valor reconocido o PENDIENTE (nunca se inventa INFECCION) */
-function normalizarClasificacionCaso(v: unknown, fallback: string): string {
-  const s = toStringOrNull(v);
-  if (s === null) return fallback;
-  return s === "INFECCION" || s === "COLONIZACION" || s === "PENDIENTE" ? s : "PENDIENTE";
-}
-
-/** estadoPaciente: valor reconocido o PENDIENTE (nunca se inventa HOSPITALIZADO) */
-function normalizarEstadoCaso(v: unknown, fallback: string): string {
-  const s = toStringOrNull(v);
-  if (s === null) return fallback;
-  return s === "HOSPITALIZADO" || s === "EGRESADO" || s === "FALLECIDO" || s === "PENDIENTE" ? s : "PENDIENTE";
-}
 
 // GET /api/casos - listar casos del CONJUNTO ACTIVO (matriz de caracterización)
 // Query: broteId, ipsId, q, fuente, sinBrote, tipoClasificacion, estadoPaciente,
@@ -92,7 +64,7 @@ export async function GET(req: NextRequest) {
 // POST /api/casos - crear caso (manual) con evento de auditoría coordinado
 export async function POST(req: NextRequest) {
   const ctx = contextoDePeticion(req);
-  const entrada = { entidad: "Caso", tipoOperacion: "CREACION" as const, responsable: ctx.responsable, procedencia: "FORMULARIO" as const };
+  const entrada = entradaFormulario("Caso", "CREACION", ctx.responsable);
   try {
     const body = await req.json();
     const nombres = toStringOrNull(body.nombres);
@@ -121,45 +93,9 @@ export async function POST(req: NextRequest) {
             semanaEpidemiologica: toInt(body.semanaEpidemiologica),
             fuente: toStringOrNull(body.fuente) ?? "MANUAL",
             nombres,
-            apellidos: toStringOrNull(body.apellidos),
-            tipoDocumento: toStringOrNull(body.tipoDocumento),
-            numeroDocumento: toStringOrNull(body.numeroDocumento),
-            fechaNacimiento: toDate(body.fechaNacimiento),
-            edad: toInt(body.edad),
-            unidadEdad: toStringOrNull(body.unidadEdad),
-            sexo: toStringOrNull(body.sexo),
-            grupoPoblacional: toStringOrNull(body.grupoPoblacional),
-            municipioResidencia: toStringOrNull(body.municipioResidencia),
-            servicioDiagnostico: toStringOrNull(body.servicioDiagnostico),
-            servicio48h: toStringOrNull(body.servicio48h),
-            fechaIngresoIps: toDate(body.fechaIngresoIps),
-            fechaIngresoServicio: toDate(body.fechaIngresoServicio),
-            diagnosticoBase: toStringOrNull(body.diagnosticoBase),
-            fechaInicioSintomas: toDate(body.fechaInicioSintomas),
-            fechaTomaMuestra: toDate(body.fechaTomaMuestra),
-            microorganismo: toStringOrNull(body.microorganismo),
-            tipoMuestra: toStringOrNull(body.tipoMuestra),
-            diagnosticoIaas: toStringOrNull(body.diagnosticoIaas),
-            tipoClasificacion: normalizarClasificacionCaso(body.tipoClasificacion, "PENDIENTE"),
-            clasificacionIaas: toStringOrNull(body.clasificacionIaas),
-            esCasoIndice: Boolean(body.esCasoIndice),
-            esCasoPrimario: Boolean(body.esCasoPrimario),
-            perfilResistencia: toStringOrNull(body.perfilResistencia),
-            procedimientosInvasivos: Array.isArray(body.procedimientosInvasivos)
-              ? JSON.stringify(body.procedimientosInvasivos)
-              : toStringOrNull(body.procedimientosInvasivos),
-            dispositivos: Array.isArray(body.dispositivos) ? JSON.stringify(body.dispositivos) : toStringOrNull(body.dispositivos),
-            medicamentosComunes: toStringOrNull(body.medicamentosComunes),
-            antibioticos: toStringOrNull(body.antibioticos),
-            comorbilidades: toStringOrNull(body.comorbilidades),
-            estadoPaciente: normalizarEstadoCaso(body.estadoPaciente, "PENDIENTE"),
-            fechaDefuncion: toDate(body.fechaDefuncion),
-            notas: toStringOrNull(body.notas),
+            ...camposCaso(body),
           },
-          include: {
-            ips: { select: { id: true, nombre: true, municipio: true } },
-            brote: { select: { id: true, codigo: true, estado: true, microorganismo: true } },
-          },
+          include: relacionesCaso,
         });
         await registrarEvento(tx, {
           entidad: "Caso",

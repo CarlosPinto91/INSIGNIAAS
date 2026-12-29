@@ -1,8 +1,11 @@
+import { camposBrote } from "./campos";
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
-import { ok, bad, serverError, toDate, toInt, toStringOrNull, siguienteCodigoBrote } from "@/lib/iaas/api-helpers";
+import { ok, bad, serverError, toStringOrNull, siguienteCodigoBrote } from "@/lib/iaas/api-helpers";
 import { calcularIndicadoresBrote, construirCurvaEpidemica, construirCurvaEpidemicaDetallada, fechaElegibleCierre } from "@/lib/iaas/indicadores";
-import { registrarEvento, registrarIntentoFallido, contextoDePeticion } from "@/lib/iaas/auditoria";
+import {
+  entradaFormulario, registrarEvento, registrarIntentoFallido, contextoDePeticion,
+} from "@/lib/iaas/auditoria";
 import { conCandado } from "@/lib/iaas/respaldo/candado";
 
 // GET /api/brotes - listar brotes del CONJUNTO ACTIVO con indicadores
@@ -95,7 +98,7 @@ export async function GET(req: NextRequest) {
 // POST /api/brotes - crear brote (código automático + checklist) con auditoría
 export async function POST(req: NextRequest) {
   const ctx = contextoDePeticion(req);
-  const entrada = { entidad: "Brote", tipoOperacion: "CREACION" as const, responsable: ctx.responsable, procedencia: "FORMULARIO" as const };
+  const entrada = entradaFormulario("Brote", "CREACION", ctx.responsable);
   try {
     const body = await req.json();
     const ipsId = toStringOrNull(body.ipsId);
@@ -119,26 +122,7 @@ export async function POST(req: NextRequest) {
             codigo,
             ipsId,
             estado: toStringOrNull(body.estado) ?? "SOSPECHA",
-            fechaIdentificacion: toDate(body.fechaIdentificacion),
-            fechaNotificacion: toDate(body.fechaNotificacion),
-            fechaInicio: toDate(body.fechaInicio),
-            fechaUltimoCaso: toDate(body.fechaUltimoCaso),
-            fechaCierre: toDate(body.fechaCierre),
-            servicioPrincipal: toStringOrNull(body.servicioPrincipal),
-            serviciosAfectados: Array.isArray(body.serviciosAfectados) ? JSON.stringify(body.serviciosAfectados) : toStringOrNull(body.serviciosAfectados),
-            microorganismo: toStringOrNull(body.microorganismo),
-            tipoMicroorganismo: toStringOrNull(body.tipoMicroorganismo),
-            perfilResistencia: toStringOrNull(body.perfilResistencia),
-            tipoMuestra: toStringOrNull(body.tipoMuestra),
-            tipoBrote: toStringOrNull(body.tipoBrote),
-            criterioConfirmacion: toStringOrNull(body.criterioConfirmacion),
-            esPseudobrote: Boolean(body.esPseudobrote),
-            grupoPoblacional: toStringOrNull(body.grupoPoblacional),
-            numeroExpuestos: toInt(body.numeroExpuestos),
-            definicionCaso: toStringOrNull(body.definicionCaso),
-            hipotesis: toStringOrNull(body.hipotesis),
-            hipotesisEstado: toStringOrNull(body.hipotesisEstado),
-            notas: toStringOrNull(body.notas),
+            ...camposBrote(body),
           },
           include: { ips: true },
         });

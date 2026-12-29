@@ -6,20 +6,19 @@
 // Consulta /api/auditoria con filtros y paginación. Los eventos que comparten
 // operacionId (un mismo guardado/lote confirmado) se agrupan visualmente.
 
+import {
+  Button, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/controles";
+import { CargaHistorial } from "../carga";
 import { useMemo, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, ClipboardList, FilterX, Loader2 } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { leerError } from "@/lib/iaas/cliente-audit";
+import { leerError } from "@/hooks/cliente-audit";
 import { EmptyState, fmtFechaHora } from "@/components/iaas/shared";
 import {
   BadgeOperacion,
@@ -299,6 +298,131 @@ export default function TabAuditoria() {
     filtros.hasta !== "" ||
     filtros.q.trim() !== "";
 
+  const renderResultadosAuditoria = () => (
+    <CardContent className="p-0 sm:p-0">
+      <div className={`max-h-[600px] overflow-y-auto ${CLASES_SCROLL}`}>
+        <div className="min-w-[900px]">
+          <Table>
+            <caption className="sr-only">Historial de cambios registrado por la aplicación</caption>
+            <TableHeader>
+              <TableRow className="sticky top-0 z-10 bg-background shadow-[0_1px_0_0_var(--border)]">
+                <TableHead className="w-[150px]">Fecha / hora</TableHead>
+                <TableHead className="w-[150px]">Operación</TableHead>
+                <TableHead className="w-[130px]">Entidad</TableHead>
+                <TableHead>Registro</TableHead>
+                <TableHead className="w-[110px]">Brote</TableHead>
+                <TableHead className="w-[140px]">Responsable</TableHead>
+                <TableHead className="w-[120px]">Procedencia</TableHead>
+                <TableHead className="w-[160px]">Motivo</TableHead>
+                <TableHead className="w-[110px] text-right">Acción</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {eventos.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={9} className="p-6">
+                    <EmptyState
+                      icono={<ClipboardList className="h-8 w-8" />}
+                      titulo="No hay eventos que coincidan"
+                      descripcion="Ajuste o limpie los filtros para ver el historial completo de cambios del conjunto de datos."
+                    />
+                  </TableCell>
+                </TableRow>
+              ) : (
+                eventos.map((e, i) => {
+                  const enLote = (conteoLotes.get(e.operacionId) ?? 0) > 1;
+                  const esPrimero = enLote && primeroDelLote(i);
+                  return (
+                    <TableRow
+                      key={e.id}
+                      className={enLote ? "border-l-4 border-l-teal-300" : "border-l-4 border-l-transparent"}
+                    >
+                      <TableCell className="whitespace-nowrap text-xs">
+                        {fmtFechaHora(e.createdAt)}
+                      </TableCell>
+                      <TableCell>
+                        <div className="space-y-1">
+                          <BadgeOperacion tipo={e.tipoOperacion} fallido={e.resultado === "FALLIDA"} />
+                          {esPrimero && (
+                            <span className="block w-fit rounded-full border border-teal-300 bg-teal-50 px-2 py-0.5 text-[10px] font-medium text-teal-800">
+                              Lote/operación {e.operacionId.slice(0, 8)}
+                            </span>
+                          )}
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-xs">{etiquetaEntidad(e.entidad)}</TableCell>
+                      <TableCell className="max-w-[220px]">
+                        <span className="block truncate text-xs font-medium" title={e.registroEtiqueta ?? e.registroId ?? ""}>
+                          {e.registroEtiqueta ?? idCorto(e.registroId)}
+                        </span>
+                      </TableCell>
+                      <TableCell className="text-xs">{e.broteCodigo ?? "—"}</TableCell>
+                      <TableCell className="max-w-[140px]">
+                        <span className="block truncate text-xs" title={e.responsable}>
+                          {e.responsable}
+                        </span>
+                      </TableCell>
+                      <TableCell>
+                        <BadgeProcedencia procedencia={e.procedencia} />
+                      </TableCell>
+                      <TableCell className="max-w-[160px]">
+                        <span className="block truncate text-xs text-muted-foreground" title={e.motivo ?? ""}>
+                          {e.motivo ?? "—"}
+                        </span>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-11 px-3 text-teal-700 hover:text-teal-800"
+                          onClick={() => setEventoDetalle(e)}
+                          aria-label={`Ver detalle del evento de ${etiquetaEntidad(e.entidad)} del ${fmtFechaHora(e.createdAt)}`}
+                        >
+                          Ver detalle
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </div>
+
+      {/* ---------- Paginación ---------- */}
+      <div className="flex flex-col-reverse items-center justify-between gap-2 border-t p-3 sm:flex-row">
+        <p className="text-xs text-muted-foreground" aria-live="polite">
+          Mostrando {desdeMostrar}–{hastaMostrar} de {total} evento{total === 1 ? "" : "s"}
+          {isFetching && (
+            <Loader2 className="ml-2 inline h-3 w-3 animate-spin text-muted-foreground" aria-label="Actualizando" />
+          )}
+        </p>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            className="h-11"
+            disabled={pagina <= 1 || isFetching}
+            onClick={() => setFiltros((f) => ({ ...f, pagina: Math.max(1, f.pagina - 1) }))}
+          >
+            <ChevronLeft className="mr-1 h-4 w-4" /> Anterior
+          </Button>
+          <span className="text-xs text-muted-foreground">
+            Página {pagina} de {totalPaginas}
+          </span>
+          <Button
+            variant="outline"
+            className="h-11"
+            disabled={pagina >= totalPaginas || isFetching}
+            onClick={() => setFiltros((f) => ({ ...f, pagina: f.pagina + 1 }))}
+          >
+            Siguiente <ChevronRight className="ml-1 h-4 w-4" />
+          </Button>
+        </div>
+      </div>
+    </CardContent>
+  );
+
   return (
     <div className="space-y-4">
       {/* ---------- Filtros ---------- */}
@@ -432,134 +556,10 @@ export default function TabAuditoria() {
 
       {/* ---------- Tabla ---------- */}
       {isLoading ? (
-        <div className="space-y-2">
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-64 w-full" />
-        </div>
+        <CargaHistorial />
       ) : (
         <Card className="border shadow-sm">
-          <CardContent className="p-0 sm:p-0">
-            <div className={`max-h-[600px] overflow-y-auto ${CLASES_SCROLL}`}>
-              <div className="min-w-[900px]">
-                <Table>
-                  <caption className="sr-only">Historial de cambios registrado por la aplicación</caption>
-                  <TableHeader>
-                    <TableRow className="sticky top-0 z-10 bg-background shadow-[0_1px_0_0_var(--border)]">
-                      <TableHead className="w-[150px]">Fecha / hora</TableHead>
-                      <TableHead className="w-[150px]">Operación</TableHead>
-                      <TableHead className="w-[130px]">Entidad</TableHead>
-                      <TableHead>Registro</TableHead>
-                      <TableHead className="w-[110px]">Brote</TableHead>
-                      <TableHead className="w-[140px]">Responsable</TableHead>
-                      <TableHead className="w-[120px]">Procedencia</TableHead>
-                      <TableHead className="w-[160px]">Motivo</TableHead>
-                      <TableHead className="w-[110px] text-right">Acción</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {eventos.length === 0 ? (
-                      <TableRow>
-                        <TableCell colSpan={9} className="p-6">
-                          <EmptyState
-                            icono={<ClipboardList className="h-8 w-8" />}
-                            titulo="No hay eventos que coincidan"
-                            descripcion="Ajuste o limpie los filtros para ver el historial completo de cambios del conjunto de datos."
-                          />
-                        </TableCell>
-                      </TableRow>
-                    ) : (
-                      eventos.map((e, i) => {
-                        const enLote = (conteoLotes.get(e.operacionId) ?? 0) > 1;
-                        const esPrimero = enLote && primeroDelLote(i);
-                        return (
-                          <TableRow
-                            key={e.id}
-                            className={enLote ? "border-l-4 border-l-teal-300" : "border-l-4 border-l-transparent"}
-                          >
-                            <TableCell className="whitespace-nowrap text-xs">
-                              {fmtFechaHora(e.createdAt)}
-                            </TableCell>
-                            <TableCell>
-                              <div className="space-y-1">
-                                <BadgeOperacion tipo={e.tipoOperacion} fallido={e.resultado === "FALLIDA"} />
-                                {esPrimero && (
-                                  <span className="block w-fit rounded-full border border-teal-300 bg-teal-50 px-2 py-0.5 text-[10px] font-medium text-teal-800">
-                                    Lote/operación {e.operacionId.slice(0, 8)}
-                                  </span>
-                                )}
-                              </div>
-                            </TableCell>
-                            <TableCell className="text-xs">{etiquetaEntidad(e.entidad)}</TableCell>
-                            <TableCell className="max-w-[220px]">
-                              <span className="block truncate text-xs font-medium" title={e.registroEtiqueta ?? e.registroId ?? ""}>
-                                {e.registroEtiqueta ?? idCorto(e.registroId)}
-                              </span>
-                            </TableCell>
-                            <TableCell className="text-xs">{e.broteCodigo ?? "—"}</TableCell>
-                            <TableCell className="max-w-[140px]">
-                              <span className="block truncate text-xs" title={e.responsable}>
-                                {e.responsable}
-                              </span>
-                            </TableCell>
-                            <TableCell>
-                              <BadgeProcedencia procedencia={e.procedencia} />
-                            </TableCell>
-                            <TableCell className="max-w-[160px]">
-                              <span className="block truncate text-xs text-muted-foreground" title={e.motivo ?? ""}>
-                                {e.motivo ?? "—"}
-                              </span>
-                            </TableCell>
-                            <TableCell className="text-right">
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                className="h-11 px-3 text-teal-700 hover:text-teal-800"
-                                onClick={() => setEventoDetalle(e)}
-                                aria-label={`Ver detalle del evento de ${etiquetaEntidad(e.entidad)} del ${fmtFechaHora(e.createdAt)}`}
-                              >
-                                Ver detalle
-                              </Button>
-                            </TableCell>
-                          </TableRow>
-                        );
-                      })
-                    )}
-                  </TableBody>
-                </Table>
-              </div>
-            </div>
-
-            {/* ---------- Paginación ---------- */}
-            <div className="flex flex-col-reverse items-center justify-between gap-2 border-t p-3 sm:flex-row">
-              <p className="text-xs text-muted-foreground" aria-live="polite">
-                Mostrando {desdeMostrar}–{hastaMostrar} de {total} evento{total === 1 ? "" : "s"}
-                {isFetching && (
-                  <Loader2 className="ml-2 inline h-3 w-3 animate-spin text-muted-foreground" aria-label="Actualizando" />
-                )}
-              </p>
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  className="h-11"
-                  disabled={pagina <= 1 || isFetching}
-                  onClick={() => setFiltros((f) => ({ ...f, pagina: Math.max(1, f.pagina - 1) }))}
-                >
-                  <ChevronLeft className="mr-1 h-4 w-4" /> Anterior
-                </Button>
-                <span className="text-xs text-muted-foreground">
-                  Página {pagina} de {totalPaginas}
-                </span>
-                <Button
-                  variant="outline"
-                  className="h-11"
-                  disabled={pagina >= totalPaginas || isFetching}
-                  onClick={() => setFiltros((f) => ({ ...f, pagina: f.pagina + 1 }))}
-                >
-                  Siguiente <ChevronRight className="ml-1 h-4 w-4" />
-                </Button>
-              </div>
-            </div>
-          </CardContent>
+          {renderResultadosAuditoria()}
         </Card>
       )}
 

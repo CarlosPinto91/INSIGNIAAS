@@ -32,7 +32,7 @@
         "sites/storage.ts",
         "sites/sql-adapter.ts",
         "sites/files.ts",
-        "sites/context.ts",
+        "src/lib/solicitud.ts",
         "sites/worker.ts",
         "sites/snapshot-cache.ts",
         "src/lib/db.ts",
@@ -93,9 +93,7 @@
       "Cliente": [
         "src/app/page.tsx",
         "sites/client.tsx",
-        "sites/dynamic.tsx",
-        "src/lib/iaas/ui-store.ts",
-        "src/lib/iaas/cliente-audit.ts"
+        "sites/dynamic.tsx"
       ],
       "Vista/Panel": [
         "src/components/iaas/dashboard/**"
@@ -219,7 +217,6 @@
         "sites/sql-adapter.ts"
       ],
       "Datos/Sesion": [
-        "sites/context.ts",
         "sites/snapshot-cache.ts",
         "sites/storage.ts",
         "sites/files.ts"

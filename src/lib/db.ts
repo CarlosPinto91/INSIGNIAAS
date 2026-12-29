@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client';
-import { actual } from '../../sites/context';
+import { actual } from './solicitud';
 export const db = new Proxy({} as PrismaClient, { get(_target, property) {
   const client = actual().prisma;
   const value = client[property];

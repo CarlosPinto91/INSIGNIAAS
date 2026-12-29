@@ -7,11 +7,51 @@
 // reclasificación posterior de un caso NO ejecuta eliminación en cascada
 // sobre estas emisiones (modelo sin FK hacia registros activos).
 
+import { calcularIndicadoresBrote, construirCurvaEpidemicaDetallada } from "@/lib/iaas/indicadores";
+import { generarGraficaPng } from "@/lib/iaas/curva-chart";
+import {
+  encabezadoTipoSitrep, parseContenidoSitrep,
+  pendientesDetectados,
+  resumenServicios, construirVerificarAntesDeEmitir,
+  notaCurvaEpidemica,
+  resumirAnexosDisponibles,
+  type SitrepContenido
+} from "@/lib/iaas/sitrep-instrumento";
 import { db } from "@/lib/db";
 import { sha256hex } from "@/lib/iaas/respaldo/formato";
 import { registrarEvento, responsableRegistrado } from "@/lib/iaas/auditoria";
 import { conCandado } from "@/lib/iaas/respaldo/candado";
-import { APP_VERSION, ESQUEMA_DATOS_VERSION } from "@/lib/iaas/respaldo/constantes";
+import { APP_VERSION, ESQUEMA_DATOS_VERSION } from "@/lib/iaas/versiones";
+
+function contenidoEmision(
+  params: Pick<ParamsEmision, "titulo" | "nombreArchivo" | "mimeType" | "buffer" | "instantanea">,
+  responsable: string,
+  generacion: number,
+  rectificaA?: { id: string; version: number; checksum: string },
+) {
+  return {
+    titulo: params.titulo,
+    nombreArchivo: params.nombreArchivo,
+    mimeType: params.mimeType,
+    tamanoBytes: params.buffer.length,
+    contenidoB64: params.buffer.toString("base64"),
+    checksumSha256: sha256hex(params.buffer),
+    instantanea: JSON.stringify({
+      ...params.instantanea,
+      _meta: {
+        appVersion: APP_VERSION,
+        esquemaVersion: ESQUEMA_DATOS_VERSION,
+        generacion,
+        emitidoPor: responsable,
+        fechaEmision: new Date().toISOString(),
+            ...(rectificaA ? { rectificaA } : {}),
+      },
+    }),
+    estado: "EMITIDO",
+    emitidoPor: responsable,
+    generacion,
+  };
+}
 
 export type TipoEmision = "SITREP" | "CAPSULA" | "UDA" | "MATRIZ";
 
@@ -110,12 +150,7 @@ export async function obtenerEmisionActiva(tipo: TipoEmision, referenciaId: stri
  * Siguiente versión disponible para una referencia (máxima existente + 1).
  */
 export async function siguienteVersionEmision(tipo: TipoEmision, referenciaId: string): Promise<number> {
-  const ultima = await db.reporteEmitido.findFirst({
-    where: { tipo, referenciaId },
-    orderBy: [{ version: "desc" }, { createdAt: "desc" }],
-    select: { version: true },
-  });
-  return (ultima?.version ?? 0) + 1;
+  return siguienteVersionEmisionTx(db, tipo, referenciaId);
 }
 
 /**
@@ -143,25 +178,7 @@ export async function archivarEmision(params: ParamsEmision) {
           referenciaTipo: params.referenciaTipo,
           referenciaEtiqueta: params.referenciaEtiqueta,
           broteCodigo: params.broteCodigo,
-          titulo: params.titulo,
-          nombreArchivo: params.nombreArchivo,
-          mimeType: params.mimeType,
-          tamanoBytes: params.buffer.length,
-          contenidoB64: params.buffer.toString("base64"),
-          checksumSha256: sha256hex(params.buffer),
-          instantanea: JSON.stringify({
-            ...params.instantanea,
-            _meta: {
-              appVersion: APP_VERSION,
-              esquemaVersion: ESQUEMA_DATOS_VERSION,
-              generacion: meta?.generacion ?? 1,
-              emitidoPor: responsable,
-              fechaEmision: new Date().toISOString(),
-            },
-          }),
-          estado: "EMITIDO",
-          emitidoPor: responsable,
-          generacion: meta?.generacion ?? 1,
+          ...contenidoEmision(params, responsable, meta?.generacion ?? 1),
           version,
         },
       });
@@ -229,26 +246,9 @@ export async function rectificarEmision(
           referenciaTipo: original.referenciaTipo,
           referenciaEtiqueta: original.referenciaEtiqueta,
           broteCodigo: original.broteCodigo,
-          titulo: params.titulo,
-          nombreArchivo: params.nombreArchivo,
-          mimeType: params.mimeType,
-          tamanoBytes: params.buffer.length,
-          contenidoB64: params.buffer.toString("base64"),
-          checksumSha256: sha256hex(params.buffer),
-          instantanea: JSON.stringify({
-            ...params.instantanea,
-            _meta: {
-              appVersion: APP_VERSION,
-              esquemaVersion: ESQUEMA_DATOS_VERSION,
-              generacion: meta?.generacion ?? 1,
-              emitidoPor: responsable,
-              fechaEmision: new Date().toISOString(),
-              rectificaA: { id: original.id, version: original.version, checksum: original.checksumSha256 },
-            },
+          ...contenidoEmision(params, responsable, meta?.generacion ?? 1, {
+            id: original.id, version: original.version, checksum: original.checksumSha256,
           }),
-          estado: "EMITIDO",
-          emitidoPor: responsable,
-          generacion: meta?.generacion ?? 1,
           version,
           rectificaAId: original.id,
         },
@@ -286,6 +286,15 @@ export function respuestaEmision(reporte: { contenidoB64: string; mimeType: stri
       { status: 409 },
     );
   }
+  return descargaConservada(reporte, bytes, reporte.estado);
+}
+
+/** Ambas descargas verifican el contenido antes de construir la respuesta. */
+export function descargaConservada(
+  reporte: { nombreArchivo: string; mimeType: string; generacion: number },
+  bytes: Buffer,
+  estado?: string,
+) {
   const nombreSeguro = reporte.nombreArchivo.replace(/[^\w.\- ]+/g, "_");
   return new Response(new Uint8Array(bytes), {
     headers: {
@@ -295,7 +304,86 @@ export function respuestaEmision(reporte: { contenidoB64: string; mimeType: stri
       "X-Content-Type-Options": "nosniff",
       "X-VigIAAS-Origen": "instantanea-conservada",
       "X-VigIAAS-Generacion": String(reporte.generacion),
-      "X-VigIAAS-Estado": reporte.estado,
+      ...(estado === undefined ? {} : { "X-VigIAAS-Estado": estado }),
     },
   });
+}
+
+/** Consulta y cálculos comunes a los formatos de salida. */
+export async function cargarSitrep(sitrepId: string) {
+  const sitrep = await db.sitrep.findUnique({
+    where: { id: sitrepId },
+    include: {
+      brote: {
+        include: {
+          ips: true,
+          // CIERRE MVP — UNIVERSO ACTIVO: todos los cálculos del documento
+          // (indicadores, curva, cápsula, descripción sociodemográfica,
+          // resumen de servicios) usan los casos NO anulados. Los anulados
+          // quedan conservados en el historial de emisiones.
+          casos: { where: { anulado: false } },
+          udas: true,
+          medidas: true,
+          trazabilidades: true,
+        },
+      },
+    },
+  });
+  if (!sitrep) return null;
+  const b = sitrep.brote;
+  const ind = calcularIndicadoresBrote(b.casos, b.numeroExpuestos, b.udas);
+  const c: SitrepContenido = parseContenidoSitrep(sitrep.contenido);
+  const tipoEncabezado = encabezadoTipoSitrep(sitrep.tipo);
+  const curvaDetalle = construirCurvaEpidemicaDetallada(b.casos);
+  const curva = curvaDetalle.serie;
+  const notaCurva = notaCurvaEpidemica(curvaDetalle, b.casos.length);
+  const servicios = resumenServicios(b.casos);
+  const pendientesDatos = pendientesDetectados(b, ind);
+
+  async function verificarEmision(responsable?: string | null) {
+    const casosAnulados = await db.caso.count({ where: { broteId: b.id, anulado: true } });
+    const fechasInvalidas = b.casos.filter((x) => x.fechaInicioSintomas && isNaN(new Date(x.fechaInicioSintomas).getTime())).length;
+    const emisionesBrote = await db.reporteEmitido.findMany({
+      where: { broteCodigo: b.codigo, estado: "EMITIDO" },
+      select: { tipo: true, nombreArchivo: true, version: true },
+    });
+    const verificar = construirVerificarAntesDeEmitir(b, ind, {
+      casosAnulados,
+      fechasInvalidas,
+      responsable: responsable ?? null,
+      anexosDisponibles: resumirAnexosDisponibles(emisionesBrote),
+    });
+    return { verificar, casosAnulados };
+  }
+
+  async function graficas() {
+    const [pngCurva, pngEndemia] = await Promise.all([
+      curva.length > 0
+        ? generarGraficaPng(curva, {
+            titulo: "Curva epidémica — casos por fecha de inicio de síntomas",
+            modo: "ambos",
+            nota: "Casos infectados color rojo, casos colonizados color azul (Anexo 2)",
+          })
+        : null,
+      curva.length > 0
+        ? generarGraficaPng(curva, {
+            titulo: `Endemia del microorganismo en la IPS — infecciones por ${b.microorganismo ?? "el microorganismo en estudio"}${b.servicioPrincipal ? ` en ${b.servicioPrincipal}` : ""}`,
+            modo: "infectados",
+            nota: "Número de infecciones por el microorganismo en el servicio donde se presenta el brote",
+          })
+        : null,
+    ]);
+    return { pngCurva, pngEndemia };
+  }
+
+  const totales: [string, string][] = [
+    ["Número de expuestos", b.numeroExpuestos !== null ? String(b.numeroExpuestos) : "Sin dato"],
+    ["Casos infectados", String(ind.infectados)],
+    ["Casos colonizados", String(ind.colonizados)],
+    ["Muertes asociadas", String(ind.muertesAsociadas)],
+    ["Muertes atribuidas", String(ind.muertesAtribuibles)],
+    ["Total de fallecidos", String(ind.fallecidos)],
+  ];
+  return { sitrep, b, ind, c, tipoEncabezado, curvaDetalle, curva, notaCurva, servicios,
+    pendientesDatos, verificarEmision, graficas, totales };
 }

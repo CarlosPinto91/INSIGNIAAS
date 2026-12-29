@@ -46,9 +46,9 @@ import {
   PageHeader,
   StatCard,
 } from "@/components/iaas/shared";
-import { useUiStore } from "@/lib/iaas/ui-store";
+import { useUiStore } from "@/hooks/ui-store";
 import { DialogoMotivo } from "@/components/iaas/dialogo-motivo";
-import { fetchAudit, leerError, useResponsableStore } from "@/lib/iaas/cliente-audit";
+import { fetchAudit, leerError, useResponsableStore } from "@/hooks/cliente-audit";
 import { apiGet, type BroteLista, type IpsLista } from "./tipos";
 import BroteDetail from "./brote-detail";
 import BroteForm from "./brote-form";
@@ -176,6 +176,110 @@ function ListaBrotes() {
       </div>
     );
   }
+
+  const renderFilasBrotes = (brotes: BroteLista[]) => (
+    <TableBody>
+      {brotes.map((b) => {
+        const pctChecklist = b.checklistTotal > 0 ? (b.checklistCompletados / b.checklistTotal) * 100 : 0;
+        return (
+          <TableRow
+            key={b.id}
+            className={`cursor-pointer hover:bg-teal-50/40 ${b.anulado ? "opacity-60" : ""}`}
+            onClick={() => abrirBrote(b.id)}
+          >
+            <TableCell className="font-mono text-xs font-semibold text-teal-800 whitespace-nowrap">
+              <span className="inline-flex items-center gap-1.5">
+                {b.codigo}
+                {b.anulado && (
+                  <Badge variant="outline" className="bg-zinc-100 text-zinc-600 border-zinc-300 font-sans">
+                    Anulado
+                  </Badge>
+                )}
+              </span>
+            </TableCell>
+            <TableCell>
+              <p className="font-medium text-sm truncate max-w-[220px]">{b.ips.nombre}</p>
+              <p className="text-xs text-muted-foreground">{b.servicioPrincipal ?? "Servicio sin definir"}</p>
+            </TableCell>
+            <TableCell className="hidden md:table-cell">
+              <p className="text-sm">{b.microorganismo ?? "En estudio"}</p>
+              {b.perfilResistencia && (
+                <p className="text-xs text-muted-foreground truncate max-w-[200px]" title={b.perfilResistencia}>
+                  {perfilCorto(b.perfilResistencia)}
+                </p>
+              )}
+            </TableCell>
+            <TableCell className="text-center text-sm whitespace-nowrap">
+              <span className="font-semibold text-rose-700">{b.indicadores.infectados}</span>
+              <span className="text-muted-foreground"> / {b.indicadores.colonizados}</span>
+            </TableCell>
+            <TableCell className="text-center text-sm hidden sm:table-cell">{fmtPorcentaje(b.indicadores.tasaAtaque)}</TableCell>
+            <TableCell className="text-center text-sm hidden lg:table-cell">
+              {b.indicadores.fallecidos > 0 ? (
+                <span className="font-semibold text-rose-700">{b.indicadores.fallecidos}</span>
+              ) : (
+                <span className="text-muted-foreground">0</span>
+              )}
+            </TableCell>
+            <TableCell className="hidden xl:table-cell">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-medium tabular-nums whitespace-nowrap">
+                  {b.checklistCompletados}/{b.checklistTotal}
+                </span>
+                <div className="h-1.5 w-14 rounded-full bg-zinc-200 overflow-hidden" aria-hidden="true">
+                  <div className="h-full bg-teal-600" style={{ width: `${pctChecklist}%` }} />
+                </div>
+              </div>
+            </TableCell>
+            <TableCell className="text-center text-sm hidden md:table-cell">
+              <span className="inline-flex items-center justify-center rounded-full bg-muted px-2 py-0.5 text-xs font-medium">
+                {b.totalSitreps}
+              </span>
+            </TableCell>
+            <TableCell>
+              <BadgeEstadoBrote estado={b.estado} />
+            </TableCell>
+            <TableCell className="hidden lg:table-cell text-sm whitespace-nowrap">{fmtFecha(b.fechaIdentificacion)}</TableCell>
+            <TableCell onClick={(e) => e.stopPropagation()}>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={`Acciones del brote ${b.codigo}`}>
+                    <MoreVertical className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={() => abrirBrote(b.id)}>Investigar brote</DropdownMenuItem>
+                  <DropdownMenuItem
+                    className="text-rose-700 focus:text-rose-700"
+                    onClick={() => setAnulando(b)}
+                  >
+                    <Archive className="mr-2 h-4 w-4" /> Anular brote (baja trazable)
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </TableCell>
+          </TableRow>
+        );
+      })}
+    </TableBody>
+  );
+
+  const renderConfirmarBaja = () => (
+    <DialogoMotivo
+      open={anulando !== null}
+      onOpenChange={(v) => !v && setAnulando(null)}
+      titulo={`Anular brote ${anulando?.codigo ?? ""} (baja trazable)`}
+      descripcion={
+        "Si el brote tiene casos, SITREP, medidas o unidades de análisis asociadas se aplicará una anulación lógica: nada se elimina y los reportes emitidos se conservan. Solo un brote sin dependientes permite baja física."
+      }
+      textoBoton="Anular brote"
+      tonoBoton="destructive"
+      cargando={anular.isPending}
+      onConfirmar={(motivo) => {
+        if (anulando) anular.mutate({ brote: anulando, motivo });
+      }}
+    />
+  );
 
   return (
     <div>
@@ -354,90 +458,7 @@ function ListaBrotes() {
                 <TableHead className="w-10" />
               </TableRow>
             </TableHeader>
-            <TableBody>
-              {brotes.map((b) => {
-                const pctChecklist = b.checklistTotal > 0 ? (b.checklistCompletados / b.checklistTotal) * 100 : 0;
-                return (
-                  <TableRow
-                    key={b.id}
-                    className={`cursor-pointer hover:bg-teal-50/40 ${b.anulado ? "opacity-60" : ""}`}
-                    onClick={() => abrirBrote(b.id)}
-                  >
-                    <TableCell className="font-mono text-xs font-semibold text-teal-800 whitespace-nowrap">
-                      <span className="inline-flex items-center gap-1.5">
-                        {b.codigo}
-                        {b.anulado && (
-                          <Badge variant="outline" className="bg-zinc-100 text-zinc-600 border-zinc-300 font-sans">
-                            Anulado
-                          </Badge>
-                        )}
-                      </span>
-                    </TableCell>
-                    <TableCell>
-                      <p className="font-medium text-sm truncate max-w-[220px]">{b.ips.nombre}</p>
-                      <p className="text-xs text-muted-foreground">{b.servicioPrincipal ?? "Servicio sin definir"}</p>
-                    </TableCell>
-                    <TableCell className="hidden md:table-cell">
-                      <p className="text-sm">{b.microorganismo ?? "En estudio"}</p>
-                      {b.perfilResistencia && (
-                        <p className="text-xs text-muted-foreground truncate max-w-[200px]" title={b.perfilResistencia}>
-                          {perfilCorto(b.perfilResistencia)}
-                        </p>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-center text-sm whitespace-nowrap">
-                      <span className="font-semibold text-rose-700">{b.indicadores.infectados}</span>
-                      <span className="text-muted-foreground"> / {b.indicadores.colonizados}</span>
-                    </TableCell>
-                    <TableCell className="text-center text-sm hidden sm:table-cell">{fmtPorcentaje(b.indicadores.tasaAtaque)}</TableCell>
-                    <TableCell className="text-center text-sm hidden lg:table-cell">
-                      {b.indicadores.fallecidos > 0 ? (
-                        <span className="font-semibold text-rose-700">{b.indicadores.fallecidos}</span>
-                      ) : (
-                        <span className="text-muted-foreground">0</span>
-                      )}
-                    </TableCell>
-                    <TableCell className="hidden xl:table-cell">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-medium tabular-nums whitespace-nowrap">
-                          {b.checklistCompletados}/{b.checklistTotal}
-                        </span>
-                        <div className="h-1.5 w-14 rounded-full bg-zinc-200 overflow-hidden" aria-hidden="true">
-                          <div className="h-full bg-teal-600" style={{ width: `${pctChecklist}%` }} />
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-center text-sm hidden md:table-cell">
-                      <span className="inline-flex items-center justify-center rounded-full bg-muted px-2 py-0.5 text-xs font-medium">
-                        {b.totalSitreps}
-                      </span>
-                    </TableCell>
-                    <TableCell>
-                      <BadgeEstadoBrote estado={b.estado} />
-                    </TableCell>
-                    <TableCell className="hidden lg:table-cell text-sm whitespace-nowrap">{fmtFecha(b.fechaIdentificacion)}</TableCell>
-                    <TableCell onClick={(e) => e.stopPropagation()}>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={`Acciones del brote ${b.codigo}`}>
-                            <MoreVertical className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={() => abrirBrote(b.id)}>Investigar brote</DropdownMenuItem>
-                          <DropdownMenuItem
-                            className="text-rose-700 focus:text-rose-700"
-                            onClick={() => setAnulando(b)}
-                          >
-                            <Archive className="mr-2 h-4 w-4" /> Anular brote (baja trazable)
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
+            {renderFilasBrotes(brotes)}
           </Table>
         </div>
       )}
@@ -446,20 +467,7 @@ function ListaBrotes() {
       {creando && <BroteForm key="nuevo" open={creando} onOpenChange={setCreando} brote={null} />}
 
       {/* Baja trazable del brote: motivo obligatorio antes del envío */}
-      <DialogoMotivo
-        open={anulando !== null}
-        onOpenChange={(v) => !v && setAnulando(null)}
-        titulo={`Anular brote ${anulando?.codigo ?? ""} (baja trazable)`}
-        descripcion={
-          "Si el brote tiene casos, SITREP, medidas o unidades de análisis asociadas se aplicará una anulación lógica: nada se elimina y los reportes emitidos se conservan. Solo un brote sin dependientes permite baja física."
-        }
-        textoBoton="Anular brote"
-        tonoBoton="destructive"
-        cargando={anular.isPending}
-        onConfirmar={(motivo) => {
-          if (anulando) anular.mutate({ brote: anulando, motivo });
-        }}
-      />
+      {renderConfirmarBaja()}
     </div>
   );
 }

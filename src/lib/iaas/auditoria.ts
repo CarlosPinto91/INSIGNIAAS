@@ -16,7 +16,7 @@
 
 import { randomUUID } from "node:crypto";
 import type { Prisma, PrismaClient } from "@prisma/client";
-import { APP_VERSION, ESQUEMA_DATOS_VERSION } from "@/lib/iaas/respaldo/constantes";
+import { APP_VERSION, ESQUEMA_DATOS_VERSION } from "@/lib/iaas/versiones";
 
 /** Cliente Prisma o transacción interactiva */
 export type ClienteAudit = Prisma.TransactionClient | PrismaClient;
@@ -251,6 +251,37 @@ export class ErrorMotivoRequerido extends Error {
   }
 }
 
+export function cambioFormulario(campos: CampoDiff[], ctx: ReturnType<typeof contextoDePeticion>) {
+  return { tipoOperacion: "ACTUALIZACION", campos, ...ctx, procedencia: "FORMULARIO" } as const;
+}
+
+function identidadEvento(entrada: EntradaAudit) {
+  return {
+    operacionId: entrada.operacionId ?? randomUUID(),
+    entidad: entrada.entidad,
+    registroId: entrada.registroId ?? null,
+    registroEtiqueta: entrada.registroEtiqueta ?? null,
+    broteId: entrada.broteId ?? null,
+    broteCodigo: entrada.broteCodigo ?? null,
+  };
+}
+
+export function entradaFormulario(
+  entidad: string,
+  tipoOperacion: TipoOperacion,
+  responsable: string | null,
+  registroId?: string,
+): EntradaAudit {
+  return { entidad, registroId, tipoOperacion, responsable, procedencia: "FORMULARIO" };
+}
+
+/** Estas operaciones solo aceptan el motivo escrito en el cuerpo. */
+export function autorYMotivo(req: Request, body: { responsable?: string; motivo?: unknown }) {
+  const responsable = responsableRegistrado(body.responsable ?? decodificarCabecera(req.headers.get("x-responsable")));
+  const motivo = typeof body.motivo === "string" ? body.motivo.trim() : "";
+  return { responsable, motivo };
+}
+
 /**
  * Registra un evento de auditoría. Si la operación es sensible y no trae
  * motivo, lanza ErrorMotivoRequerido (la capa que confirma el cambio debe
@@ -267,12 +298,7 @@ export async function registrarEvento(cliente: ClienteAudit, entrada: EntradaAud
 
   await db.eventoAuditoria.create({
     data: {
-      operacionId: entrada.operacionId ?? randomUUID(),
-      entidad: entrada.entidad,
-      registroId: entrada.registroId ?? null,
-      registroEtiqueta: entrada.registroEtiqueta ?? null,
-      broteId: entrada.broteId ?? null,
-      broteCodigo: entrada.broteCodigo ?? null,
+      ...identidadEvento(entrada),
       tipoOperacion: entrada.tipoOperacion,
       campos: entrada.campos ? JSON.stringify(entrada.campos) : null,
       motivo: entrada.motivo ?? null,
@@ -294,12 +320,7 @@ export async function registrarIntentoFallido(entrada: EntradaAudit, error: unkn
     const { db } = await import("@/lib/db");
     await db.eventoAuditoria.create({
       data: {
-        operacionId: entrada.operacionId ?? randomUUID(),
-        entidad: entrada.entidad,
-        registroId: entrada.registroId ?? null,
-        registroEtiqueta: entrada.registroEtiqueta ?? null,
-        broteId: entrada.broteId ?? null,
-        broteCodigo: entrada.broteCodigo ?? null,
+        ...identidadEvento(entrada),
         tipoOperacion: "INTENTO_FALLIDO",
         campos: entrada.campos ? JSON.stringify(entrada.campos) : null,
         motivo: entrada.motivo ?? null,

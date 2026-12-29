@@ -1,4 +1,5 @@
 // Tipos y helpers compartidos del módulo de casos / importador / IPS
+import type { CamposCaso } from "../campos-caso";
 import { TIPOS_DOCUMENTO } from "@/lib/iaas/constants";
 
 // Etiqueta corta de la evaluación INS: definida junto al motor de reglas y
@@ -21,46 +22,7 @@ export interface BroteRef {
 }
 
 /** Caso con relaciones mínimas (GET /api/casos) */
-export interface CasoBase {
-  id: string;
-  broteId: string | null;
-  ipsId: string | null;
-  sivigilaId: string | null;
-  semanaEpidemiologica: number | null;
-  fuente: string;
-  nombres: string;
-  apellidos: string | null;
-  tipoDocumento: string | null;
-  numeroDocumento: string | null;
-  fechaNacimiento: string | null;
-  edad: number | null;
-  unidadEdad: string | null;
-  sexo: string | null;
-  grupoPoblacional: string | null;
-  municipioResidencia: string | null;
-  servicioDiagnostico: string | null;
-  servicio48h: string | null;
-  fechaIngresoIps: string | null;
-  fechaIngresoServicio: string | null;
-  diagnosticoBase: string | null;
-  fechaInicioSintomas: string | null;
-  fechaTomaMuestra: string | null;
-  microorganismo: string | null;
-  tipoMuestra: string | null;
-  diagnosticoIaas: string | null;
-  tipoClasificacion: string;
-  clasificacionIaas: string | null;
-  esCasoIndice: boolean;
-  esCasoPrimario: boolean;
-  perfilResistencia: string | null;
-  procedimientosInvasivos: string | null;
-  dispositivos: string | null;
-  medicamentosComunes: string | null;
-  antibioticos: string | null;
-  comorbilidades: string | null;
-  estadoPaciente: string;
-  fechaDefuncion: string | null;
-  notas: string | null;
+export interface CasoBase extends CamposCaso {
   /** Baja lógica (QUINTA REFORMA): solo presente al pedir mostrarAnulados */
   anulado?: boolean;
   motivoAnulacion?: string | null;

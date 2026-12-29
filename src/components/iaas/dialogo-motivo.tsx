@@ -21,7 +21,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Loader2 } from "lucide-react";
-import { useResponsableStore } from "@/lib/iaas/cliente-audit";
+import { useResponsableStore } from "@/hooks/cliente-audit";
 
 interface DialogoMotivoProps {
   open: boolean;

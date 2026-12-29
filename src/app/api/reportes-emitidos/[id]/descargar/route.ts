@@ -1,3 +1,4 @@
+import { descargaConservada } from "@/lib/iaas/emisiones";
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { notFound, serverError } from "@/lib/iaas/api-helpers";
@@ -17,20 +18,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     if (checksum !== reporte.checksumSha256) {
       return notFound("El contenido almacenado de este reporte no coincide con su resumen: posible alteración. Se rechaza la descarga.");
     }
-
-    // Nombre de archivo saneado (sin rutas ni caracteres de control)
-    const nombreSeguro = reporte.nombreArchivo.replace(/[^\w.\- ]+/g, "_");
-
-    return new Response(new Uint8Array(bytes), {
-      headers: {
-        "Content-Type": reporte.mimeType,
-        "Content-Disposition": `attachment; filename="${nombreSeguro}"; filename*=UTF-8''${encodeURIComponent(nombreSeguro)}`,
-        "Content-Length": String(bytes.length),
-        "X-Content-Type-Options": "nosniff",
-        "X-VigIAAS-Origen": "instantanea-conservada",
-        "X-VigIAAS-Generacion": String(reporte.generacion),
-      },
-    });
+    return descargaConservada(reporte, bytes);
   } catch (e) {
     return serverError(e);
   }

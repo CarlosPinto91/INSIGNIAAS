@@ -3,35 +3,25 @@
 // Diálogo de creación / edición de brote (secciones: identificación, agente y
 // servicio, población e investigación). Al crear, el código BR-YYYY-NNN lo
 // genera la API automáticamente.
-import { cloneElement, isValidElement, useId, useState } from "react";
+import {
+  Input, Label, Textarea, Checkbox, Switch, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/controles";
+import {
+  actualizarCampo, Campo, CampoCatalogo, Opciones,
+  PieFormulario, useMotivoCambio,
+} from "../formularios";
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
+  DialogDescription, DialogHeader,
+  DialogTitle
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Badge } from "@/components/ui/badge";
 import { DialogoMotivo } from "@/components/iaas/dialogo-motivo";
-import { fetchAudit, leerError, useResponsableStore } from "@/lib/iaas/cliente-audit";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { fetchAudit, leerError, useResponsableStore } from "@/hooks/cliente-audit";
 import {
   CRITERIOS_CONFIRMACION,
   ESTADOS_BROTE,
@@ -114,42 +104,13 @@ const ESTADOS_HIPOTESIS = [
   { value: "REFORMULADA", label: "Reformulada" },
 ];
 
-function Campo({
-  label,
-  requerido,
-  children,
-  className,
-}: {
-  label: string;
-  requerido?: boolean;
-  children: React.ReactNode;
-  className?: string;
-}) {
-  const id = useId();
-  const esSelect = isValidElement(children) && children.type === Select;
-  return (
-    <div className={`space-y-1.5 ${className ?? ""}`}>
-      <Label htmlFor={esSelect ? undefined : id} className="text-xs font-medium text-muted-foreground">
-        {label}
-        {requerido && <span className="text-rose-600 ml-0.5">*</span>}
-      </Label>
-      {isValidElement(children)
-        ? cloneElement(children as React.ReactElement<{ id?: string }>, { id })
-        : children}
-    </div>
-  );
-}
-
 export default function BroteForm({ open, onOpenChange, brote, onGuardado }: BroteFormProps) {
   const esEdicion = Boolean(brote);
   const qc = useQueryClient();
   const { responsable } = useResponsableStore();
   const [form, setForm] = useState<FormState>(() => estadoInicial(brote));
-  // Motivo opcional del cambio (obligatorio si el guardado toca campos sensibles)
-  const [motivoCambio, setMotivoCambio] = useState("");
-  // Reintento pidiendo motivo cuando la API responde 400 por cambio sensible
-  const [errorMotivo, setErrorMotivo] = useState<string | null>(null);
-  const [dialogoMotivoAbierto, setDialogoMotivoAbierto] = useState(false);
+  const { motivoCambio, setMotivoCambio, errorMotivo, setErrorMotivo, dialogoMotivoAbierto,
+    setDialogoMotivoAbierto, errorAlGuardar, guardarConMotivo } = useMotivoCambio();
 
   const { data: ipsList, isLoading: cargandoIps } = useQuery<IpsLista[]>({
     queryKey: ["ips-activas"],
@@ -157,8 +118,7 @@ export default function BroteForm({ open, onOpenChange, brote, onGuardado }: Bro
     enabled: open,
   });
 
-  const set = <K extends keyof FormState>(campo: K, valor: FormState[K]) =>
-    setForm((f) => ({ ...f, [campo]: valor }));
+  const set = actualizarCampo(setForm);
 
   const toggleServicio = (servicio: string, activo: boolean) => {
     setForm((f) => ({
@@ -171,7 +131,7 @@ export default function BroteForm({ open, onOpenChange, brote, onGuardado }: Bro
 
   const guardar = useMutation({
     mutationFn: async (motivo?: string) => {
-      const body = {
+      const fechasBrote = () => ({
         ipsId: form.ipsId || null,
         estado: form.estado,
         fechaIdentificacion: form.fechaIdentificacion || null,
@@ -181,6 +141,9 @@ export default function BroteForm({ open, onOpenChange, brote, onGuardado }: Bro
         fechaCierre: form.fechaCierre || null,
         criterioConfirmacion: form.criterioConfirmacion === SIN_VALOR ? null : form.criterioConfirmacion,
         esPseudobrote: form.esPseudobrote,
+      });
+      const body = {
+        ...fechasBrote(),
         microorganismo:
           form.microorganismo === SIN_VALOR ? null : form.microorganismo === "Otro" ? form.microorganismoOtro || null : form.microorganismo,
         tipoMicroorganismo: form.tipoMicroorganismo === SIN_VALOR ? null : form.tipoMicroorganismo,
@@ -196,20 +159,9 @@ export default function BroteForm({ open, onOpenChange, brote, onGuardado }: Bro
         hipotesisEstado: form.hipotesisEstado === SIN_VALOR ? null : form.hipotesisEstado,
         notas: form.notas || null,
       };
-      if (esEdicion && brote) {
-        const r = await fetchAudit(`/api/brotes/${brote.id}`, "PUT", {
-          responsable,
-          motivo: motivo ?? (motivoCambio.trim() || undefined),
-          body,
-        });
-        if (!r.ok) throw new Error(await leerError(r));
-        return (await r.json()) as { id: string };
-      }
-      // La creación registra el estado del brote (campo sensible): motivo obligatorio
-      const r = await fetchAudit("/api/brotes", "POST", {
-        responsable,
-        motivo: motivo ?? (motivoCambio.trim() || undefined),
-        body,
+      const url = brote ? `/api/brotes/${brote.id}` : "/api/brotes";
+      const r = await fetchAudit(url, brote ? "PUT" : "POST", {
+        responsable, motivo: motivo ?? (motivoCambio.trim() || undefined), body,
       });
       if (!r.ok) throw new Error(await leerError(r));
       return (await r.json()) as { id: string };
@@ -226,17 +178,7 @@ export default function BroteForm({ open, onOpenChange, brote, onGuardado }: Bro
       onOpenChange(false);
       onGuardado?.(resultado.id);
     },
-    onError: (e: Error) => {
-      const mensaje = e.message;
-      // La API rechaza operaciones sobre campos sensibles sin motivo: se reintenta pidiéndolo
-      if (/motivo/i.test(mensaje)) {
-        setErrorMotivo(mensaje);
-        setDialogoMotivoAbierto(true);
-      } else {
-        setDialogoMotivoAbierto(false);
-        toast.error(mensaje);
-      }
-    },
+    onError: errorAlGuardar,
   });
 
   const enviar = () => {
@@ -248,14 +190,7 @@ export default function BroteForm({ open, onOpenChange, brote, onGuardado }: Bro
       toast.error("Escriba el nombre del microorganismo");
       return;
     }
-    if (motivoCambio.trim().length >= 5) {
-      guardar.mutate(motivoCambio.trim());
-      return;
-    }
-    // La creación y la edición tocan campos sensibles (estado del brote):
-    // la API exige motivo explícito, por lo que se pide ANTES de enviar.
-    setErrorMotivo(null);
-    setDialogoMotivoAbierto(true);
+    guardarConMotivo(guardar.mutate);
   };
 
   return (
@@ -294,33 +229,10 @@ export default function BroteForm({ open, onOpenChange, brote, onGuardado }: Bro
             </Campo>
             <Campo label="Estado del brote">
               <Select value={form.estado} onValueChange={(v) => set("estado", v)}>
-                <SelectTrigger aria-label="Estado del brote" className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {ESTADOS_BROTE.map((e) => (
-                    <SelectItem key={e.value} value={e.value}>
-                      {e.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
+                <Opciones etiqueta="Estado del brote" opciones={ESTADOS_BROTE} />
               </Select>
             </Campo>
-            <Campo label="Criterio de confirmación">
-              <Select value={form.criterioConfirmacion} onValueChange={(v) => set("criterioConfirmacion", v)}>
-                <SelectTrigger aria-label="Criterio de confirmación" className="w-full">
-                  <SelectValue placeholder="Sin definir" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={SIN_VALOR}>— Sin definir —</SelectItem>
-                  {CRITERIOS_CONFIRMACION.map((c) => (
-                    <SelectItem key={c.value} value={c.value}>
-                      {c.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Campo>
+            <CampoCatalogo etiqueta="Criterio de confirmación" opciones={CRITERIOS_CONFIRMACION} valor={form.criterioConfirmacion} cambiar={(v) => set("criterioConfirmacion", v)} vacio={SIN_VALOR} />
             <Campo label="Fecha de identificación">
               <Input type="date" value={form.fechaIdentificacion} onChange={(e) => set("fechaIdentificacion", e.target.value)} />
             </Campo>
@@ -354,21 +266,7 @@ export default function BroteForm({ open, onOpenChange, brote, onGuardado }: Bro
         <fieldset className="space-y-4 border-t pt-4">
           <legend className="text-sm font-semibold text-teal-800 mb-1">2. Agente y servicio</legend>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Campo label="Microorganismo">
-              <Select value={form.microorganismo} onValueChange={(v) => set("microorganismo", v)}>
-                <SelectTrigger aria-label="Microorganismo" className="w-full">
-                  <SelectValue placeholder="Sin definir" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={SIN_VALOR}>— Sin definir —</SelectItem>
-                  {MICROORGANISMOS.map((m) => (
-                    <SelectItem key={m} value={m}>
-                      {m}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Campo>
+            <CampoCatalogo etiqueta="Microorganismo" opciones={MICROORGANISMOS} valor={form.microorganismo} cambiar={(v) => set("microorganismo", v)} vacio={SIN_VALOR} />
             {form.microorganismo === "Otro" && (
               <Campo label="Nombre del microorganismo" requerido>
                 <Input
@@ -378,96 +276,12 @@ export default function BroteForm({ open, onOpenChange, brote, onGuardado }: Bro
                 />
               </Campo>
             )}
-            <Campo label="Tipo de microorganismo">
-              <Select value={form.tipoMicroorganismo} onValueChange={(v) => set("tipoMicroorganismo", v)}>
-                <SelectTrigger aria-label="Tipo de microorganismo" className="w-full">
-                  <SelectValue placeholder="Sin definir" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={SIN_VALOR}>— Sin definir —</SelectItem>
-                  {TIPOS_MICROORGANISMO.map((t) => (
-                    <SelectItem key={t.value} value={t.value}>
-                      {t.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Campo>
-            <Campo label="Perfil de resistencia">
-              <Select value={form.perfilResistencia} onValueChange={(v) => set("perfilResistencia", v)}>
-                <SelectTrigger aria-label="Perfil de resistencia" className="w-full">
-                  <SelectValue placeholder="Sin definir" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={SIN_VALOR}>— Sin definir —</SelectItem>
-                  {PERFILES_RESISTENCIA.map((p) => (
-                    <SelectItem key={p} value={p}>
-                      {p}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Campo>
-            <Campo label="Tipo de muestra">
-              <Select value={form.tipoMuestra} onValueChange={(v) => set("tipoMuestra", v)}>
-                <SelectTrigger aria-label="Tipo de muestra" className="w-full">
-                  <SelectValue placeholder="Sin definir" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={SIN_VALOR}>— Sin definir —</SelectItem>
-                  {TIPOS_MUESTRA.map((t) => (
-                    <SelectItem key={t} value={t}>
-                      {t}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Campo>
-            <Campo label="Servicio principal">
-              <Select value={form.servicioPrincipal} onValueChange={(v) => set("servicioPrincipal", v)}>
-                <SelectTrigger aria-label="Servicio principal" className="w-full">
-                  <SelectValue placeholder="Sin definir" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={SIN_VALOR}>— Sin definir —</SelectItem>
-                  {SERVICIOS.map((s) => (
-                    <SelectItem key={s} value={s}>
-                      {s}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Campo>
-            <Campo label="Tipo de brote">
-              <Select value={form.tipoBrote} onValueChange={(v) => set("tipoBrote", v)}>
-                <SelectTrigger aria-label="Tipo de brote" className="w-full">
-                  <SelectValue placeholder="Sin definir" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={SIN_VALOR}>— Sin definir —</SelectItem>
-                  {TIPOS_BROTE.map((t) => (
-                    <SelectItem key={t.value} value={t.value}>
-                      {t.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Campo>
-            <Campo label="Grupo poblacional">
-              <Select value={form.grupoPoblacional} onValueChange={(v) => set("grupoPoblacional", v)}>
-                <SelectTrigger aria-label="Grupo poblacional" className="w-full">
-                  <SelectValue placeholder="Sin definir" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={SIN_VALOR}>— Sin definir —</SelectItem>
-                  {GRUPOS_POBLACIONALES.map((g) => (
-                    <SelectItem key={g.value} value={g.value}>
-                      {g.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Campo>
+            <CampoCatalogo etiqueta="Tipo de microorganismo" opciones={TIPOS_MICROORGANISMO} valor={form.tipoMicroorganismo} cambiar={(v) => set("tipoMicroorganismo", v)} vacio={SIN_VALOR} />
+            <CampoCatalogo etiqueta="Perfil de resistencia" opciones={PERFILES_RESISTENCIA} valor={form.perfilResistencia} cambiar={(v) => set("perfilResistencia", v)} vacio={SIN_VALOR} />
+            <CampoCatalogo etiqueta="Tipo de muestra" opciones={TIPOS_MUESTRA} valor={form.tipoMuestra} cambiar={(v) => set("tipoMuestra", v)} vacio={SIN_VALOR} />
+            <CampoCatalogo etiqueta="Servicio principal" opciones={SERVICIOS} valor={form.servicioPrincipal} cambiar={(v) => set("servicioPrincipal", v)} vacio={SIN_VALOR} />
+            <CampoCatalogo etiqueta="Tipo de brote" opciones={TIPOS_BROTE} valor={form.tipoBrote} cambiar={(v) => set("tipoBrote", v)} vacio={SIN_VALOR} />
+            <CampoCatalogo etiqueta="Grupo poblacional" opciones={GRUPOS_POBLACIONALES} valor={form.grupoPoblacional} cambiar={(v) => set("grupoPoblacional", v)} vacio={SIN_VALOR} />
             <div className="sm:col-span-2 space-y-1.5">
               <Label className="text-xs font-medium text-muted-foreground">Servicios afectados</Label>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2 rounded-lg border p-3">
@@ -499,21 +313,7 @@ export default function BroteForm({ open, onOpenChange, brote, onGuardado }: Bro
                 placeholder="Pacientes expuestos en el servicio"
               />
             </Campo>
-            <Campo label="Estado de la hipótesis">
-              <Select value={form.hipotesisEstado} onValueChange={(v) => set("hipotesisEstado", v)}>
-                <SelectTrigger aria-label="Estado de la hipótesis" className="w-full">
-                  <SelectValue placeholder="Sin definir" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={SIN_VALOR}>— Sin definir —</SelectItem>
-                  {ESTADOS_HIPOTESIS.map((h) => (
-                    <SelectItem key={h.value} value={h.value}>
-                      {h.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Campo>
+            <CampoCatalogo etiqueta="Estado de la hipótesis" opciones={ESTADOS_HIPOTESIS} valor={form.hipotesisEstado} cambiar={(v) => set("hipotesisEstado", v)} vacio={SIN_VALOR} />
             <Campo label="Definición de caso" className="sm:col-span-2">
               <Textarea
                 rows={3}
@@ -554,21 +354,11 @@ export default function BroteForm({ open, onOpenChange, brote, onGuardado }: Bro
           </p>
         </fieldset>
 
-        <DialogFooter className="border-t pt-4">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground mr-auto">
-            <span className="sr-only">Responsable registrado: </span>
-            <Badge variant="outline" className="font-normal">
-              {responsable.trim() === "" ? "(responsable no registrado)" : responsable}
-            </Badge>
-          </div>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={guardar.isPending}>
-            Cancelar
-          </Button>
-          <Button className="bg-teal-600 hover:bg-teal-700" onClick={enviar} disabled={guardar.isPending}>
-            {guardar.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {esEdicion ? "Guardar cambios" : "Crear brote"}
-          </Button>
-        </DialogFooter>
+        <PieFormulario
+          responsable={responsable} cancelar={() => onOpenChange(false)}
+          enviar={enviar} guardando={guardar.isPending}
+          accion={esEdicion ? "Guardar cambios" : "Crear brote"}
+        />
       </DialogContent>
 
       {/* Confirmación con motivo (creación y edición tocan campos sensibles) */}

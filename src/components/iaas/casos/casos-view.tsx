@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  Button, Input, Label, Switch, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/controles";
+import { CargaResumen } from "../carga";
+import { useBrotes, useIpsActivas } from "./catalogos";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -20,15 +25,10 @@ import {
   Users,
   Eye,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -45,8 +45,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { DialogoMotivo } from "@/components/iaas/dialogo-motivo";
-import { fetchAudit, leerError, useResponsableStore } from "@/lib/iaas/cliente-audit";
-import { useUiStore } from "@/lib/iaas/ui-store";
+import { bajaConAviso, cambiarBroteCaso, useResponsableStore } from "@/hooks/cliente-audit";
+import { useUiStore } from "@/hooks/ui-store";
 import { labelDiagnosticoIaas } from "@/lib/iaas/constants";
 import { ESTADOS_EVALUACION } from "@/lib/iaas/remision-ins";
 import {
@@ -65,10 +65,7 @@ import {
   etiquetaInsCorta,
   etiquetaPeorEstado,
   nombrePaciente,
-  documentoTexto,
-  type BroteRef,
-  type CasoListItem,
-  type IpsItem,
+  documentoTexto, type CasoListItem
 } from "./tipos";
 
 const VACIO = "__sin_valor__";
@@ -119,23 +116,9 @@ export default function CasosView() {
     },
   });
 
-  const { data: brotes } = useQuery<BroteRef[]>({
-    queryKey: ["brotes"],
-    queryFn: async () => {
-      const r = await fetch("/api/brotes");
-      if (!r.ok) throw new Error("Error consultando brotes");
-      return (await r.json()) as BroteRef[];
-    },
-  });
+  const { data: brotes } = useBrotes();
 
-  const { data: ipsActivas } = useQuery<IpsItem[]>({
-    queryKey: ["ips", "activas"],
-    queryFn: async () => {
-      const r = await fetch("/api/ips?soloActivas=true");
-      if (!r.ok) throw new Error("Error consultando IPS");
-      return (await r.json()) as IpsItem[];
-    },
-  });
+  const { data: ipsActivas } = useIpsActivas();
 
   // El filtro "Con brote vinculado" se resuelve en el cliente (la API no tiene el parámetro)
   const casosFiltrados = useMemo(
@@ -174,13 +157,7 @@ export default function CasosView() {
   const vincularMut = useMutation({
     mutationFn: async ({ caso, broteId, motivo }: { caso: CasoListItem; broteId: string | null; motivo: string }) => {
       // PUT con el caso completo (la API reemplaza los campos no enviados)
-      const r = await fetchAudit(`/api/casos/${caso.id}`, "PUT", {
-        responsable,
-        motivo,
-        body: { ...caso, broteId },
-      });
-      if (!r.ok) throw new Error(await leerError(r));
-      return r.json().catch(() => null);
+      return cambiarBroteCaso(caso, broteId, responsable, motivo);
     },
     onSuccess: (_d, vars) => {
       toast.success(
@@ -202,9 +179,7 @@ export default function CasosView() {
   const anularMut = useMutation({
     mutationFn: async ({ id, motivo }: { id: string; motivo: string }) => {
       // Baja lógica trazable: el caso sale del conjunto activo pero conserva historial/UDA/reportes
-      const r = await fetchAudit(`/api/casos/${id}`, "DELETE", { responsable, motivo });
-      if (!r.ok) throw new Error(await leerError(r));
-      return (await r.json()) as { anulado?: boolean; aviso?: string };
+      return bajaConAviso(`/api/casos/${id}`, responsable, motivo);
     },
     onSuccess: (data) => {
       toast.success("Caso retirado del conjunto activo", { description: data?.aviso });
@@ -223,6 +198,343 @@ export default function CasosView() {
     aplicar(valor);
     setPagina(1);
   }
+
+  const renderFiltrosActivos = () => (
+    <div className="mt-3 flex flex-wrap items-center gap-2">
+      <span className="text-xs text-muted-foreground">Filtros activos:</span>
+      {q !== "" && (
+        <Badge variant="outline" className="bg-teal-50 text-teal-700 border-teal-200">Búsqueda: “{q}”</Badge>
+      )}
+      {filtroBrote !== "TODOS" && (
+        <Badge variant="outline" className="bg-teal-50 text-teal-700 border-teal-200">
+          {filtroBrote === "SIN"
+            ? "Sin brote"
+            : filtroBrote === "CON"
+              ? "Con brote"
+              : `Brote ${broteDelFiltro?.codigo ?? ""}`}
+        </Badge>
+      )}
+      {filtroIps !== "TODAS" && (
+        <Badge variant="outline" className="bg-teal-50 text-teal-700 border-teal-200">
+          IPS: {ipsActivas?.find((i) => i.id === filtroIps)?.nombre ?? ""}
+        </Badge>
+      )}
+      {filtroFuente !== "TODAS" && (
+        <Badge variant="outline" className="bg-teal-50 text-teal-700 border-teal-200">
+          Fuente: {filtroFuente === "SIVIGILA" ? "Sistema de vigilancia" : "Manual"}
+        </Badge>
+      )}
+      {filtroClasif !== "TODAS" && (
+        <Badge variant="outline" className="bg-teal-50 text-teal-700 border-teal-200">
+          {filtroClasif === "INFECCION" ? "Infección" : "Colonización"}
+        </Badge>
+      )}
+      {filtroEstado !== "TODOS" && (
+        <Badge variant="outline" className="bg-teal-50 text-teal-700 border-teal-200">
+          {filtroEstado === "HOSPITALIZADO" ? "Hospitalizados" : filtroEstado === "EGRESADO" ? "Egresados" : "Fallecidos"}
+        </Badge>
+      )}
+      {filtroEtiquetaIns !== "TODAS" && (
+        <Badge variant="outline" className="bg-teal-50 text-teal-700 border-teal-200">
+          Remisión INS: {etiquetaInsCorta(filtroEtiquetaIns)}
+        </Badge>
+      )}
+      {mostrarAnulados && (
+        <Badge variant="outline" className="bg-zinc-100 text-zinc-600 border-zinc-300">
+          Incluye casos anulados (bajas)
+        </Badge>
+      )}
+      <Button
+        variant="ghost"
+        size="sm"
+        className="h-7 px-2 text-xs text-muted-foreground"
+        onClick={() => {
+          setQInput("");
+          setQ("");
+          setFiltroBrote("TODOS");
+          setFiltroIps("TODAS");
+          setFiltroFuente("TODAS");
+          setFiltroClasif("TODAS");
+          setFiltroEstado("TODOS");
+          setFiltroEtiquetaIns("TODAS");
+          setMostrarAnulados(false);
+          setPagina(1);
+        }}
+      >
+        Limpiar filtros
+      </Button>
+    </div>
+  );
+
+  const renderTablaCasos = () => (
+    <CardContent className="p-0">
+      <div className="overflow-auto max-h-[600px] relative">
+        <Table className="min-w-[1150px]">
+          <TableHeader className="sticky top-0 z-10 bg-muted">
+            <TableRow>
+              <TableHead className="min-w-[190px]">Paciente</TableHead>
+              <TableHead className="whitespace-nowrap">Edad / Sexo</TableHead>
+              <TableHead className="hidden sm:table-cell min-w-[150px]">IPS</TableHead>
+              <TableHead className="hidden lg:table-cell">Servicio al diagnóstico</TableHead>
+              <TableHead className="hidden md:table-cell min-w-[160px]">Microorganismo</TableHead>
+              <TableHead className="hidden lg:table-cell min-w-[125px] whitespace-nowrap">Remisión INS</TableHead>
+              <TableHead className="hidden lg:table-cell min-w-[170px]">Dx IAAS</TableHead>
+              <TableHead>Clasificación</TableHead>
+              <TableHead className="min-w-[130px]">Brote</TableHead>
+              <TableHead>Estado</TableHead>
+              <TableHead className="hidden xl:table-cell whitespace-nowrap">Inicio síntomas</TableHead>
+              <TableHead className="hidden md:table-cell">Fuente</TableHead>
+              <TableHead className="w-[50px] sticky right-0 bg-muted" aria-label="Acciones" />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {casosPagina.map((c) => (
+              <TableRow
+                key={c.id}
+                className={`cursor-pointer hover:bg-teal-50/40 ${c.anulado ? "opacity-60" : ""}`}
+                onClick={() => setCasoVerId(c.id)}
+              >
+                <TableCell>
+                  <p className="font-medium text-sm leading-tight">{nombrePaciente(c)}</p>
+                  <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
+                    <p className="text-xs text-muted-foreground font-mono">{documentoTexto(c) || "Sin documento"}</p>
+                    {c.anulado && (
+                      <Badge variant="outline" className="bg-zinc-100 text-zinc-600 border-zinc-300">
+                        Anulado
+                      </Badge>
+                    )}
+                  </div>
+                </TableCell>
+                <TableCell className="text-sm whitespace-nowrap">
+                  {edadTexto(c) || "—"}
+                  {c.sexo && <span className="text-muted-foreground"> · {c.sexo}</span>}
+                </TableCell>
+                <TableCell className="hidden sm:table-cell">
+                  <p className="text-sm truncate max-w-[150px]">{c.ips?.nombre ?? "—"}</p>
+                  <p className="text-xs text-muted-foreground">{c.ips?.municipio ?? ""}</p>
+                </TableCell>
+                <TableCell className="hidden lg:table-cell text-sm">{c.servicioDiagnostico ?? "—"}</TableCell>
+                <TableCell className="hidden md:table-cell">
+                  <p className="text-sm">{c.microorganismo ?? "—"}</p>
+                  {c.perfilResistencia && (
+                    <p className="text-xs text-muted-foreground truncate max-w-[170px]">{c.perfilResistencia}</p>
+                  )}
+                </TableCell>
+                <TableCell className="hidden lg:table-cell">
+                  {c.aislamientos && c.aislamientos.length > 0 ? (
+                    <BadgeEvaluacionIns estado={etiquetaPeorEstado(c.aislamientos) ?? ""} corto />
+                  ) : (
+                    <span className="text-sm text-muted-foreground">—</span>
+                  )}
+                </TableCell>
+                <TableCell className="hidden lg:table-cell text-sm">{labelDiagnosticoIaas(c.diagnosticoIaas) || "—"}</TableCell>
+                <TableCell>
+                  <BadgeClasificacion tipo={c.tipoClasificacion} />
+                </TableCell>
+                <TableCell>
+                  {c.brote ? (
+                    <button
+                      className="font-mono text-xs font-semibold text-teal-700 hover:underline"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        abrirBrote(c.brote!.id);
+                      }}
+                    >
+                      {c.brote.codigo}
+                    </button>
+                  ) : (
+                    <Badge variant="outline" className="bg-zinc-50 text-zinc-600 border-zinc-200">
+                      Individual
+                    </Badge>
+                  )}
+                </TableCell>
+                <TableCell>
+                  <BadgeEstadoPaciente estado={c.estadoPaciente} />
+                </TableCell>
+                <TableCell className="hidden xl:table-cell text-sm whitespace-nowrap">{fmtFecha(c.fechaInicioSintomas)}</TableCell>
+                <TableCell className="hidden md:table-cell">
+                  <Badge
+                    variant="outline"
+                    className={
+                      c.fuente === "SIVIGILA"
+                        ? "bg-teal-50 text-teal-700 border-teal-300"
+                        : "bg-zinc-100 text-zinc-600 border-zinc-300"
+                    }
+                  >
+                    {c.fuente === "SIVIGILA" ? "Sistema de vigilancia" : "Manual"}
+                  </Badge>
+                </TableCell>
+                <TableCell className="sticky right-0 bg-background group-hover:bg-teal-50/40" onClick={(e) => e.stopPropagation()}>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" className="h-9 w-9" aria-label={`Acciones para ${nombrePaciente(c)}`}>
+                        <MoreHorizontal className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-52">
+                      <DropdownMenuItem onSelect={() => setCasoVerId(c.id)}>
+                        <Eye className="mr-2 h-4 w-4" /> Ver detalle
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onSelect={() => { setCasoEditar(c); setFormAbierto(true); }}>
+                        <Pencil className="mr-2 h-4 w-4" /> Editar
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onSelect={() => { setCasoVincular(c); setBroteDestino(c.broteId ?? ""); }}>
+                        <Link2 className="mr-2 h-4 w-4" /> {c.brote ? "Cambiar de brote" : "Vincular a brote"}
+                      </DropdownMenuItem>
+                      {c.brote && (
+                        <DropdownMenuItem onSelect={() => setVinculoPendiente({ caso: c, broteId: null })}>
+                          <Unlink className="mr-2 h-4 w-4" /> Desvincular del brote
+                        </DropdownMenuItem>
+                      )}
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        className="text-rose-700 focus:text-rose-700 focus:bg-rose-50"
+                        onSelect={() => setCasoAnular(c)}
+                      >
+                        <Archive className="mr-2 h-4 w-4" /> Anular caso (baja trazable)
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+
+      {/* Paginación */}
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-2 border-t px-4 py-3">
+        <p className="text-xs text-muted-foreground">
+          Mostrando {casosFiltrados.length === 0 ? 0 : (paginaActual - 1) * CASOS_POR_PAGINA + 1}–
+          {Math.min(paginaActual * CASOS_POR_PAGINA, casosFiltrados.length)} de {casosFiltrados.length} casos
+        </p>
+        <div className="flex items-center gap-3">
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={paginaActual <= 1}
+            onClick={() => setPagina((p) => Math.max(1, p - 1))}
+            className="min-h-[36px]"
+          >
+            <ChevronLeft className="mr-1 h-4 w-4" /> Anterior
+          </Button>
+          <span className="text-xs text-muted-foreground whitespace-nowrap">
+            Página {paginaActual} de {totalPaginas}
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={paginaActual >= totalPaginas}
+            onClick={() => setPagina((p) => p + 1)}
+            className="min-h-[36px]"
+          >
+            Siguiente <ChevronRight className="ml-1 h-4 w-4" />
+          </Button>
+        </div>
+      </div>
+    </CardContent>
+  );
+
+  const renderVincularCaso = () => (
+    <Dialog
+      open={!!casoVincular}
+      onOpenChange={(o) => {
+        if (!o) {
+          setCasoVincular(null);
+          setBroteDestino("");
+        }
+      }}
+    >
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Vincular a brote</DialogTitle>
+          <DialogDescription>
+            Seleccione el brote al cual se vinculará el caso de {casoVincular ? nombrePaciente(casoVincular) : ""}.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="space-y-1.5">
+          <Label htmlFor="brote-destino">Brote en investigación</Label>
+          <Select value={broteDestino} onValueChange={setBroteDestino}>
+            <SelectTrigger id="brote-destino" className="w-full">
+              <SelectValue placeholder="Seleccione un brote" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={VACIO}>Sin brote (caso individual)</SelectItem>
+              {(brotes ?? []).map((b) => (
+                <SelectItem key={b.id} value={b.id}>
+                  {b.codigo} — {b.microorganismo ?? "En estudio"}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {casoVincular?.brote && broteDestino !== casoVincular.brote.id && broteDestino !== VACIO && (
+            <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-md p-2.5">
+              El caso cambiará del brote {casoVincular.brote.codigo} al brote seleccionado.
+            </p>
+          )}
+          {casoVincular?.brote && broteDestino === VACIO && (
+            <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-md p-2.5">
+              El caso quedará como caso individual, desvinculado del brote {casoVincular.brote.codigo}.
+            </p>
+          )}
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => { setCasoVincular(null); setBroteDestino(""); }} disabled={vincularMut.isPending}>
+            Cancelar
+          </Button>
+          <Button
+            className="bg-teal-600 hover:bg-teal-700"
+            disabled={vincularMut.isPending || !casoVincular || broteDestino === ""}
+            onClick={() =>
+              casoVincular &&
+              setVinculoPendiente({ caso: casoVincular, broteId: broteDestino === VACIO ? null : broteDestino })
+            }
+          >
+            {vincularMut.isPending ? "Vinculando…" : "Vincular caso"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+
+  const renderConfirmarDesvinculacion = () => (
+    <DialogoMotivo
+      open={vinculoPendiente !== null}
+      onOpenChange={(o) => !o && setVinculoPendiente(null)}
+      titulo={vinculoPendiente?.broteId ? "Motivo del vínculo al brote" : "Motivo de la desvinculación del brote"}
+      descripcion={
+        vinculoPendiente?.broteId
+          ? "La pertenencia de un caso a un brote es información sensible: describe por qué el caso entra a la investigación."
+          : "El caso quedará como caso individual; la salida de la investigación queda registrada con su motivo."
+      }
+      textoBoton={vinculoPendiente?.broteId ? "Vincular con motivo" : "Desvincular con motivo"}
+      cargando={vincularMut.isPending}
+      onConfirmar={(motivo) => {
+        if (vinculoPendiente) {
+          vincularMut.mutate({ caso: vinculoPendiente.caso, broteId: vinculoPendiente.broteId, motivo });
+        }
+      }}
+    />
+  );
+
+  const renderConfirmarBaja = () => (
+    <DialogoMotivo
+      open={casoAnular !== null}
+      onOpenChange={(o) => !o && setCasoAnular(null)}
+      titulo="Anular caso del conjunto activo"
+      descripcion={
+        "Se retira de la matriz de caracterización el caso de " +
+        (casoAnular ? nombrePaciente(casoAnular) : "") +
+        ". Es una baja lógica trazable: el historial de cambios, la unidad de análisis (UDA) y los reportes emitidos se conservan."
+      }
+      textoBoton="Anular caso"
+      tonoBoton="destructive"
+      cargando={anularMut.isPending}
+      onConfirmar={(motivo) => {
+        if (casoAnular) anularMut.mutate({ id: casoAnular.id, motivo });
+      }}
+    />
+  );
 
   return (
     <div>
@@ -339,70 +651,7 @@ export default function CasosView() {
             filtroEstado !== "TODOS" ||
             filtroEtiquetaIns !== "TODAS" ||
             mostrarAnulados) && (
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="text-xs text-muted-foreground">Filtros activos:</span>
-              {q !== "" && (
-                <Badge variant="outline" className="bg-teal-50 text-teal-700 border-teal-200">Búsqueda: “{q}”</Badge>
-              )}
-              {filtroBrote !== "TODOS" && (
-                <Badge variant="outline" className="bg-teal-50 text-teal-700 border-teal-200">
-                  {filtroBrote === "SIN"
-                    ? "Sin brote"
-                    : filtroBrote === "CON"
-                      ? "Con brote"
-                      : `Brote ${broteDelFiltro?.codigo ?? ""}`}
-                </Badge>
-              )}
-              {filtroIps !== "TODAS" && (
-                <Badge variant="outline" className="bg-teal-50 text-teal-700 border-teal-200">
-                  IPS: {ipsActivas?.find((i) => i.id === filtroIps)?.nombre ?? ""}
-                </Badge>
-              )}
-              {filtroFuente !== "TODAS" && (
-                <Badge variant="outline" className="bg-teal-50 text-teal-700 border-teal-200">
-                  Fuente: {filtroFuente === "SIVIGILA" ? "Sistema de vigilancia" : "Manual"}
-                </Badge>
-              )}
-              {filtroClasif !== "TODAS" && (
-                <Badge variant="outline" className="bg-teal-50 text-teal-700 border-teal-200">
-                  {filtroClasif === "INFECCION" ? "Infección" : "Colonización"}
-                </Badge>
-              )}
-              {filtroEstado !== "TODOS" && (
-                <Badge variant="outline" className="bg-teal-50 text-teal-700 border-teal-200">
-                  {filtroEstado === "HOSPITALIZADO" ? "Hospitalizados" : filtroEstado === "EGRESADO" ? "Egresados" : "Fallecidos"}
-                </Badge>
-              )}
-              {filtroEtiquetaIns !== "TODAS" && (
-                <Badge variant="outline" className="bg-teal-50 text-teal-700 border-teal-200">
-                  Remisión INS: {etiquetaInsCorta(filtroEtiquetaIns)}
-                </Badge>
-              )}
-              {mostrarAnulados && (
-                <Badge variant="outline" className="bg-zinc-100 text-zinc-600 border-zinc-300">
-                  Incluye casos anulados (bajas)
-                </Badge>
-              )}
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-7 px-2 text-xs text-muted-foreground"
-                onClick={() => {
-                  setQInput("");
-                  setQ("");
-                  setFiltroBrote("TODOS");
-                  setFiltroIps("TODAS");
-                  setFiltroFuente("TODAS");
-                  setFiltroClasif("TODAS");
-                  setFiltroEstado("TODOS");
-                  setFiltroEtiquetaIns("TODAS");
-                  setMostrarAnulados(false);
-                  setPagina(1);
-                }}
-              >
-                Limpiar filtros
-              </Button>
-            </div>
+            renderFiltrosActivos()
           )}
 
           {/* Bajas lógicas: mostrar u ocultar los casos anulados */}
@@ -430,7 +679,7 @@ export default function CasosView() {
       {/* Resumen */}
       <div className="grid gap-4 grid-cols-2 lg:grid-cols-4 mb-4">
         {isLoading ? (
-          [...Array(4)].map((_, i) => <Skeleton key={i} className="h-28" />)
+          <CargaResumen />
         ) : (
           <>
             <StatCard titulo="Total casos" valor={stats.total} detalle="Casos en el resultado actual" icono={<Users className="h-5 w-5" />} tono="teal" />
@@ -477,172 +726,7 @@ export default function CasosView() {
         />
       ) : (
         <Card>
-          <CardContent className="p-0">
-            <div className="overflow-auto max-h-[600px] relative">
-              <Table className="min-w-[1150px]">
-                <TableHeader className="sticky top-0 z-10 bg-muted">
-                  <TableRow>
-                    <TableHead className="min-w-[190px]">Paciente</TableHead>
-                    <TableHead className="whitespace-nowrap">Edad / Sexo</TableHead>
-                    <TableHead className="hidden sm:table-cell min-w-[150px]">IPS</TableHead>
-                    <TableHead className="hidden lg:table-cell">Servicio al diagnóstico</TableHead>
-                    <TableHead className="hidden md:table-cell min-w-[160px]">Microorganismo</TableHead>
-                    <TableHead className="hidden lg:table-cell min-w-[125px] whitespace-nowrap">Remisión INS</TableHead>
-                    <TableHead className="hidden lg:table-cell min-w-[170px]">Dx IAAS</TableHead>
-                    <TableHead>Clasificación</TableHead>
-                    <TableHead className="min-w-[130px]">Brote</TableHead>
-                    <TableHead>Estado</TableHead>
-                    <TableHead className="hidden xl:table-cell whitespace-nowrap">Inicio síntomas</TableHead>
-                    <TableHead className="hidden md:table-cell">Fuente</TableHead>
-                    <TableHead className="w-[50px] sticky right-0 bg-muted" aria-label="Acciones" />
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {casosPagina.map((c) => (
-                    <TableRow
-                      key={c.id}
-                      className={`cursor-pointer hover:bg-teal-50/40 ${c.anulado ? "opacity-60" : ""}`}
-                      onClick={() => setCasoVerId(c.id)}
-                    >
-                      <TableCell>
-                        <p className="font-medium text-sm leading-tight">{nombrePaciente(c)}</p>
-                        <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
-                          <p className="text-xs text-muted-foreground font-mono">{documentoTexto(c) || "Sin documento"}</p>
-                          {c.anulado && (
-                            <Badge variant="outline" className="bg-zinc-100 text-zinc-600 border-zinc-300">
-                              Anulado
-                            </Badge>
-                          )}
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-sm whitespace-nowrap">
-                        {edadTexto(c) || "—"}
-                        {c.sexo && <span className="text-muted-foreground"> · {c.sexo}</span>}
-                      </TableCell>
-                      <TableCell className="hidden sm:table-cell">
-                        <p className="text-sm truncate max-w-[150px]">{c.ips?.nombre ?? "—"}</p>
-                        <p className="text-xs text-muted-foreground">{c.ips?.municipio ?? ""}</p>
-                      </TableCell>
-                      <TableCell className="hidden lg:table-cell text-sm">{c.servicioDiagnostico ?? "—"}</TableCell>
-                      <TableCell className="hidden md:table-cell">
-                        <p className="text-sm">{c.microorganismo ?? "—"}</p>
-                        {c.perfilResistencia && (
-                          <p className="text-xs text-muted-foreground truncate max-w-[170px]">{c.perfilResistencia}</p>
-                        )}
-                      </TableCell>
-                      <TableCell className="hidden lg:table-cell">
-                        {c.aislamientos && c.aislamientos.length > 0 ? (
-                          <BadgeEvaluacionIns estado={etiquetaPeorEstado(c.aislamientos) ?? ""} corto />
-                        ) : (
-                          <span className="text-sm text-muted-foreground">—</span>
-                        )}
-                      </TableCell>
-                      <TableCell className="hidden lg:table-cell text-sm">{labelDiagnosticoIaas(c.diagnosticoIaas) || "—"}</TableCell>
-                      <TableCell>
-                        <BadgeClasificacion tipo={c.tipoClasificacion} />
-                      </TableCell>
-                      <TableCell>
-                        {c.brote ? (
-                          <button
-                            className="font-mono text-xs font-semibold text-teal-700 hover:underline"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              abrirBrote(c.brote!.id);
-                            }}
-                          >
-                            {c.brote.codigo}
-                          </button>
-                        ) : (
-                          <Badge variant="outline" className="bg-zinc-50 text-zinc-600 border-zinc-200">
-                            Individual
-                          </Badge>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        <BadgeEstadoPaciente estado={c.estadoPaciente} />
-                      </TableCell>
-                      <TableCell className="hidden xl:table-cell text-sm whitespace-nowrap">{fmtFecha(c.fechaInicioSintomas)}</TableCell>
-                      <TableCell className="hidden md:table-cell">
-                        <Badge
-                          variant="outline"
-                          className={
-                            c.fuente === "SIVIGILA"
-                              ? "bg-teal-50 text-teal-700 border-teal-300"
-                              : "bg-zinc-100 text-zinc-600 border-zinc-300"
-                          }
-                        >
-                          {c.fuente === "SIVIGILA" ? "Sistema de vigilancia" : "Manual"}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="sticky right-0 bg-background group-hover:bg-teal-50/40" onClick={(e) => e.stopPropagation()}>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-9 w-9" aria-label={`Acciones para ${nombrePaciente(c)}`}>
-                              <MoreHorizontal className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="w-52">
-                            <DropdownMenuItem onSelect={() => setCasoVerId(c.id)}>
-                              <Eye className="mr-2 h-4 w-4" /> Ver detalle
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onSelect={() => { setCasoEditar(c); setFormAbierto(true); }}>
-                              <Pencil className="mr-2 h-4 w-4" /> Editar
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onSelect={() => { setCasoVincular(c); setBroteDestino(c.broteId ?? ""); }}>
-                              <Link2 className="mr-2 h-4 w-4" /> {c.brote ? "Cambiar de brote" : "Vincular a brote"}
-                            </DropdownMenuItem>
-                            {c.brote && (
-                              <DropdownMenuItem onSelect={() => setVinculoPendiente({ caso: c, broteId: null })}>
-                                <Unlink className="mr-2 h-4 w-4" /> Desvincular del brote
-                              </DropdownMenuItem>
-                            )}
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem
-                              className="text-rose-700 focus:text-rose-700 focus:bg-rose-50"
-                              onSelect={() => setCasoAnular(c)}
-                            >
-                              <Archive className="mr-2 h-4 w-4" /> Anular caso (baja trazable)
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-
-            {/* Paginación */}
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-2 border-t px-4 py-3">
-              <p className="text-xs text-muted-foreground">
-                Mostrando {casosFiltrados.length === 0 ? 0 : (paginaActual - 1) * CASOS_POR_PAGINA + 1}–
-                {Math.min(paginaActual * CASOS_POR_PAGINA, casosFiltrados.length)} de {casosFiltrados.length} casos
-              </p>
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={paginaActual <= 1}
-                  onClick={() => setPagina((p) => Math.max(1, p - 1))}
-                  className="min-h-[36px]"
-                >
-                  <ChevronLeft className="mr-1 h-4 w-4" /> Anterior
-                </Button>
-                <span className="text-xs text-muted-foreground whitespace-nowrap">
-                  Página {paginaActual} de {totalPaginas}
-                </span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={paginaActual >= totalPaginas}
-                  onClick={() => setPagina((p) => p + 1)}
-                  className="min-h-[36px]"
-                >
-                  Siguiente <ChevronRight className="ml-1 h-4 w-4" />
-                </Button>
-              </div>
-            </div>
-          </CardContent>
+          {renderTablaCasos()}
         </Card>
       )}
 
@@ -659,102 +743,13 @@ export default function CasosView() {
       <CasoDetallePanel casoId={casoVerId} abierto={!!casoVerId} onCerrar={() => setCasoVerId(null)} />
 
       {/* Vincular a brote */}
-      <Dialog
-        open={!!casoVincular}
-        onOpenChange={(o) => {
-          if (!o) {
-            setCasoVincular(null);
-            setBroteDestino("");
-          }
-        }}
-      >
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Vincular a brote</DialogTitle>
-            <DialogDescription>
-              Seleccione el brote al cual se vinculará el caso de {casoVincular ? nombrePaciente(casoVincular) : ""}.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-1.5">
-            <Label htmlFor="brote-destino">Brote en investigación</Label>
-            <Select value={broteDestino} onValueChange={setBroteDestino}>
-              <SelectTrigger id="brote-destino" className="w-full">
-                <SelectValue placeholder="Seleccione un brote" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={VACIO}>Sin brote (caso individual)</SelectItem>
-                {(brotes ?? []).map((b) => (
-                  <SelectItem key={b.id} value={b.id}>
-                    {b.codigo} — {b.microorganismo ?? "En estudio"}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {casoVincular?.brote && broteDestino !== casoVincular.brote.id && broteDestino !== VACIO && (
-              <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-md p-2.5">
-                El caso cambiará del brote {casoVincular.brote.codigo} al brote seleccionado.
-              </p>
-            )}
-            {casoVincular?.brote && broteDestino === VACIO && (
-              <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-md p-2.5">
-                El caso quedará como caso individual, desvinculado del brote {casoVincular.brote.codigo}.
-              </p>
-            )}
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => { setCasoVincular(null); setBroteDestino(""); }} disabled={vincularMut.isPending}>
-              Cancelar
-            </Button>
-            <Button
-              className="bg-teal-600 hover:bg-teal-700"
-              disabled={vincularMut.isPending || !casoVincular || broteDestino === ""}
-              onClick={() =>
-                casoVincular &&
-                setVinculoPendiente({ caso: casoVincular, broteId: broteDestino === VACIO ? null : broteDestino })
-              }
-            >
-              {vincularMut.isPending ? "Vinculando…" : "Vincular caso"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {renderVincularCaso()}
 
       {/* Motivo del vínculo / desvinculación (pertenencia al brote: campo sensible) */}
-      <DialogoMotivo
-        open={vinculoPendiente !== null}
-        onOpenChange={(o) => !o && setVinculoPendiente(null)}
-        titulo={vinculoPendiente?.broteId ? "Motivo del vínculo al brote" : "Motivo de la desvinculación del brote"}
-        descripcion={
-          vinculoPendiente?.broteId
-            ? "La pertenencia de un caso a un brote es información sensible: describe por qué el caso entra a la investigación."
-            : "El caso quedará como caso individual; la salida de la investigación queda registrada con su motivo."
-        }
-        textoBoton={vinculoPendiente?.broteId ? "Vincular con motivo" : "Desvincular con motivo"}
-        cargando={vincularMut.isPending}
-        onConfirmar={(motivo) => {
-          if (vinculoPendiente) {
-            vincularMut.mutate({ caso: vinculoPendiente.caso, broteId: vinculoPendiente.broteId, motivo });
-          }
-        }}
-      />
+      {renderConfirmarDesvinculacion()}
 
       {/* Anular caso (baja lógica trazable) */}
-      <DialogoMotivo
-        open={casoAnular !== null}
-        onOpenChange={(o) => !o && setCasoAnular(null)}
-        titulo="Anular caso del conjunto activo"
-        descripcion={
-          "Se retira de la matriz de caracterización el caso de " +
-          (casoAnular ? nombrePaciente(casoAnular) : "") +
-          ". Es una baja lógica trazable: el historial de cambios, la unidad de análisis (UDA) y los reportes emitidos se conservan."
-        }
-        textoBoton="Anular caso"
-        tonoBoton="destructive"
-        cargando={anularMut.isPending}
-        onConfirmar={(motivo) => {
-          if (casoAnular) anularMut.mutate({ id: casoAnular.id, motivo });
-        }}
-      />
+      {renderConfirmarBaja()}
     </div>
   );
 }

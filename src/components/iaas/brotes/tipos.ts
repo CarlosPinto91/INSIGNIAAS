@@ -1,3 +1,4 @@
+import type { CamposCaso } from "../campos-caso";
 // Tipos y helpers compartidos del módulo de brotes (frontend)
 // Los contratos corresponden a las API de /api/brotes, /api/casos, /api/sitreps,
 // /api/medidas, /api/checklist, /api/udas y /api/trazabilidades.
@@ -87,46 +88,7 @@ export interface Uda {
   caso?: { nombres: string; apellidos: string | null; numeroDocumento: string | null };
 }
 
-export interface CasoBrote {
-  id: string;
-  broteId: string | null;
-  ipsId: string | null;
-  sivigilaId: string | null;
-  semanaEpidemiologica: number | null;
-  fuente: string;
-  nombres: string;
-  apellidos: string | null;
-  tipoDocumento: string | null;
-  numeroDocumento: string | null;
-  fechaNacimiento: string | null;
-  edad: number | null;
-  unidadEdad: string | null;
-  sexo: string | null;
-  grupoPoblacional: string | null;
-  municipioResidencia: string | null;
-  servicioDiagnostico: string | null;
-  servicio48h: string | null;
-  fechaIngresoIps: string | null;
-  fechaIngresoServicio: string | null;
-  diagnosticoBase: string | null;
-  fechaInicioSintomas: string | null;
-  fechaTomaMuestra: string | null;
-  microorganismo: string | null;
-  tipoMuestra: string | null;
-  diagnosticoIaas: string | null;
-  tipoClasificacion: string;
-  clasificacionIaas: string | null;
-  esCasoIndice: boolean;
-  esCasoPrimario: boolean;
-  perfilResistencia: string | null;
-  procedimientosInvasivos: string | null;
-  dispositivos: string | null;
-  medicamentosComunes: string | null;
-  antibioticos: string | null;
-  comorbilidades: string | null;
-  estadoPaciente: string;
-  fechaDefuncion: string | null;
-  notas: string | null;
+export interface CasoBrote extends CamposCaso {
   createdAt: string;
   updatedAt: string;
   uda?: Uda | null;
@@ -244,13 +206,7 @@ export function fechaInput(d?: string | null): string {
   return iso.toISOString().slice(0, 10);
 }
 
-/** fetch JSON con manejo de errores de la API ({ error: string }) */
-export async function apiJson<T>(url: string, method: "POST" | "PUT" | "DELETE", body?: unknown): Promise<T> {
-  const r = await fetch(url, {
-    method,
-    headers: body !== undefined ? { "Content-Type": "application/json" } : undefined,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
+async function leerRespuesta<T>(r: Response): Promise<T> {
   let data: unknown = null;
   try {
     data = await r.json();
@@ -264,20 +220,20 @@ export async function apiJson<T>(url: string, method: "POST" | "PUT" | "DELETE",
   return data as T;
 }
 
+/** fetch JSON con manejo de errores de la API ({ error: string }) */
+export async function apiJson<T>(url: string, method: "POST" | "PUT" | "DELETE", body?: unknown): Promise<T> {
+  const r = await fetch(url, {
+    method,
+    headers: body !== undefined ? { "Content-Type": "application/json" } : undefined,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  return leerRespuesta<T>(r);
+}
+
 /** GET JSON con manejo de errores de la API */
 export async function apiGet<T>(url: string): Promise<T> {
   const r = await fetch(url);
-  let data: unknown = null;
-  try {
-    data = await r.json();
-  } catch {
-    data = null;
-  }
-  if (!r.ok) {
-    const msg = (data as { error?: string } | null)?.error ?? `Error ${r.status} en la solicitud`;
-    throw new Error(msg);
-  }
-  return data as T;
+  return leerRespuesta<T>(r);
 }
 
 /** Compara una fecha ISO con el día de hoy (por día calendario) */

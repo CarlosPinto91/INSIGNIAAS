@@ -7,8 +7,9 @@
 // descargable y (3) copia externa custodiada (no verificable). La
 // previsualización de un punto no modifica nada; recuperar exige motivo.
 
+import { useMeta } from "./use-meta";
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { CheckCircle2, DatabaseBackup, Eye, Loader2, RotateCcw, ShieldAlert } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -17,12 +18,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { fetchAudit, leerError, useResponsableStore } from "@/lib/iaas/cliente-audit";
+import { fetchAudit, leerError, useResponsableStore } from "@/hooks/cliente-audit";
 import { DialogoMotivo } from "@/components/iaas/dialogo-motivo";
 import { EmptyState, fmtFechaHora } from "@/components/iaas/shared";
 import { CLASES_SCROLL, etiquetaConteo, etiquetaOperacion, fmtBytes, normalizarNombreResponsable } from "./formato";
 import { VistaPreviaRestauracion } from "./vista-previa";
-import type { RespuestaMeta, RespuestaRestauracion, RespuestaVistaPreviaPunto } from "./tipos";
+import type { RespuestaRestauracion, RespuestaVistaPreviaPunto } from "./tipos";
 
 const ETIQUETAS_CREADO_POR: Record<string, string> = {
   RESTAURACION: "Restauración",
@@ -33,14 +34,7 @@ export default function TabRecuperacion() {
   const queryClient = useQueryClient();
   const { responsable } = useResponsableStore();
 
-  const { data: meta, isLoading } = useQuery<RespuestaMeta>({
-    queryKey: ["meta"],
-    queryFn: async () => {
-      const r = await fetch("/api/meta");
-      if (!r.ok) throw new Error(await leerError(r));
-      return r.json();
-    },
-  });
+  const { data: meta, isLoading } = useMeta();
 
   const [puntoPrevisualizado, setPuntoPrevisualizado] = useState<RespuestaVistaPreviaPunto | null>(null);
   const [errorPrevisualizar, setErrorPrevisualizar] = useState<string | null>(null);

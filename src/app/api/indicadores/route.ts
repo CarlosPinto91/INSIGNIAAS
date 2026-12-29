@@ -66,42 +66,50 @@ export async function GET(req: NextRequest) {
       };
     });
 
-    // Tasa de ataque agregada por microorganismo (protocolo sección 6.1).
-    // sinDenominador: algún brote de ese microorganismo carece de expuestos →
-    // la tasa del microorganismo no se calcula sobre denominadores incompletos.
-    const porMicro = new Map<string, { microorganismo: string; brotes: number; infectados: number; expuestos: number; muertesAtribuibles: number; sinDenominador: boolean }>();
-    for (const b of brotes) {
-      const micro = b.microorganismo || "No identificado";
-      const ind = indicadores(b);
-      const entry = porMicro.get(micro) ?? { microorganismo: micro, brotes: 0, infectados: 0, expuestos: 0, muertesAtribuibles: 0, sinDenominador: false };
-      entry.brotes += 1;
-      entry.infectados += ind.infectados;
-      entry.expuestos += filtroDeCasos ? 0 : (b.numeroExpuestos ?? 0);
-      entry.muertesAtribuibles += ind.muertesAtribuibles;
-      if (filtroDeCasos || !b.numeroExpuestos || b.numeroExpuestos <= 0) entry.sinDenominador = true;
-      porMicro.set(micro, entry);
-    }
-    const microorganismos = [...porMicro.values()].map((m) => ({
-      ...m,
-      expuestos: filtroDeCasos ? null : m.expuestos,
-      tasaAtaque: m.sinDenominador ? null : m.expuestos > 0 ? (m.infectados / m.expuestos) * 100 : null,
-    })).sort((a, b) => b.brotes - a.brotes);
-
-    // Porcentaje de servicios afectados (protocolo: mensual y acumulado)
-    const porServicio = new Map<string, number>();
-    for (const b of brotes) {
-      let servicios: string[] = [];
-      try {
-        servicios = b.servicioPrincipal ? [b.servicioPrincipal] : [];
-      } catch {
-        servicios = [];
+    function agruparPorMicroorganismo() {
+      // Tasa de ataque agregada por microorganismo (protocolo sección 6.1).
+      // sinDenominador: algún brote de ese microorganismo carece de expuestos →
+      // la tasa del microorganismo no se calcula sobre denominadores incompletos.
+      const porMicro = new Map<string, { microorganismo: string; brotes: number; infectados: number; expuestos: number; muertesAtribuibles: number; sinDenominador: boolean }>();
+      for (const b of brotes) {
+        const micro = b.microorganismo || "No identificado";
+        const ind = indicadores(b);
+        const entry = porMicro.get(micro) ?? { microorganismo: micro, brotes: 0, infectados: 0, expuestos: 0, muertesAtribuibles: 0, sinDenominador: false };
+        entry.brotes += 1;
+        entry.infectados += ind.infectados;
+        entry.expuestos += filtroDeCasos ? 0 : (b.numeroExpuestos ?? 0);
+        entry.muertesAtribuibles += ind.muertesAtribuibles;
+        if (filtroDeCasos || !b.numeroExpuestos || b.numeroExpuestos <= 0) entry.sinDenominador = true;
+        porMicro.set(micro, entry);
       }
-      for (const s of servicios) porServicio.set(s, (porServicio.get(s) ?? 0) + 1);
+      const microorganismos = [...porMicro.values()].map((m) => ({
+        ...m,
+        expuestos: filtroDeCasos ? null : m.expuestos,
+        tasaAtaque: m.sinDenominador ? null : m.expuestos > 0 ? (m.infectados / m.expuestos) * 100 : null,
+      })).sort((a, b) => b.brotes - a.brotes);
+      return microorganismos;
     }
-    const totalBrotes = brotes.length;
-    const servicios = [...porServicio.entries()]
-      .map(([servicio, cantidad]) => ({ servicio, cantidad, porcentaje: totalBrotes > 0 ? (cantidad / totalBrotes) * 100 : 0 }))
-      .sort((a, b) => b.cantidad - a.cantidad);
+    const microorganismos = agruparPorMicroorganismo();
+
+    function agruparPorServicio() {
+      // Porcentaje de servicios afectados (protocolo: mensual y acumulado)
+      const porServicio = new Map<string, number>();
+      for (const b of brotes) {
+        let servicios: string[] = [];
+        try {
+          servicios = b.servicioPrincipal ? [b.servicioPrincipal] : [];
+        } catch {
+          servicios = [];
+        }
+        for (const s of servicios) porServicio.set(s, (porServicio.get(s) ?? 0) + 1);
+      }
+      const totalBrotes = brotes.length;
+      const servicios = [...porServicio.entries()]
+        .map(([servicio, cantidad]) => ({ servicio, cantidad, porcentaje: totalBrotes > 0 ? (cantidad / totalBrotes) * 100 : 0 }))
+        .sort((a, b) => b.cantidad - a.cantidad);
+      return { totalBrotes, servicios };
+    }
+    const { totalBrotes, servicios } = agruparPorServicio();
 
     // Oportunidad en la notificación
     const notificados = brotes.filter((b) => b.fechaIdentificacion && b.fechaNotificacion);
@@ -116,17 +124,21 @@ export async function GET(req: NextRequest) {
     const totalMuertesAtribuibles = porBrote.reduce((s, b) => s + b.muertesAtribuibles, 0);
     const totalFallecidos = porBrote.reduce((s, b) => s + b.fallecidos, 0);
 
-    // Tasas globales honestas: solo si TODOS los brotes del año tienen
-    // número de expuestos (> 0). Si falta algún denominador no se suma un
-    // numerador completo sobre un denominador incompleto: se conservan las
-    // tasas individuales válidas y se informa la causa.
-    const brotesSinDenominador = brotes.filter((b) => !b.numeroExpuestos || b.numeroExpuestos <= 0).length;
-    const tasasGlobalesCalculables = !filtroDeCasos && brotes.length > 0 && brotesSinDenominador === 0;
-    const notaTasas = filtroDeCasos
-      ? "Tasas no calculadas para esta selección: no se dispone de expuestos desglosados por sexo, edad o estado vital; filtrar por desenlace también condiciona la interpretación de la letalidad. Los conteos sí corresponden a los casos seleccionados."
-      : brotesSinDenominador > 0
-        ? `No calculable: faltan denominadores (${brotesSinDenominador} brote(s) sin número de expuestos). Se conservan las tasas individuales válidas.`
-        : null;
+    function comprobarDenominadores() {
+      // Tasas globales honestas: solo si TODOS los brotes del año tienen
+      // número de expuestos (> 0). Si falta algún denominador no se suma un
+      // numerador completo sobre un denominador incompleto: se conservan las
+      // tasas individuales válidas y se informa la causa.
+      const brotesSinDenominador = brotes.filter((b) => !b.numeroExpuestos || b.numeroExpuestos <= 0).length;
+      const tasasGlobalesCalculables = !filtroDeCasos && brotes.length > 0 && brotesSinDenominador === 0;
+      const notaTasas = filtroDeCasos
+        ? "Tasas no calculadas para esta selección: no se dispone de expuestos desglosados por sexo, edad o estado vital; filtrar por desenlace también condiciona la interpretación de la letalidad. Los conteos sí corresponden a los casos seleccionados."
+        : brotesSinDenominador > 0
+          ? `No calculable: faltan denominadores (${brotesSinDenominador} brote(s) sin número de expuestos). Se conservan las tasas individuales válidas.`
+          : null;
+      return { brotesSinDenominador, tasasGlobalesCalculables, notaTasas };
+    }
+    const { brotesSinDenominador, tasasGlobalesCalculables, notaTasas } = comprobarDenominadores();
 
     // Brotes por mes del año analizado
     const porMes = Array.from({ length: 12 }, (_, i) => ({ mes: i + 1, brotes: 0 }));

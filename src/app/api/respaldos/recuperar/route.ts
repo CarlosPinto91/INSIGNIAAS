@@ -4,11 +4,10 @@ import { promises as fs } from "@/../sites/files";
 import path from "node:path";
 import { ok, bad, serverError } from "@/lib/iaas/api-helpers";
 import { recuperarPunto } from "@/lib/iaas/respaldo/restaurar";
-import { construirRespaldo, sha256hex } from "@/lib/iaas/respaldo/formato";
+import { construirRespaldo } from "@/lib/iaas/respaldo/formato";
 import { validarRespaldo } from "@/lib/iaas/respaldo/validar";
 import { dirRespaldo } from "@/lib/iaas/respaldo/constantes";
-import { PrismaClient } from "@prisma/client";
-import { decodificarCabecera, responsableRegistrado, registrarIntentoFallido } from "@/lib/iaas/auditoria";
+import { autorYMotivo, registrarIntentoFallido } from "@/lib/iaas/auditoria";
 
 
 // POST /api/respaldos/recuperar
@@ -25,8 +24,8 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const puntoId = typeof body.puntoId === "string" ? body.puntoId : "";
     const confirmar = body.confirmar === true;
-    const responsable = responsableRegistrado(body.responsable ?? decodificarCabecera(req.headers.get("x-responsable")));
-    const motivo = typeof body.motivo === "string" && body.motivo.trim() !== "" ? body.motivo.trim() : null;
+    const { responsable, motivo: textoMotivo } = autorYMotivo(req, body);
+    const motivo = textoMotivo || null;
     entrada.responsable = responsable;
 
     if (!/^[a-zA-Z0-9-]+$/.test(puntoId)) return bad("Identificador de punto inválido");

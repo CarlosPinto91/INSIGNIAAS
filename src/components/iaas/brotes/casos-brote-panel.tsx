@@ -33,7 +33,7 @@ import {
 } from "@/components/iaas/shared";
 import { apiGet, type BroteDetalle, type CasoBrote } from "./tipos";
 import { DialogoMotivo } from "@/components/iaas/dialogo-motivo";
-import { fetchAudit, leerError, useResponsableStore } from "@/lib/iaas/cliente-audit";
+import { bajaConAviso, cambiarBroteCaso, useResponsableStore } from "@/hooks/cliente-audit";
 import BroteCasoDialog from "./brote-caso-dialog";
 
 function edadTexto(caso: CasoBrote): string {
@@ -82,13 +82,7 @@ export default function CasosBrotePanel({ brote }: { brote: BroteDetalle }) {
   // La pertenencia al brote es un campo sensible: el PUT viaja con su motivo
   const vincular = useMutation({
     mutationFn: async ({ caso, motivo }: { caso: CasoBrote; motivo: string }) => {
-      const r = await fetchAudit(`/api/casos/${caso.id}`, "PUT", {
-        responsable,
-        motivo,
-        body: { ...caso, broteId: brote.id },
-      });
-      if (!r.ok) throw new Error(await leerError(r));
-      return r.json().catch(() => null);
+      return cambiarBroteCaso(caso, brote.id, responsable, motivo);
     },
     onSuccess: (_d, vars) => {
       toast.success("Caso vinculado al brote", { description: `${vars.caso.nombres} ${vars.caso.apellidos ?? ""}` });
@@ -103,13 +97,7 @@ export default function CasosBrotePanel({ brote }: { brote: BroteDetalle }) {
 
   const desvincular = useMutation({
     mutationFn: async ({ caso, motivo }: { caso: CasoBrote; motivo: string }) => {
-      const r = await fetchAudit(`/api/casos/${caso.id}`, "PUT", {
-        responsable,
-        motivo,
-        body: { ...caso, broteId: null },
-      });
-      if (!r.ok) throw new Error(await leerError(r));
-      return r.json().catch(() => null);
+      return cambiarBroteCaso(caso, null, responsable, motivo);
     },
     onSuccess: () => {
       toast.success("Caso desvinculado del brote");
@@ -125,9 +113,7 @@ export default function CasosBrotePanel({ brote }: { brote: BroteDetalle }) {
   // Anulación (baja lógica trazable): conserva historial, UDA y reportes emitidos
   const anular = useMutation({
     mutationFn: async ({ caso, motivo }: { caso: CasoBrote; motivo: string }) => {
-      const r = await fetchAudit(`/api/casos/${caso.id}`, "DELETE", { responsable, motivo });
-      if (!r.ok) throw new Error(await leerError(r));
-      return (await r.json()) as { anulado?: boolean; aviso?: string };
+      return bajaConAviso(`/api/casos/${caso.id}`, responsable, motivo);
     },
     onSuccess: (data) => {
       toast.success("Caso retirado del conjunto activo", { description: data?.aviso });
@@ -149,6 +135,162 @@ export default function CasosBrotePanel({ brote }: { brote: BroteDetalle }) {
     setCasoEditando(caso);
     setDialogoCaso(true);
   };
+
+  const renderFilasCasos = () => (
+    <TableBody>
+      {brote.casos.map((caso) => (
+        <TableRow key={caso.id} className="cursor-pointer hover:bg-teal-50/40" onClick={() => abrirEditar(caso)}>
+          <TableCell>
+            <p className="font-medium text-sm">
+              {caso.nombres} {caso.apellidos ?? ""}
+            </p>
+            <p className="text-xs text-muted-foreground">{caso.numeroDocumento ?? "Sin documento"}</p>
+            {(caso.esCasoIndice || caso.esCasoPrimario) && (
+              <div className="flex flex-wrap gap-1 mt-1">
+                {caso.esCasoIndice && (
+                  <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-300">
+                    Caso índice
+                  </Badge>
+                )}
+                {caso.esCasoPrimario && !caso.esCasoIndice && (
+                  <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-300">
+                    Caso primario
+                  </Badge>
+                )}
+              </div>
+            )}
+          </TableCell>
+          <TableCell className="hidden sm:table-cell text-sm">
+            {edadTexto(caso)} · {caso.sexo ?? "—"}
+          </TableCell>
+          <TableCell className="hidden lg:table-cell text-sm">{caso.servicioDiagnostico ?? "—"}</TableCell>
+          <TableCell className="hidden md:table-cell text-sm">{caso.microorganismo ?? "En estudio"}</TableCell>
+          <TableCell className="hidden lg:table-cell text-sm">{labelDiagnosticoIaas(caso.diagnosticoIaas) || "—"}</TableCell>
+          <TableCell>
+            <BadgeClasificacion tipo={caso.tipoClasificacion} />
+          </TableCell>
+          <TableCell className="hidden xl:table-cell text-sm">{fmtFecha(caso.fechaInicioSintomas)}</TableCell>
+          <TableCell>
+            <BadgeEstadoPaciente estado={caso.estadoPaciente} />
+          </TableCell>
+          <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Acciones del caso">
+                  <MoreVertical className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => abrirEditar(caso)}>
+                  <Pencil className="mr-2 h-4 w-4" /> Editar
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => setPendiente({ tipo: "desvincular", caso })}
+                  disabled={desvincular.isPending}
+                >
+                  <Link2 className="mr-2 h-4 w-4" /> Desvincular del brote
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="text-rose-700 focus:text-rose-700"
+                  onClick={() => setPendiente({ tipo: "anular", caso })}
+                >
+                  <Archive className="mr-2 h-4 w-4" /> Anular caso (baja trazable)
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </TableCell>
+        </TableRow>
+      ))}
+    </TableBody>
+  );
+
+  const renderSeleccionCaso = () => (
+    <div className="max-h-80 overflow-y-auto space-y-2 pr-1">
+      {cargandoDisponibles ? (
+        [...Array(3)].map((_, i) => <Skeleton key={i} className="h-16" />)
+      ) : !disponibles || disponibles.length === 0 ? (
+        <EmptyState
+          titulo="No hay casos disponibles"
+          descripcion={
+            busqueda
+              ? "Ningún caso sin brote coincide con la búsqueda."
+              : "No hay casos sin brote registrados. Importe casos del sistema de vigilancia o créelos desde el módulo de casos."
+          }
+        />
+      ) : (
+        disponibles.map((caso) => (
+          <div
+            key={caso.id}
+            className="flex items-center justify-between gap-3 rounded-lg border p-3 hover:border-teal-300 hover:bg-teal-50/30 transition-colors"
+          >
+            <div className="min-w-0">
+              <p className="text-sm font-medium truncate">
+                {caso.nombres} {caso.apellidos ?? ""}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {caso.numeroDocumento ?? "Sin documento"}
+                {caso.ips ? ` · ${caso.ips.nombre}` : ""}
+                {caso.microorganismo ? ` · ${caso.microorganismo}` : ""}
+              </p>
+              <div className="mt-1">
+                <BadgeClasificacion tipo={caso.tipoClasificacion} />
+              </div>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              className="border-teal-300 text-teal-700 hover:bg-teal-50 shrink-0"
+              onClick={() => setPendiente({ tipo: "vincular", caso })}
+              disabled={(vincular.isPending && vincular.variables?.caso.id === caso.id) || pendiente !== null}
+            >
+              {vincular.isPending && vincular.variables?.caso.id === caso.id ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <Link2 className="mr-2 h-4 w-4" />
+              )}
+              Vincular
+            </Button>
+          </div>
+        ))
+      )}
+    </div>
+  );
+
+  const renderConfirmarCambio = () => (
+    <DialogoMotivo
+      open={pendiente !== null}
+      onOpenChange={(v) => !v && setPendiente(null)}
+      titulo={
+        pendiente?.tipo === "vincular"
+          ? "Motivo del vínculo al brote"
+          : pendiente?.tipo === "desvincular"
+            ? "Motivo de la desvinculación del brote"
+            : "Anular caso del conjunto activo"
+      }
+      descripcion={
+        pendiente?.tipo === "vincular"
+          ? `La pertenencia al brote ${brote.codigo} es información sensible: registre por qué el caso de ${pendiente.caso.nombres} entra a la investigación.`
+          : pendiente?.tipo === "desvincular"
+            ? `El caso de ${pendiente?.caso.nombres ?? ""} quedará como caso individual; la salida de la investigación queda registrada con su motivo.`
+            : `Se retira del conjunto activo el caso de ${pendiente?.caso.nombres ?? ""}. Es una baja lógica trazable: el historial, la UDA y los reportes emitidos se conservan.`
+      }
+      textoBoton={
+        pendiente?.tipo === "vincular"
+          ? "Vincular con motivo"
+          : pendiente?.tipo === "desvincular"
+            ? "Desvincular con motivo"
+            : "Anular caso"
+      }
+      tonoBoton={pendiente?.tipo === "anular" ? "destructive" : "default"}
+      cargando={vincular.isPending || desvincular.isPending || anular.isPending}
+      onConfirmar={(motivo) => {
+        if (!pendiente) return;
+        if (pendiente.tipo === "vincular") vincular.mutate({ caso: pendiente.caso, motivo });
+        else if (pendiente.tipo === "desvincular") desvincular.mutate({ caso: pendiente.caso, motivo });
+        else anular.mutate({ caso: pendiente.caso, motivo });
+      }}
+    />
+  );
 
   return (
     <div className="space-y-4">
@@ -194,71 +336,7 @@ export default function CasosBrotePanel({ brote }: { brote: BroteDetalle }) {
                 <TableHead className="text-right">Acciones</TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
-              {brote.casos.map((caso) => (
-                <TableRow key={caso.id} className="cursor-pointer hover:bg-teal-50/40" onClick={() => abrirEditar(caso)}>
-                  <TableCell>
-                    <p className="font-medium text-sm">
-                      {caso.nombres} {caso.apellidos ?? ""}
-                    </p>
-                    <p className="text-xs text-muted-foreground">{caso.numeroDocumento ?? "Sin documento"}</p>
-                    {(caso.esCasoIndice || caso.esCasoPrimario) && (
-                      <div className="flex flex-wrap gap-1 mt-1">
-                        {caso.esCasoIndice && (
-                          <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-300">
-                            Caso índice
-                          </Badge>
-                        )}
-                        {caso.esCasoPrimario && !caso.esCasoIndice && (
-                          <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-300">
-                            Caso primario
-                          </Badge>
-                        )}
-                      </div>
-                    )}
-                  </TableCell>
-                  <TableCell className="hidden sm:table-cell text-sm">
-                    {edadTexto(caso)} · {caso.sexo ?? "—"}
-                  </TableCell>
-                  <TableCell className="hidden lg:table-cell text-sm">{caso.servicioDiagnostico ?? "—"}</TableCell>
-                  <TableCell className="hidden md:table-cell text-sm">{caso.microorganismo ?? "En estudio"}</TableCell>
-                  <TableCell className="hidden lg:table-cell text-sm">{labelDiagnosticoIaas(caso.diagnosticoIaas) || "—"}</TableCell>
-                  <TableCell>
-                    <BadgeClasificacion tipo={caso.tipoClasificacion} />
-                  </TableCell>
-                  <TableCell className="hidden xl:table-cell text-sm">{fmtFecha(caso.fechaInicioSintomas)}</TableCell>
-                  <TableCell>
-                    <BadgeEstadoPaciente estado={caso.estadoPaciente} />
-                  </TableCell>
-                  <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Acciones del caso">
-                          <MoreVertical className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => abrirEditar(caso)}>
-                          <Pencil className="mr-2 h-4 w-4" /> Editar
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          onClick={() => setPendiente({ tipo: "desvincular", caso })}
-                          disabled={desvincular.isPending}
-                        >
-                          <Link2 className="mr-2 h-4 w-4" /> Desvincular del brote
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          className="text-rose-700 focus:text-rose-700"
-                          onClick={() => setPendiente({ tipo: "anular", caso })}
-                        >
-                          <Archive className="mr-2 h-4 w-4" /> Anular caso (baja trazable)
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
+            {renderFilasCasos()}
           </Table>
         </div>
       )}
@@ -299,92 +377,12 @@ export default function CasosBrotePanel({ brote }: { brote: BroteDetalle }) {
               autoFocus
             />
           </div>
-          <div className="max-h-80 overflow-y-auto space-y-2 pr-1">
-            {cargandoDisponibles ? (
-              [...Array(3)].map((_, i) => <Skeleton key={i} className="h-16" />)
-            ) : !disponibles || disponibles.length === 0 ? (
-              <EmptyState
-                titulo="No hay casos disponibles"
-                descripcion={
-                  busqueda
-                    ? "Ningún caso sin brote coincide con la búsqueda."
-                    : "No hay casos sin brote registrados. Importe casos del sistema de vigilancia o créelos desde el módulo de casos."
-                }
-              />
-            ) : (
-              disponibles.map((caso) => (
-                <div
-                  key={caso.id}
-                  className="flex items-center justify-between gap-3 rounded-lg border p-3 hover:border-teal-300 hover:bg-teal-50/30 transition-colors"
-                >
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium truncate">
-                      {caso.nombres} {caso.apellidos ?? ""}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {caso.numeroDocumento ?? "Sin documento"}
-                      {caso.ips ? ` · ${caso.ips.nombre}` : ""}
-                      {caso.microorganismo ? ` · ${caso.microorganismo}` : ""}
-                    </p>
-                    <div className="mt-1">
-                      <BadgeClasificacion tipo={caso.tipoClasificacion} />
-                    </div>
-                  </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="border-teal-300 text-teal-700 hover:bg-teal-50 shrink-0"
-                    onClick={() => setPendiente({ tipo: "vincular", caso })}
-                    disabled={(vincular.isPending && vincular.variables?.caso.id === caso.id) || pendiente !== null}
-                  >
-                    {vincular.isPending && vincular.variables?.caso.id === caso.id ? (
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    ) : (
-                      <Link2 className="mr-2 h-4 w-4" />
-                    )}
-                    Vincular
-                  </Button>
-                </div>
-              ))
-            )}
-          </div>
+          {renderSeleccionCaso()}
         </DialogContent>
       </Dialog>
 
       {/* Confirmación con motivo de la operación sensible pendiente */}
-      <DialogoMotivo
-        open={pendiente !== null}
-        onOpenChange={(v) => !v && setPendiente(null)}
-        titulo={
-          pendiente?.tipo === "vincular"
-            ? "Motivo del vínculo al brote"
-            : pendiente?.tipo === "desvincular"
-              ? "Motivo de la desvinculación del brote"
-              : "Anular caso del conjunto activo"
-        }
-        descripcion={
-          pendiente?.tipo === "vincular"
-            ? `La pertenencia al brote ${brote.codigo} es información sensible: registre por qué el caso de ${pendiente.caso.nombres} entra a la investigación.`
-            : pendiente?.tipo === "desvincular"
-              ? `El caso de ${pendiente?.caso.nombres ?? ""} quedará como caso individual; la salida de la investigación queda registrada con su motivo.`
-              : `Se retira del conjunto activo el caso de ${pendiente?.caso.nombres ?? ""}. Es una baja lógica trazable: el historial, la UDA y los reportes emitidos se conservan.`
-        }
-        textoBoton={
-          pendiente?.tipo === "vincular"
-            ? "Vincular con motivo"
-            : pendiente?.tipo === "desvincular"
-              ? "Desvincular con motivo"
-              : "Anular caso"
-        }
-        tonoBoton={pendiente?.tipo === "anular" ? "destructive" : "default"}
-        cargando={vincular.isPending || desvincular.isPending || anular.isPending}
-        onConfirmar={(motivo) => {
-          if (!pendiente) return;
-          if (pendiente.tipo === "vincular") vincular.mutate({ caso: pendiente.caso, motivo });
-          else if (pendiente.tipo === "desvincular") desvincular.mutate({ caso: pendiente.caso, motivo });
-          else anular.mutate({ caso: pendiente.caso, motivo });
-        }}
-      />
+      {renderConfirmarCambio()}
     </div>
   );
 }

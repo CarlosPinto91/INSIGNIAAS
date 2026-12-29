@@ -1,18 +1,17 @@
 "use client";
 
+import {
+  Button, Input, Label, Switch, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/controles";
+import { CargaResumen } from "../carga";
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Building2, Hospital, Loader2, MoreHorizontal, Pencil, Plus, Power, Save, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -29,7 +28,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { DialogoMotivo } from "@/components/iaas/dialogo-motivo";
-import { fetchAudit, leerError, useResponsableStore } from "@/lib/iaas/cliente-audit";
+import { leerConfirmacion, fetchAudit, leerError, useResponsableStore } from "@/hooks/cliente-audit";
 import { EmptyState, PageHeader, StatCard } from "@/components/iaas/shared";
 import { labelCaracterIps, labelNivelIps, type IpsItem } from "../casos/tipos";
 
@@ -91,8 +90,7 @@ export default function IpsView() {
           activo,
         },
       });
-      if (!r.ok) throw new Error(await leerError(r));
-      return r.json().catch(() => null);
+      return leerConfirmacion(r);
     },
     onSuccess: (_d, vars) => {
       toast.success(vars.activo ? "IPS activada" : "IPS desactivada");
@@ -143,6 +141,81 @@ export default function IpsView() {
     setDialogoAbierto(true);
   }
 
+  const renderTablaInstituciones = () => (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {lista.map((ips) => (
+        <Card key={ips.id} className={cn("flex flex-col", !ips.activo && "opacity-75")}>
+          <CardContent className="p-4 sm:p-5 flex-1 flex flex-col">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="font-medium leading-tight text-foreground">{ips.nombre}</p>
+                <p className="font-mono text-xs text-muted-foreground mt-1">{ips.codigo}</p>
+                <p className="text-xs text-muted-foreground mt-1.5">
+                  {[ips.municipio, ips.departamento].filter(Boolean).join(", ") || "Sin municipio"}
+                </p>
+              </div>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0" aria-label={`Acciones para ${ips.nombre}`}>
+                    <MoreHorizontal className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48">
+                  <DropdownMenuItem onSelect={() => abrirEdicion(ips)}>
+                    <Pencil className="mr-2 h-4 w-4" /> Editar
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => setIpsEstado(ips)}>
+                    <Power className="mr-2 h-4 w-4" /> {ips.activo ? "Desactivar" : "Activar"}
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    className="text-rose-700 focus:text-rose-700 focus:bg-rose-50"
+                    onSelect={() => setIpsBaja(ips)}
+                  >
+                    <Trash2 className="mr-2 h-4 w-4" /> Eliminar
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5 mt-3">
+              <Badge variant="outline" className="bg-zinc-100 text-zinc-700 border-zinc-200">
+                {labelNivelIps(ips.nivel) || "Nivel sin definir"}
+              </Badge>
+              <Badge
+                variant="outline"
+                className={
+                  ips.caracter === "PUBLICO"
+                    ? "bg-teal-50 text-teal-700 border-teal-300"
+                    : ips.caracter === "PRIVADO"
+                      ? "bg-orange-50 text-orange-700 border-orange-300"
+                      : "bg-zinc-100 text-zinc-600 border-zinc-300"
+                }
+              >
+                {labelCaracterIps(ips.caracter) || "Carácter sin definir"}
+              </Badge>
+              {ips.tieneUci && (
+                <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-300">
+                  UCI
+                </Badge>
+              )}
+              {!ips.activo && (
+                <Badge variant="outline" className="bg-zinc-50 text-zinc-500 border-zinc-300">
+                  Inactiva
+                </Badge>
+              )}
+            </div>
+
+            <p className="text-xs text-muted-foreground mt-auto pt-4">
+              <span className="font-medium text-foreground">{ips._count?.brotes ?? 0}</span> brotes ·{" "}
+              <span className="font-medium text-foreground">{ips._count?.casos ?? 0}</span> casos
+            </p>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
+
   return (
     <div>
       <PageHeader
@@ -157,7 +230,7 @@ export default function IpsView() {
       {/* Resumen */}
       <div className="grid gap-4 grid-cols-2 lg:grid-cols-4 mb-4">
         {isLoading ? (
-          [...Array(4)].map((_, i) => <Skeleton key={i} className="h-28" />)
+          <CargaResumen />
         ) : (
           <>
             <StatCard titulo="Total IPS" valor={stats.total} detalle="Registradas en el territorio" icono={<Hospital className="h-5 w-5" />} tono="teal" />
@@ -192,78 +265,7 @@ export default function IpsView() {
           }
         />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {lista.map((ips) => (
-            <Card key={ips.id} className={cn("flex flex-col", !ips.activo && "opacity-75")}>
-              <CardContent className="p-4 sm:p-5 flex-1 flex flex-col">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="font-medium leading-tight text-foreground">{ips.nombre}</p>
-                    <p className="font-mono text-xs text-muted-foreground mt-1">{ips.codigo}</p>
-                    <p className="text-xs text-muted-foreground mt-1.5">
-                      {[ips.municipio, ips.departamento].filter(Boolean).join(", ") || "Sin municipio"}
-                    </p>
-                  </div>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0" aria-label={`Acciones para ${ips.nombre}`}>
-                        <MoreHorizontal className="h-4 w-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-48">
-                      <DropdownMenuItem onSelect={() => abrirEdicion(ips)}>
-                        <Pencil className="mr-2 h-4 w-4" /> Editar
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onSelect={() => setIpsEstado(ips)}>
-                        <Power className="mr-2 h-4 w-4" /> {ips.activo ? "Desactivar" : "Activar"}
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem
-                        className="text-rose-700 focus:text-rose-700 focus:bg-rose-50"
-                        onSelect={() => setIpsBaja(ips)}
-                      >
-                        <Trash2 className="mr-2 h-4 w-4" /> Eliminar
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
-
-                <div className="flex flex-wrap gap-1.5 mt-3">
-                  <Badge variant="outline" className="bg-zinc-100 text-zinc-700 border-zinc-200">
-                    {labelNivelIps(ips.nivel) || "Nivel sin definir"}
-                  </Badge>
-                  <Badge
-                    variant="outline"
-                    className={
-                      ips.caracter === "PUBLICO"
-                        ? "bg-teal-50 text-teal-700 border-teal-300"
-                        : ips.caracter === "PRIVADO"
-                          ? "bg-orange-50 text-orange-700 border-orange-300"
-                          : "bg-zinc-100 text-zinc-600 border-zinc-300"
-                    }
-                  >
-                    {labelCaracterIps(ips.caracter) || "Carácter sin definir"}
-                  </Badge>
-                  {ips.tieneUci && (
-                    <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-300">
-                      UCI
-                    </Badge>
-                  )}
-                  {!ips.activo && (
-                    <Badge variant="outline" className="bg-zinc-50 text-zinc-500 border-zinc-300">
-                      Inactiva
-                    </Badge>
-                  )}
-                </div>
-
-                <p className="text-xs text-muted-foreground mt-auto pt-4">
-                  <span className="font-medium text-foreground">{ips._count?.brotes ?? 0}</span> brotes ·{" "}
-                  <span className="font-medium text-foreground">{ips._count?.casos ?? 0}</span> casos
-                </p>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+        renderTablaInstituciones()
       )}
 
       {/* Diálogo de creación / edición (el cuerpo se remonta al abrir para reiniciar el estado) */}
@@ -352,8 +354,7 @@ function IpsFormCuerpo({ ips, onCerrar }: { ips: IpsItem | null; onCerrar: () =>
       };
       const url = ips ? `/api/ips/${ips.id}` : "/api/ips";
       const r = await fetchAudit(url, ips ? "PUT" : "POST", { responsable, body: payload });
-      if (!r.ok) throw new Error(await leerError(r));
-      return r.json().catch(() => null);
+      return leerConfirmacion(r);
     },
     onSuccess: () => {
       toast.success(ips ? "IPS actualizada correctamente" : "IPS registrada correctamente");

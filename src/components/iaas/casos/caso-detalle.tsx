@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { labelDiagnosticoIaas, labelDispositivo, labelGrupoPoblacional } from "@/lib/iaas/constants";
-import { useUiStore } from "@/lib/iaas/ui-store";
+import { useUiStore } from "@/hooks/ui-store";
 import { BadgeClasificacion, BadgeEstadoPaciente, fmtFecha, parseJsonArr } from "@/components/iaas/shared";
 import { BadgeEvaluacionIns, CasoAislamientos } from "./caso-aislamientos";
 import {
@@ -44,6 +44,97 @@ export function CasoDetallePanel({ casoId, abierto, onCerrar }: CasoDetalleProps
       return data;
     },
   });
+
+  const renderIdentificacion = (caso: CasoDetalle) => (
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
+      <Dato etiqueta="Nombres">{caso.nombres}</Dato>
+      <Dato etiqueta="Apellidos">{caso.apellidos ?? "—"}</Dato>
+      <Dato etiqueta="Documento">
+        {caso.numeroDocumento ? (
+          <span className="font-mono text-xs">
+            {caso.tipoDocumento ? `${caso.tipoDocumento} · ` : ""}
+            {caso.numeroDocumento}
+          </span>
+        ) : (
+          "—"
+        )}
+        {caso.tipoDocumento && (
+          <span className="block text-xs text-muted-foreground">{labelTipoDocumento(caso.tipoDocumento)}</span>
+        )}
+      </Dato>
+      <Dato etiqueta="Fecha de nacimiento">{fmtFecha(caso.fechaNacimiento)}</Dato>
+      <Dato etiqueta="Edad">
+        {caso.edad !== null ? `${caso.edad} ${labelUnidadEdad(caso.unidadEdad).toLowerCase()}` : "—"}
+      </Dato>
+      <Dato etiqueta="Sexo">{labelSexo(caso.sexo) || "—"}</Dato>
+      <Dato etiqueta="Grupo poblacional">{labelGrupoPoblacional(caso.grupoPoblacional) || "—"}</Dato>
+      <Dato etiqueta="Municipio de residencia">{caso.municipioResidencia ?? "—"}</Dato>
+    </div>
+  );
+
+  const renderDatosIngreso = (caso: CasoDetalle) => (
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
+      <Dato etiqueta="IPS">{caso.ips?.nombre ?? "—"}</Dato>
+      <Dato etiqueta="Municipio IPS">{caso.ips?.municipio ?? "—"}</Dato>
+      <Dato etiqueta="Servicio al diagnóstico">{caso.servicioDiagnostico ?? "—"}</Dato>
+      <Dato etiqueta="Servicio 48 h antes">{caso.servicio48h ?? "—"}</Dato>
+      <Dato etiqueta="Ingreso a la IPS">{fmtFecha(caso.fechaIngresoIps)}</Dato>
+      <Dato etiqueta="Ingreso al servicio">{fmtFecha(caso.fechaIngresoServicio)}</Dato>
+      <Dato etiqueta="Semana epidemiológica">
+        {caso.semanaEpidemiologica !== null ? `Semana ${caso.semanaEpidemiologica}` : "—"}
+      </Dato>
+      <Dato etiqueta="Fuente">{caso.fuente === "SIVIGILA" ? "Sistema de vigilancia" : "Manual"}</Dato>
+    </div>
+  );
+
+  const renderCaracterizacion = (caso: CasoDetalle) => (
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
+      <Dato etiqueta="Diagnóstico base">{caso.diagnosticoBase ?? "—"}</Dato>
+      <Dato etiqueta="Diagnóstico IAAS">{labelDiagnosticoIaas(caso.diagnosticoIaas) || "—"}</Dato>
+      <Dato etiqueta="Clasificación">
+        <span className="flex flex-wrap items-center gap-2">
+          <BadgeClasificacion tipo={caso.tipoClasificacion} />
+          {caso.clasificacionIaas && (
+            <Badge variant="outline" className="bg-zinc-50 text-zinc-600 border-zinc-200">
+              {labelClasificacionIaas(caso.clasificacionIaas)}
+            </Badge>
+          )}
+          {caso.esCasoIndice && (
+            <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-300">
+              Caso índice
+            </Badge>
+          )}
+          {caso.esCasoPrimario && (
+            <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-300">
+              Caso primario
+            </Badge>
+          )}
+        </span>
+      </Dato>
+      <Dato etiqueta="Inicio de síntomas">{fmtFecha(caso.fechaInicioSintomas)}</Dato>
+      <Dato etiqueta="Toma de muestra">{fmtFecha(caso.fechaTomaMuestra)}</Dato>
+      <Dato etiqueta="Tipo de muestra">{caso.tipoMuestra ?? "—"}</Dato>
+      <Dato etiqueta="Microorganismo">{caso.microorganismo ?? "—"}</Dato>
+      <Dato etiqueta="Perfil de resistencia">{caso.perfilResistencia ?? "—"}</Dato>
+      <Dato etiqueta="Dispositivos">
+        {parseJsonArr(caso.dispositivos).length > 0
+          ? parseJsonArr(caso.dispositivos).map((d) => labelDispositivo(d)).join(", ")
+          : "—"}
+      </Dato>
+      <Dato etiqueta="Comorbilidades">{caso.comorbilidades ?? "—"}</Dato>
+      <Dato etiqueta="Medicamentos comunes">{caso.medicamentosComunes ?? "—"}</Dato>
+      <Dato etiqueta="Antibióticos">{caso.antibioticos ?? "—"}</Dato>
+      <Dato etiqueta="Estado del paciente">
+        <BadgeEstadoPaciente estado={caso.estadoPaciente} />
+      </Dato>
+      {caso.estadoPaciente === "FALLECIDO" && (
+        <Dato etiqueta="Fecha de defunción">{fmtFecha(caso.fechaDefuncion)}</Dato>
+      )}
+      <Dato etiqueta="Notas" className="sm:col-span-2">
+        {caso.notas ?? "—"}
+      </Dato>
+    </div>
+  );
 
   return (
     <Sheet open={abierto && !!casoId} onOpenChange={(o) => !o && onCerrar()}>
@@ -107,94 +198,15 @@ export function CasoDetallePanel({ casoId, abierto, onCerrar }: CasoDetalleProps
           ) : (
             <>
               <Seccion titulo="Datos del paciente" icono={<User className="h-4 w-4" />}>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
-                  <Dato etiqueta="Nombres">{caso.nombres}</Dato>
-                  <Dato etiqueta="Apellidos">{caso.apellidos ?? "—"}</Dato>
-                  <Dato etiqueta="Documento">
-                    {caso.numeroDocumento ? (
-                      <span className="font-mono text-xs">
-                        {caso.tipoDocumento ? `${caso.tipoDocumento} · ` : ""}
-                        {caso.numeroDocumento}
-                      </span>
-                    ) : (
-                      "—"
-                    )}
-                    {caso.tipoDocumento && (
-                      <span className="block text-xs text-muted-foreground">{labelTipoDocumento(caso.tipoDocumento)}</span>
-                    )}
-                  </Dato>
-                  <Dato etiqueta="Fecha de nacimiento">{fmtFecha(caso.fechaNacimiento)}</Dato>
-                  <Dato etiqueta="Edad">
-                    {caso.edad !== null ? `${caso.edad} ${labelUnidadEdad(caso.unidadEdad).toLowerCase()}` : "—"}
-                  </Dato>
-                  <Dato etiqueta="Sexo">{labelSexo(caso.sexo) || "—"}</Dato>
-                  <Dato etiqueta="Grupo poblacional">{labelGrupoPoblacional(caso.grupoPoblacional) || "—"}</Dato>
-                  <Dato etiqueta="Municipio de residencia">{caso.municipioResidencia ?? "—"}</Dato>
-                </div>
+                {renderIdentificacion(caso)}
               </Seccion>
 
               <Seccion titulo="Atención institucional" icono={<UserPlus className="h-4 w-4" />}>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
-                  <Dato etiqueta="IPS">{caso.ips?.nombre ?? "—"}</Dato>
-                  <Dato etiqueta="Municipio IPS">{caso.ips?.municipio ?? "—"}</Dato>
-                  <Dato etiqueta="Servicio al diagnóstico">{caso.servicioDiagnostico ?? "—"}</Dato>
-                  <Dato etiqueta="Servicio 48 h antes">{caso.servicio48h ?? "—"}</Dato>
-                  <Dato etiqueta="Ingreso a la IPS">{fmtFecha(caso.fechaIngresoIps)}</Dato>
-                  <Dato etiqueta="Ingreso al servicio">{fmtFecha(caso.fechaIngresoServicio)}</Dato>
-                  <Dato etiqueta="Semana epidemiológica">
-                    {caso.semanaEpidemiologica !== null ? `Semana ${caso.semanaEpidemiologica}` : "—"}
-                  </Dato>
-                  <Dato etiqueta="Fuente">{caso.fuente === "SIVIGILA" ? "Sistema de vigilancia" : "Manual"}</Dato>
-                </div>
+                {renderDatosIngreso(caso)}
               </Seccion>
 
               <Seccion titulo="Información clínica" icono={<Stethoscope className="h-4 w-4" />}>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
-                  <Dato etiqueta="Diagnóstico base">{caso.diagnosticoBase ?? "—"}</Dato>
-                  <Dato etiqueta="Diagnóstico IAAS">{labelDiagnosticoIaas(caso.diagnosticoIaas) || "—"}</Dato>
-                  <Dato etiqueta="Clasificación">
-                    <span className="flex flex-wrap items-center gap-2">
-                      <BadgeClasificacion tipo={caso.tipoClasificacion} />
-                      {caso.clasificacionIaas && (
-                        <Badge variant="outline" className="bg-zinc-50 text-zinc-600 border-zinc-200">
-                          {labelClasificacionIaas(caso.clasificacionIaas)}
-                        </Badge>
-                      )}
-                      {caso.esCasoIndice && (
-                        <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-300">
-                          Caso índice
-                        </Badge>
-                      )}
-                      {caso.esCasoPrimario && (
-                        <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-300">
-                          Caso primario
-                        </Badge>
-                      )}
-                    </span>
-                  </Dato>
-                  <Dato etiqueta="Inicio de síntomas">{fmtFecha(caso.fechaInicioSintomas)}</Dato>
-                  <Dato etiqueta="Toma de muestra">{fmtFecha(caso.fechaTomaMuestra)}</Dato>
-                  <Dato etiqueta="Tipo de muestra">{caso.tipoMuestra ?? "—"}</Dato>
-                  <Dato etiqueta="Microorganismo">{caso.microorganismo ?? "—"}</Dato>
-                  <Dato etiqueta="Perfil de resistencia">{caso.perfilResistencia ?? "—"}</Dato>
-                  <Dato etiqueta="Dispositivos">
-                    {parseJsonArr(caso.dispositivos).length > 0
-                      ? parseJsonArr(caso.dispositivos).map((d) => labelDispositivo(d)).join(", ")
-                      : "—"}
-                  </Dato>
-                  <Dato etiqueta="Comorbilidades">{caso.comorbilidades ?? "—"}</Dato>
-                  <Dato etiqueta="Medicamentos comunes">{caso.medicamentosComunes ?? "—"}</Dato>
-                  <Dato etiqueta="Antibióticos">{caso.antibioticos ?? "—"}</Dato>
-                  <Dato etiqueta="Estado del paciente">
-                    <BadgeEstadoPaciente estado={caso.estadoPaciente} />
-                  </Dato>
-                  {caso.estadoPaciente === "FALLECIDO" && (
-                    <Dato etiqueta="Fecha de defunción">{fmtFecha(caso.fechaDefuncion)}</Dato>
-                  )}
-                  <Dato etiqueta="Notas" className="sm:col-span-2">
-                    {caso.notas ?? "—"}
-                  </Dato>
-                </div>
+                {renderCaracterizacion(caso)}
               </Seccion>
 
               <Seccion titulo="Vinculación a brote" icono={<Biohazard className="h-4 w-4" />}>

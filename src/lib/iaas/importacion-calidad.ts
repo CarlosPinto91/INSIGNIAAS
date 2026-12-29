@@ -105,44 +105,53 @@ export function analizarCalidad(
     if (!nombre && !doc) add("nombres / numeroDocumento", "DATOS_INCOMPLETOS", "Sin nombre ni documento. Complete al menos uno para registrar la fila.", "ERROR");
     else if (!nombre || !doc) add(!nombre ? "nombres" : "numeroDocumento", "DATOS_INCOMPLETOS", "Identificación incompleta: revise el nombre y el documento.");
     const fechas: Record<string, Date | null> = {};
-    for (const campo of CAMPOS_FECHA_FILA) {
-      const parsed = parsearFecha(val(campo));
-      fechas[campo] = parsed.estado === "ok" ? parsed.fecha : null;
-      if (parsed.estado === "invalida") add(campo, "FECHAS", `${ETIQUETAS_FECHA[campo]} inválida: ${parsed.razon}.`, "ERROR", "Confirme que la columna mapeada contiene esta fecha. Corrija el valor en el Excel con una fecha real (día/mes/año) y vuelva a cargarlo para incluir la fila.");
-      if (parsed.estado === "ok" && fechaIsoDia(parsed.fecha) > hoy) add(campo, "FECHAS", `${ETIQUETAS_FECHA[campo]} está en el futuro. Confirme la fecha.`);
+    function comprobarFechas() {
+      for (const campo of CAMPOS_FECHA_FILA) {
+        const parsed = parsearFecha(val(campo));
+        fechas[campo] = parsed.estado === "ok" ? parsed.fecha : null;
+        if (parsed.estado === "invalida") add(campo, "FECHAS", `${ETIQUETAS_FECHA[campo]} inválida: ${parsed.razon}.`, "ERROR", "Confirme que la columna mapeada contiene esta fecha. Corrija el valor en el Excel con una fecha real (día/mes/año) y vuelva a cargarlo para incluir la fila.");
+        if (parsed.estado === "ok" && fechaIsoDia(parsed.fecha) > hoy) add(campo, "FECHAS", `${ETIQUETAS_FECHA[campo]} está en el futuro. Confirme la fecha.`);
+      }
+      const posterior = (a: string, b: string, mensaje: string, accion?: string) => {
+        if (fechas[a] && fechas[b] && fechaIsoDia(fechas[a]) > fechaIsoDia(fechas[b])) add(`${a} / ${b}`, "FECHAS", mensaje, "ADVERTENCIA", accion);
+      };
+      for (const campo of CAMPOS_FECHA_FILA.filter(c => c !== "fechaNacimiento")) {
+        posterior("fechaNacimiento", campo, `Nacimiento posterior a ${ETIQUETAS_FECHA[campo].toLowerCase()}. Revise la secuencia.`);
+      }
+      posterior("fechaIngresoIps", "fechaIngresoServicio", "La fecha de ingreso al servicio es anterior a la fecha de ingreso a la IPS.");
+      posterior("fechaInicioSintomas", "fechaTomaMuestra", "La fecha de toma de muestra es anterior a la fecha de inicio de síntomas. Se está comparando el orden de estas dos fechas.", "Confirme que cada columna esté asignada a la fecha correcta. Si hay un error de registro, corrija el Excel y vuelva a cargarlo. Si ambas fechas son correctas, verifique en la fuente el motivo de la muestra previa (por ejemplo, tamizaje) y conserve los datos; no cambie la clasificación solo por esta advertencia.");
+      for (const campo of ["fechaIngresoIps", "fechaIngresoServicio", "fechaInicioSintomas"]) {
+        posterior(campo, "fechaDefuncion", `Defunción anterior a ${ETIQUETAS_FECHA[campo].toLowerCase()}. Revise la secuencia.`);
+      }
     }
-    const posterior = (a: string, b: string, mensaje: string, accion?: string) => {
-      if (fechas[a] && fechas[b] && fechaIsoDia(fechas[a]) > fechaIsoDia(fechas[b])) add(`${a} / ${b}`, "FECHAS", mensaje, "ADVERTENCIA", accion);
-    };
-    for (const campo of CAMPOS_FECHA_FILA.filter(c => c !== "fechaNacimiento")) {
-      posterior("fechaNacimiento", campo, `Nacimiento posterior a ${ETIQUETAS_FECHA[campo].toLowerCase()}. Revise la secuencia.`);
+    comprobarFechas();
+    function comprobarDatos() {
+      for (const campo of ["fechaInicioSintomas", "microorganismo"]) {
+        if (mapeo[campo] && !txt(campo)) add(campo, "DATOS_INCOMPLETOS", `${campo === "microorganismo" ? "Microorganismo" : "Inicio de síntomas"} sin dato. Complete o confirme si aplica.`);
+      }
+      if (txt("estadoPaciente")?.toUpperCase().startsWith("FALL") && !txt("fechaDefuncion")) add("fechaDefuncion", "DATOS_INCOMPLETOS", "Paciente fallecido sin fecha de defunción.");
+      if (txt("edad") && (!Number.isFinite(Number(val("edad"))) || Number(val("edad")) < 0)) add("edad", "OTROS", "Edad no numérica o negativa. Revise el dato.");
     }
-    posterior("fechaIngresoIps", "fechaIngresoServicio", "La fecha de ingreso al servicio es anterior a la fecha de ingreso a la IPS.");
-    posterior("fechaInicioSintomas", "fechaTomaMuestra", "La fecha de toma de muestra es anterior a la fecha de inicio de síntomas. Se está comparando el orden de estas dos fechas.", "Confirme que cada columna esté asignada a la fecha correcta. Si hay un error de registro, corrija el Excel y vuelva a cargarlo. Si ambas fechas son correctas, verifique en la fuente el motivo de la muestra previa (por ejemplo, tamizaje) y conserve los datos; no cambie la clasificación solo por esta advertencia.");
-    for (const campo of ["fechaIngresoIps", "fechaIngresoServicio", "fechaInicioSintomas"]) {
-      posterior(campo, "fechaDefuncion", `Defunción anterior a ${ETIQUETAS_FECHA[campo].toLowerCase()}. Revise la secuencia.`);
-    }
-    for (const campo of ["fechaInicioSintomas", "microorganismo"]) {
-      if (mapeo[campo] && !txt(campo)) add(campo, "DATOS_INCOMPLETOS", `${campo === "microorganismo" ? "Microorganismo" : "Inicio de síntomas"} sin dato. Complete o confirme si aplica.`);
-    }
-    if (txt("estadoPaciente")?.toUpperCase().startsWith("FALL") && !txt("fechaDefuncion")) add("fechaDefuncion", "DATOS_INCOMPLETOS", "Paciente fallecido sin fecha de defunción.");
-    if (txt("edad") && (!Number.isFinite(Number(val("edad"))) || Number(val("edad")) < 0)) add("edad", "OTROS", "Edad no numérica o negativa. Revise el dato.");
+    comprobarDatos();
     const clasificacion = normalizarClasificacionImportada(txt("tipoClasificacion"), defecto);
     if (clasificacion === "PENDIENTE") add("tipoClasificacion", "CLASIFICACION", !mapeo.tipoClasificacion
       ? "No se ha asignado una columna a Clasificación del caso. Se aplicará Pendiente de revisión."
       : !txt("tipoClasificacion") ? "La celda de clasificación está vacía. Se aplicará Pendiente de revisión."
       : txt("tipoClasificacion")?.toUpperCase().startsWith("PEND") ? "El archivo indica que la clasificación del caso está pendiente de revisión."
       : "El valor no se reconoce como Infección, Colonización o Pendiente. Quedará pendiente de revisión.");
-    // Solo las filas registrables aportan claves: igual que en la ejecución.
-    if (!hallazgos.some(h => h.nivel === "ERROR")) {
-      const id = (txt("sivigilaId") ?? (opciones.prefijo ? `${opciones.prefijo.trim()}-${indice + 1}` : ""))?.trim().toLowerCase();
-      const episodio = doc ? claveCompuesta(doc, fechas.fechaInicioSintomas, txt("microorganismo")) : "";
-      const repetida = (id ? idsArchivo.get(id) : undefined) ?? (episodio ? episodiosArchivo.get(episodio) : undefined);
-      const campoDuplicado = id && (idsArchivo.has(id) || ids.has(id)) ? "sivigilaId" : "numeroDocumento / fechaInicioSintomas / microorganismo";
-      if (repetida !== undefined) add(campoDuplicado, "DUPLICADOS", `Coincide con la fila ${repetida} del archivo según las variables indicadas. Se omitirá para no duplicar casos.`, "ERROR");
-      else if ((id && ids.has(id)) || (episodio && episodios.has(episodio))) add(campoDuplicado, "DUPLICADOS", "Ya existe un caso con el mismo identificador o episodio en el sistema según las variables indicadas. Se omitirá.", "ERROR");
-      else { if (id) idsArchivo.set(id, n); if (episodio) episodiosArchivo.set(episodio, n); }
+    function detectarDuplicados() {
+      // Solo las filas registrables aportan claves: igual que en la ejecución.
+      if (!hallazgos.some(h => h.nivel === "ERROR")) {
+        const id = (txt("sivigilaId") ?? (opciones.prefijo ? `${opciones.prefijo.trim()}-${indice + 1}` : ""))?.trim().toLowerCase();
+        const episodio = doc ? claveCompuesta(doc, fechas.fechaInicioSintomas, txt("microorganismo")) : "";
+        const repetida = (id ? idsArchivo.get(id) : undefined) ?? (episodio ? episodiosArchivo.get(episodio) : undefined);
+        const campoDuplicado = id && (idsArchivo.has(id) || ids.has(id)) ? "sivigilaId" : "numeroDocumento / fechaInicioSintomas / microorganismo";
+        if (repetida !== undefined) add(campoDuplicado, "DUPLICADOS", `Coincide con la fila ${repetida} del archivo según las variables indicadas. Se omitirá para no duplicar casos.`, "ERROR");
+        else if ((id && ids.has(id)) || (episodio && episodios.has(episodio))) add(campoDuplicado, "DUPLICADOS", "Ya existe un caso con el mismo identificador o episodio en el sistema según las variables indicadas. Se omitirá.", "ERROR");
+        else { if (id) idsArchivo.set(id, n); if (episodio) episodiosArchivo.set(episodio, n); }
+      }
     }
+    detectarDuplicados();
     const filaSeOmitira = hallazgos.some(h => h.nivel === "ERROR");
     for (const h of hallazgos) h.filaSeOmitira = filaSeOmitira;
     if (filaSeOmitira) informe.filasOmitidas++;

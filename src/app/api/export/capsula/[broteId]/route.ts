@@ -3,7 +3,11 @@ import { db } from "@/lib/db";
 import { notFound, serverError } from "@/lib/iaas/api-helpers";
 import { calcularIndicadoresBrote, esNotificacionOportuna } from "@/lib/iaas/indicadores";
 import { labelEstadoBrote, labelGrupoPoblacional } from "@/lib/iaas/constants";
-import { tituloDoc, subtituloDoc, seccion, parrafo, fmtDate, tablaDatos, pieDoc, notaOperativa } from "@/lib/iaas/docx-helpers";
+import {
+  empaquetarDocx, tituloDoc, subtituloDoc, seccion,
+  parrafo, fmtDate, tablaDatos, pieDoc,
+  notaOperativa,
+} from "@/lib/iaas/docx-helpers";
 import { decodificarCabecera } from "@/lib/iaas/auditoria";
 import {
   archivarEmision,
@@ -104,9 +108,7 @@ export async function generarCapsulaDoc(broteId: string, opts?: { version?: numb
     pieDoc(),
   ];
 
-  const { Document, Packer } = await import("docx");
-  const doc = new Document({ sections: [{ children: hijos }] });
-  const buffer = await Packer.toBuffer(doc);
+  const buffer = await empaquetarDocx(hijos);
 
   const advertencias: string[] = [];
   if (b.numeroExpuestos === null || b.numeroExpuestos === 0) advertencias.push("Población expuesta sin dato: indicadores con denominador incompleto.");

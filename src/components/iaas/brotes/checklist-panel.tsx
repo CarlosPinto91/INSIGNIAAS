@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { COMPONENTES_INVESTIGACION } from "@/lib/iaas/constants";
 import { fmtFechaHora } from "@/components/iaas/shared";
-import { fetchAudit, leerError, useResponsableStore } from "@/lib/iaas/cliente-audit";
+import { leerConfirmacion, fetchAudit, useResponsableStore } from "@/hooks/cliente-audit";
 import type { BroteDetalle, ChecklistItem } from "./tipos";
 
 export default function ChecklistPanel({ broteId, items }: { broteId: string; items: ChecklistItem[] }) {
@@ -31,8 +31,7 @@ export default function ChecklistPanel({ broteId, items }: { broteId: string; it
         responsable,
         body: { completado: !item.completado },
       });
-      if (!r.ok) throw new Error(await leerError(r));
-      return r.json().catch(() => null);
+      return leerConfirmacion(r);
     },
     onMutate: async (item) => {
       await qc.cancelQueries({ queryKey: clave });
@@ -66,8 +65,7 @@ export default function ChecklistPanel({ broteId, items }: { broteId: string; it
         responsable,
         body: { notas: texto },
       });
-      if (!r.ok) throw new Error(await leerError(r));
-      return r.json().catch(() => null);
+      return leerConfirmacion(r);
     },
     onSuccess: () => {
       toast.success("Nota del componente guardada");

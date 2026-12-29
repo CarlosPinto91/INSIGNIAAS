@@ -1,4 +1,3 @@
-import { abrirPunto } from "@/lib/db";
 // ============================================================================
 // QUINTA REFORMA — Restauración atómica y recuperable
 // ============================================================================
@@ -21,7 +20,7 @@ import { promises as fs } from "@/../sites/files";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { Prisma, PrismaClient } from "@prisma/client";
-import { db } from "@/lib/db";
+import { abrirPunto, db } from "@/lib/db";
 import { dirRespaldo, ENTIDADES_DATOS, type NombreEntidad } from "./constantes";
 import { anotar } from "./journal";
 import { conCandado } from "./candado";
@@ -128,24 +127,28 @@ export async function ejecutarRestauracion(
       );
     }
 
-    // 2) Punto de recuperación VERIFICABLE del estado actual (antes de tocar nada)
-    const puntoId = randomUUID();
-    const dirPuntos = opciones.dirPuntos ?? path.join(dirRespaldo(), "recuperaciones");
-    const rutaPunto = path.join(dirPuntos, `${puntoId}.db`);
-    try {
-      await fs.mkdir(dirPuntos, { recursive: true });
-      await db.$queryRawUnsafe(`VACUUM INTO '${rutaPunto.replace(/'/g, "''")}'`);
-    } catch (e) {
-      // Falla la conservación del punto previo → NO se borra nada, NO se comunica éxito
-      await anotarSafe(opciones.tipoOrigen, { restauracionId, error: `Punto de recuperación: ${msg(e)}`, origen: opciones.origenEtiqueta }, responsable, "FALLIDA");
-      throw new Error(`No se pudo conservar el punto de recuperación del estado actual (${msg(e)}). La restauración se detuvo SIN modificar la base.`);
+    async function crearPuntoDeRecuperacion() {
+      // 2) Punto de recuperación VERIFICABLE del estado actual (antes de tocar nada)
+      const puntoId = randomUUID();
+      const dirPuntos = opciones.dirPuntos ?? path.join(dirRespaldo(), "recuperaciones");
+      const rutaPunto = path.join(dirPuntos, `${puntoId}.db`);
+      try {
+        await fs.mkdir(dirPuntos, { recursive: true });
+        await db.$queryRawUnsafe(`VACUUM INTO '${rutaPunto.replace(/'/g, "''")}'`);
+      } catch (e) {
+        // Falla la conservación del punto previo → NO se borra nada, NO se comunica éxito
+        await anotarSafe(opciones.tipoOrigen, { restauracionId, error: `Punto de recuperación: ${msg(e)}`, origen: opciones.origenEtiqueta }, responsable, "FALLIDA");
+        throw new Error(`No se pudo conservar el punto de recuperación del estado actual (${msg(e)}). La restauración se detuvo SIN modificar la base.`);
+      }
+      // Verificación del punto creado
+      const tamanoPunto = (await fs.stat(rutaPunto)).size;
+      if (tamanoPunto === 0) {
+        await anotarSafe(opciones.tipoOrigen, { restauracionId, error: "Punto de recuperación vacío" }, responsable, "FALLIDA");
+        throw new Error("El punto de recuperación quedó vacío; la restauración se detuvo sin modificar la base.");
+      }
+      return { puntoId, rutaPunto, tamanoPunto };
     }
-    // Verificación del punto creado
-    const tamanoPunto = (await fs.stat(rutaPunto)).size;
-    if (tamanoPunto === 0) {
-      await anotarSafe(opciones.tipoOrigen, { restauracionId, error: "Punto de recuperación vacío" }, responsable, "FALLIDA");
-      throw new Error("El punto de recuperación quedó vacío; la restauración se detuvo sin modificar la base.");
-    }
+    const { puntoId, rutaPunto, tamanoPunto } = await crearPuntoDeRecuperacion();
 
     const metaAntes = await db.metaDataset.findUnique({ where: { id: "dataset" } });
     const generacionAnterior = metaAntes?.generacion ?? 1;

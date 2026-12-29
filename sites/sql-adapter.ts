@@ -1,5 +1,4 @@
 import { ColumnTypeEnum as T, DriverAdapterError } from '@prisma/driver-adapter-utils';
-import { promises as files } from './files';
 
 /** SQLite real en WASM; cada solicitud tiene su conexión y sus transacciones. */
 export class SqliteAdapter {
@@ -7,7 +6,10 @@ export class SqliteAdapter {
   adapterName = 'insignias-sqlite-wasm';
   dirty = false;
   private tipos = new Map<string, number>();
-  constructor(public sqlite: any) {
+  constructor(
+    public sqlite: any,
+    private readonly escribirCopia: (ruta: string, bytes: Uint8Array) => Promise<void>,
+  ) {
     const tables = sqlite.exec("SELECT name FROM sqlite_master WHERE type='table'")[0]?.values ?? [];
     for (const [name] of tables) {
       for (const col of sqlite.exec(`PRAGMA table_info("${String(name).replaceAll('"','""')}")`)[0]?.values ?? []) {
@@ -21,7 +23,7 @@ export class SqliteAdapter {
   getConnectionInfo() { return { supportsRelationJoins: false }; }
   async queryRaw(query: any) {
     const vacuum = /^VACUUM INTO '((?:[^']|'')+)'/i.exec(query.sql);
-    if (vacuum) { await files.writeFile(vacuum[1].replaceAll("''", "'"), this.sqlite.export()); this.sqlite.run('PRAGMA foreign_keys=ON'); return { columnNames: [], columnTypes: [], rows: [] }; }
+    if (vacuum) { await this.escribirCopia(vacuum[1].replaceAll("''", "'"), this.sqlite.export()); this.sqlite.run('PRAGMA foreign_keys=ON'); return { columnNames: [], columnTypes: [], rows: [] }; }
     let statement: any;
     try {
       const args = query.args.map((arg: any, i: number) => {

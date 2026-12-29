@@ -1,4 +1,4 @@
-import { contexto } from './context';
+import { contexto } from '../src/lib/solicitud';
 import { SqliteAdapter } from './sql-adapter';
 import { promises as files } from './files';
 import { PrismaClient } from '@prisma/client';
@@ -18,7 +18,7 @@ export function sqlite() {
 
 async function cliente(bytes: ArrayBuffer | Uint8Array) {
   const SQL = await sqlite(); const conexion = new SQL.Database(new Uint8Array(bytes));
-  const adapter = new SqliteAdapter(conexion);
+  const adapter = new SqliteAdapter(conexion, files.writeFile);
   return { conexion, adapter, prisma: new PrismaClient({ adapter }) };
 }
 

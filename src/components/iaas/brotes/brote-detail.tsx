@@ -8,16 +8,14 @@ import {
   AlertTriangle,
   ArrowLeft,
   Biohazard,
-  CalendarCheck,
-  Download,
-  FileSpreadsheet,
+  CalendarCheck, FileSpreadsheet,
   FileText,
   FlaskConical,
   ListChecks,
   Stethoscope,
   TrendingUp,
   TriangleAlert,
-  Users,
+  Users
 } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -37,7 +35,7 @@ import {
   fmtPorcentaje,
   StatCard,
 } from "@/components/iaas/shared";
-import { useUiStore } from "@/lib/iaas/ui-store";
+import { useUiStore } from "@/hooks/ui-store";
 import { apiGet, esHoyOFuturo, type BroteDetalle } from "./tipos";
 import BroteForm from "./brote-form";
 import ChecklistPanel from "./checklist-panel";
@@ -134,6 +132,158 @@ export default function BroteDetail({ broteId }: { broteId: string }) {
     brote.estado !== "DESCARTADO";
   const criterio = CRITERIOS_CONFIRMACION.find((c) => c.value === brote.criterioConfirmacion)?.label;
 
+  const renderResumenBrote = () => (
+    <TabsContent value="resumen" className="mt-4 space-y-4">
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card>
+          <CardContent className="p-4 sm:p-5">
+            <p className="text-sm font-semibold mb-2">Identificación</p>
+            <dl>
+              <Par etiqueta="Código" valor={<span className="font-mono">{brote.codigo}</span>} />
+              <Par etiqueta="Estado" valor={labelEstadoBrote(brote.estado)} />
+              <Par etiqueta="IPS" valor={`${brote.ips.nombre} (${brote.ips.municipio})`} />
+              <Par etiqueta="Fecha de identificación" valor={fmtFecha(brote.fechaIdentificacion)} />
+              <Par etiqueta="Fecha de notificación" valor={fmtFecha(brote.fechaNotificacion)} />
+              <Par
+                etiqueta="Notificación oportuna (24 h)"
+                valor={
+                  brote.notificacionOportuna === null
+                    ? "Sin dato"
+                    : brote.notificacionOportuna
+                      ? "Sí"
+                      : "No"
+                }
+              />
+              <Par etiqueta="Fecha de inicio (caso índice)" valor={fmtFecha(brote.fechaInicio)} />
+              <Par etiqueta="Fecha del último caso" valor={fmtFecha(brote.fechaUltimoCaso)} />
+              <Par etiqueta="Fecha de cierre" valor={fmtFecha(brote.fechaCierre)} />
+              {elegibleCierre && (
+                <Par etiqueta="Elegible para cierre desde" valor={fmtFecha(brote.fechaElegibleCierre)} />
+              )}
+            </dl>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4 sm:p-5">
+            <p className="text-sm font-semibold mb-2">Agente, servicio y población</p>
+            <dl>
+              <Par etiqueta="Microorganismo" valor={brote.microorganismo ?? "En estudio"} />
+              <Par
+                etiqueta="Tipo de microorganismo"
+                valor={brote.tipoMicroorganismo ? TIPOS_MICRO[brote.tipoMicroorganismo] ?? brote.tipoMicroorganismo : "—"}
+              />
+              <Par etiqueta="Perfil de resistencia" valor={brote.perfilResistencia ?? "—"} />
+              <Par etiqueta="Tipo de muestra" valor={brote.tipoMuestra ?? "—"} />
+              <Par etiqueta="Servicio principal" valor={brote.servicioPrincipal ?? "—"} />
+              <Par
+                etiqueta="Servicios afectados"
+                valor={brote.serviciosAfectadosArr.length > 0 ? brote.serviciosAfectadosArr.join(", ") : "—"}
+              />
+              <Par etiqueta="Tipo de brote" valor={labelTipoBrote(brote.tipoBrote) || "—"} />
+              <Par etiqueta="Criterio de confirmación" valor={criterio ?? "Sin definir"} />
+              <Par etiqueta="Grupo poblacional" valor={labelGrupoPoblacional(brote.grupoPoblacional) || "—"} />
+              <Par etiqueta="Número de expuestos" valor={brote.numeroExpuestos ?? "Sin dato"} />
+              <Par etiqueta="Pseudobrote" valor={brote.esPseudobrote ? "Sí" : "No"} />
+            </dl>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Card>
+          <CardContent className="p-4 sm:p-5">
+            <p className="text-sm font-semibold mb-2">Definición de caso</p>
+            <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
+              {brote.definicionCaso ?? "Definición de caso pendiente (componente 5 de la investigación)."}
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4 sm:p-5">
+            <p className="text-sm font-semibold mb-2">
+              Hipótesis de contagio
+              {brote.hipotesisEstado && (
+                <span className="ml-2 text-xs font-medium text-teal-700">
+                  {ESTADOS_HIPOTESIS[brote.hipotesisEstado] ?? brote.hipotesisEstado}
+                </span>
+              )}
+            </p>
+            <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
+              {brote.hipotesis ?? "Hipótesis pendiente de formulación (componente 9 de la investigación)."}
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4 sm:p-5">
+            <p className="text-sm font-semibold mb-2">Notas</p>
+            <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
+              {brote.notas ?? "Sin notas registradas."}
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <div className="rounded-lg border bg-card p-3">
+          <p className="text-xs uppercase tracking-wide text-muted-foreground">Mortalidad</p>
+          <p className="text-lg font-semibold mt-1">{fmtPorcentaje(ind.mortalidad)}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">Muertes asociadas / expuestos</p>
+        </div>
+        <div className="rounded-lg border bg-card p-3">
+          <p className="text-xs uppercase tracking-wide text-muted-foreground">Letalidad atribuible</p>
+          <p className="text-lg font-semibold mt-1">{fmtPorcentaje(ind.letalidadAtribuible)}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">Muertes atribuibles / infectados</p>
+        </div>
+        <div className="rounded-lg border bg-card p-3">
+          <p className="text-xs uppercase tracking-wide text-muted-foreground">SITREP generados</p>
+          <p className="text-lg font-semibold mt-1">{brote.sitreps.length}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">Reportes en el historial del brote</p>
+        </div>
+      </div>
+    </TabsContent>
+  );
+
+  const renderEstadisticas = () => (
+    <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
+      <StatCard
+        titulo="Infectados"
+        valor={ind.infectados}
+        detalle={`${ind.totalCasos} casos en total`}
+        icono={<Users className="h-5 w-5" />}
+        tono="rose"
+      />
+      <StatCard
+        titulo="Colonizados"
+        valor={ind.colonizados}
+        detalle="Cultivos de tamizaje positivos"
+        icono={<Users className="h-5 w-5" />}
+        tono="teal"
+      />
+      <StatCard
+        titulo="Tasa de ataque"
+        valor={fmtPorcentaje(ind.tasaAtaque)}
+        detalle={ind.expuestos != null ? `${ind.expuestos} expuestos` : "Registre los expuestos"}
+        icono={<TrendingUp className="h-5 w-5" />}
+        tono="amber"
+      />
+      <StatCard
+        titulo="Fallecidos"
+        valor={ind.fallecidos}
+        detalle={
+          ind.fallecidos > 0
+            ? `${ind.muertesAsociadas} asociadas · ${ind.muertesAtribuibles} atribuibles${
+                pendientesClasificacion > 0
+                  ? ` · ${pendientesClasificacion} pendiente${pendientesClasificacion === 1 ? "" : "s"} de clasificación`
+                  : ""
+              }`
+            : "Sin muertes en el brote"
+        }
+        icono={<Stethoscope className="h-5 w-5" />}
+        tono={ind.fallecidos > 0 ? "rose" : "zinc"}
+      />
+    </div>
+  );
+
   return (
     <div className="space-y-5">
       {/* Cabecera */}
@@ -181,44 +331,7 @@ export default function BroteDetail({ broteId }: { broteId: string }) {
       </div>
 
       {/* Indicadores */}
-      <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          titulo="Infectados"
-          valor={ind.infectados}
-          detalle={`${ind.totalCasos} casos en total`}
-          icono={<Users className="h-5 w-5" />}
-          tono="rose"
-        />
-        <StatCard
-          titulo="Colonizados"
-          valor={ind.colonizados}
-          detalle="Cultivos de tamizaje positivos"
-          icono={<Users className="h-5 w-5" />}
-          tono="teal"
-        />
-        <StatCard
-          titulo="Tasa de ataque"
-          valor={fmtPorcentaje(ind.tasaAtaque)}
-          detalle={ind.expuestos != null ? `${ind.expuestos} expuestos` : "Registre los expuestos"}
-          icono={<TrendingUp className="h-5 w-5" />}
-          tono="amber"
-        />
-        <StatCard
-          titulo="Fallecidos"
-          valor={ind.fallecidos}
-          detalle={
-            ind.fallecidos > 0
-              ? `${ind.muertesAsociadas} asociadas · ${ind.muertesAtribuibles} atribuibles${
-                  pendientesClasificacion > 0
-                    ? ` · ${pendientesClasificacion} pendiente${pendientesClasificacion === 1 ? "" : "s"} de clasificación`
-                    : ""
-                }`
-              : "Sin muertes en el brote"
-          }
-          icono={<Stethoscope className="h-5 w-5" />}
-          tono={ind.fallecidos > 0 ? "rose" : "zinc"}
-        />
-      </div>
+      {renderEstadisticas()}
 
       {/* Indicadores provisionales: datos pendientes que afectan la interpretación */}
       {ind.provisional === true && (
@@ -295,114 +408,7 @@ export default function BroteDetail({ broteId }: { broteId: string }) {
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="resumen" className="mt-4 space-y-4">
-          <div className="grid gap-4 lg:grid-cols-2">
-            <Card>
-              <CardContent className="p-4 sm:p-5">
-                <p className="text-sm font-semibold mb-2">Identificación</p>
-                <dl>
-                  <Par etiqueta="Código" valor={<span className="font-mono">{brote.codigo}</span>} />
-                  <Par etiqueta="Estado" valor={labelEstadoBrote(brote.estado)} />
-                  <Par etiqueta="IPS" valor={`${brote.ips.nombre} (${brote.ips.municipio})`} />
-                  <Par etiqueta="Fecha de identificación" valor={fmtFecha(brote.fechaIdentificacion)} />
-                  <Par etiqueta="Fecha de notificación" valor={fmtFecha(brote.fechaNotificacion)} />
-                  <Par
-                    etiqueta="Notificación oportuna (24 h)"
-                    valor={
-                      brote.notificacionOportuna === null
-                        ? "Sin dato"
-                        : brote.notificacionOportuna
-                          ? "Sí"
-                          : "No"
-                    }
-                  />
-                  <Par etiqueta="Fecha de inicio (caso índice)" valor={fmtFecha(brote.fechaInicio)} />
-                  <Par etiqueta="Fecha del último caso" valor={fmtFecha(brote.fechaUltimoCaso)} />
-                  <Par etiqueta="Fecha de cierre" valor={fmtFecha(brote.fechaCierre)} />
-                  {elegibleCierre && (
-                    <Par etiqueta="Elegible para cierre desde" valor={fmtFecha(brote.fechaElegibleCierre)} />
-                  )}
-                </dl>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-4 sm:p-5">
-                <p className="text-sm font-semibold mb-2">Agente, servicio y población</p>
-                <dl>
-                  <Par etiqueta="Microorganismo" valor={brote.microorganismo ?? "En estudio"} />
-                  <Par
-                    etiqueta="Tipo de microorganismo"
-                    valor={brote.tipoMicroorganismo ? TIPOS_MICRO[brote.tipoMicroorganismo] ?? brote.tipoMicroorganismo : "—"}
-                  />
-                  <Par etiqueta="Perfil de resistencia" valor={brote.perfilResistencia ?? "—"} />
-                  <Par etiqueta="Tipo de muestra" valor={brote.tipoMuestra ?? "—"} />
-                  <Par etiqueta="Servicio principal" valor={brote.servicioPrincipal ?? "—"} />
-                  <Par
-                    etiqueta="Servicios afectados"
-                    valor={brote.serviciosAfectadosArr.length > 0 ? brote.serviciosAfectadosArr.join(", ") : "—"}
-                  />
-                  <Par etiqueta="Tipo de brote" valor={labelTipoBrote(brote.tipoBrote) || "—"} />
-                  <Par etiqueta="Criterio de confirmación" valor={criterio ?? "Sin definir"} />
-                  <Par etiqueta="Grupo poblacional" valor={labelGrupoPoblacional(brote.grupoPoblacional) || "—"} />
-                  <Par etiqueta="Número de expuestos" valor={brote.numeroExpuestos ?? "Sin dato"} />
-                  <Par etiqueta="Pseudobrote" valor={brote.esPseudobrote ? "Sí" : "No"} />
-                </dl>
-              </CardContent>
-            </Card>
-          </div>
-
-          <div className="grid gap-4 lg:grid-cols-3">
-            <Card>
-              <CardContent className="p-4 sm:p-5">
-                <p className="text-sm font-semibold mb-2">Definición de caso</p>
-                <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
-                  {brote.definicionCaso ?? "Definición de caso pendiente (componente 5 de la investigación)."}
-                </p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-4 sm:p-5">
-                <p className="text-sm font-semibold mb-2">
-                  Hipótesis de contagio
-                  {brote.hipotesisEstado && (
-                    <span className="ml-2 text-xs font-medium text-teal-700">
-                      {ESTADOS_HIPOTESIS[brote.hipotesisEstado] ?? brote.hipotesisEstado}
-                    </span>
-                  )}
-                </p>
-                <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
-                  {brote.hipotesis ?? "Hipótesis pendiente de formulación (componente 9 de la investigación)."}
-                </p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-4 sm:p-5">
-                <p className="text-sm font-semibold mb-2">Notas</p>
-                <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
-                  {brote.notas ?? "Sin notas registradas."}
-                </p>
-              </CardContent>
-            </Card>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div className="rounded-lg border bg-card p-3">
-              <p className="text-xs uppercase tracking-wide text-muted-foreground">Mortalidad</p>
-              <p className="text-lg font-semibold mt-1">{fmtPorcentaje(ind.mortalidad)}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">Muertes asociadas / expuestos</p>
-            </div>
-            <div className="rounded-lg border bg-card p-3">
-              <p className="text-xs uppercase tracking-wide text-muted-foreground">Letalidad atribuible</p>
-              <p className="text-lg font-semibold mt-1">{fmtPorcentaje(ind.letalidadAtribuible)}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">Muertes atribuibles / infectados</p>
-            </div>
-            <div className="rounded-lg border bg-card p-3">
-              <p className="text-xs uppercase tracking-wide text-muted-foreground">SITREP generados</p>
-              <p className="text-lg font-semibold mt-1">{brote.sitreps.length}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">Reportes en el historial del brote</p>
-            </div>
-          </div>
-        </TabsContent>
+        {renderResumenBrote()}
 
         <TabsContent value="componentes" className="mt-4">
           <ChecklistPanel broteId={brote.id} items={brote.checklist} />

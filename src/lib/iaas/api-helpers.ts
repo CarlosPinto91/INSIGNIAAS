@@ -42,6 +42,13 @@ function diaValido(anio: number, mes: number, dia: number): boolean {
   return dia <= diasPorMes[mes - 1];
 }
 
+function fechaCalendario(s: string, anio: number, mes: number, dia: number): FechaParseo {
+  if (!diaValido(anio, mes, dia)) {
+    return { estado: "invalida", razon: `${s}: el ${dia}/${mes} no existe en el calendario` };
+  }
+  return { estado: "ok", fecha: new Date(Date.UTC(anio, mes - 1, dia)) };
+}
+
 /** Parseo estricto de fechas: distingue vacía de inválida y valida el calendario. */
 export function parsearFecha(value: unknown): FechaParseo {
   if (value === null || value === undefined || value === "") return { estado: "vacia" };
@@ -66,20 +73,12 @@ export function parsearFecha(value: unknown): FechaParseo {
   // de JS, que interpreta "08/09/2026" como 8 de septiembre (formato M/D/Y de EE. UU.)
   const m = s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
   if (m) {
-    const dia = Number(m[1]), mes = Number(m[2]), anio = Number(m[3]);
-    if (!diaValido(anio, mes, dia)) {
-      return { estado: "invalida", razon: `${s}: el ${dia}/${mes} no existe en el calendario` };
-    }
-    return { estado: "ok", fecha: new Date(Date.UTC(anio, mes - 1, dia)) };
+    return fechaCalendario(s, Number(m[3]), Number(m[2]), Number(m[1]));
   }
   // yyyy-mm-dd (ISO, formato de los inputs date): fecha de calendario pura
   const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
   if (iso) {
-    const anio = Number(iso[1]), mes = Number(iso[2]), dia = Number(iso[3]);
-    if (!diaValido(anio, mes, dia)) {
-      return { estado: "invalida", razon: `${s}: el ${dia}/${mes} no existe en el calendario` };
-    }
-    return { estado: "ok", fecha: new Date(Date.UTC(anio, mes - 1, dia)) };
+    return fechaCalendario(s, Number(iso[1]), Number(iso[2]), Number(iso[3]));
   }
   // ISO con hora (yyyy-mm-ddThh:mm[:ss]) o fecha al inicio de un texto ISO:
   // conservar el INSTANTE (no se pierde la hora).

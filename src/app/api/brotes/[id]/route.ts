@@ -1,8 +1,10 @@
+import { actualizarRegistro, darDeBaja, avisoCambio, type RutaPorId } from "../../mutaciones";
+import { camposBrote } from "../campos";
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
-import { ok, notFound, bad, serverError, toDate, toInt, toStringOrNull } from "@/lib/iaas/api-helpers";
+import { ok, notFound, bad, serverError, toStringOrNull } from "@/lib/iaas/api-helpers";
 import { calcularIndicadoresBrote, construirCurvaEpidemica, construirCurvaEpidemicaDetallada, fechaElegibleCierre, esNotificacionOportuna } from "@/lib/iaas/indicadores";
-import { registrarEvento, registrarIntentoFallido, contextoDePeticion, calcularDiff, ErrorMotivoRequerido } from "@/lib/iaas/auditoria";
+import { cambioFormulario, registrarEvento, calcularDiff } from "@/lib/iaas/auditoria";
 import { conCandado } from "@/lib/iaas/respaldo/candado";
 
 // GET /api/brotes/[id] - detalle completo del brote para la investigación
@@ -57,13 +59,9 @@ function safeParse(s: string): string[] {
 
 // PUT /api/brotes/[id] - actualizar brote con diff agrupado y motivo exigido
 // en cambios sensibles (estado, fechas epidemiológicas, denominadores...)
-export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function PUT(req: NextRequest, { params }: RutaPorId) {
   const { id } = await params;
-  const entrada = { entidad: "Brote", registroId: id, tipoOperacion: "ACTUALIZACION" as const, responsable: null as string | null, procedencia: "FORMULARIO" as const };
-  try {
-    const body = await req.json();
-    const ctx = contextoDePeticion(req, body);
-    entrada.responsable = ctx.responsable;
+  return actualizarRegistro(req, id, "Brote", async (body, ctx) => {
     const existente = await db.brote.findUnique({ where: { id } });
     if (!existente) return notFound("Brote no encontrado");
 
@@ -79,35 +77,11 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
           data: {
             codigo: toStringOrNull(body.codigo) ?? existente.codigo,
             estado: toStringOrNull(body.estado) ?? existente.estado,
-            fechaIdentificacion: toDate(body.fechaIdentificacion),
-            fechaNotificacion: toDate(body.fechaNotificacion),
-            fechaInicio: toDate(body.fechaInicio),
-            fechaUltimoCaso: toDate(body.fechaUltimoCaso),
-            fechaCierre: toDate(body.fechaCierre),
-            servicioPrincipal: toStringOrNull(body.servicioPrincipal),
-            serviciosAfectados: Array.isArray(body.serviciosAfectados)
-              ? JSON.stringify(body.serviciosAfectados)
-              : toStringOrNull(body.serviciosAfectados),
-            microorganismo: toStringOrNull(body.microorganismo),
-            tipoMicroorganismo: toStringOrNull(body.tipoMicroorganismo),
-            perfilResistencia: toStringOrNull(body.perfilResistencia),
-            tipoMuestra: toStringOrNull(body.tipoMuestra),
-            tipoBrote: toStringOrNull(body.tipoBrote),
-            criterioConfirmacion: toStringOrNull(body.criterioConfirmacion),
-            esPseudobrote: body.esPseudobrote !== undefined ? Boolean(body.esPseudobrote) : existente.esPseudobrote,
-            grupoPoblacional: toStringOrNull(body.grupoPoblacional),
-            numeroExpuestos: toInt(body.numeroExpuestos),
-            definicionCaso: toStringOrNull(body.definicionCaso),
-            hipotesis: toStringOrNull(body.hipotesis),
-            hipotesisEstado: toStringOrNull(body.hipotesisEstado),
-            notas: toStringOrNull(body.notas),
+            ...camposBrote(body, existente.esPseudobrote),
           },
         });
 
-        const diff = calcularDiff(
-          existente as unknown as Record<string, unknown>,
-          actualizado as unknown as Record<string, unknown>,
-        );
+        const diff = calcularDiff(existente, actualizado);
         if (diff.length > 0) {
           await registrarEvento(tx, {
             entidad: "Brote",
@@ -115,24 +89,14 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
             registroEtiqueta: actualizado.codigo,
             broteId: id,
             broteCodigo: actualizado.codigo,
-            tipoOperacion: "ACTUALIZACION",
-            campos: diff,
-            motivo: ctx.motivo,
-            responsable: ctx.responsable,
-            procedencia: "FORMULARIO",
+            ...cambioFormulario(diff, ctx),
           });
         }
         return actualizado;
       }),
     );
     return ok(brote);
-  } catch (e) {
-    if (e instanceof ErrorMotivoRequerido) {
-      return bad(e.message + " Registre el motivo del cambio e intente de nuevo.");
-    }
-    await registrarIntentoFallido(entrada, e);
-    return serverError(e);
-  }
+  }, avisoCambio);
 }
 
 // DELETE /api/brotes/[id] — baja trazable.
@@ -140,12 +104,9 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
 // se aplica ANULACIÓN LÓGICA: nada se elimina en cascada y los reportes
 // emitidos se conservan. Solo un brote sin dependencias permite baja física.
 // En ambos casos se exige motivo explícito.
-export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function DELETE(req: NextRequest, { params }: RutaPorId) {
   const { id } = await params;
-  const entrada = { entidad: "Brote", registroId: id, tipoOperacion: "ANULACION" as const, responsable: null as string | null, procedencia: "FORMULARIO" as const };
-  try {
-    const ctx = contextoDePeticion(req);
-    entrada.responsable = ctx.responsable;
+  return darDeBaja(req, id, "Brote", "ANULACION", async (ctx) => {
     if (!ctx.motivo) {
       return bad("La baja de un brote exige un motivo explícito. Los brotes con investigación avanzada se anulan (baja lógica) conservando casos, SITREP, UDA, evidencias y reportes emitidos.");
     }
@@ -204,16 +165,12 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
           registroEtiqueta: existente.codigo,
           broteCodigo: existente.codigo,
           tipoOperacion: "BAJA_FISICA",
-          motivo: ctx.motivo,
-          responsable: ctx.responsable,
+          ...ctx,
           procedencia: "FORMULARIO",
           campos: [{ campo: "codigo", anterior: existente.codigo, posterior: null, sensible: false }],
         });
       }),
     );
     return ok({ eliminado: true, aviso: "Brote sin dependencias: se aplicó baja física con trazabilidad." });
-  } catch (e) {
-    await registrarIntentoFallido(entrada, e);
-    return serverError(e);
-  }
+  });
 }

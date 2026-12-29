@@ -1,20 +1,20 @@
 "use client";
 
 // Panel de medidas de prevención y control del brote (bundles del protocolo).
-import { cloneElement, isValidElement, useId, useState } from "react";
+import { alGuardarEnBrote } from "./guardado";
+import { actualizarCampo, Campo, Opciones, PieFormulario } from "../formularios";
+import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Loader2, MoreVertical, Pencil, Plus, ShieldCheck, Trash2 } from "lucide-react";
+import { MoreVertical, Pencil, Plus, ShieldCheck, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
+  DialogDescription, DialogHeader,
+  DialogTitle
 } from "@/components/ui/dialog";
 import {
   DropdownMenu,
@@ -23,19 +23,14 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+  Select
 } from "@/components/ui/select";
 import { CATEGORIAS_MEDIDA, ESTADOS_MEDIDA, labelCategoriaMedida } from "@/lib/iaas/constants";
 import { EmptyState, fmtFecha } from "@/components/iaas/shared";
 import { DialogoMotivo } from "@/components/iaas/dialogo-motivo";
-import { cabecerasAudit, fetchAudit, leerError, useResponsableStore } from "@/lib/iaas/cliente-audit";
+import { leerConfirmacion, cabecerasAudit, fetchAudit, useResponsableStore } from "@/hooks/cliente-audit";
 import { fechaInput, SIN_VALOR, type Medida } from "./tipos";
 
 const CLASES_ESTADO: Record<string, string> = {
@@ -59,32 +54,6 @@ interface FormState {
   fechaFin: string;
   estado: string;
   efectividad: string;
-}
-
-function Campo({
-  label,
-  requerido,
-  children,
-  className,
-}: {
-  label: string;
-  requerido?: boolean;
-  children: React.ReactNode;
-  className?: string;
-}) {
-  const id = useId();
-  const esSelect = isValidElement(children) && children.type === Select;
-  return (
-    <div className={`space-y-1.5 ${className ?? ""}`}>
-      <Label htmlFor={esSelect ? undefined : id} className="text-xs font-medium text-muted-foreground">
-        {label}
-        {requerido && <span className="text-rose-600 ml-0.5">*</span>}
-      </Label>
-      {isValidElement(children)
-        ? cloneElement(children as React.ReactElement<{ id?: string }>, { id })
-        : children}
-    </div>
-  );
 }
 
 const VACIO: FormState = {
@@ -149,22 +118,17 @@ export default function MedidasPanel({ broteId, medidas }: { broteId: string; me
         headers: cabecerasAudit(responsable),
         body: JSON.stringify(body),
       });
-      if (!r.ok) throw new Error(await leerError(r));
-      return r.json().catch(() => null);
+      return leerConfirmacion(r);
     },
-    onSuccess: () => {
-      toast.success(editando ? "Medida actualizada" : "Medida registrada");
-      qc.invalidateQueries({ queryKey: clave });
-      setDialogoAbierto(false);
-    },
-    onError: (e: Error) => toast.error(e.message),
+    ...alGuardarEnBrote(qc, clave, setDialogoAbierto,
+      editando ? "Medida actualizada" : "Medida registrada",
+    ),
   });
 
   const eliminar = useMutation({
     mutationFn: async ({ m, motivo }: { m: Medida; motivo: string }) => {
       const r = await fetchAudit(`/api/medidas/${m.id}`, "DELETE", { responsable, motivo });
-      if (!r.ok) throw new Error(await leerError(r));
-      return r.json().catch(() => null);
+      return leerConfirmacion(r);
     },
     onSuccess: () => {
       toast.success("Medida eliminada");
@@ -182,8 +146,7 @@ export default function MedidasPanel({ broteId, medidas }: { broteId: string; me
     guardar.mutate();
   };
 
-  const set = <K extends keyof FormState>(campo: K, valor: FormState[K]) =>
-    setForm((f) => ({ ...f, [campo]: valor }));
+  const set = actualizarCampo(setForm);
 
   return (
     <div className="space-y-4">
@@ -270,17 +233,7 @@ export default function MedidasPanel({ broteId, medidas }: { broteId: string; me
           <div className="grid gap-4 sm:grid-cols-2">
             <Campo label="Categoría" requerido className="sm:col-span-2">
               <Select value={form.categoria} onValueChange={(v) => set("categoria", v)}>
-                <SelectTrigger aria-label="Categoría" className="w-full">
-                  <SelectValue placeholder="Seleccione la categoría" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={SIN_VALOR}>— Sin definir —</SelectItem>
-                  {CATEGORIAS_MEDIDA.map((c) => (
-                    <SelectItem key={c.value} value={c.value}>
-                      {c.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
+                <Opciones etiqueta="Categoría" opciones={CATEGORIAS_MEDIDA} vacio={SIN_VALOR} textoVacio="— Sin definir —" placeholder="Seleccione la categoría" />
               </Select>
             </Campo>
             <Campo label="Descripción" requerido className="sm:col-span-2">
@@ -296,16 +249,7 @@ export default function MedidasPanel({ broteId, medidas }: { broteId: string; me
             </Campo>
             <Campo label="Estado">
               <Select value={form.estado} onValueChange={(v) => set("estado", v)}>
-                <SelectTrigger aria-label="Estado de la medida" className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {ESTADOS_MEDIDA.map((e) => (
-                    <SelectItem key={e.value} value={e.value}>
-                      {e.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
+                <Opciones etiqueta="Estado de la medida" opciones={ESTADOS_MEDIDA} />
               </Select>
             </Campo>
             <Campo label="Fecha de inicio">
@@ -316,29 +260,15 @@ export default function MedidasPanel({ broteId, medidas }: { broteId: string; me
             </Campo>
             <Campo label="Efectividad" className="sm:col-span-2">
               <Select value={form.efectividad} onValueChange={(v) => set("efectividad", v)}>
-                <SelectTrigger aria-label="Efectividad" className="w-full">
-                  <SelectValue placeholder="Sin evaluar" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={SIN_VALOR}>— Sin evaluar —</SelectItem>
-                  {EFECTIVIDADES.map((e) => (
-                    <SelectItem key={e.value} value={e.value}>
-                      {e.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
+                <Opciones etiqueta="Efectividad" opciones={EFECTIVIDADES} vacio={SIN_VALOR} textoVacio="— Sin evaluar —" placeholder="Sin evaluar" />
               </Select>
             </Campo>
           </div>
-          <DialogFooter className="border-t pt-4">
-            <Button variant="outline" onClick={() => setDialogoAbierto(false)} disabled={guardar.isPending}>
-              Cancelar
-            </Button>
-            <Button className="bg-teal-600 hover:bg-teal-700" onClick={enviar} disabled={guardar.isPending}>
-              {guardar.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {editando ? "Guardar cambios" : "Registrar medida"}
-            </Button>
-          </DialogFooter>
+          <PieFormulario
+            cancelar={() => setDialogoAbierto(false)}
+            enviar={enviar} guardando={guardar.isPending}
+            accion={editando ? "Guardar cambios" : "Registrar medida"}
+          />
         </DialogContent>
       </Dialog>
 

@@ -1,3 +1,4 @@
+import { leerLibro } from "../leer";
 import { NextRequest } from "next/server";
 import { ok, bad, serverError } from "@/lib/iaas/api-helpers";
 import { db } from "@/lib/db";
@@ -64,23 +65,7 @@ export async function POST(req: NextRequest) {
 
     let workbook: XLSX.WorkBook;
     try {
-      if (nombre.endsWith(".txt") || nombre.endsWith(".csv")) {
-        const texto = decodificarTexto(buffer);
-        const primeraLinea = texto.split(/\r?\n/).find((l) => l.trim() !== "") ?? "";
-        const separadores = [";", "|", "\t", ","];
-        let mejor = ";";
-        let max = -1;
-        for (const sep of separadores) {
-          const n = primeraLinea.split(sep).length;
-          if (n > max) {
-            max = n;
-            mejor = sep;
-          }
-        }
-        workbook = XLSX.read(texto, { type: "string", raw: true, FS: mejor });
-      } else {
-        workbook = XLSX.read(buffer, { type: "buffer", cellDates: true });
-      }
+      workbook = leerLibro(buffer, nombre);
     } catch {
       return bad("No fue posible leer el archivo. Verifique que sea un Excel, CSV o TXT válido.");
     }
@@ -124,13 +109,4 @@ export async function POST(req: NextRequest) {
   } catch (e) {
     return serverError(e);
   }
-}
-
-/** Decodifica texto detectando UTF-8 con respaldo latin1 (archivos Sistema de vigilancia ANSI o UTF-8) */
-function decodificarTexto(buffer: Buffer): string {
-  const utf8 = buffer.toString("utf8");
-  if (utf8.includes("\uFFFD")) {
-    return buffer.toString("latin1");
-  }
-  return utf8;
 }

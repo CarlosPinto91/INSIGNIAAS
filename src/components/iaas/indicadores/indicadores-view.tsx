@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  Button, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/controles";
+import { CargaIndicadores } from "../carga";
 import { useState } from "react";
 import { FiltrosIndicadoresPanel } from "./filtros-indicadores";
 import { FILTROS_VACIOS, type FiltrosIndicadores } from "@/lib/iaas/indicadores-filtros";
@@ -29,9 +33,7 @@ import {
   YAxis,
 } from "recharts";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -41,7 +43,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { useUiStore } from "@/lib/iaas/ui-store";
+import { useUiStore } from "@/hooks/ui-store";
 import {
   BadgeEstadoBrote,
   EmptyState,
@@ -199,6 +201,383 @@ export default function IndicadoresView() {
   const porIps = data?.porIps ?? [];
   const maxBrotesIps = porIps.length > 0 ? Math.max(...porIps.map((i) => i.brotes)) : 0;
 
+  const renderResumenIndicadores = () => (
+    <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 mb-4">
+      {isLoading || !g ? (
+        [...Array(6)].map((_, i) => <Skeleton key={i} className="h-28" />)
+      ) : (
+        <>
+          <StatCard
+            titulo="Brotes en la selección"
+            valor={g.totalBrotes}
+            detalle="Identificados en el año seleccionado"
+            icono={<Biohazard className="h-5 w-5" />}
+            tono="teal"
+          />
+          <StatCard
+            titulo="Brotes activos"
+            valor={g.brotesActivos}
+            detalle="Sospecha, investigación o control"
+            icono={<Activity className="h-5 w-5" />}
+            tono="orange"
+          />
+          <StatCard
+            titulo="Infectados"
+            valor={g.totalInfectados}
+            detalle={`${g.totalColonizados} colonizados`}
+            icono={<Users className="h-5 w-5" />}
+            tono="rose"
+          />
+          <StatCard
+            titulo="Expuestos"
+            valor={g.totalExpuestos ?? "—"}
+            detalle={data?.filtroDeCasos ? "Sin desglose para este grupo" : "Población expuesta en brotes"}
+            icono={<UsersRound className="h-5 w-5" />}
+            tono="zinc"
+          />
+          {g.notaTasas != null ? (
+            <Card className="border shadow-sm">
+              <CardContent className="p-4 sm:p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground whitespace-normal break-words leading-relaxed">
+                      Tasa de ataque global
+                    </p>
+                    <p className="text-lg sm:text-xl font-semibold mt-1 leading-snug text-amber-700">
+                      No calculable para esta selección
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {g.notaTasas}
+                    </p>
+                  </div>
+                  <div className={`rounded-lg border p-2 shrink-0 ${ACENTOS.amber}`} aria-hidden="true">
+                    <TrendingUp className="h-5 w-5" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ) : (
+            <StatCard
+              titulo="Tasa de ataque global"
+              valor={fmtPorcentaje(g.tasaAtaqueGlobal)}
+              detalle="infectados/expuestos"
+              icono={<TrendingUp className="h-5 w-5" />}
+              tono="amber"
+            />
+          )}
+          <StatCard
+            titulo="Oportunidad notificación"
+            valor={fmtPorcentaje(g.oportunidadNotificacion)}
+            detalle="notificados ≤ 24 h"
+            icono={<Clock className="h-5 w-5" />}
+            tono={tonoOportunidad}
+          />
+        </>
+      )}
+    </div>
+  );
+
+  const renderTasas = () => (
+    <div className="grid gap-4 md:grid-cols-3 mb-4">
+      {isLoading || !g ? (
+        [...Array(3)].map((_, i) => <Skeleton key={i} className="h-44" />)
+      ) : (
+        <>
+          <TarjetaFormula
+            titulo="Mortalidad"
+            valor={g.notaTasas != null ? "No calculable" : fmtPorcentaje(g.mortalidadGlobal)}
+            sinCalcular={g.notaTasas != null}
+            formula="Muertes asociadas / expuestos × 100"
+            valores={`${g.totalMuertesAsociadas} / ${g.totalExpuestos ?? "—"}`}
+            icono={<Skull className="h-5 w-5" />}
+            acento={ACENTOS.rose}
+          />
+          <TarjetaFormula
+            titulo="Letalidad atribuible"
+            valor={g.notaTasas != null ? "No calculable" : fmtPorcentaje(g.letalidadGlobal)}
+            sinCalcular={g.notaTasas != null}
+            formula="Muertes atribuibles / infectados × 100"
+            valores={`${g.totalMuertesAtribuibles} / ${g.totalInfectados}`}
+            icono={<Percent className="h-5 w-5" />}
+            acento={ACENTOS.orange}
+          />
+          <TarjetaFormula
+            titulo="Tasa de ataque"
+            valor={g.notaTasas != null ? "No calculable" : fmtPorcentaje(g.tasaAtaqueGlobal)}
+            sinCalcular={g.notaTasas != null}
+            formula="Infectados / expuestos × 100"
+            valores={`${g.totalInfectados} / ${g.totalExpuestos ?? "—"}`}
+            icono={<Target className="h-5 w-5" />}
+            acento={ACENTOS.amber}
+          />
+        </>
+      )}
+    </div>
+  );
+
+  const renderGraficos = () => (
+    <div className="grid gap-4 lg:grid-cols-2 mb-4">
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-base">Brotes por mes</CardTitle>
+          <CardDescription>Distribución mensual según la fecha de identificación del brote</CardDescription>
+        </CardHeader>
+        <CardContent className="h-[240px]">
+          {isLoading || !data ? (
+            <Skeleton className="h-full w-full" />
+          ) : (
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={datosMes} margin={{ top: 8, right: 8, left: -22, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" />
+                <XAxis dataKey="mes" tick={{ fontSize: 11 }} stroke="#78716c" interval={0} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11 }} stroke="#78716c" />
+                <Tooltip
+                  formatter={(v: number) => [`${v} ${v === 1 ? "brote" : "brotes"}`, "Brotes"]}
+                  contentStyle={{ borderRadius: 8, borderColor: "#ccfbf1", fontSize: 13 }}
+                />
+                <Bar dataKey="brotes" fill="#0d9488" radius={[6, 6, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-base">Brotes por servicio principal</CardTitle>
+          <CardDescription>Porcentaje de brotes según el servicio principal</CardDescription>
+        </CardHeader>
+        <CardContent className="h-[260px]">
+          {isLoading || !data ? (
+            <Skeleton className="h-full w-full" />
+          ) : servicios.length === 0 ? (
+            <div className="h-full flex items-center justify-center">
+              <p className="text-sm text-muted-foreground">Sin servicios registrados</p>
+            </div>
+          ) : (
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={servicios} layout="vertical" margin={{ top: 4, right: 16, left: 8, bottom: 4 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" />
+                <XAxis
+                  type="number"
+                  tick={{ fontSize: 11 }}
+                  stroke="#78716c"
+                  tickFormatter={(v: number) => `${v} %`}
+                />
+                <YAxis
+                  type="category"
+                  dataKey="servicio"
+                  width={120}
+                  tick={{ fontSize: 11 }}
+                  stroke="#78716c"
+                  tickFormatter={(v: string) => (v.length > 18 ? v.slice(0, 17) + "…" : v)}
+                />
+                <Tooltip
+                  formatter={(_v: number, _n: string, item: { payload?: FilaServicio }) => {
+                    const f = item?.payload;
+                    return [
+                      `${f?.cantidad ?? 0} ${f?.cantidad === 1 ? "brote" : "brotes"} (${(f?.porcentaje ?? 0).toFixed(0)} %)`,
+                      f?.servicio ?? "Servicio",
+                    ];
+                  }}
+                  contentStyle={{ borderRadius: 8, borderColor: "#fde68a", fontSize: 13 }}
+                />
+                <Bar dataKey="porcentaje" fill="#f59e0b" radius={[0, 6, 6, 0]} barSize={22} />
+              </BarChart>
+            </ResponsiveContainer>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+
+  const renderTablaMicroorganismos = () => (
+    <CardContent className="p-0">
+      {isLoading || !data ? (
+        <CargaIndicadores />
+      ) : (
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-muted/50">
+                <TableHead>Microorganismo</TableHead>
+                <TableHead className="text-center">Brotes</TableHead>
+                <TableHead className="text-center">Infectados</TableHead>
+                <TableHead className="text-center">Expuestos</TableHead>
+                <TableHead className="text-center">Tasa de ataque</TableHead>
+                <TableHead className="text-center">Muertes atribuibles</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {data.microorganismos.map((m) => (
+                <TableRow key={m.microorganismo}>
+                  <TableCell className="font-medium">{m.microorganismo}</TableCell>
+                  <TableCell className="text-center">{m.brotes}</TableCell>
+                  <TableCell className="text-center">{m.infectados}</TableCell>
+                  <TableCell className="text-center">{m.expuestos ?? "—"}</TableCell>
+                  <TableCell className="text-center">
+                    {m.sinDenominador ? (
+                      <span className="font-medium text-amber-700">No calculable</span>
+                    ) : (
+                      fmtPorcentaje(m.tasaAtaque)
+                    )}
+                  </TableCell>
+                  <TableCell className="text-center">
+                    {m.muertesAtribuibles > 0 ? (
+                      <span className="font-medium text-rose-700">{m.muertesAtribuibles}</span>
+                    ) : (
+                      m.muertesAtribuibles
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          <p className="text-xs text-muted-foreground px-4 py-3 border-t">
+            La tasa de ataque por microorganismo se calcula sumando los casos de los brotes por el mismo
+            microorganismo / total de expuestos (sección 6.1 del protocolo).
+          </p>
+        </div>
+      )}
+    </CardContent>
+  );
+
+  const renderTablaServicios = () => (
+    <CardContent className="p-0">
+      {isLoading || !data ? (
+        <CargaIndicadores />
+      ) : porIps.length === 0 ? (
+        <div className="p-6">
+          <EmptyState titulo="Sin IPS con brotes en el año" />
+        </div>
+      ) : (
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-muted/50">
+                <TableHead className="min-w-[220px]">IPS</TableHead>
+                <TableHead className="min-w-[200px]">Brotes</TableHead>
+                <TableHead className="text-center">Casos</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {porIps.map((i) => (
+                <TableRow key={i.ips}>
+                  <TableCell className="font-medium">{i.ips}</TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <div
+                        className="h-2 flex-1 rounded-full bg-teal-100 overflow-hidden"
+                        role="img"
+                        aria-label={`${i.brotes} de ${maxBrotesIps} brotes`}
+                      >
+                        <div
+                          className="h-full rounded-full bg-teal-600"
+                          style={{ width: `${maxBrotesIps > 0 ? (i.brotes / maxBrotesIps) * 100 : 0}%` }}
+                        />
+                      </div>
+                      <span className="text-xs text-muted-foreground whitespace-nowrap w-16">
+                        {i.brotes} {i.brotes === 1 ? "brote" : "brotes"}
+                      </span>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-center">{i.casos}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+    </CardContent>
+  );
+
+  const renderTablaBrotes = () => (
+    <CardContent className="p-0">
+      {isLoading || !data ? (
+        <CargaIndicadores />
+      ) : (
+        <div className="overflow-x-auto">
+          <Table className="min-w-[1200px]">
+            <TableHeader>
+              <TableRow className="bg-muted/50">
+                <TableHead>Código</TableHead>
+                <TableHead>IPS</TableHead>
+                <TableHead>Microorganismo</TableHead>
+                <TableHead>Servicio</TableHead>
+                <TableHead>Estado</TableHead>
+                <TableHead>Inicio</TableHead>
+                <TableHead>Último caso</TableHead>
+                <TableHead className="text-center">Duración</TableHead>
+                <TableHead className="text-center">Casos inf./colon.</TableHead>
+                <TableHead className="text-center">Expuestos</TableHead>
+                <TableHead className="text-center">Fallecidos</TableHead>
+                <TableHead className="text-center">T. ataque</TableHead>
+                <TableHead className="text-center">Mortalidad</TableHead>
+                <TableHead className="text-center">Letalidad</TableHead>
+                <TableHead>Notificación</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {data.porBrote.map((b: FilaBroteIndicadores) => (
+                <TableRow key={b.id} className="hover:bg-teal-50/40">
+                  <TableCell className="whitespace-nowrap">
+                    <button
+                      type="button"
+                      className="font-mono text-xs font-semibold text-teal-700 hover:text-teal-800 hover:underline"
+                      onClick={() => abrirBrote(b.id)}
+                      aria-label={`Abrir investigación del brote ${b.codigo}`}
+                    >
+                      {b.codigo}
+                    </button>
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap text-sm">{b.ips}</TableCell>
+                  <TableCell className="whitespace-nowrap text-sm">{b.microorganismo ?? "En estudio"}</TableCell>
+                  <TableCell className="whitespace-nowrap text-sm">{b.servicioPrincipal ?? "—"}</TableCell>
+                  <TableCell>
+                    <BadgeEstadoBrote estado={b.estado} />
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap text-sm">{fmtFecha(b.fechaInicio)}</TableCell>
+                  <TableCell className="whitespace-nowrap text-sm">{fmtFecha(b.fechaUltimoCaso)}</TableCell>
+                  <TableCell className="text-center text-sm whitespace-nowrap">
+                    {b.duracionDias !== null ? `${b.duracionDias} días` : "—"}
+                  </TableCell>
+                  <TableCell className="text-center text-sm whitespace-nowrap">
+                    <span className="font-semibold text-rose-700">{b.infectados}</span>
+                    <span className="text-muted-foreground"> / {b.colonizados}</span>
+                  </TableCell>
+                  <TableCell className="text-center text-sm">{b.expuestos ?? "—"}</TableCell>
+                  <TableCell className="text-center text-sm whitespace-nowrap">
+                    {b.fallecidos > 0 ? (
+                      <span className="font-medium text-rose-700">
+                        {b.fallecidos}
+                        {(b.fallecidosPendientesClasificacion ?? 0) > 0 ? "*" : ""}
+                      </span>
+                    ) : (
+                      b.fallecidos
+                    )}
+                  </TableCell>
+                  <TableCell className="text-center text-sm whitespace-nowrap">{fmtPorcentaje(b.tasaAtaque)}</TableCell>
+                  <TableCell className="text-center text-sm whitespace-nowrap">{fmtPorcentaje(b.mortalidad)}</TableCell>
+                  <TableCell className="text-center text-sm whitespace-nowrap">
+                    {fmtPorcentaje(b.letalidadAtribuible)}
+                  </TableCell>
+                  <TableCell>
+                    <BadgeNotificacion oportuna={b.notificacionOportuna} />
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          {data.porBrote.some((b) => (b.fallecidosPendientesClasificacion ?? 0) > 0) && (
+            <p className="text-xs text-muted-foreground px-4 py-3 border-t">
+              * incluye fallecidos pendientes de clasificación en unidad de análisis (indicadores provisionales)
+            </p>
+          )}
+        </div>
+      )}
+    </CardContent>
+  );
+
   return (
     <div>
       <PageHeader
@@ -236,191 +615,13 @@ export default function IndicadoresView() {
       ) : (
         <>
           {/* Indicadores de magnitud */}
-          <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 mb-4">
-            {isLoading || !g ? (
-              [...Array(6)].map((_, i) => <Skeleton key={i} className="h-28" />)
-            ) : (
-              <>
-                <StatCard
-                  titulo="Brotes en la selección"
-                  valor={g.totalBrotes}
-                  detalle="Identificados en el año seleccionado"
-                  icono={<Biohazard className="h-5 w-5" />}
-                  tono="teal"
-                />
-                <StatCard
-                  titulo="Brotes activos"
-                  valor={g.brotesActivos}
-                  detalle="Sospecha, investigación o control"
-                  icono={<Activity className="h-5 w-5" />}
-                  tono="orange"
-                />
-                <StatCard
-                  titulo="Infectados"
-                  valor={g.totalInfectados}
-                  detalle={`${g.totalColonizados} colonizados`}
-                  icono={<Users className="h-5 w-5" />}
-                  tono="rose"
-                />
-                <StatCard
-                  titulo="Expuestos"
-                  valor={g.totalExpuestos ?? "—"}
-                  detalle={data?.filtroDeCasos ? "Sin desglose para este grupo" : "Población expuesta en brotes"}
-                  icono={<UsersRound className="h-5 w-5" />}
-                  tono="zinc"
-                />
-                {g.notaTasas != null ? (
-                  <Card className="border shadow-sm">
-                    <CardContent className="p-4 sm:p-5">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground whitespace-normal break-words leading-relaxed">
-                            Tasa de ataque global
-                          </p>
-                          <p className="text-lg sm:text-xl font-semibold mt-1 leading-snug text-amber-700">
-                            No calculable para esta selección
-                          </p>
-                          <p className="text-xs text-muted-foreground mt-1">
-                            {g.notaTasas}
-                          </p>
-                        </div>
-                        <div className={`rounded-lg border p-2 shrink-0 ${ACENTOS.amber}`} aria-hidden="true">
-                          <TrendingUp className="h-5 w-5" />
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ) : (
-                  <StatCard
-                    titulo="Tasa de ataque global"
-                    valor={fmtPorcentaje(g.tasaAtaqueGlobal)}
-                    detalle="infectados/expuestos"
-                    icono={<TrendingUp className="h-5 w-5" />}
-                    tono="amber"
-                  />
-                )}
-                <StatCard
-                  titulo="Oportunidad notificación"
-                  valor={fmtPorcentaje(g.oportunidadNotificacion)}
-                  detalle="notificados ≤ 24 h"
-                  icono={<Clock className="h-5 w-5" />}
-                  tono={tonoOportunidad}
-                />
-              </>
-            )}
-          </div>
+          {renderResumenIndicadores()}
 
           {/* Indicadores clave con fórmula (Tabla 5) */}
-          <div className="grid gap-4 md:grid-cols-3 mb-4">
-            {isLoading || !g ? (
-              [...Array(3)].map((_, i) => <Skeleton key={i} className="h-44" />)
-            ) : (
-              <>
-                <TarjetaFormula
-                  titulo="Mortalidad"
-                  valor={g.notaTasas != null ? "No calculable" : fmtPorcentaje(g.mortalidadGlobal)}
-                  sinCalcular={g.notaTasas != null}
-                  formula="Muertes asociadas / expuestos × 100"
-                  valores={`${g.totalMuertesAsociadas} / ${g.totalExpuestos ?? "—"}`}
-                  icono={<Skull className="h-5 w-5" />}
-                  acento={ACENTOS.rose}
-                />
-                <TarjetaFormula
-                  titulo="Letalidad atribuible"
-                  valor={g.notaTasas != null ? "No calculable" : fmtPorcentaje(g.letalidadGlobal)}
-                  sinCalcular={g.notaTasas != null}
-                  formula="Muertes atribuibles / infectados × 100"
-                  valores={`${g.totalMuertesAtribuibles} / ${g.totalInfectados}`}
-                  icono={<Percent className="h-5 w-5" />}
-                  acento={ACENTOS.orange}
-                />
-                <TarjetaFormula
-                  titulo="Tasa de ataque"
-                  valor={g.notaTasas != null ? "No calculable" : fmtPorcentaje(g.tasaAtaqueGlobal)}
-                  sinCalcular={g.notaTasas != null}
-                  formula="Infectados / expuestos × 100"
-                  valores={`${g.totalInfectados} / ${g.totalExpuestos ?? "—"}`}
-                  icono={<Target className="h-5 w-5" />}
-                  acento={ACENTOS.amber}
-                />
-              </>
-            )}
-          </div>
+          {renderTasas()}
 
           {/* Gráficas */}
-          <div className="grid gap-4 lg:grid-cols-2 mb-4">
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-base">Brotes por mes</CardTitle>
-                <CardDescription>Distribución mensual según la fecha de identificación del brote</CardDescription>
-              </CardHeader>
-              <CardContent className="h-[240px]">
-                {isLoading || !data ? (
-                  <Skeleton className="h-full w-full" />
-                ) : (
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={datosMes} margin={{ top: 8, right: 8, left: -22, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" />
-                      <XAxis dataKey="mes" tick={{ fontSize: 11 }} stroke="#78716c" interval={0} />
-                      <YAxis allowDecimals={false} tick={{ fontSize: 11 }} stroke="#78716c" />
-                      <Tooltip
-                        formatter={(v: number) => [`${v} ${v === 1 ? "brote" : "brotes"}`, "Brotes"]}
-                        contentStyle={{ borderRadius: 8, borderColor: "#ccfbf1", fontSize: 13 }}
-                      />
-                      <Bar dataKey="brotes" fill="#0d9488" radius={[6, 6, 0, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                )}
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-base">Brotes por servicio principal</CardTitle>
-                <CardDescription>Porcentaje de brotes según el servicio principal</CardDescription>
-              </CardHeader>
-              <CardContent className="h-[260px]">
-                {isLoading || !data ? (
-                  <Skeleton className="h-full w-full" />
-                ) : servicios.length === 0 ? (
-                  <div className="h-full flex items-center justify-center">
-                    <p className="text-sm text-muted-foreground">Sin servicios registrados</p>
-                  </div>
-                ) : (
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={servicios} layout="vertical" margin={{ top: 4, right: 16, left: 8, bottom: 4 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" />
-                      <XAxis
-                        type="number"
-                        tick={{ fontSize: 11 }}
-                        stroke="#78716c"
-                        tickFormatter={(v: number) => `${v} %`}
-                      />
-                      <YAxis
-                        type="category"
-                        dataKey="servicio"
-                        width={120}
-                        tick={{ fontSize: 11 }}
-                        stroke="#78716c"
-                        tickFormatter={(v: string) => (v.length > 18 ? v.slice(0, 17) + "…" : v)}
-                      />
-                      <Tooltip
-                        formatter={(_v: number, _n: string, item: { payload?: FilaServicio }) => {
-                          const f = item?.payload;
-                          return [
-                            `${f?.cantidad ?? 0} ${f?.cantidad === 1 ? "brote" : "brotes"} (${(f?.porcentaje ?? 0).toFixed(0)} %)`,
-                            f?.servicio ?? "Servicio",
-                          ];
-                        }}
-                        contentStyle={{ borderRadius: 8, borderColor: "#fde68a", fontSize: 13 }}
-                      />
-                      <Bar dataKey="porcentaje" fill="#f59e0b" radius={[0, 6, 6, 0]} barSize={22} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                )}
-              </CardContent>
-            </Card>
-          </div>
+          {renderGraficos()}
 
           {/* Tasa de ataque por microorganismo */}
           <Card className="mb-4">
@@ -428,58 +629,7 @@ export default function IndicadoresView() {
               <CardTitle className="text-base">Tasa de ataque por microorganismo</CardTitle>
               <CardDescription>Agregación de casos y expuestos de los brotes por el mismo agente</CardDescription>
             </CardHeader>
-            <CardContent className="p-0">
-              {isLoading || !data ? (
-                <div className="p-6 space-y-3">
-                  {[...Array(3)].map((_, i) => (
-                    <Skeleton key={i} className="h-10" />
-                  ))}
-                </div>
-              ) : (
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow className="bg-muted/50">
-                        <TableHead>Microorganismo</TableHead>
-                        <TableHead className="text-center">Brotes</TableHead>
-                        <TableHead className="text-center">Infectados</TableHead>
-                        <TableHead className="text-center">Expuestos</TableHead>
-                        <TableHead className="text-center">Tasa de ataque</TableHead>
-                        <TableHead className="text-center">Muertes atribuibles</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {data.microorganismos.map((m) => (
-                        <TableRow key={m.microorganismo}>
-                          <TableCell className="font-medium">{m.microorganismo}</TableCell>
-                          <TableCell className="text-center">{m.brotes}</TableCell>
-                          <TableCell className="text-center">{m.infectados}</TableCell>
-                          <TableCell className="text-center">{m.expuestos ?? "—"}</TableCell>
-                          <TableCell className="text-center">
-                            {m.sinDenominador ? (
-                              <span className="font-medium text-amber-700">No calculable</span>
-                            ) : (
-                              fmtPorcentaje(m.tasaAtaque)
-                            )}
-                          </TableCell>
-                          <TableCell className="text-center">
-                            {m.muertesAtribuibles > 0 ? (
-                              <span className="font-medium text-rose-700">{m.muertesAtribuibles}</span>
-                            ) : (
-                              m.muertesAtribuibles
-                            )}
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                  <p className="text-xs text-muted-foreground px-4 py-3 border-t">
-                    La tasa de ataque por microorganismo se calcula sumando los casos de los brotes por el mismo
-                    microorganismo / total de expuestos (sección 6.1 del protocolo).
-                  </p>
-                </div>
-              )}
-            </CardContent>
+            {renderTablaMicroorganismos()}
           </Card>
 
           <MapaBrotes key={JSON.stringify({ anio, ...filtros })} brotes={data?.porBrote ?? []} anio={anio} cargando={isLoading} />
@@ -490,56 +640,7 @@ export default function IndicadoresView() {
               <CardTitle className="text-base">Brotes por IPS</CardTitle>
               <CardDescription>Instituciones prestadoras de servicios de salud del territorio</CardDescription>
             </CardHeader>
-            <CardContent className="p-0">
-              {isLoading || !data ? (
-                <div className="p-6 space-y-3">
-                  {[...Array(3)].map((_, i) => (
-                    <Skeleton key={i} className="h-10" />
-                  ))}
-                </div>
-              ) : porIps.length === 0 ? (
-                <div className="p-6">
-                  <EmptyState titulo="Sin IPS con brotes en el año" />
-                </div>
-              ) : (
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow className="bg-muted/50">
-                        <TableHead className="min-w-[220px]">IPS</TableHead>
-                        <TableHead className="min-w-[200px]">Brotes</TableHead>
-                        <TableHead className="text-center">Casos</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {porIps.map((i) => (
-                        <TableRow key={i.ips}>
-                          <TableCell className="font-medium">{i.ips}</TableCell>
-                          <TableCell>
-                            <div className="flex items-center gap-3">
-                              <div
-                                className="h-2 flex-1 rounded-full bg-teal-100 overflow-hidden"
-                                role="img"
-                                aria-label={`${i.brotes} de ${maxBrotesIps} brotes`}
-                              >
-                                <div
-                                  className="h-full rounded-full bg-teal-600"
-                                  style={{ width: `${maxBrotesIps > 0 ? (i.brotes / maxBrotesIps) * 100 : 0}%` }}
-                                />
-                              </div>
-                              <span className="text-xs text-muted-foreground whitespace-nowrap w-16">
-                                {i.brotes} {i.brotes === 1 ? "brote" : "brotes"}
-                              </span>
-                            </div>
-                          </TableCell>
-                          <TableCell className="text-center">{i.casos}</TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
-              )}
-            </CardContent>
+            {renderTablaServicios()}
           </Card>
 
           {/* Detalle por brote */}
@@ -551,94 +652,7 @@ export default function IndicadoresView() {
                 investigación
               </CardDescription>
             </CardHeader>
-            <CardContent className="p-0">
-              {isLoading || !data ? (
-                <div className="p-6 space-y-3">
-                  {[...Array(3)].map((_, i) => (
-                    <Skeleton key={i} className="h-10" />
-                  ))}
-                </div>
-              ) : (
-                <div className="overflow-x-auto">
-                  <Table className="min-w-[1200px]">
-                    <TableHeader>
-                      <TableRow className="bg-muted/50">
-                        <TableHead>Código</TableHead>
-                        <TableHead>IPS</TableHead>
-                        <TableHead>Microorganismo</TableHead>
-                        <TableHead>Servicio</TableHead>
-                        <TableHead>Estado</TableHead>
-                        <TableHead>Inicio</TableHead>
-                        <TableHead>Último caso</TableHead>
-                        <TableHead className="text-center">Duración</TableHead>
-                        <TableHead className="text-center">Casos inf./colon.</TableHead>
-                        <TableHead className="text-center">Expuestos</TableHead>
-                        <TableHead className="text-center">Fallecidos</TableHead>
-                        <TableHead className="text-center">T. ataque</TableHead>
-                        <TableHead className="text-center">Mortalidad</TableHead>
-                        <TableHead className="text-center">Letalidad</TableHead>
-                        <TableHead>Notificación</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {data.porBrote.map((b: FilaBroteIndicadores) => (
-                        <TableRow key={b.id} className="hover:bg-teal-50/40">
-                          <TableCell className="whitespace-nowrap">
-                            <button
-                              type="button"
-                              className="font-mono text-xs font-semibold text-teal-700 hover:text-teal-800 hover:underline"
-                              onClick={() => abrirBrote(b.id)}
-                              aria-label={`Abrir investigación del brote ${b.codigo}`}
-                            >
-                              {b.codigo}
-                            </button>
-                          </TableCell>
-                          <TableCell className="whitespace-nowrap text-sm">{b.ips}</TableCell>
-                          <TableCell className="whitespace-nowrap text-sm">{b.microorganismo ?? "En estudio"}</TableCell>
-                          <TableCell className="whitespace-nowrap text-sm">{b.servicioPrincipal ?? "—"}</TableCell>
-                          <TableCell>
-                            <BadgeEstadoBrote estado={b.estado} />
-                          </TableCell>
-                          <TableCell className="whitespace-nowrap text-sm">{fmtFecha(b.fechaInicio)}</TableCell>
-                          <TableCell className="whitespace-nowrap text-sm">{fmtFecha(b.fechaUltimoCaso)}</TableCell>
-                          <TableCell className="text-center text-sm whitespace-nowrap">
-                            {b.duracionDias !== null ? `${b.duracionDias} días` : "—"}
-                          </TableCell>
-                          <TableCell className="text-center text-sm whitespace-nowrap">
-                            <span className="font-semibold text-rose-700">{b.infectados}</span>
-                            <span className="text-muted-foreground"> / {b.colonizados}</span>
-                          </TableCell>
-                          <TableCell className="text-center text-sm">{b.expuestos ?? "—"}</TableCell>
-                          <TableCell className="text-center text-sm whitespace-nowrap">
-                            {b.fallecidos > 0 ? (
-                              <span className="font-medium text-rose-700">
-                                {b.fallecidos}
-                                {(b.fallecidosPendientesClasificacion ?? 0) > 0 ? "*" : ""}
-                              </span>
-                            ) : (
-                              b.fallecidos
-                            )}
-                          </TableCell>
-                          <TableCell className="text-center text-sm whitespace-nowrap">{fmtPorcentaje(b.tasaAtaque)}</TableCell>
-                          <TableCell className="text-center text-sm whitespace-nowrap">{fmtPorcentaje(b.mortalidad)}</TableCell>
-                          <TableCell className="text-center text-sm whitespace-nowrap">
-                            {fmtPorcentaje(b.letalidadAtribuible)}
-                          </TableCell>
-                          <TableCell>
-                            <BadgeNotificacion oportuna={b.notificacionOportuna} />
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                  {data.porBrote.some((b) => (b.fallecidosPendientesClasificacion ?? 0) > 0) && (
-                    <p className="text-xs text-muted-foreground px-4 py-3 border-t">
-                      * incluye fallecidos pendientes de clasificación en unidad de análisis (indicadores provisionales)
-                    </p>
-                  )}
-                </div>
-              )}
-            </CardContent>
+            {renderTablaBrotes()}
           </Card>
 
           {/* Interpretación automática */}

@@ -1,4 +1,4 @@
-import { actual } from './context';
+import { actual } from '../src/lib/solicitud';
 import path from 'node:path';
 
 function ruta(value: string) {

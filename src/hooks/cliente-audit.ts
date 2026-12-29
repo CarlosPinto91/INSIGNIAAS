@@ -72,3 +72,25 @@ export async function leerError(r: Response): Promise<string> {
     return `Error ${r.status}`;
   }
 }
+
+/** Una operación confirmada puede terminar sin cuerpo JSON. */
+export async function leerConfirmacion(r: Response) {
+  if (!r.ok) throw new Error(await leerError(r));
+  return r.json().catch(() => null);
+}
+
+export async function cambiarBroteCaso<T extends { id: string }>(
+  caso: T, broteId: string | null, responsable: string, motivo: string,
+) {
+  // El PUT sustituye también los campos omitidos. Siempre se conserva el caso completo.
+  const r = await fetchAudit(`/api/casos/${caso.id}`, "PUT", {
+    responsable, motivo, body: { ...caso, broteId },
+  });
+  return leerConfirmacion(r);
+}
+
+export async function bajaConAviso(url: string, responsable: string, motivo: string) {
+  const r = await fetchAudit(url, "DELETE", { responsable, motivo });
+  if (!r.ok) throw new Error(await leerError(r));
+  return (await r.json()) as { anulado?: boolean; eliminado?: boolean; aviso?: string };
+}

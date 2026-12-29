@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { useUiStore } from "@/lib/iaas/ui-store";
+import { useUiStore } from "@/hooks/ui-store";
 import {
   PageHeader,
   StatCard,

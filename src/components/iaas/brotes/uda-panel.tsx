@@ -2,6 +2,7 @@
 
 // Panel de unidades de análisis (UDA) de casos fallecidos — Anexo 4 del
 // protocolo. Plazo de envío al INS: 30 días desde la defunción.
+import { actualizarCampo } from "../formularios";
 import { cloneElement, isValidElement, useId, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -25,7 +26,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { EmptyState, fmtFecha } from "@/components/iaas/shared";
 import { DIAS_PLAZO_UDA } from "@/lib/iaas/constants";
 import { DialogoMotivo } from "@/components/iaas/dialogo-motivo";
-import { fetchAudit, leerError, useResponsableStore } from "@/lib/iaas/cliente-audit";
+import { leerConfirmacion, bajaConAviso, fetchAudit, useResponsableStore } from "@/hooks/cliente-audit";
 import { fechaInput, type BroteDetalle, type CasoBrote, type Uda } from "./tipos";
 
 const CLASIFICACIONES_UDA = [
@@ -178,8 +179,7 @@ export default function UdaPanel({ brote }: { brote: BroteDetalle }) {
           motivo: motivo ?? (motivoCambio.trim() || undefined),
           body,
         });
-        if (!r.ok) throw new Error(await leerError(r));
-        return r.json().catch(() => null);
+        return leerConfirmacion(r);
       }
       // La creación registra la clasificación de la muerte (sensible): motivo obligatorio
       const r = await fetchAudit("/api/udas", "POST", {
@@ -187,8 +187,7 @@ export default function UdaPanel({ brote }: { brote: BroteDetalle }) {
         motivo: motivo ?? (motivoCambio.trim() || undefined),
         body: { casoId: casoActivo?.id, ...body },
       });
-      if (!r.ok) throw new Error(await leerError(r));
-      return r.json().catch(() => null);
+      return leerConfirmacion(r);
     },
     onSuccess: () => {
       toast.success(udaEditando ? "Unidad de análisis actualizada" : "Unidad de análisis creada");
@@ -213,9 +212,7 @@ export default function UdaPanel({ brote }: { brote: BroteDetalle }) {
 
   const eliminar = useMutation({
     mutationFn: async ({ uda, motivo }: { uda: Uda; motivo: string }) => {
-      const r = await fetchAudit(`/api/udas/${uda.id}`, "DELETE", { responsable, motivo });
-      if (!r.ok) throw new Error(await leerError(r));
-      return (await r.json()) as { eliminado?: boolean; aviso?: string };
+      return bajaConAviso(`/api/udas/${uda.id}`, responsable, motivo);
     },
     onSuccess: (data) => {
       toast.success("Unidad de análisis eliminada", { description: data?.aviso });
@@ -226,8 +223,7 @@ export default function UdaPanel({ brote }: { brote: BroteDetalle }) {
     onError: (e: Error) => toast.error(e.message),
   });
 
-  const set = <K extends keyof FormState>(campo: K, valor: FormState[K]) =>
-    setForm((f) => ({ ...f, [campo]: valor }));
+  const set = actualizarCampo(setForm);
 
   if (fallecidos.length === 0) {
     return (
@@ -239,6 +235,89 @@ export default function UdaPanel({ brote }: { brote: BroteDetalle }) {
     );
   }
 
+  const renderListaUnidades = () => (
+    <div className="space-y-3">
+      {fallecidos.map((caso) => {
+        const uda = caso.uda ?? null;
+        const metaClasif = CLASIFICACIONES_UDA.find((c) => c.value === uda?.clasificacion);
+        const restantes = diasRestantesPlazo(caso.fechaDefuncion);
+        return (
+          <Card key={caso.id} className="border shadow-sm">
+            <CardContent className="p-4">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="font-semibold text-sm">
+                    {caso.nombres} {caso.apellidos ?? ""}
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    {caso.numeroDocumento ? `Doc. ${caso.numeroDocumento} · ` : ""}Falleció el {fmtFecha(caso.fechaDefuncion)}
+                  </p>
+                  {uda ? (
+                    <div className="flex flex-wrap items-center gap-2 mt-2">
+                      <Badge variant="outline" className={metaClasif?.tono ?? ""}>
+                        {metaClasif?.label ?? uda.clasificacion}
+                      </Badge>
+                      {uda.fechaEnvio ? (
+                        <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-300">
+                          Enviada al INS · {fmtFecha(uda.fechaEnvio)}
+                        </Badge>
+                      ) : (
+                        <Badge
+                          variant="outline"
+                          className={
+                            restantes !== null && restantes < 0
+                              ? "bg-rose-100 text-rose-800 border-rose-300"
+                              : "bg-amber-50 text-amber-700 border-amber-300"
+                          }
+                        >
+                          {restantes !== null && restantes < 0
+                            ? `Plazo vencido (${Math.abs(restantes)} días)`
+                            : `Pendiente de envío · ${restantes ?? "?"} días restantes`}
+                        </Badge>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="mt-2">
+                      <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-300">
+                        Sin unidad de análisis registrada
+                      </Badge>
+                    </div>
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  {!uda && (
+                    <Button className="bg-teal-600 hover:bg-teal-700" size="sm" onClick={() => abrirCrear(caso)}>
+                      <Plus className="mr-2 h-4 w-4" /> Crear unidad de análisis
+                    </Button>
+                  )}
+                  {uda && (
+                    <>
+                      <Button variant="outline" size="sm" onClick={() => abrirEditar(caso, uda)}>
+                        <Pencil className="mr-2 h-4 w-4" /> Editar UDA
+                      </Button>
+                      <Button variant="outline" size="sm" onClick={() => window.open(`/api/export/uda/${uda.id}`)}>
+                        <Download className="mr-2 h-4 w-4" /> Word
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-9 w-9 text-rose-700 hover:text-rose-800 hover:bg-rose-50"
+                        onClick={() => setUdaEliminando(uda)}
+                        aria-label="Eliminar unidad de análisis"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </>
+                  )}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        );
+      })}
+    </div>
+  );
+
   return (
     <div className="space-y-4">
       <div className="rounded-lg border border-teal-200 bg-teal-50/60 p-4 text-sm text-teal-900">
@@ -248,86 +327,7 @@ export default function UdaPanel({ brote }: { brote: BroteDetalle }) {
         </p>
       </div>
 
-      <div className="space-y-3">
-        {fallecidos.map((caso) => {
-          const uda = caso.uda ?? null;
-          const metaClasif = CLASIFICACIONES_UDA.find((c) => c.value === uda?.clasificacion);
-          const restantes = diasRestantesPlazo(caso.fechaDefuncion);
-          return (
-            <Card key={caso.id} className="border shadow-sm">
-              <CardContent className="p-4">
-                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="font-semibold text-sm">
-                      {caso.nombres} {caso.apellidos ?? ""}
-                    </p>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      {caso.numeroDocumento ? `Doc. ${caso.numeroDocumento} · ` : ""}Falleció el {fmtFecha(caso.fechaDefuncion)}
-                    </p>
-                    {uda ? (
-                      <div className="flex flex-wrap items-center gap-2 mt-2">
-                        <Badge variant="outline" className={metaClasif?.tono ?? ""}>
-                          {metaClasif?.label ?? uda.clasificacion}
-                        </Badge>
-                        {uda.fechaEnvio ? (
-                          <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-300">
-                            Enviada al INS · {fmtFecha(uda.fechaEnvio)}
-                          </Badge>
-                        ) : (
-                          <Badge
-                            variant="outline"
-                            className={
-                              restantes !== null && restantes < 0
-                                ? "bg-rose-100 text-rose-800 border-rose-300"
-                                : "bg-amber-50 text-amber-700 border-amber-300"
-                            }
-                          >
-                            {restantes !== null && restantes < 0
-                              ? `Plazo vencido (${Math.abs(restantes)} días)`
-                              : `Pendiente de envío · ${restantes ?? "?"} días restantes`}
-                          </Badge>
-                        )}
-                      </div>
-                    ) : (
-                      <div className="mt-2">
-                        <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-300">
-                          Sin unidad de análisis registrada
-                        </Badge>
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2 shrink-0">
-                    {!uda && (
-                      <Button className="bg-teal-600 hover:bg-teal-700" size="sm" onClick={() => abrirCrear(caso)}>
-                        <Plus className="mr-2 h-4 w-4" /> Crear unidad de análisis
-                      </Button>
-                    )}
-                    {uda && (
-                      <>
-                        <Button variant="outline" size="sm" onClick={() => abrirEditar(caso, uda)}>
-                          <Pencil className="mr-2 h-4 w-4" /> Editar UDA
-                        </Button>
-                        <Button variant="outline" size="sm" onClick={() => window.open(`/api/export/uda/${uda.id}`)}>
-                          <Download className="mr-2 h-4 w-4" /> Word
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-9 w-9 text-rose-700 hover:text-rose-800 hover:bg-rose-50"
-                          onClick={() => setUdaEliminando(uda)}
-                          aria-label="Eliminar unidad de análisis"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </>
-                    )}
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          );
-        })}
-      </div>
+      {renderListaUnidades()}
 
       {/* Diálogo de UDA */}
       <Dialog open={dialogoAbierto} onOpenChange={setDialogoAbierto}>

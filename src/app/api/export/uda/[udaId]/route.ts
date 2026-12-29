@@ -1,7 +1,11 @@
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { notFound, serverError } from "@/lib/iaas/api-helpers";
-import { tituloDoc, subtituloDoc, seccion, parrafo, vacio, fmtDate, tablaDatos, pieDoc, notaOperativa } from "@/lib/iaas/docx-helpers";
+import {
+  empaquetarDocx, tituloDoc, subtituloDoc, seccion,
+  parrafo, vacio, fmtDate, tablaDatos,
+  pieDoc, notaOperativa,
+} from "@/lib/iaas/docx-helpers";
 import { decodificarCabecera } from "@/lib/iaas/auditoria";
 import { archivarEmision, obtenerEmisionActiva, respuestaEmision, siguienteVersionEmision } from "@/lib/iaas/emisiones";
 
@@ -25,10 +29,10 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ udaI
     // Versión calculada ANTES de archivar para que coincida con el nombre del
     // archivo y la etiqueta del documento (via params.version del generador).
     const version = await siguienteVersionEmision("UDA", udaId);
-    const r = await generarUdaDoc(udaId, { version });
-    if ("error" in r) return r.error;
-    const emision = await archivarEmision({ ...r, responsable: decodificarCabecera(req.headers.get("x-responsable")) });
-    return respuestaEmision(emision);
+    const documento = await generarUdaDoc(udaId, { version });
+    if ("error" in documento) return documento.error;
+    const responsable = decodificarCabecera(req.headers.get("x-responsable"));
+    return respuestaEmision(await archivarEmision({ ...documento, responsable }));
   } catch (e) {
     return serverError(e);
   }
@@ -51,19 +55,21 @@ export async function generarUdaDoc(udaId: string, opts?: { version?: number }) 
   const version = opts?.version ?? (await siguienteVersionEmision("UDA", udaId));
   const corte = new Date().toISOString().slice(0, 10);
 
+  const datosIniciales = () => tablaDatos([
+    ["Brote", `${b.codigo} - ${b.microorganismo ?? ""}`],
+    ["IPS", b.ips.nombre],
+    ["Paciente", `${caso.nombres} ${caso.apellidos ?? ""}`],
+    ["Documento", `${caso.tipoDocumento ?? ""} ${caso.numeroDocumento ?? ""}`],
+    ["Edad / Sexo", `${caso.edad ?? "?"} ${caso.unidadEdad === "DIAS" ? "días" : caso.unidadEdad === "MESES" ? "meses" : "años"} / ${caso.sexo ?? ""}`],
+    ["Fecha de defunción", fmtDate(caso.fechaDefuncion)],
+    ["Clasificación", CLASIFICACION_LABEL[uda.clasificacion] ?? uda.clasificacion],
+    ["Fecha de envío al INS", fmtDate(uda.fechaEnvio)],
+  ]);
+
   const hijos = [
     tituloDoc("INSTITUTO NACIONAL DE SALUD - SISTEMA DE VIGILANCIA EN SALUD PÚBLICA"),
     subtituloDoc("UNIDAD DE ANÁLISIS DE MUERTE EN BROTE DE IAAS"),
-    tablaDatos([
-      ["Brote", `${b.codigo} - ${b.microorganismo ?? ""}`],
-      ["IPS", b.ips.nombre],
-      ["Paciente", `${caso.nombres} ${caso.apellidos ?? ""}`],
-      ["Documento", `${caso.tipoDocumento ?? ""} ${caso.numeroDocumento ?? ""}`],
-      ["Edad / Sexo", `${caso.edad ?? "?"} ${caso.unidadEdad === "DIAS" ? "días" : caso.unidadEdad === "MESES" ? "meses" : "años"} / ${caso.sexo ?? ""}`],
-      ["Fecha de defunción", fmtDate(caso.fechaDefuncion)],
-      ["Clasificación", CLASIFICACION_LABEL[uda.clasificacion] ?? uda.clasificacion],
-      ["Fecha de envío al INS", fmtDate(uda.fechaEnvio)],
-    ]),
+    datosIniciales(),
     seccion("a. Descripción del cuadro clínico"),
     parrafo(uda.cuadroClinico || "Pendiente de diligenciar."),
     seccion("b. Información relacionada con la hipótesis de trabajo"),
@@ -95,9 +101,7 @@ export async function generarUdaDoc(udaId: string, opts?: { version?: number }) 
     pieDoc(),
   ];
 
-  const { Document, Packer } = await import("docx");
-  const doc = new Document({ sections: [{ children: hijos }] });
-  const buffer = await Packer.toBuffer(doc);
+  const buffer = await empaquetarDocx(hijos);
   const nombre = `uda_${b.codigo}_${caso.nombres.replace(/\s+/g, "")}_${corte}_v${version}.docx`;
 
   const advertencias: string[] = [];

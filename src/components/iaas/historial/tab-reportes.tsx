@@ -7,13 +7,16 @@
 // bytes exactos (checksum verificado); anular conserva el documento histórico;
 // rectificar crea una versión nueva desde los datos actuales.
 
+import {
+  Button, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/controles";
+import { CargaHistorial } from "../carga";
 import { useMemo, useState } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Download, FileDown, FileText, Loader2, MoreHorizontal, RotateCcw, SearchX, Ban } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   DropdownMenu,
@@ -23,13 +26,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { fetchAudit, leerError, useResponsableStore } from "@/lib/iaas/cliente-audit";
+import { fetchAudit, leerError, useResponsableStore } from "@/hooks/cliente-audit";
 import { DialogoMotivo } from "@/components/iaas/dialogo-motivo";
 import { EmptyState, fmtFechaHora } from "@/components/iaas/shared";
 import { CLASES_SCROLL, fmtBytes, normalizarNombreResponsable, useDebouncedValue } from "./formato";
@@ -249,6 +248,162 @@ export default function TabReportes() {
 
   const instantanea = parseInstantanea(instantaneaReporte?.instantanea ?? null);
 
+  const renderListadoReportes = () => (
+    <CardContent className="p-0">
+      <div className={`max-h-[600px] overflow-y-auto ${CLASES_SCROLL}`}>
+        <div className="min-w-[1050px]">
+          <Table>
+            <caption className="sr-only">Reportes emitidos con archivo e instantánea conservados</caption>
+            <TableHeader>
+              <TableRow className="sticky top-0 z-10 bg-background shadow-[0_1px_0_0_var(--border)]">
+                <TableHead className="w-[150px]">Fecha emisión</TableHead>
+                <TableHead className="w-[100px]">Tipo</TableHead>
+                <TableHead className="min-w-[220px]">Título</TableHead>
+                <TableHead className="w-[110px]">Brote</TableHead>
+                <TableHead className="w-[150px]">Versión</TableHead>
+                <TableHead className="w-[120px]">Estado</TableHead>
+                <TableHead className="w-[140px]">Emitido por</TableHead>
+                <TableHead className="w-[90px]">Generación</TableHead>
+                <TableHead className="w-[90px]">Tamaño</TableHead>
+                <TableHead className="w-[70px] text-right">Acciones</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {reportes.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={10} className="p-6">
+                    <EmptyState
+                      icono={<SearchX className="h-8 w-8" />}
+                      titulo="No hay reportes emitidos que coincidan"
+                      descripcion="Los reportes se archivan al emitirlos desde el expediente (SITREP, cápsula, UDA o matriz)."
+                    />
+                  </TableCell>
+                </TableRow>
+              ) : (
+                reportes.map((r) => {
+                  const vinculado = r.rectificaAId ? reportes.find((x) => x.id === r.rectificaAId) : null;
+                  return (
+                    <TableRow key={r.id}>
+                      <TableCell className="whitespace-nowrap text-xs">{fmtFechaHora(r.createdAt)}</TableCell>
+                      <TableCell>
+                        <BadgeTipoReporte tipo={r.tipo} />
+                      </TableCell>
+                      <TableCell>
+                        <span className="block max-w-[260px] truncate text-xs font-medium" title={r.titulo}>
+                          {r.titulo}
+                        </span>
+                        <span className="block max-w-[260px] truncate text-[11px] text-muted-foreground" title={r.nombreArchivo}>
+                          {r.nombreArchivo}
+                        </span>
+                      </TableCell>
+                      <TableCell className="text-xs">{r.broteCodigo ?? "—"}</TableCell>
+                      <TableCell className="text-xs">
+                        <span className="font-mono font-medium">v{r.version}</span>
+                        {r.rectificaAId && (
+                          <span className="block text-[11px] text-muted-foreground">
+                            rectifica a v{vinculado ? vinculado.version : r.version - 1}
+                          </span>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <BadgeEstadoReporte reporte={r} />
+                      </TableCell>
+                      <TableCell className="max-w-[140px]">
+                        <span className="block truncate text-xs" title={r.emitidoPor}>
+                          {r.emitidoPor}
+                        </span>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className="bg-zinc-100 text-zinc-700">
+                          G{r.generacion}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap text-xs">{fmtBytes(r.tamanoBytes)}</TableCell>
+                      <TableCell className="text-right">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-11 w-11"
+                              aria-label={`Acciones para el reporte ${r.titulo}`}
+                            >
+                              <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="w-64">
+                            <DropdownMenuLabel>Acciones sobre la emisión</DropdownMenuLabel>
+                            <DropdownMenuItem onClick={() => window.open(`/api/reportes-emitidos/${r.id}/descargar`, "_blank")}>
+                              <FileDown className="mr-2 h-4 w-4" /> Descargar (bytes conservados)
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => setInstantaneaReporte(r)}>
+                              <FileText className="mr-2 h-4 w-4" /> Ver instantánea
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                              disabled={r.estado === "ANULADO"}
+                              onClick={() => setAnularObjetivo(r)}
+                              className="text-rose-700 focus:text-rose-800"
+                            >
+                              <Ban className="mr-2 h-4 w-4" /> Anular emisión…
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              disabled={r.estado === "ANULADO"}
+                              onClick={() => setRectificarObjetivo(r)}
+                            >
+                              <RotateCcw className="mr-2 h-4 w-4" /> Rectificar (nueva versión desde datos actuales)…
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </div>
+      {isFetching && (
+        <p className="flex items-center gap-2 border-t p-2 text-xs text-muted-foreground" aria-live="polite">
+          <Loader2 className="h-3 w-3 animate-spin" /> Actualizando…
+        </p>
+      )}
+    </CardContent>
+  );
+
+  const renderDetalleReporte = () => (
+    <Sheet open={instantaneaReporte !== null} onOpenChange={(o) => !o && setInstantaneaReporte(null)}>
+      <SheetContent side="right" className={`w-full sm:max-w-lg overflow-y-auto ${CLASES_SCROLL}`}>
+        {instantaneaReporte && (
+          <>
+            <SheetHeader className="pb-2">
+              <SheetTitle className="flex flex-wrap items-center gap-2">
+                <BadgeTipoReporte tipo={instantaneaReporte.tipo} />
+                <span className="text-base">v{instantaneaReporte.version}</span>
+              </SheetTitle>
+              <SheetDescription>
+                Instantánea conservada al emitir: {instantaneaReporte.titulo}
+                {instantaneaReporte.broteCodigo ? ` · Brote ${instantaneaReporte.broteCodigo}` : ""}
+              </SheetDescription>
+            </SheetHeader>
+            <div className="space-y-3 px-4 pb-8">
+              {instantanea ? (
+                <TablaPares datos={instantanea} />
+              ) : (
+                <p className="text-sm text-muted-foreground">Este reporte no conserva una instantánea legible.</p>
+              )}
+              <p className="rounded-md border bg-muted/40 p-3 text-xs text-muted-foreground">
+                La instantánea documenta el universo, el corte y los indicadores con los que se generó el documento. El
+                archivo descargable sirve los bytes exactos conservados al emitir (checksum verificado en lectura).
+              </p>
+            </div>
+          </>
+        )}
+      </SheetContent>
+    </Sheet>
+  );
+
   return (
     <div className="space-y-4">
       {/* ---------- Filtros ---------- */}
@@ -335,133 +490,10 @@ export default function TabReportes() {
 
       {/* ---------- Tabla ---------- */}
       {isLoading ? (
-        <div className="space-y-2">
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-64 w-full" />
-        </div>
+        <CargaHistorial />
       ) : (
         <Card className="border shadow-sm">
-          <CardContent className="p-0">
-            <div className={`max-h-[600px] overflow-y-auto ${CLASES_SCROLL}`}>
-              <div className="min-w-[1050px]">
-                <Table>
-                  <caption className="sr-only">Reportes emitidos con archivo e instantánea conservados</caption>
-                  <TableHeader>
-                    <TableRow className="sticky top-0 z-10 bg-background shadow-[0_1px_0_0_var(--border)]">
-                      <TableHead className="w-[150px]">Fecha emisión</TableHead>
-                      <TableHead className="w-[100px]">Tipo</TableHead>
-                      <TableHead className="min-w-[220px]">Título</TableHead>
-                      <TableHead className="w-[110px]">Brote</TableHead>
-                      <TableHead className="w-[150px]">Versión</TableHead>
-                      <TableHead className="w-[120px]">Estado</TableHead>
-                      <TableHead className="w-[140px]">Emitido por</TableHead>
-                      <TableHead className="w-[90px]">Generación</TableHead>
-                      <TableHead className="w-[90px]">Tamaño</TableHead>
-                      <TableHead className="w-[70px] text-right">Acciones</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {reportes.length === 0 ? (
-                      <TableRow>
-                        <TableCell colSpan={10} className="p-6">
-                          <EmptyState
-                            icono={<SearchX className="h-8 w-8" />}
-                            titulo="No hay reportes emitidos que coincidan"
-                            descripcion="Los reportes se archivan al emitirlos desde el expediente (SITREP, cápsula, UDA o matriz)."
-                          />
-                        </TableCell>
-                      </TableRow>
-                    ) : (
-                      reportes.map((r) => {
-                        const vinculado = r.rectificaAId ? reportes.find((x) => x.id === r.rectificaAId) : null;
-                        return (
-                          <TableRow key={r.id}>
-                            <TableCell className="whitespace-nowrap text-xs">{fmtFechaHora(r.createdAt)}</TableCell>
-                            <TableCell>
-                              <BadgeTipoReporte tipo={r.tipo} />
-                            </TableCell>
-                            <TableCell>
-                              <span className="block max-w-[260px] truncate text-xs font-medium" title={r.titulo}>
-                                {r.titulo}
-                              </span>
-                              <span className="block max-w-[260px] truncate text-[11px] text-muted-foreground" title={r.nombreArchivo}>
-                                {r.nombreArchivo}
-                              </span>
-                            </TableCell>
-                            <TableCell className="text-xs">{r.broteCodigo ?? "—"}</TableCell>
-                            <TableCell className="text-xs">
-                              <span className="font-mono font-medium">v{r.version}</span>
-                              {r.rectificaAId && (
-                                <span className="block text-[11px] text-muted-foreground">
-                                  rectifica a v{vinculado ? vinculado.version : r.version - 1}
-                                </span>
-                              )}
-                            </TableCell>
-                            <TableCell>
-                              <BadgeEstadoReporte reporte={r} />
-                            </TableCell>
-                            <TableCell className="max-w-[140px]">
-                              <span className="block truncate text-xs" title={r.emitidoPor}>
-                                {r.emitidoPor}
-                              </span>
-                            </TableCell>
-                            <TableCell>
-                              <Badge variant="outline" className="bg-zinc-100 text-zinc-700">
-                                G{r.generacion}
-                              </Badge>
-                            </TableCell>
-                            <TableCell className="whitespace-nowrap text-xs">{fmtBytes(r.tamanoBytes)}</TableCell>
-                            <TableCell className="text-right">
-                              <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                  <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    className="h-11 w-11"
-                                    aria-label={`Acciones para el reporte ${r.titulo}`}
-                                  >
-                                    <MoreHorizontal className="h-4 w-4" />
-                                  </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end" className="w-64">
-                                  <DropdownMenuLabel>Acciones sobre la emisión</DropdownMenuLabel>
-                                  <DropdownMenuItem onClick={() => window.open(`/api/reportes-emitidos/${r.id}/descargar`, "_blank")}>
-                                    <FileDown className="mr-2 h-4 w-4" /> Descargar (bytes conservados)
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem onClick={() => setInstantaneaReporte(r)}>
-                                    <FileText className="mr-2 h-4 w-4" /> Ver instantánea
-                                  </DropdownMenuItem>
-                                  <DropdownMenuSeparator />
-                                  <DropdownMenuItem
-                                    disabled={r.estado === "ANULADO"}
-                                    onClick={() => setAnularObjetivo(r)}
-                                    className="text-rose-700 focus:text-rose-800"
-                                  >
-                                    <Ban className="mr-2 h-4 w-4" /> Anular emisión…
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem
-                                    disabled={r.estado === "ANULADO"}
-                                    onClick={() => setRectificarObjetivo(r)}
-                                  >
-                                    <RotateCcw className="mr-2 h-4 w-4" /> Rectificar (nueva versión desde datos actuales)…
-                                  </DropdownMenuItem>
-                                </DropdownMenuContent>
-                              </DropdownMenu>
-                            </TableCell>
-                          </TableRow>
-                        );
-                      })
-                    )}
-                  </TableBody>
-                </Table>
-              </div>
-            </div>
-            {isFetching && (
-              <p className="flex items-center gap-2 border-t p-2 text-xs text-muted-foreground" aria-live="polite">
-                <Loader2 className="h-3 w-3 animate-spin" /> Actualizando…
-              </p>
-            )}
-          </CardContent>
+          {renderListadoReportes()}
         </Card>
       )}
 
@@ -471,35 +503,7 @@ export default function TabReportes() {
       </p>
 
       {/* ---------- Sheet: instantánea ---------- */}
-      <Sheet open={instantaneaReporte !== null} onOpenChange={(o) => !o && setInstantaneaReporte(null)}>
-        <SheetContent side="right" className={`w-full sm:max-w-lg overflow-y-auto ${CLASES_SCROLL}`}>
-          {instantaneaReporte && (
-            <>
-              <SheetHeader className="pb-2">
-                <SheetTitle className="flex flex-wrap items-center gap-2">
-                  <BadgeTipoReporte tipo={instantaneaReporte.tipo} />
-                  <span className="text-base">v{instantaneaReporte.version}</span>
-                </SheetTitle>
-                <SheetDescription>
-                  Instantánea conservada al emitir: {instantaneaReporte.titulo}
-                  {instantaneaReporte.broteCodigo ? ` · Brote ${instantaneaReporte.broteCodigo}` : ""}
-                </SheetDescription>
-              </SheetHeader>
-              <div className="space-y-3 px-4 pb-8">
-                {instantanea ? (
-                  <TablaPares datos={instantanea} />
-                ) : (
-                  <p className="text-sm text-muted-foreground">Este reporte no conserva una instantánea legible.</p>
-                )}
-                <p className="rounded-md border bg-muted/40 p-3 text-xs text-muted-foreground">
-                  La instantánea documenta el universo, el corte y los indicadores con los que se generó el documento. El
-                  archivo descargable sirve los bytes exactos conservados al emitir (checksum verificado en lectura).
-                </p>
-              </div>
-            </>
-          )}
-        </SheetContent>
-      </Sheet>
+      {renderDetalleReporte()}
 
       {/* ---------- Diálogos de motivo ---------- */}
       <DialogoMotivo

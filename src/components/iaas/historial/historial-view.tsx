@@ -8,18 +8,16 @@
 // de datos. Cabecera común: responsable registrado (declarado, NO autenticado)
 // y detección de preparaciones de restauración interrumpidas.
 
+import { Button, Input, Label } from "@/components/ui/controles";
+import { useMeta } from "./use-meta";
 import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Save, ShieldAlert, UserRound } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { leerError, useResponsableStore } from "@/lib/iaas/cliente-audit";
+import { useResponsableStore } from "@/hooks/cliente-audit";
 import { fmtFechaHora, PageHeader } from "@/components/iaas/shared";
 import { normalizarNombreResponsable } from "./formato";
 import TabAuditoria from "./tab-auditoria";
@@ -27,7 +25,6 @@ import TabRespaldo from "./tab-respaldo";
 import TabRecuperacion from "./tab-recuperacion";
 import TabReportes from "./tab-reportes";
 import TabLimites from "./tab-limites";
-import type { RespuestaMeta } from "./tipos";
 
 export default function HistorialView() {
   const { responsable, setResponsable } = useResponsableStore();
@@ -38,14 +35,7 @@ export default function HistorialView() {
     setNombreEdicion(responsable);
   }, [responsable]);
 
-  const { data: meta } = useQuery<RespuestaMeta>({
-    queryKey: ["meta"],
-    queryFn: async () => {
-      const r = await fetch("/api/meta");
-      if (!r.ok) throw new Error(await leerError(r));
-      return r.json();
-    },
-  });
+  const { data: meta } = useMeta();
 
   const guardarResponsable = (e: React.FormEvent) => {
     e.preventDefault();

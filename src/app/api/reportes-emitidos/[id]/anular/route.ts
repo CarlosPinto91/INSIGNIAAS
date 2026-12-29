@@ -1,7 +1,10 @@
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { ok, bad, notFound, serverError } from "@/lib/iaas/api-helpers";
-import { decodificarCabecera, registrarEvento, registrarIntentoFallido, responsableRegistrado, calcularDiff } from "@/lib/iaas/auditoria";
+import {
+  autorYMotivo, entradaFormulario, registrarEvento, registrarIntentoFallido,
+  calcularDiff,
+} from "@/lib/iaas/auditoria";
 
 import { conCandado } from "@/lib/iaas/respaldo/candado";
 
@@ -9,11 +12,10 @@ import { conCandado } from "@/lib/iaas/respaldo/candado";
 // documento histórico, su estado y el fundamento de la anulación.
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const entrada = { entidad: "ReporteEmitido", registroId: id, tipoOperacion: "ANULACION_EMISION" as const, responsable: null as string | null, procedencia: "FORMULARIO" as const };
+  const entrada = entradaFormulario("ReporteEmitido", "ANULACION_EMISION", null, id);
   try {
     const body = await req.json();
-    const responsable = responsableRegistrado(body.responsable ?? decodificarCabecera(req.headers.get("x-responsable")));
-    const motivo = typeof body.motivo === "string" ? body.motivo.trim() : "";
+    const { responsable, motivo } = autorYMotivo(req, body);
     entrada.responsable = responsable;
     if (!motivo) return bad("La anulación de una emisión exige un motivo explícito (fundamento)");
 

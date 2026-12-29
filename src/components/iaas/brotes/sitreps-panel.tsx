@@ -29,7 +29,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { TIPOS_SITREP } from "@/lib/iaas/constants";
 import { BadgeTipoSitrep, EmptyState, fmtFechaHora } from "@/components/iaas/shared";
 import { DialogoMotivo } from "@/components/iaas/dialogo-motivo";
-import { fetchAudit, leerError, useResponsableStore } from "@/lib/iaas/cliente-audit";
+import {
+  leerConfirmacion, bajaConAviso, fetchAudit, leerError,
+  useResponsableStore,
+} from "@/hooks/cliente-audit";
 import { SIN_VALOR, type BroteDetalle, type Sitrep } from "./tipos";
 
 /** Indicadores del brote con el desglose de fallecidos pendientes que entrega el API */
@@ -137,8 +140,7 @@ export default function SitrepsPanel({ brote }: { brote: BroteConIndicadores }) 
         motivo,
         body: { enviado: true },
       });
-      if (!r.ok) throw new Error(await leerError(r));
-      return r.json().catch(() => null);
+      return leerConfirmacion(r);
     },
     onSuccess: () => {
       toast.success("SITREP marcado como enviado");
@@ -154,9 +156,7 @@ export default function SitrepsPanel({ brote }: { brote: BroteConIndicadores }) 
 
   const eliminar = useMutation({
     mutationFn: async ({ s, motivo }: { s: Sitrep; motivo: string }) => {
-      const r = await fetchAudit(`/api/sitreps/${s.id}`, "DELETE", { responsable, motivo });
-      if (!r.ok) throw new Error(await leerError(r));
-      return (await r.json()) as { eliminado?: boolean; aviso?: string };
+      return bajaConAviso(`/api/sitreps/${s.id}`, responsable, motivo);
     },
     onSuccess: (data) => {
       toast.success("SITREP eliminado del flujo", { description: data?.aviso });
@@ -174,6 +174,71 @@ export default function SitrepsPanel({ brote }: { brote: BroteConIndicadores }) 
     generar.mutate();
   };
 
+  const renderPendientes = () => (
+    <ul className="mt-3 space-y-1.5 text-sm">
+      <li className="flex items-start gap-2">
+        <Check className="h-4 w-4 shrink-0 text-emerald-600 mt-0.5" aria-hidden="true" />
+        <span>
+          {brote.casos.length} {brote.casos.length === 1 ? "caso incluido" : "casos incluidos"} en los conteos del
+          brote
+        </span>
+      </li>
+      {anulados > 0 && (
+        <li className="flex items-start gap-2">
+          <CircleAlert className="h-4 w-4 shrink-0 text-amber-600 mt-0.5" aria-hidden="true" />
+          <span>
+            {anulados} {anulados === 1 ? "anulado excluido" : "anulados excluidos"} de los conteos — conservado
+            {anulados === 1 ? "" : "s"} en el historial
+          </span>
+        </li>
+      )}
+      <li className="flex items-start gap-2">
+        {brote.numeroExpuestos ? (
+          <>
+            <Check className="h-4 w-4 shrink-0 text-emerald-600 mt-0.5" aria-hidden="true" />
+            <span>Denominadores completos</span>
+          </>
+        ) : (
+          <>
+            <CircleAlert className="h-4 w-4 shrink-0 text-amber-600 mt-0.5" aria-hidden="true" />
+            <span className="text-amber-700">Número de expuestos sin registrar — tasas no calculables</span>
+          </>
+        )}
+      </li>
+      {pendientesClasificacion > 0 && (
+        <li className="flex items-start gap-2">
+          <CircleAlert className="h-4 w-4 shrink-0 text-amber-600 mt-0.5" aria-hidden="true" />
+          <span className="text-amber-700">
+            {pendientesClasificacion} fallecido{pendientesClasificacion === 1 ? "" : "s"} pendiente
+            {pendientesClasificacion === 1 ? "" : "s"} de UDA
+          </span>
+        </li>
+      )}
+      {sinFechaSintomas > 0 && (
+        <li className="flex items-start gap-2">
+          <CircleAlert className="h-4 w-4 shrink-0 text-amber-600 mt-0.5" aria-hidden="true" />
+          <span className="text-amber-700">
+            {sinFechaSintomas} caso{sinFechaSintomas === 1 ? "" : "s"} sin fecha de inicio de síntomas — excluido
+            {sinFechaSintomas === 1 ? "" : "s"} de la curva epidémica
+          </span>
+        </li>
+      )}
+      <li className="flex items-start gap-2">
+        {responsable.trim() !== "" ? (
+          <>
+            <Check className="h-4 w-4 shrink-0 text-emerald-600 mt-0.5" aria-hidden="true" />
+            <span>Responsable registrado: {responsable}</span>
+          </>
+        ) : (
+          <>
+            <Circle className="h-4 w-4 shrink-0 text-zinc-400 mt-0.5" aria-hidden="true" />
+            <span className="text-zinc-500">Responsable registrado: (no registrado)</span>
+          </>
+        )}
+      </li>
+    </ul>
+  );
+
   return (
     <div className="space-y-4">
       {/* Verificar antes de emitir: espejo en pantalla del resumen que el SITREP exporta al emitirse */}
@@ -183,68 +248,7 @@ export default function SitrepsPanel({ brote }: { brote: BroteConIndicadores }) 
           <p className="text-xs text-muted-foreground mt-0.5">
             Resumen operativo — el reporte exporta esta verificación al emitirse
           </p>
-          <ul className="mt-3 space-y-1.5 text-sm">
-            <li className="flex items-start gap-2">
-              <Check className="h-4 w-4 shrink-0 text-emerald-600 mt-0.5" aria-hidden="true" />
-              <span>
-                {brote.casos.length} {brote.casos.length === 1 ? "caso incluido" : "casos incluidos"} en los conteos del
-                brote
-              </span>
-            </li>
-            {anulados > 0 && (
-              <li className="flex items-start gap-2">
-                <CircleAlert className="h-4 w-4 shrink-0 text-amber-600 mt-0.5" aria-hidden="true" />
-                <span>
-                  {anulados} {anulados === 1 ? "anulado excluido" : "anulados excluidos"} de los conteos — conservado
-                  {anulados === 1 ? "" : "s"} en el historial
-                </span>
-              </li>
-            )}
-            <li className="flex items-start gap-2">
-              {brote.numeroExpuestos ? (
-                <>
-                  <Check className="h-4 w-4 shrink-0 text-emerald-600 mt-0.5" aria-hidden="true" />
-                  <span>Denominadores completos</span>
-                </>
-              ) : (
-                <>
-                  <CircleAlert className="h-4 w-4 shrink-0 text-amber-600 mt-0.5" aria-hidden="true" />
-                  <span className="text-amber-700">Número de expuestos sin registrar — tasas no calculables</span>
-                </>
-              )}
-            </li>
-            {pendientesClasificacion > 0 && (
-              <li className="flex items-start gap-2">
-                <CircleAlert className="h-4 w-4 shrink-0 text-amber-600 mt-0.5" aria-hidden="true" />
-                <span className="text-amber-700">
-                  {pendientesClasificacion} fallecido{pendientesClasificacion === 1 ? "" : "s"} pendiente
-                  {pendientesClasificacion === 1 ? "" : "s"} de UDA
-                </span>
-              </li>
-            )}
-            {sinFechaSintomas > 0 && (
-              <li className="flex items-start gap-2">
-                <CircleAlert className="h-4 w-4 shrink-0 text-amber-600 mt-0.5" aria-hidden="true" />
-                <span className="text-amber-700">
-                  {sinFechaSintomas} caso{sinFechaSintomas === 1 ? "" : "s"} sin fecha de inicio de síntomas — excluido
-                  {sinFechaSintomas === 1 ? "" : "s"} de la curva epidémica
-                </span>
-              </li>
-            )}
-            <li className="flex items-start gap-2">
-              {responsable.trim() !== "" ? (
-                <>
-                  <Check className="h-4 w-4 shrink-0 text-emerald-600 mt-0.5" aria-hidden="true" />
-                  <span>Responsable registrado: {responsable}</span>
-                </>
-              ) : (
-                <>
-                  <Circle className="h-4 w-4 shrink-0 text-zinc-400 mt-0.5" aria-hidden="true" />
-                  <span className="text-zinc-500">Responsable registrado: (no registrado)</span>
-                </>
-              )}
-            </li>
-          </ul>
+          {renderPendientes()}
         </CardContent>
       </Card>
 

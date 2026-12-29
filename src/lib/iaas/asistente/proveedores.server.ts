@@ -1,4 +1,4 @@
-import { actual } from "../../../../sites/context";
+import { actual } from "../../solicitud";
 import { crearRouter, type ProveedorIA } from "./router";
 
 // Modelos contrastados con los catálogos de las cuentas el 22-09-2026.

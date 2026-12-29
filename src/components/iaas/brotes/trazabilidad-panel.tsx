@@ -2,35 +2,30 @@
 
 // Trazabilidad de medicamentos e insumos posiblemente contaminados — Anexo 3
 // del protocolo INS 2024.
-import { cloneElement, isValidElement, useId, useState } from "react";
+import { alGuardarEnBrote } from "./guardado";
+import { actualizarCampo, Campo, Opciones, PieFormulario } from "../formularios";
+import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { FlaskConical, Loader2, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { FlaskConical, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
+  DialogDescription, DialogHeader,
+  DialogTitle
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+  Select
 } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { EmptyState, fmtFecha } from "@/components/iaas/shared";
 import { DialogoMotivo } from "@/components/iaas/dialogo-motivo";
-import { fetchAudit, leerError, useResponsableStore } from "@/lib/iaas/cliente-audit";
+import { leerConfirmacion, fetchAudit, useResponsableStore } from "@/hooks/cliente-audit";
 import { fechaInput, type Trazabilidad } from "./tipos";
 
 const TIPOS_TRAZABILIDAD = [
@@ -49,32 +44,6 @@ interface FormState {
   proveedor: string;
   casosReciben: string;
   observaciones: string;
-}
-
-function Campo({
-  label,
-  requerido,
-  children,
-  className,
-}: {
-  label: string;
-  requerido?: boolean;
-  children: React.ReactNode;
-  className?: string;
-}) {
-  const id = useId();
-  const esSelect = isValidElement(children) && children.type === Select;
-  return (
-    <div className={`space-y-1.5 ${className ?? ""}`}>
-      <Label htmlFor={esSelect ? undefined : id} className="text-xs font-medium text-muted-foreground">
-        {label}
-        {requerido && <span className="text-rose-600 ml-0.5">*</span>}
-      </Label>
-      {isValidElement(children)
-        ? cloneElement(children as React.ReactElement<{ id?: string }>, { id })
-        : children}
-    </div>
-  );
 }
 
 const VACIO: FormState = {
@@ -133,22 +102,17 @@ export default function TrazabilidadPanel({ broteId, trazabilidades }: { broteId
       };
       const url = editando ? `/api/trazabilidades/${editando.id}` : "/api/trazabilidades";
       const r = await fetchAudit(url, editando ? "PUT" : "POST", { responsable, body });
-      if (!r.ok) throw new Error(await leerError(r));
-      return r.json().catch(() => null);
+      return leerConfirmacion(r);
     },
-    onSuccess: () => {
-      toast.success(editando ? "Registro de trazabilidad actualizado" : "Registro de trazabilidad creado");
-      qc.invalidateQueries({ queryKey: clave });
-      setDialogoAbierto(false);
-    },
-    onError: (e: Error) => toast.error(e.message),
+    ...alGuardarEnBrote(qc, clave, setDialogoAbierto,
+      editando ? "Registro de trazabilidad actualizado" : "Registro de trazabilidad creado",
+    ),
   });
 
   const eliminar = useMutation({
     mutationFn: async ({ t, motivo }: { t: Trazabilidad; motivo: string }) => {
       const r = await fetchAudit(`/api/trazabilidades/${t.id}`, "DELETE", { responsable, motivo });
-      if (!r.ok) throw new Error(await leerError(r));
-      return r.json().catch(() => null);
+      return leerConfirmacion(r);
     },
     onSuccess: () => {
       toast.success("Registro de trazabilidad eliminado");
@@ -158,8 +122,7 @@ export default function TrazabilidadPanel({ broteId, trazabilidades }: { broteId
     onError: (e: Error) => toast.error(e.message),
   });
 
-  const set = <K extends keyof FormState>(campo: K, valor: FormState[K]) =>
-    setForm((f) => ({ ...f, [campo]: valor }));
+  const set = actualizarCampo(setForm);
 
   const enviar = () => {
     if (!form.nombre.trim()) {
@@ -286,16 +249,7 @@ export default function TrazabilidadPanel({ broteId, trazabilidades }: { broteId
           <div className="grid gap-4 sm:grid-cols-2">
             <Campo label="Tipo">
               <Select value={form.tipo} onValueChange={(v) => set("tipo", v)}>
-                <SelectTrigger aria-label="Tipo de producto" className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {TIPOS_TRAZABILIDAD.map((t) => (
-                    <SelectItem key={t.value} value={t.value}>
-                      {t.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
+                <Opciones etiqueta="Tipo de producto" opciones={TIPOS_TRAZABILIDAD} />
               </Select>
             </Campo>
             <Campo label="Nombre" requerido>
@@ -325,15 +279,11 @@ export default function TrazabilidadPanel({ broteId, trazabilidades }: { broteId
               <Textarea rows={2} value={form.observaciones} onChange={(e) => set("observaciones", e.target.value)} />
             </Campo>
           </div>
-          <DialogFooter className="border-t pt-4">
-            <Button variant="outline" onClick={() => setDialogoAbierto(false)} disabled={guardar.isPending}>
-              Cancelar
-            </Button>
-            <Button className="bg-teal-600 hover:bg-teal-700" onClick={enviar} disabled={guardar.isPending}>
-              {guardar.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {editando ? "Guardar cambios" : "Registrar"}
-            </Button>
-          </DialogFooter>
+          <PieFormulario
+            cancelar={() => setDialogoAbierto(false)}
+            enviar={enviar} guardando={guardar.isPending}
+            accion={editando ? "Guardar cambios" : "Registrar"}
+          />
         </DialogContent>
       </Dialog>
 

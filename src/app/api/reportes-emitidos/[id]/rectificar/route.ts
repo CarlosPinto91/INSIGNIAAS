@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { ok, bad, notFound, serverError } from "@/lib/iaas/api-helpers";
 import { rectificarEmision } from "@/lib/iaas/emisiones";
-import { decodificarCabecera, responsableRegistrado, registrarIntentoFallido } from "@/lib/iaas/auditoria";
+import { autorYMotivo, entradaFormulario, registrarIntentoFallido } from "@/lib/iaas/auditoria";
 
 
 // POST /api/reportes-emitidos/[id]/rectificar — crea una NUEVA versión del
@@ -10,11 +10,10 @@ import { decodificarCabecera, responsableRegistrado, registrarIntentoFallido } f
 // sus archivos y pasa a estado RECTIFICADO). Requiere motivo explícito.
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const entrada = { entidad: "ReporteEmitido", registroId: id, tipoOperacion: "RECTIFICACION" as const, responsable: null as string | null, procedencia: "FORMULARIO" as const };
+  const entrada = entradaFormulario("ReporteEmitido", "RECTIFICACION", null, id);
   try {
     const body = await req.json();
-    const responsable = responsableRegistrado(body.responsable ?? decodificarCabecera(req.headers.get("x-responsable")));
-    const motivo = typeof body.motivo === "string" ? body.motivo.trim() : "";
+    const { responsable, motivo } = autorYMotivo(req, body);
     entrada.responsable = responsable;
     if (!motivo) return bad("La rectificación de una emisión exige un motivo explícito");
 

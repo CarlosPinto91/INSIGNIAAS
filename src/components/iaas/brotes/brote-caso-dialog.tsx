@@ -2,45 +2,27 @@
 
 // Diálogo de creación / edición de caso dentro de un brote (matriz de
 // caracterización, Anexo 1 del protocolo).
-import { cloneElement, isValidElement, useId, useState } from "react";
+import {
+  Input, Label, Textarea, Checkbox, Switch, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/controles";
+import type { SeguimientoCaso } from "../campos-caso";
+import {
+  actualizarCampo, Campo, CampoCatalogo, Opciones,
+  PieFormulario, useMotivoCambio,
+} from "../formularios";
+import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
+  DialogDescription, DialogHeader,
+  DialogTitle
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Switch } from "@/components/ui/switch";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Badge } from "@/components/ui/badge";
 import { DialogoMotivo } from "@/components/iaas/dialogo-motivo";
-import { fetchAudit, leerError, useResponsableStore } from "@/lib/iaas/cliente-audit";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  DIAGNOSTICOS_IAAS,
-  DISPOSITIVOS,
-  GRUPOS_POBLACIONALES_CASO,
-  MICROORGANISMOS,
-  PERFILES_RESISTENCIA,
-  SERVICIOS,
-  TIPOS_DOCUMENTO,
-  TIPOS_MUESTRA,
-} from "@/lib/iaas/constants";
+import { leerConfirmacion, fetchAudit, useResponsableStore } from "@/hooks/cliente-audit";
+import * as catalogo from "@/lib/iaas/constants";
 import { parseJsonArr } from "@/components/iaas/shared";
 import { fechaInput, SIN_VALOR, type BroteDetalle, type CasoBrote } from "./tipos";
 
@@ -68,7 +50,7 @@ interface Props {
   caso?: CasoBrote | null;
 }
 
-interface FormState {
+interface FormState extends SeguimientoCaso {
   nombres: string;
   apellidos: string;
   tipoDocumento: string;
@@ -92,23 +74,12 @@ interface FormState {
   tipoMuestra: string;
   microorganismo: string;
   microorganismoOtro: string;
-  perfilResistencia: string;
-  diagnosticoIaas: string;
-  tipoClasificacion: string;
-  clasificacionIaas: string;
-  esCasoIndice: boolean;
-  esCasoPrimario: boolean;
-  dispositivos: string[];
-  medicamentosComunes: string;
-  antibioticos: string;
-  estadoPaciente: string;
-  fechaDefuncion: string;
   notas: string;
 }
 
 function estadoInicial(caso?: CasoBrote | null): FormState {
-  const microConocido = caso?.microorganismo ? MICROORGANISMOS.includes(caso.microorganismo) : false;
-  return {
+  const microConocido = caso?.microorganismo ? catalogo.MICROORGANISMOS.includes(caso.microorganismo) : false;
+  const datosPersonales = () => ({
     nombres: caso?.nombres ?? "",
     apellidos: caso?.apellidos ?? "",
     tipoDocumento: caso?.tipoDocumento ?? SIN_VALOR,
@@ -125,6 +96,9 @@ function estadoInicial(caso?: CasoBrote | null): FormState {
     servicio48h: caso?.servicio48h ?? SIN_VALOR,
     fechaIngresoIps: fechaInput(caso?.fechaIngresoIps),
     fechaIngresoServicio: fechaInput(caso?.fechaIngresoServicio),
+  });
+  return {
+    ...datosPersonales(),
     diagnosticoBase: caso?.diagnosticoBase ?? "",
     comorbilidades: caso?.comorbilidades ?? "",
     fechaInicioSintomas: fechaInput(caso?.fechaInicioSintomas),
@@ -147,45 +121,15 @@ function estadoInicial(caso?: CasoBrote | null): FormState {
   };
 }
 
-function Campo({
-  label,
-  requerido,
-  children,
-  className,
-}: {
-  label: string;
-  requerido?: boolean;
-  children: React.ReactNode;
-  className?: string;
-}) {
-  const id = useId();
-  const esSelect = isValidElement(children) && children.type === Select;
-  return (
-    <div className={`space-y-1.5 ${className ?? ""}`}>
-      <Label htmlFor={esSelect ? undefined : id} className="text-xs font-medium text-muted-foreground">
-        {label}
-        {requerido && <span className="text-rose-600 ml-0.5">*</span>}
-      </Label>
-      {isValidElement(children)
-        ? cloneElement(children as React.ReactElement<{ id?: string }>, { id })
-        : children}
-    </div>
-  );
-}
-
 export default function BroteCasoDialog({ open, onOpenChange, brote, caso }: Props) {
   const esEdicion = Boolean(caso);
   const qc = useQueryClient();
   const { responsable } = useResponsableStore();
   const [form, setForm] = useState<FormState>(() => estadoInicial(caso));
-  // Motivo opcional del cambio (obligatorio si el guardado toca campos sensibles)
-  const [motivoCambio, setMotivoCambio] = useState("");
-  // Reintento pidiendo motivo cuando la API responde 400 por cambio sensible
-  const [errorMotivo, setErrorMotivo] = useState<string | null>(null);
-  const [dialogoMotivoAbierto, setDialogoMotivoAbierto] = useState(false);
+  const { motivoCambio, setMotivoCambio, errorMotivo, setErrorMotivo, dialogoMotivoAbierto,
+    setDialogoMotivoAbierto, errorAlGuardar, guardarConMotivo } = useMotivoCambio();
 
-  const set = <K extends keyof FormState>(campo: K, valor: FormState[K]) =>
-    setForm((f) => ({ ...f, [campo]: valor }));
+  const set = actualizarCampo(setForm);
 
   const toggleDispositivo = (disp: string, activo: boolean) => {
     setForm((f) => ({
@@ -196,12 +140,7 @@ export default function BroteCasoDialog({ open, onOpenChange, brote, caso }: Pro
 
   const guardar = useMutation({
     mutationFn: async (motivo?: string) => {
-      const body = {
-        broteId: brote.id,
-        ipsId: caso?.ipsId ?? brote.ipsId,
-        sivigilaId: form.sivigilaId || null,
-        semanaEpidemiologica: form.semanaEpidemiologica === "" ? null : Number(form.semanaEpidemiologica),
-        fuente: caso?.fuente ?? "MANUAL",
+      const datosPaciente = () => ({
         nombres: form.nombres,
         apellidos: form.apellidos || null,
         tipoDocumento: form.tipoDocumento === SIN_VALOR ? null : form.tipoDocumento,
@@ -218,6 +157,8 @@ export default function BroteCasoDialog({ open, onOpenChange, brote, caso }: Pro
         fechaIngresoServicio: form.fechaIngresoServicio || null,
         diagnosticoBase: form.diagnosticoBase || null,
         comorbilidades: form.comorbilidades || null,
+      });
+      const datosClinicos = () => ({
         fechaInicioSintomas: form.fechaInicioSintomas || null,
         fechaTomaMuestra: form.fechaTomaMuestra || null,
         tipoMuestra: form.tipoMuestra === SIN_VALOR ? null : form.tipoMuestra,
@@ -235,24 +176,21 @@ export default function BroteCasoDialog({ open, onOpenChange, brote, caso }: Pro
         estadoPaciente: form.estadoPaciente,
         fechaDefuncion: form.estadoPaciente === "FALLECIDO" ? form.fechaDefuncion || null : null,
         notas: form.notas || null,
-      };
-      if (esEdicion && caso) {
-        const r = await fetchAudit(`/api/casos/${caso.id}`, "PUT", {
-          responsable,
-          motivo: motivo ?? (motivoCambio.trim() || undefined),
-          body,
-        });
-        if (!r.ok) throw new Error(await leerError(r));
-        return r.json().catch(() => null);
-      }
-      // La creación registra clasificación y estado del paciente (sensibles): motivo obligatorio
-      const r = await fetchAudit("/api/casos", "POST", {
-        responsable,
-        motivo: motivo ?? (motivoCambio.trim() || undefined),
-        body,
       });
-      if (!r.ok) throw new Error(await leerError(r));
-      return r.json().catch(() => null);
+      const body = {
+        broteId: brote.id,
+        ipsId: caso?.ipsId ?? brote.ipsId,
+        sivigilaId: form.sivigilaId || null,
+        semanaEpidemiologica: form.semanaEpidemiologica === "" ? null : Number(form.semanaEpidemiologica),
+        fuente: caso?.fuente ?? "MANUAL",
+        ...datosPaciente(),
+        ...datosClinicos(),
+      };
+      const url = caso ? `/api/casos/${caso.id}` : "/api/casos";
+      const r = await fetchAudit(url, caso ? "PUT" : "POST", {
+        responsable, motivo: motivo ?? (motivoCambio.trim() || undefined), body,
+      });
+      return leerConfirmacion(r);
     },
     onSuccess: () => {
       toast.success(esEdicion ? "Caso actualizado" : "Caso agregado al brote");
@@ -262,17 +200,7 @@ export default function BroteCasoDialog({ open, onOpenChange, brote, caso }: Pro
       setDialogoMotivoAbierto(false);
       onOpenChange(false);
     },
-    onError: (e: Error) => {
-      const mensaje = e.message;
-      // La API rechaza operaciones sobre campos sensibles sin motivo: se reintenta pidiéndolo
-      if (/motivo/i.test(mensaje)) {
-        setErrorMotivo(mensaje);
-        setDialogoMotivoAbierto(true);
-      } else {
-        setDialogoMotivoAbierto(false);
-        toast.error(mensaje);
-      }
-    },
+    onError: errorAlGuardar,
   });
 
   const enviar = () => {
@@ -288,14 +216,7 @@ export default function BroteCasoDialog({ open, onOpenChange, brote, caso }: Pro
       toast.error("Registre la fecha de defunción del caso fallecido");
       return;
     }
-    if (motivoCambio.trim().length >= 5) {
-      guardar.mutate(motivoCambio.trim());
-      return;
-    }
-    // La creación y la edición tocan campos sensibles (clasificación, estado del
-    // paciente): la API exige motivo explícito, por lo que se pide ANTES de enviar.
-    setErrorMotivo(null);
-    setDialogoMotivoAbierto(true);
+    guardarConMotivo(guardar.mutate);
   };
 
   return (
@@ -318,21 +239,7 @@ export default function BroteCasoDialog({ open, onOpenChange, brote, caso }: Pro
             <Campo label="Apellidos">
               <Input value={form.apellidos} onChange={(e) => set("apellidos", e.target.value)} />
             </Campo>
-            <Campo label="Tipo de documento">
-              <Select value={form.tipoDocumento} onValueChange={(v) => set("tipoDocumento", v)}>
-                <SelectTrigger aria-label="Tipo de documento" className="w-full">
-                  <SelectValue placeholder="Sin definir" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={SIN_VALOR}>— Sin definir —</SelectItem>
-                  {TIPOS_DOCUMENTO.map((t) => (
-                    <SelectItem key={t.value} value={t.value}>
-                      {t.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Campo>
+            <CampoCatalogo etiqueta="Tipo de documento" opciones={catalogo.TIPOS_DOCUMENTO} valor={form.tipoDocumento} cambiar={(v) => set("tipoDocumento", v)} vacio={SIN_VALOR} />
             <Campo label="Número de documento">
               <Input value={form.numeroDocumento} onChange={(e) => set("numeroDocumento", e.target.value)} />
             </Campo>
@@ -345,16 +252,7 @@ export default function BroteCasoDialog({ open, onOpenChange, brote, caso }: Pro
               </Campo>
               <Campo label="Unidad">
                 <Select value={form.unidadEdad} onValueChange={(v) => set("unidadEdad", v)}>
-                  <SelectTrigger aria-label="Unidad de edad" className="w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {UNIDADES_EDAD.map((u) => (
-                      <SelectItem key={u.value} value={u.value}>
-                        {u.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
+                  <Opciones etiqueta="Unidad de edad" opciones={UNIDADES_EDAD} />
                 </Select>
               </Campo>
             </div>
@@ -370,21 +268,7 @@ export default function BroteCasoDialog({ open, onOpenChange, brote, caso }: Pro
                 </SelectContent>
               </Select>
             </Campo>
-            <Campo label="Grupo poblacional">
-              <Select value={form.grupoPoblacional} onValueChange={(v) => set("grupoPoblacional", v)}>
-                <SelectTrigger aria-label="Grupo poblacional" className="w-full">
-                  <SelectValue placeholder="Sin definir" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={SIN_VALOR}>— Sin definir —</SelectItem>
-                  {GRUPOS_POBLACIONALES_CASO.map((g) => (
-                    <SelectItem key={g.value} value={g.value}>
-                      {g.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Campo>
+            <CampoCatalogo etiqueta="Grupo poblacional" opciones={catalogo.GRUPOS_POBLACIONALES_CASO} valor={form.grupoPoblacional} cambiar={(v) => set("grupoPoblacional", v)} vacio={SIN_VALOR} />
             <Campo label="Municipio de residencia">
               <Input value={form.municipioResidencia} onChange={(e) => set("municipioResidencia", e.target.value)} />
             </Campo>
@@ -395,34 +279,10 @@ export default function BroteCasoDialog({ open, onOpenChange, brote, caso }: Pro
         <fieldset className="space-y-4 border-t pt-4">
           <legend className="text-sm font-semibold text-teal-800 mb-1">Atención en salud</legend>
           <div className="grid gap-4 sm:grid-cols-3">
-            <Campo label="Servicio del diagnóstico">
-              <Select value={form.servicioDiagnostico} onValueChange={(v) => set("servicioDiagnostico", v)}>
-                <SelectTrigger aria-label="Servicio del diagnóstico" className="w-full">
-                  <SelectValue placeholder="Sin definir" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={SIN_VALOR}>— Sin definir —</SelectItem>
-                  {SERVICIOS.map((s) => (
-                    <SelectItem key={s} value={s}>
-                      {s}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Campo>
+            <CampoCatalogo etiqueta="Servicio del diagnóstico" opciones={catalogo.SERVICIOS} valor={form.servicioDiagnostico} cambiar={(v) => set("servicioDiagnostico", v)} vacio={SIN_VALOR} />
             <Campo label="Servicio 48 h antes del diagnóstico">
               <Select value={form.servicio48h} onValueChange={(v) => set("servicio48h", v)}>
-                <SelectTrigger aria-label="Servicio 48 horas antes del diagnóstico" className="w-full">
-                  <SelectValue placeholder="Sin definir" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={SIN_VALOR}>— Sin definir —</SelectItem>
-                  {SERVICIOS.map((s) => (
-                    <SelectItem key={s} value={s}>
-                      {s}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
+                <Opciones etiqueta="Servicio 48 horas antes del diagnóstico" opciones={catalogo.SERVICIOS} vacio={SIN_VALOR} textoVacio="— Sin definir —" placeholder="Sin definir" />
               </Select>
             </Campo>
             <Campo label="Fecha de ingreso a la IPS">
@@ -466,86 +326,16 @@ export default function BroteCasoDialog({ open, onOpenChange, brote, caso }: Pro
             <Campo label="Fecha de toma de muestra">
               <Input type="date" value={form.fechaTomaMuestra} onChange={(e) => set("fechaTomaMuestra", e.target.value)} />
             </Campo>
-            <Campo label="Tipo de muestra">
-              <Select value={form.tipoMuestra} onValueChange={(v) => set("tipoMuestra", v)}>
-                <SelectTrigger aria-label="Tipo de muestra" className="w-full">
-                  <SelectValue placeholder="Sin definir" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={SIN_VALOR}>— Sin definir —</SelectItem>
-                  {TIPOS_MUESTRA.map((t) => (
-                    <SelectItem key={t} value={t}>
-                      {t}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Campo>
-            <Campo label="Microorganismo">
-              <Select value={form.microorganismo} onValueChange={(v) => set("microorganismo", v)}>
-                <SelectTrigger aria-label="Microorganismo" className="w-full">
-                  <SelectValue placeholder="Sin definir" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={SIN_VALOR}>— Sin definir —</SelectItem>
-                  {MICROORGANISMOS.map((m) => (
-                    <SelectItem key={m} value={m}>
-                      {m}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Campo>
+            <CampoCatalogo etiqueta="Tipo de muestra" opciones={catalogo.TIPOS_MUESTRA} valor={form.tipoMuestra} cambiar={(v) => set("tipoMuestra", v)} vacio={SIN_VALOR} />
+            <CampoCatalogo etiqueta="Microorganismo" opciones={catalogo.MICROORGANISMOS} valor={form.microorganismo} cambiar={(v) => set("microorganismo", v)} vacio={SIN_VALOR} />
             {form.microorganismo === "Otro" && (
               <Campo label="Nombre del microorganismo" requerido>
                 <Input value={form.microorganismoOtro} onChange={(e) => set("microorganismoOtro", e.target.value)} />
               </Campo>
             )}
-            <Campo label="Perfil de resistencia" className="sm:col-span-2">
-              <Select value={form.perfilResistencia} onValueChange={(v) => set("perfilResistencia", v)}>
-                <SelectTrigger aria-label="Perfil de resistencia" className="w-full">
-                  <SelectValue placeholder="Sin definir" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={SIN_VALOR}>— Sin definir —</SelectItem>
-                  {PERFILES_RESISTENCIA.map((p) => (
-                    <SelectItem key={p} value={p}>
-                      {p}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Campo>
-            <Campo label="Diagnóstico IAAS">
-              <Select value={form.diagnosticoIaas} onValueChange={(v) => set("diagnosticoIaas", v)}>
-                <SelectTrigger aria-label="Diagnóstico IAAS" className="w-full">
-                  <SelectValue placeholder="Sin definir" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={SIN_VALOR}>— Sin definir —</SelectItem>
-                  {DIAGNOSTICOS_IAAS.map((d) => (
-                    <SelectItem key={d.value} value={d.value}>
-                      {d.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Campo>
-            <Campo label="Clasificación IAAS">
-              <Select value={form.clasificacionIaas} onValueChange={(v) => set("clasificacionIaas", v)}>
-                <SelectTrigger aria-label="Clasificación IAAS" className="w-full">
-                  <SelectValue placeholder="Sin definir" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={SIN_VALOR}>— Sin definir —</SelectItem>
-                  {CLASIFICACIONES_IAAS.map((c) => (
-                    <SelectItem key={c.value} value={c.value}>
-                      {c.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Campo>
+            <CampoCatalogo etiqueta="Perfil de resistencia" opciones={catalogo.PERFILES_RESISTENCIA} valor={form.perfilResistencia} cambiar={(v) => set("perfilResistencia", v)} vacio={SIN_VALOR} className="sm:col-span-2" />
+            <CampoCatalogo etiqueta="Diagnóstico IAAS" opciones={catalogo.DIAGNOSTICOS_IAAS} valor={form.diagnosticoIaas} cambiar={(v) => set("diagnosticoIaas", v)} vacio={SIN_VALOR} />
+            <CampoCatalogo etiqueta="Clasificación IAAS" opciones={CLASIFICACIONES_IAAS} valor={form.clasificacionIaas} cambiar={(v) => set("clasificacionIaas", v)} vacio={SIN_VALOR} />
 
             <div className="sm:col-span-3 space-y-1.5">
               <Label className="text-xs font-medium text-muted-foreground">Tipo de clasificación</Label>
@@ -580,7 +370,7 @@ export default function BroteCasoDialog({ open, onOpenChange, brote, caso }: Pro
             <div className="sm:col-span-3 space-y-1.5">
               <Label className="text-xs font-medium text-muted-foreground">Dispositivos invasivos asociados</Label>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2 rounded-lg border p-3">
-                {DISPOSITIVOS.map((d) => (
+                {catalogo.DISPOSITIVOS.map((d) => (
                   <label key={d.value} className="flex items-center gap-2 cursor-pointer min-h-[32px]">
                     <Checkbox
                       checked={form.dispositivos.includes(d.value)}
@@ -600,16 +390,7 @@ export default function BroteCasoDialog({ open, onOpenChange, brote, caso }: Pro
             </Campo>
             <Campo label="Estado del paciente">
               <Select value={form.estadoPaciente} onValueChange={(v) => set("estadoPaciente", v)}>
-                <SelectTrigger aria-label="Estado del paciente" className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {ESTADOS_PACIENTE.map((e) => (
-                    <SelectItem key={e.value} value={e.value}>
-                      {e.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
+                <Opciones etiqueta="Estado del paciente" opciones={ESTADOS_PACIENTE} />
               </Select>
             </Campo>
             {form.estadoPaciente === "FALLECIDO" && (
@@ -642,21 +423,11 @@ export default function BroteCasoDialog({ open, onOpenChange, brote, caso }: Pro
           </p>
         </fieldset>
 
-        <DialogFooter className="border-t pt-4">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground mr-auto">
-            <span className="sr-only">Responsable registrado: </span>
-            <Badge variant="outline" className="font-normal">
-              {responsable.trim() === "" ? "(responsable no registrado)" : responsable}
-            </Badge>
-          </div>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={guardar.isPending}>
-            Cancelar
-          </Button>
-          <Button className="bg-teal-600 hover:bg-teal-700" onClick={enviar} disabled={guardar.isPending}>
-            {guardar.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {esEdicion ? "Guardar cambios" : "Agregar caso"}
-          </Button>
-        </DialogFooter>
+        <PieFormulario
+          responsable={responsable} cancelar={() => onOpenChange(false)}
+          enviar={enviar} guardando={guardar.isPending}
+          accion={esEdicion ? "Guardar cambios" : "Agregar caso"}
+        />
       </DialogContent>
 
       {/* Confirmación con motivo (creación y edición tocan campos sensibles) */}

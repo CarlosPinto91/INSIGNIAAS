@@ -1,14 +1,14 @@
+import { conTransaccion } from "../mutaciones";
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { ok, bad, serverError, toStringOrNull } from "@/lib/iaas/api-helpers";
-import { registrarEvento, registrarIntentoFallido, contextoDePeticion } from "@/lib/iaas/auditoria";
-import { conCandado } from "@/lib/iaas/respaldo/candado";
+import { entradaFormulario, registrarEvento, registrarIntentoFallido, contextoDePeticion } from "@/lib/iaas/auditoria";
 import { parseContenidoSitrep } from "@/lib/iaas/sitrep-instrumento";
 
 // POST /api/sitreps - generar SITREP (registro del flujo de trabajo) con auditoría
 export async function POST(req: NextRequest) {
   const ctx = contextoDePeticion(req);
-  const entrada = { entidad: "Sitrep", tipoOperacion: "CREACION" as const, responsable: ctx.responsable, procedencia: "FORMULARIO" as const };
+  const entrada = entradaFormulario("Sitrep", "CREACION", ctx.responsable);
   try {
     const body = await req.json();
     const broteId = toStringOrNull(body.broteId);
@@ -28,33 +28,31 @@ export async function POST(req: NextRequest) {
       contenidoJson = JSON.stringify(parseContenidoSitrep(JSON.stringify(body.contenido)));
     }
 
-    const sitrep = await conCandado(() =>
-      db.$transaction(async (tx) => {
-        const creado = await tx.sitrep.create({
-          data: {
-            broteId,
-            tipo,
-            destinatario: toStringOrNull(body.destinatario) ?? "",
-            contenido: contenidoJson,
-            notas: toStringOrNull(body.notas),
-          },
-          include: { brote: { include: { ips: true } } },
-        });
-        await registrarEvento(tx, {
-          entidad: "Sitrep",
-          registroId: creado.id,
-          registroEtiqueta: `SITREP ${creado.tipo} · ${brote.codigo}`,
+    const sitrep = await conTransaccion(async (tx) => {
+      const creado = await tx.sitrep.create({
+        data: {
           broteId,
-          broteCodigo: brote.codigo,
-          tipoOperacion: "CREACION",
-          responsable: ctx.responsable,
-          procedencia: "FORMULARIO",
-          motivo: ctx.motivo,
-          campos: [{ campo: "tipo", anterior: null, posterior: creado.tipo, sensible: false }],
-        });
-        return creado;
-      }),
-    );
+          tipo,
+          destinatario: toStringOrNull(body.destinatario) ?? "",
+          contenido: contenidoJson,
+          notas: toStringOrNull(body.notas),
+        },
+        include: { brote: { include: { ips: true } } },
+      });
+      await registrarEvento(tx, {
+        entidad: "Sitrep",
+        registroId: creado.id,
+        registroEtiqueta: `SITREP ${creado.tipo} · ${brote.codigo}`,
+        broteId,
+        broteCodigo: brote.codigo,
+        tipoOperacion: "CREACION",
+        responsable: ctx.responsable,
+        procedencia: "FORMULARIO",
+        motivo: ctx.motivo,
+        campos: [{ campo: "tipo", anterior: null, posterior: creado.tipo, sensible: false }],
+      });
+      return creado;
+    });
     return ok(sitrep, { status: 201 });
   } catch (e) {
     await registrarIntentoFallido(entrada, e);

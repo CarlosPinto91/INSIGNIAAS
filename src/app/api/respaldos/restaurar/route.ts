@@ -7,7 +7,7 @@ import { validarRespaldo } from "@/lib/iaas/respaldo/validar";
 import { dirRespaldo } from "@/lib/iaas/respaldo/constantes";
 import type { RespaldoV1 } from "@/lib/iaas/respaldo/formato";
 import { sha256hex } from "@/lib/iaas/respaldo/formato";
-import { decodificarCabecera, responsableRegistrado, registrarIntentoFallido } from "@/lib/iaas/auditoria";
+import { autorYMotivo, registrarIntentoFallido } from "@/lib/iaas/auditoria";
 
 
 // POST /api/respaldos/restaurar — ejecuta la restauración ATÓMICA del archivo
@@ -24,8 +24,8 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const uploadId = typeof body.uploadId === "string" ? body.uploadId : "";
     const checksumConfirmado = typeof body.checksumSha256 === "string" ? body.checksumSha256 : "";
-    const responsable = responsableRegistrado(body.responsable ?? decodificarCabecera(req.headers.get("x-responsable")));
-    const motivo = typeof body.motivo === "string" && body.motivo.trim() !== "" ? body.motivo.trim() : null;
+    const { responsable, motivo: textoMotivo } = autorYMotivo(req, body);
+    const motivo = textoMotivo || null;
     entrada.responsable = responsable;
 
     if (!/^[a-zA-Z0-9-]+$/.test(uploadId)) return bad("Identificador de archivo inválido");

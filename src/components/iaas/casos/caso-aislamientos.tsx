@@ -12,7 +12,7 @@
 import { useMemo, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { FlaskConical, Info, Loader2, Plus, Send, Trash2, TriangleAlert, X } from "lucide-react";
+import { FlaskConical, Info, Loader2, Plus, Send, TriangleAlert, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -24,13 +24,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { DialogoMotivo } from "@/components/iaas/dialogo-motivo";
-import { fetchAudit, leerError, useResponsableStore } from "@/lib/iaas/cliente-audit";
+import { fetchAudit, leerError, useResponsableStore } from "@/hooks/cliente-audit";
 import { fmtFecha, fmtFechaHora } from "@/components/iaas/shared";
 import { MICROORGANISMOS, SERVICIOS, TIPOS_MUESTRA } from "@/lib/iaas/constants";
 import {
@@ -227,6 +226,141 @@ function DialogoAislamiento({
   if (f.motivo.trim().length < 5) faltan.push("el motivo del registro (mínimo 5 caracteres, queda en la auditoría)");
   const valido = faltan.length === 0;
 
+  const renderCamposSusceptibilidad = () => (
+    <div className="grid gap-2">
+      <div className="flex items-center justify-between">
+        <Label className="text-sm font-semibold">Antibiograma (S/I/R reportado por el laboratorio)</Label>
+        <Button
+          type="button" variant="outline" size="sm" className="h-9"
+          onClick={() => setF((p) => ({ ...p, susceptibilidad: [...p.susceptibilidad, { antibiotico: "", resultado: "", cim: "" }] }))}
+        >
+          <Plus className="mr-1 h-3.5 w-3.5" aria-hidden /> Agregar resultado
+        </Button>
+      </div>
+      {f.susceptibilidad.length === 0 && (
+        <p className="text-xs text-muted-foreground">Sin resultados registrados. La evaluación quedará incompleta si faltan los carbapenémicos.</p>
+      )}
+      {f.susceptibilidad.map((s, i) => (
+        <div key={i} className="grid grid-cols-[1fr_90px_90px_40px] gap-2 items-center">
+          <Select
+            value={s.antibiotico || SIN_VALOR}
+            onValueChange={(v) => setF((p) => ({ ...p, susceptibilidad: p.susceptibilidad.map((x, j) => (j === i ? { ...x, antibiotico: v === SIN_VALOR ? "" : v } : x)) }))}
+          >
+            <SelectTrigger className="w-full" aria-label={`Antibiótico ${i + 1}`}>
+              <SelectValue placeholder="Antibiótico" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={SIN_VALOR}>— Seleccionar —</SelectItem>
+              {ANTIBIOTICOS_SUSCEPTIBILIDAD.map((a) => (
+                <SelectItem key={a} value={a}>{a}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select
+            value={s.resultado || SIN_VALOR}
+            onValueChange={(v) => setF((p) => ({ ...p, susceptibilidad: p.susceptibilidad.map((x, j) => (j === i ? { ...x, resultado: (v === SIN_VALOR ? "" : v) as FilaSusceptibilidad["resultado"] } : x)) }))}
+          >
+            <SelectTrigger className="w-full" aria-label={`Resultado ${i + 1}`}>
+              <SelectValue placeholder="S/I/R" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={SIN_VALOR}>—</SelectItem>
+              <SelectItem value="S">S</SelectItem>
+              <SelectItem value="I">I</SelectItem>
+              <SelectItem value="R">R</SelectItem>
+            </SelectContent>
+          </Select>
+          <Input
+            value={s.cim} onChange={(e) => setF((p) => ({ ...p, susceptibilidad: p.susceptibilidad.map((x, j) => (j === i ? { ...x, cim: e.target.value } : x)) }))}
+            placeholder="CIM" aria-label={`CIM ${i + 1}`} className="h-9"
+          />
+          <Button
+            type="button" variant="ghost" size="icon" className="h-9 w-9 text-muted-foreground"
+            onClick={() => setF((p) => ({ ...p, susceptibilidad: p.susceptibilidad.filter((_, j) => j !== i) }))}
+            aria-label={`Quitar antibiótico ${i + 1}`}
+          >
+            <X className="h-4 w-4" aria-hidden />
+          </Button>
+        </div>
+      ))}
+      <p className="text-xs text-muted-foreground">S/I/R procede del laboratorio; el sistema NO convierte CIM a categoría clínica.</p>
+    </div>
+  );
+
+  const renderCamposPruebas = () => (
+    <div className="grid gap-2">
+      <div className="flex items-center justify-between">
+        <Label className="text-sm font-semibold">Pruebas documentadas (EDTA/SMA, APB, BLEE, moleculares o fenotípicas)</Label>
+        <Button
+          type="button" variant="outline" size="sm" className="h-9"
+          onClick={() => setF((p) => ({ ...p, pruebas: [...p.pruebas, { prueba: "", resultado: "", detalle: "" }] }))}
+        >
+          <Plus className="mr-1 h-3.5 w-3.5" aria-hidden /> Agregar prueba
+        </Button>
+      </div>
+      {f.pruebas.map((p, i) => (
+        <div key={i} className="grid grid-cols-[1fr_120px_1fr_40px] gap-2 items-center">
+          <Select
+            value={p.prueba || SIN_VALOR}
+            onValueChange={(v) => setF((q) => ({ ...q, pruebas: q.pruebas.map((x, j) => (j === i ? { ...x, prueba: v === SIN_VALOR ? "" : v } : x)) }))}
+          >
+            <SelectTrigger className="w-full" aria-label={`Prueba ${i + 1}`}>
+              <SelectValue placeholder="Prueba" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={SIN_VALOR}>— Seleccionar —</SelectItem>
+              {PRUEBAS_DOCUMENTADAS_OPCIONES.map((o) => (
+                <SelectItem key={o} value={o}>{o}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select
+            value={p.resultado || SIN_VALOR}
+            onValueChange={(v) => setF((q) => ({ ...q, pruebas: q.pruebas.map((x, j) => (j === i ? { ...x, resultado: (v === SIN_VALOR ? "" : v) as FilaPrueba["resultado"] } : x)) }))}
+          >
+            <SelectTrigger className="w-full" aria-label={`Resultado de la prueba ${i + 1}`}>
+              <SelectValue placeholder="Resultado" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={SIN_VALOR}>—</SelectItem>
+              <SelectItem value="POSITIVO">POSITIVO</SelectItem>
+              <SelectItem value="NEGATIVO">NEGATIVO</SelectItem>
+            </SelectContent>
+          </Select>
+          <Input
+            value={p.detalle} onChange={(e) => setF((q) => ({ ...q, pruebas: q.pruebas.map((x, j) => (j === i ? { ...x, detalle: e.target.value } : x)) }))}
+            placeholder="Detalle" aria-label={`Detalle de la prueba ${i + 1}`} className="h-9"
+          />
+          <Button
+            type="button" variant="ghost" size="icon" className="h-9 w-9 text-muted-foreground"
+            onClick={() => setF((q) => ({ ...q, pruebas: q.pruebas.filter((_, j) => j !== i) }))}
+            aria-label={`Quitar prueba ${i + 1}`}
+          >
+            <X className="h-4 w-4" aria-hidden />
+          </Button>
+        </div>
+      ))}
+    </div>
+  );
+
+  const renderAcciones = () => (
+    <DialogFooter className="gap-2">
+      <Button variant="outline" onClick={onCerrar} disabled={guardar.isPending} className="min-h-11">Cancelar</Button>
+      <Button
+        onClick={() => guardar.mutate()} disabled={!valido || guardar.isPending} className="bg-teal-600 hover:bg-teal-700 min-h-11"
+        title={valido ? undefined : `Para guardar falta: ${faltan.join(" · ")}`}
+      >
+        {guardar.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />}
+        Guardar aislamiento
+      </Button>
+      {!valido && (
+        <p role="status" aria-live="polite" className="w-full sm:w-auto sm:text-right text-xs text-amber-700">
+          Para guardar falta: {faltan.join(" · ")}.
+        </p>
+      )}
+    </DialogFooter>
+  );
+
   return (
     <Dialog open={ abierto } onOpenChange={(o) => { if (!o && !guardar.isPending) onCerrar(); }}>
       <DialogContent className="sm:max-w-3xl max-h-[88vh] overflow-y-auto">
@@ -301,121 +435,12 @@ function DialogoAislamiento({
           <Separator />
 
           {/* Susceptibilidad S/I/R */}
-          <div className="grid gap-2">
-            <div className="flex items-center justify-between">
-              <Label className="text-sm font-semibold">Antibiograma (S/I/R reportado por el laboratorio)</Label>
-              <Button
-                type="button" variant="outline" size="sm" className="h-9"
-                onClick={() => setF((p) => ({ ...p, susceptibilidad: [...p.susceptibilidad, { antibiotico: "", resultado: "", cim: "" }] }))}
-              >
-                <Plus className="mr-1 h-3.5 w-3.5" aria-hidden /> Agregar resultado
-              </Button>
-            </div>
-            {f.susceptibilidad.length === 0 && (
-              <p className="text-xs text-muted-foreground">Sin resultados registrados. La evaluación quedará incompleta si faltan los carbapenémicos.</p>
-            )}
-            {f.susceptibilidad.map((s, i) => (
-              <div key={i} className="grid grid-cols-[1fr_90px_90px_40px] gap-2 items-center">
-                <Select
-                  value={s.antibiotico || SIN_VALOR}
-                  onValueChange={(v) => setF((p) => ({ ...p, susceptibilidad: p.susceptibilidad.map((x, j) => (j === i ? { ...x, antibiotico: v === SIN_VALOR ? "" : v } : x)) }))}
-                >
-                  <SelectTrigger className="w-full" aria-label={`Antibiótico ${i + 1}`}>
-                    <SelectValue placeholder="Antibiótico" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={SIN_VALOR}>— Seleccionar —</SelectItem>
-                    {ANTIBIOTICOS_SUSCEPTIBILIDAD.map((a) => (
-                      <SelectItem key={a} value={a}>{a}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Select
-                  value={s.resultado || SIN_VALOR}
-                  onValueChange={(v) => setF((p) => ({ ...p, susceptibilidad: p.susceptibilidad.map((x, j) => (j === i ? { ...x, resultado: (v === SIN_VALOR ? "" : v) as FilaSusceptibilidad["resultado"] } : x)) }))}
-                >
-                  <SelectTrigger className="w-full" aria-label={`Resultado ${i + 1}`}>
-                    <SelectValue placeholder="S/I/R" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={SIN_VALOR}>—</SelectItem>
-                    <SelectItem value="S">S</SelectItem>
-                    <SelectItem value="I">I</SelectItem>
-                    <SelectItem value="R">R</SelectItem>
-                  </SelectContent>
-                </Select>
-                <Input
-                  value={s.cim} onChange={(e) => setF((p) => ({ ...p, susceptibilidad: p.susceptibilidad.map((x, j) => (j === i ? { ...x, cim: e.target.value } : x)) }))}
-                  placeholder="CIM" aria-label={`CIM ${i + 1}`} className="h-9"
-                />
-                <Button
-                  type="button" variant="ghost" size="icon" className="h-9 w-9 text-muted-foreground"
-                  onClick={() => setF((p) => ({ ...p, susceptibilidad: p.susceptibilidad.filter((_, j) => j !== i) }))}
-                  aria-label={`Quitar antibiótico ${i + 1}`}
-                >
-                  <X className="h-4 w-4" aria-hidden />
-                </Button>
-              </div>
-            ))}
-            <p className="text-xs text-muted-foreground">S/I/R procede del laboratorio; el sistema NO convierte CIM a categoría clínica.</p>
-          </div>
+          {renderCamposSusceptibilidad()}
 
           <Separator />
 
           {/* Pruebas documentadas */}
-          <div className="grid gap-2">
-            <div className="flex items-center justify-between">
-              <Label className="text-sm font-semibold">Pruebas documentadas (EDTA/SMA, APB, BLEE, moleculares o fenotípicas)</Label>
-              <Button
-                type="button" variant="outline" size="sm" className="h-9"
-                onClick={() => setF((p) => ({ ...p, pruebas: [...p.pruebas, { prueba: "", resultado: "", detalle: "" }] }))}
-              >
-                <Plus className="mr-1 h-3.5 w-3.5" aria-hidden /> Agregar prueba
-              </Button>
-            </div>
-            {f.pruebas.map((p, i) => (
-              <div key={i} className="grid grid-cols-[1fr_120px_1fr_40px] gap-2 items-center">
-                <Select
-                  value={p.prueba || SIN_VALOR}
-                  onValueChange={(v) => setF((q) => ({ ...q, pruebas: q.pruebas.map((x, j) => (j === i ? { ...x, prueba: v === SIN_VALOR ? "" : v } : x)) }))}
-                >
-                  <SelectTrigger className="w-full" aria-label={`Prueba ${i + 1}`}>
-                    <SelectValue placeholder="Prueba" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={SIN_VALOR}>— Seleccionar —</SelectItem>
-                    {PRUEBAS_DOCUMENTADAS_OPCIONES.map((o) => (
-                      <SelectItem key={o} value={o}>{o}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Select
-                  value={p.resultado || SIN_VALOR}
-                  onValueChange={(v) => setF((q) => ({ ...q, pruebas: q.pruebas.map((x, j) => (j === i ? { ...x, resultado: (v === SIN_VALOR ? "" : v) as FilaPrueba["resultado"] } : x)) }))}
-                >
-                  <SelectTrigger className="w-full" aria-label={`Resultado de la prueba ${i + 1}`}>
-                    <SelectValue placeholder="Resultado" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={SIN_VALOR}>—</SelectItem>
-                    <SelectItem value="POSITIVO">POSITIVO</SelectItem>
-                    <SelectItem value="NEGATIVO">NEGATIVO</SelectItem>
-                  </SelectContent>
-                </Select>
-                <Input
-                  value={p.detalle} onChange={(e) => setF((q) => ({ ...q, pruebas: q.pruebas.map((x, j) => (j === i ? { ...x, detalle: e.target.value } : x)) }))}
-                  placeholder="Detalle" aria-label={`Detalle de la prueba ${i + 1}`} className="h-9"
-                />
-                <Button
-                  type="button" variant="ghost" size="icon" className="h-9 w-9 text-muted-foreground"
-                  onClick={() => setF((q) => ({ ...q, pruebas: q.pruebas.filter((_, j) => j !== i) }))}
-                  aria-label={`Quitar prueba ${i + 1}`}
-                >
-                  <X className="h-4 w-4" aria-hidden />
-                </Button>
-              </div>
-            ))}
-          </div>
+          {renderCamposPruebas()}
 
           <Separator />
 
@@ -494,21 +519,7 @@ function DialogoAislamiento({
           </div>
         </div>
 
-        <DialogFooter className="gap-2">
-          <Button variant="outline" onClick={onCerrar} disabled={guardar.isPending} className="min-h-11">Cancelar</Button>
-          <Button
-            onClick={() => guardar.mutate()} disabled={!valido || guardar.isPending} className="bg-teal-600 hover:bg-teal-700 min-h-11"
-            title={valido ? undefined : `Para guardar falta: ${faltan.join(" · ")}`}
-          >
-            {guardar.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />}
-            Guardar aislamiento
-          </Button>
-          {!valido && (
-            <p role="status" aria-live="polite" className="w-full sm:w-auto sm:text-right text-xs text-amber-700">
-              Para guardar falta: {faltan.join(" · ")}.
-            </p>
-          )}
-        </DialogFooter>
+        {renderAcciones()}
       </DialogContent>
     </Dialog>
   );
@@ -614,6 +625,266 @@ export function CasoAislamientos({ caso, onCambio }: { caso: CasoDetalle; onCamb
     [aislamientos],
   );
 
+  const renderTrazabilidad = (a: (typeof orden)[number]) => (
+    <>
+      {a.remisionPorBrote && (
+        <p className="text-xs text-amber-800">
+          Remisión por investigación de brote: {a.remisionPorBrote.motivo}
+          {a.remisionPorBrote.fuente ? ` (fuente: ${a.remisionPorBrote.fuente})` : ""}
+        </p>
+      )}
+      {a.registroEnvio && (
+        <p className="text-xs text-emerald-700">
+          Envío registrado: {a.registroEnvio.destino ?? "destino sin especificar"}
+          {a.registroEnvio.fecha ? ` · ${fmtFechaHora(a.registroEnvio.fecha)}` : ""}
+          {a.registroEnvio.responsable ? ` · ${a.registroEnvio.responsable}` : ""}
+        </p>
+      )}
+
+      <p className="text-xs text-zinc-400">
+        Reglas {a.versionReglas ?? "—"} · evaluado por {a.evaluadoPor ?? "—"}
+        {a.evaluadoEn ? ` · ${fmtFechaHora(a.evaluadoEn)}` : ""}
+      </p>
+    </>
+  );
+
+  const renderListaAislamientos = () => (
+    <div className="grid gap-3">
+      {orden.map((a) => (
+        <Card key={a.id} className="overflow-hidden">
+          <CardContent className="p-4">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-medium text-sm">{a.microorganismo}</span>
+                  <BadgeEvaluacionIns estado={a.estadoEvaluacion} />
+                  {a.remisionPorBrote && (
+                    <Badge variant="outline" className="bg-amber-50 text-amber-800 border-amber-300 whitespace-nowrap">
+                      Remisión por investigación de brote
+                    </Badge>
+                  )}
+                  {a.registroEnvio && (
+                    <Badge variant="outline" className="bg-emerald-50 text-emerald-800 border-emerald-300 whitespace-nowrap">
+                      <Send className="mr-1 h-3 w-3" aria-hidden />
+                      Envío registrado
+                    </Badge>
+                  )}
+                </div>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {[a.numeroAislamiento, a.tipoMuestra, a.fechaTomaMuestra ? `Toma: ${fmtFecha(a.fechaTomaMuestra)}` : null, a.servicio]
+                    .filter(Boolean)
+                    .join(" · ") || "Sin datos de muestra"}
+                </p>
+              </div>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="sm" className="min-h-11 px-2" aria-label={`Acciones del aislamiento ${a.microorganismo}`}>
+                    Acciones
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={() => abrirEditar(a)}>Editar</DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => {
+                      setEnvioResponsable("");
+                      setEnvioDestino("Laboratorio de Salud Pública departamental/distrital");
+                      setEnvioNotas("");
+                      setEnvioMotivo("");
+                      setEnvioPara(a);
+                    }}
+                  >
+                    Registrar envío…
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => {
+                      setRbMotivo(a.remisionPorBrote?.motivo ?? "");
+                      setRbEvidencia(a.remisionPorBrote?.evidencia ?? "");
+                      setRbFuente(a.remisionPorBrote?.fuente ?? "");
+                      setRemisionBrotePara(a);
+                    }}
+                  >
+                    Registrar remisión por brote…
+                  </DropdownMenuItem>
+                  <DropdownMenuItem variant="destructive" onClick={() => setEliminarPara(a)}>
+                    Eliminar
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+
+            <div className="mt-3 grid gap-2">
+              {a.susceptibilidad.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {a.susceptibilidad.map((s, i) => (
+                    <span
+                      key={i}
+                      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs ${
+                        s.resultado === "R"
+                          ? "border-rose-200 bg-rose-50 text-rose-800"
+                          : s.resultado === "I"
+                            ? "border-amber-200 bg-amber-50 text-amber-800"
+                            : "border-emerald-200 bg-emerald-50 text-emerald-800"
+                      }`}
+                    >
+                      {s.antibiotico}: <strong>{s.resultado}</strong>
+                      {s.cim ? <span className="text-muted-foreground">({s.cim})</span> : null}
+                    </span>
+                  ))}
+                </div>
+              )}
+              {a.pruebasDocumentadas.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {a.pruebasDocumentadas.map((p, i) => (
+                    <span
+                      key={i}
+                      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs ${
+                        p.resultado === "POSITIVO" ? "border-amber-200 bg-amber-50 text-amber-800" : "border-zinc-200 bg-zinc-50 text-zinc-600"
+                      }`}
+                    >
+                      {p.prueba}: <strong>{p.resultado}</strong>
+                      {p.detalle ? <span className="text-muted-foreground">({p.detalle})</span> : null}
+                    </span>
+                  ))}
+                </div>
+              )}
+              {a.mecanismoResistencia && (
+                <p className="text-xs text-muted-foreground">Mecanismo documentado: <strong>{a.mecanismoResistencia}</strong></p>
+              )}
+
+              {a.estadoEvaluacion === "POSIBLE_REMISION" && a.reglasActivadas.length > 0 && (
+                <div className="rounded-md bg-amber-50/70 border border-amber-200 p-2.5">
+                  <p className="text-xs font-semibold text-amber-900 flex items-center gap-1">
+                    <TriangleAlert className="h-3.5 w-3.5" aria-hidden /> Fundamento (revisar con LSP)
+                  </p>
+                  <ul className="mt-1 grid gap-1">
+                    {a.reglasActivadas.map((r, i) => (
+                      <li key={i} className="text-xs text-amber-900/90">
+                        <strong>Flujograma {r.flujograma} · {r.reglaId}:</strong> {r.descripcion} — Evidencia: {r.evidencia}
+                      </li>
+                    ))}
+                  </ul>
+                  {a.advertencias.length > 0 && (
+                    <ul className="mt-1.5 grid gap-0.5 border-t border-amber-200 pt-1.5">
+                      {a.advertencias.map((w, i) => (
+                        <li key={i} className="text-xs text-amber-800/90 flex gap-1">
+                          <Info className="h-3 w-3 mt-0.5 shrink-0" aria-hidden /> {w}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
+
+              {a.requisitosPendientes.length > 0 && (
+                <div className="rounded-md bg-zinc-50 border border-zinc-200 p-2.5">
+                  <p className="text-xs font-semibold text-zinc-700">
+                    {a.estadoEvaluacion === "POSIBLE_REMISION" ? "Para completar la clasificación" : "Requisitos pendientes"}
+                  </p>
+                  <ul className="mt-1 grid gap-0.5">
+                    {a.requisitosPendientes.map((r, i) => (
+                      <li key={i} className="text-xs text-zinc-600">• {r}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {renderTrazabilidad(a)}
+            </div>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
+
+  const renderDialogoEnvio = () => (
+    <Dialog open={!!envioPara} onOpenChange={(o) => { if (!o && !registrarEnvio.isPending) setEnvioPara(null); }}>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Send className="h-5 w-5 text-teal-700" aria-hidden />
+            Registrar envío del aislamiento
+          </DialogTitle>
+          <DialogDescription>
+            Registro del envío físico (separado de la evaluación técnica): registrar el envío NO cambia la etiqueta ni
+            aprueba la remisión. La ruta institucional es UPGD → LSP departamental/distrital → INS.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-3">
+          <div className="grid gap-1.5">
+            <Label htmlFor="env-resp">Responsable del envío</Label>
+            <Input id="env-resp" value={envioResponsable} onChange={(e) => setEnvioResponsable(e.target.value)} placeholder="Nombre de quien remite" />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="env-dest">Destino</Label>
+            <Input id="env-dest" value={envioDestino} onChange={(e) => setEnvioDestino(e.target.value)} />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="env-notas">Notas</Label>
+            <Textarea id="env-notas" rows={2} value={envioNotas} onChange={(e) => setEnvioNotas(e.target.value)} />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="env-motivo">Motivo (auditoría) *</Label>
+            <Textarea id="env-motivo" rows={2} value={envioMotivo} onChange={(e) => setEnvioMotivo(e.target.value)} />
+          </div>
+        </div>
+        <DialogFooter className="gap-2">
+          <Button variant="outline" onClick={() => setEnvioPara(null)} disabled={registrarEnvio.isPending} className="min-h-11">Cancelar</Button>
+          <Button
+            onClick={() => registrarEnvio.mutate()} disabled={envioMotivo.trim().length < 5 || registrarEnvio.isPending}
+            className="bg-teal-600 hover:bg-teal-700 min-h-11"
+            title={envioMotivo.trim().length < 5 ? "Para registrar el envío falta el motivo (mínimo 5 caracteres, queda en la auditoría)" : undefined}
+          >
+            {registrarEnvio.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />}
+            Registrar envío
+          </Button>
+          {envioMotivo.trim().length < 5 && (
+            <p role="status" aria-live="polite" className="w-full sm:w-auto sm:text-right text-xs text-amber-700">
+              Para registrar el envío falta el motivo (mínimo 5 caracteres — queda en la auditoría).
+            </p>
+          )}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+
+  const renderDialogoRetiro = () => (
+    <Dialog open={!!remisionBrotePara} onOpenChange={(o) => { if (!o && !registrarRemisionBrote.isPending) setRemisionBrotePara(null); }}>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Registrar remisión por investigación de brote</DialogTitle>
+          <DialogDescription>
+            Motivo manual con evidencia y fuente, distinto de los criterios de resistencia automatizados. Asignar el caso
+            al expediente del brote NO lo confirma automáticamente.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-3">
+          <div className="grid gap-1.5">
+            <Label htmlFor="rb-motivo">Motivo *</Label>
+            <Textarea id="rb-motivo" rows={2} value={rbMotivo} onChange={(e) => setRbMotivo(e.target.value)} placeholder="Aislamiento vinculado al expediente del brote por investigación de campo" />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="rb-evid">Evidencia</Label>
+            <Input id="rb-evid" value={rbEvidencia} onChange={(e) => setRbEvidencia(e.target.value)} />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="rb-fuente">Fuente</Label>
+            <Input id="rb-fuente" value={rbFuente} onChange={(e) => setRbFuente(e.target.value)} placeholder="Protocolo INS 2024…" />
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Para retirar el motivo, deje el campo Motivo vacío y confirme (enviar vacío lo retira).
+          </p>
+        </div>
+        <DialogFooter className="gap-2">
+          <Button variant="outline" onClick={() => setRemisionBrotePara(null)} disabled={registrarRemisionBrote.isPending} className="min-h-11">Cancelar</Button>
+          <Button onClick={() => registrarRemisionBrote.mutate()} disabled={registrarRemisionBrote.isPending} className="bg-teal-600 hover:bg-teal-700 min-h-11">
+            {registrarRemisionBrote.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />}
+            Guardar motivo
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+
   return (
     <section aria-label="Aislamientos microbiológicos y etiqueta de posible remisión al INS">
       <div className="flex items-start justify-between gap-3 mb-3">
@@ -640,168 +911,7 @@ export function CasoAislamientos({ caso, onCambio }: { caso: CasoDetalle; onCamb
           de susceptibilidad para evaluar la posible remisión al INS.
         </div>
       ) : (
-        <div className="grid gap-3">
-          {orden.map((a) => (
-            <Card key={a.id} className="overflow-hidden">
-              <CardContent className="p-4">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-medium text-sm">{a.microorganismo}</span>
-                      <BadgeEvaluacionIns estado={a.estadoEvaluacion} />
-                      {a.remisionPorBrote && (
-                        <Badge variant="outline" className="bg-amber-50 text-amber-800 border-amber-300 whitespace-nowrap">
-                          Remisión por investigación de brote
-                        </Badge>
-                      )}
-                      {a.registroEnvio && (
-                        <Badge variant="outline" className="bg-emerald-50 text-emerald-800 border-emerald-300 whitespace-nowrap">
-                          <Send className="mr-1 h-3 w-3" aria-hidden />
-                          Envío registrado
-                        </Badge>
-                      )}
-                    </div>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      {[a.numeroAislamiento, a.tipoMuestra, a.fechaTomaMuestra ? `Toma: ${fmtFecha(a.fechaTomaMuestra)}` : null, a.servicio]
-                        .filter(Boolean)
-                        .join(" · ") || "Sin datos de muestra"}
-                    </p>
-                  </div>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="sm" className="min-h-11 px-2" aria-label={`Acciones del aislamiento ${a.microorganismo}`}>
-                        Acciones
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => abrirEditar(a)}>Editar</DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => {
-                          setEnvioResponsable("");
-                          setEnvioDestino("Laboratorio de Salud Pública departamental/distrital");
-                          setEnvioNotas("");
-                          setEnvioMotivo("");
-                          setEnvioPara(a);
-                        }}
-                      >
-                        Registrar envío…
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => {
-                          setRbMotivo(a.remisionPorBrote?.motivo ?? "");
-                          setRbEvidencia(a.remisionPorBrote?.evidencia ?? "");
-                          setRbFuente(a.remisionPorBrote?.fuente ?? "");
-                          setRemisionBrotePara(a);
-                        }}
-                      >
-                        Registrar remisión por brote…
-                      </DropdownMenuItem>
-                      <DropdownMenuItem variant="destructive" onClick={() => setEliminarPara(a)}>
-                        Eliminar
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
-
-                <div className="mt-3 grid gap-2">
-                  {a.susceptibilidad.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5">
-                      {a.susceptibilidad.map((s, i) => (
-                        <span
-                          key={i}
-                          className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs ${
-                            s.resultado === "R"
-                              ? "border-rose-200 bg-rose-50 text-rose-800"
-                              : s.resultado === "I"
-                                ? "border-amber-200 bg-amber-50 text-amber-800"
-                                : "border-emerald-200 bg-emerald-50 text-emerald-800"
-                          }`}
-                        >
-                          {s.antibiotico}: <strong>{s.resultado}</strong>
-                          {s.cim ? <span className="text-muted-foreground">({s.cim})</span> : null}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                  {a.pruebasDocumentadas.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5">
-                      {a.pruebasDocumentadas.map((p, i) => (
-                        <span
-                          key={i}
-                          className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs ${
-                            p.resultado === "POSITIVO" ? "border-amber-200 bg-amber-50 text-amber-800" : "border-zinc-200 bg-zinc-50 text-zinc-600"
-                          }`}
-                        >
-                          {p.prueba}: <strong>{p.resultado}</strong>
-                          {p.detalle ? <span className="text-muted-foreground">({p.detalle})</span> : null}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                  {a.mecanismoResistencia && (
-                    <p className="text-xs text-muted-foreground">Mecanismo documentado: <strong>{a.mecanismoResistencia}</strong></p>
-                  )}
-
-                  {a.estadoEvaluacion === "POSIBLE_REMISION" && a.reglasActivadas.length > 0 && (
-                    <div className="rounded-md bg-amber-50/70 border border-amber-200 p-2.5">
-                      <p className="text-xs font-semibold text-amber-900 flex items-center gap-1">
-                        <TriangleAlert className="h-3.5 w-3.5" aria-hidden /> Fundamento (revisar con LSP)
-                      </p>
-                      <ul className="mt-1 grid gap-1">
-                        {a.reglasActivadas.map((r, i) => (
-                          <li key={i} className="text-xs text-amber-900/90">
-                            <strong>Flujograma {r.flujograma} · {r.reglaId}:</strong> {r.descripcion} — Evidencia: {r.evidencia}
-                          </li>
-                        ))}
-                      </ul>
-                      {a.advertencias.length > 0 && (
-                        <ul className="mt-1.5 grid gap-0.5 border-t border-amber-200 pt-1.5">
-                          {a.advertencias.map((w, i) => (
-                            <li key={i} className="text-xs text-amber-800/90 flex gap-1">
-                              <Info className="h-3 w-3 mt-0.5 shrink-0" aria-hidden /> {w}
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  )}
-
-                  {a.requisitosPendientes.length > 0 && (
-                    <div className="rounded-md bg-zinc-50 border border-zinc-200 p-2.5">
-                      <p className="text-xs font-semibold text-zinc-700">
-                        {a.estadoEvaluacion === "POSIBLE_REMISION" ? "Para completar la clasificación" : "Requisitos pendientes"}
-                      </p>
-                      <ul className="mt-1 grid gap-0.5">
-                        {a.requisitosPendientes.map((r, i) => (
-                          <li key={i} className="text-xs text-zinc-600">• {r}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                  {a.remisionPorBrote && (
-                    <p className="text-xs text-amber-800">
-                      Remisión por investigación de brote: {a.remisionPorBrote.motivo}
-                      {a.remisionPorBrote.fuente ? ` (fuente: ${a.remisionPorBrote.fuente})` : ""}
-                    </p>
-                  )}
-                  {a.registroEnvio && (
-                    <p className="text-xs text-emerald-700">
-                      Envío registrado: {a.registroEnvio.destino ?? "destino sin especificar"}
-                      {a.registroEnvio.fecha ? ` · ${fmtFechaHora(a.registroEnvio.fecha)}` : ""}
-                      {a.registroEnvio.responsable ? ` · ${a.registroEnvio.responsable}` : ""}
-                    </p>
-                  )}
-
-                  <p className="text-xs text-zinc-400">
-                    Reglas {a.versionReglas ?? "—"} · evaluado por {a.evaluadoPor ?? "—"}
-                    {a.evaluadoEn ? ` · ${fmtFechaHora(a.evaluadoEn)}` : ""}
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+        renderListaAislamientos()
       )}
 
       {/* Dialog principal (creación/edición) — la clave remonta y resetea el estado */}
@@ -818,91 +928,10 @@ export function CasoAislamientos({ caso, onCambio }: { caso: CasoDetalle; onCamb
       )}
 
       {/* Dialog: registro de envío */}
-      <Dialog open={!!envioPara} onOpenChange={(o) => { if (!o && !registrarEnvio.isPending) setEnvioPara(null); }}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Send className="h-5 w-5 text-teal-700" aria-hidden />
-              Registrar envío del aislamiento
-            </DialogTitle>
-            <DialogDescription>
-              Registro del envío físico (separado de la evaluación técnica): registrar el envío NO cambia la etiqueta ni
-              aprueba la remisión. La ruta institucional es UPGD → LSP departamental/distrital → INS.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-3">
-            <div className="grid gap-1.5">
-              <Label htmlFor="env-resp">Responsable del envío</Label>
-              <Input id="env-resp" value={envioResponsable} onChange={(e) => setEnvioResponsable(e.target.value)} placeholder="Nombre de quien remite" />
-            </div>
-            <div className="grid gap-1.5">
-              <Label htmlFor="env-dest">Destino</Label>
-              <Input id="env-dest" value={envioDestino} onChange={(e) => setEnvioDestino(e.target.value)} />
-            </div>
-            <div className="grid gap-1.5">
-              <Label htmlFor="env-notas">Notas</Label>
-              <Textarea id="env-notas" rows={2} value={envioNotas} onChange={(e) => setEnvioNotas(e.target.value)} />
-            </div>
-            <div className="grid gap-1.5">
-              <Label htmlFor="env-motivo">Motivo (auditoría) *</Label>
-              <Textarea id="env-motivo" rows={2} value={envioMotivo} onChange={(e) => setEnvioMotivo(e.target.value)} />
-            </div>
-          </div>
-          <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={() => setEnvioPara(null)} disabled={registrarEnvio.isPending} className="min-h-11">Cancelar</Button>
-            <Button
-              onClick={() => registrarEnvio.mutate()} disabled={envioMotivo.trim().length < 5 || registrarEnvio.isPending}
-              className="bg-teal-600 hover:bg-teal-700 min-h-11"
-              title={envioMotivo.trim().length < 5 ? "Para registrar el envío falta el motivo (mínimo 5 caracteres, queda en la auditoría)" : undefined}
-            >
-              {registrarEnvio.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />}
-              Registrar envío
-            </Button>
-            {envioMotivo.trim().length < 5 && (
-              <p role="status" aria-live="polite" className="w-full sm:w-auto sm:text-right text-xs text-amber-700">
-                Para registrar el envío falta el motivo (mínimo 5 caracteres — queda en la auditoría).
-              </p>
-            )}
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {renderDialogoEnvio()}
 
       {/* Dialog: remisión por investigación de brote */}
-      <Dialog open={!!remisionBrotePara} onOpenChange={(o) => { if (!o && !registrarRemisionBrote.isPending) setRemisionBrotePara(null); }}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Registrar remisión por investigación de brote</DialogTitle>
-            <DialogDescription>
-              Motivo manual con evidencia y fuente, distinto de los criterios de resistencia automatizados. Asignar el caso
-              al expediente del brote NO lo confirma automáticamente.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-3">
-            <div className="grid gap-1.5">
-              <Label htmlFor="rb-motivo">Motivo *</Label>
-              <Textarea id="rb-motivo" rows={2} value={rbMotivo} onChange={(e) => setRbMotivo(e.target.value)} placeholder="Aislamiento vinculado al expediente del brote por investigación de campo" />
-            </div>
-            <div className="grid gap-1.5">
-              <Label htmlFor="rb-evid">Evidencia</Label>
-              <Input id="rb-evid" value={rbEvidencia} onChange={(e) => setRbEvidencia(e.target.value)} />
-            </div>
-            <div className="grid gap-1.5">
-              <Label htmlFor="rb-fuente">Fuente</Label>
-              <Input id="rb-fuente" value={rbFuente} onChange={(e) => setRbFuente(e.target.value)} placeholder="Protocolo INS 2024…" />
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Para retirar el motivo, deje el campo Motivo vacío y confirme (enviar vacío lo retira).
-            </p>
-          </div>
-          <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={() => setRemisionBrotePara(null)} disabled={registrarRemisionBrote.isPending} className="min-h-11">Cancelar</Button>
-            <Button onClick={() => registrarRemisionBrote.mutate()} disabled={registrarRemisionBrote.isPending} className="bg-teal-600 hover:bg-teal-700 min-h-11">
-              {registrarRemisionBrote.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />}
-              Guardar motivo
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {renderDialogoRetiro()}
 
       {/* Eliminación con motivo (baja trazable) */}
       <DialogoMotivo

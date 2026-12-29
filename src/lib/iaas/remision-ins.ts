@@ -319,7 +319,7 @@ function parsearJsonArreglo(json?: string | null): unknown[] {
   }
 }
 
-function parsearJsonObjeto(json?: string | null): Record<string, unknown> | null {
+export function parsearJsonObjeto(json?: string | null): Record<string, unknown> | null {
   if (!json) return null;
   try {
     const v = JSON.parse(json);
@@ -334,12 +334,23 @@ function parsearJsonObjeto(json?: string | null): Record<string, unknown> | null
  * forma que consume la interfaz: listas parseadas + etiqueta legible.
  */
 export function presentarAislamientoCrudo(a: AislamientoCrudo) {
-  const rb = parsearJsonObjeto(a.remisionPorBrote);
-  const envio = parsearJsonObjeto(a.registroEnvio);
   return {
     ...a,
     susceptibilidad: parsearSusceptibilidad(a.susceptibilidad),
     pruebasDocumentadas: parsearPruebas(a.pruebasDocumentadas),
+    ...metadatosAislamiento(a),
+  };
+}
+
+/** Parseo seguro de los JSON del aislamiento (blanquealista por forma). */
+function objetosRegistrados(json?: string | null) {
+  return parsearJsonArreglo(json).filter((x): x is Record<string, unknown> => !!x && typeof x === "object");
+}
+
+export function metadatosAislamiento(a: AislamientoCrudo) {
+  const rb = parsearJsonObjeto(a.remisionPorBrote);
+  const envio = parsearJsonObjeto(a.registroEnvio);
+  return {
     reglasActivadas: parsearJsonArreglo(a.reglasActivadas) as unknown as ReglaActivada[],
     requisitosPendientes: parsearJsonArreglo(a.requisitosPendientes).filter((x): x is string => typeof x === "string"),
     advertencias: parsearJsonArreglo(a.advertencias).filter((x): x is string => typeof x === "string"),
@@ -349,41 +360,24 @@ export function presentarAislamientoCrudo(a: AislamientoCrudo) {
   };
 }
 
-/** Parseo seguro de los JSON del aislamiento (blanquealista por forma). */
 export function parsearSusceptibilidad(json?: string | null): ResultadoSusceptibilidad[] {
-  if (!json) return [];
-  try {
-    const v = JSON.parse(json);
-    if (!Array.isArray(v)) return [];
-    return v
-      .filter((x): x is Record<string, unknown> => !!x && typeof x === "object")
-      .filter((x) => typeof x.antibiotico === "string" && (x.resultado === "S" || x.resultado === "I" || x.resultado === "R"))
-      .map((x) => ({
-        antibiotico: String(x.antibiotico),
-        resultado: x.resultado as "S" | "I" | "R",
-        ...(typeof x.cim === "string" && x.cim.trim() !== "" ? { cim: x.cim } : {}),
-      }));
-  } catch {
-    return [];
-  }
+  return objetosRegistrados(json)
+    .filter((x) => typeof x.antibiotico === "string" && (x.resultado === "S" || x.resultado === "I" || x.resultado === "R"))
+    .map((x) => ({
+      antibiotico: String(x.antibiotico),
+      resultado: x.resultado as "S" | "I" | "R",
+      ...(typeof x.cim === "string" && x.cim.trim() !== "" ? { cim: x.cim } : {}),
+    }));
 }
 
 export function parsearPruebas(json?: string | null): PruebaDocumentada[] {
-  if (!json) return [];
-  try {
-    const v = JSON.parse(json);
-    if (!Array.isArray(v)) return [];
-    return v
-      .filter((x): x is Record<string, unknown> => !!x && typeof x === "object")
-      .filter((x) => typeof x.prueba === "string" && (x.resultado === "POSITIVO" || x.resultado === "NEGATIVO"))
-      .map((x) => ({
-        prueba: String(x.prueba),
-        resultado: x.resultado as "POSITIVO" | "NEGATIVO",
-        ...(typeof x.detalle === "string" && x.detalle.trim() !== "" ? { detalle: x.detalle } : {}),
-      }));
-  } catch {
-    return [];
-  }
+  return objetosRegistrados(json)
+    .filter((x) => typeof x.prueba === "string" && (x.resultado === "POSITIVO" || x.resultado === "NEGATIVO"))
+    .map((x) => ({
+      prueba: String(x.prueba),
+      resultado: x.resultado as "POSITIVO" | "NEGATIVO",
+      ...(typeof x.detalle === "string" && x.detalle.trim() !== "" ? { detalle: x.detalle } : {}),
+    }));
 }
 
 /** ¿El microorganismo pertenece a Enterobacterales (según el género del nombre)? */
@@ -509,31 +503,34 @@ export function evaluarRemisionIns(entrada: EntradaEvaluacion): ResultadoEvaluac
   // 2) Condiciones de muestra, servicio y antigüedad (§1.1 y criterios
   //    generales — advertencias de revisión, no compuertas)
   const sitioEsteril = muestraSitioEsteril(entrada.tipoMuestra);
-  const tipoMuestraTxt = (entrada.tipoMuestra ?? "").trim().toLowerCase();
-  if (sitioEsteril === false) {
-    advertencias.push(
-      `Muestra registrada («${entrada.tipoMuestra}»): las reglas automatizadas aplican a aislamientos de muestras invasoras (sitios estériles). Un aislamiento de tamizaje/vigilancia requiere criterio del LSP (p. ej. remisión por investigación de brote).`,
-    );
-  } else if (sitioEsteril === null && tipoMuestraTxt !== "") {
-    advertencias.push("Muestra sin clasificar como sitio estéril: confirme si proviene de un sitio estéril (muestras invasoras) durante la revisión con el LSP (§1.1 del documento).");
+  function comprobarContexto() {
+    const tipoMuestraTxt = (entrada.tipoMuestra ?? "").trim().toLowerCase();
+    if (sitioEsteril === false) {
+      advertencias.push(
+        `Muestra registrada («${entrada.tipoMuestra}»): las reglas automatizadas aplican a aislamientos de muestras invasoras (sitios estériles). Un aislamiento de tamizaje/vigilancia requiere criterio del LSP (p. ej. remisión por investigación de brote).`,
+      );
+    } else if (sitioEsteril === null && tipoMuestraTxt !== "") {
+      advertencias.push("Muestra sin clasificar como sitio estéril: confirme si proviene de un sitio estéril (muestras invasoras) durante la revisión con el LSP (§1.1 del documento).");
+    }
+    if (tipoMuestraTxt.includes("orina") && !ORINA_ACEPTADA.some((o) => tipoMuestraTxt.includes(o))) {
+      advertencias.push(
+        "Orina: el INS solo recibe aislamientos de orina tomada con sonda (permanente o cateterismo), punción suprapúbica, urostomía o nefrostomía; la orina por micción espontánea o chorro medio NO se recibe para la vigilancia de carbapenemasas (§1.1). Especifique el método de colección.",
+      );
+    }
+    const servicioTxt = (entrada.servicio ?? "").trim().toLowerCase();
+    if (servicioTxt !== "" && SERVICIOS_EXCLUIDOS.some((s) => servicioTxt.includes(s))) {
+      advertencias.push(
+        `Servicio registrado («${entrada.servicio}»): §1.1 excluye los aislamientos de consulta externa, ambulatorio, particulares y urgencias de la vigilancia de carbapenemasas. Verifique el servicio donde se ubica el paciente.`,
+      );
+    }
+    const antiguedad = antiguedadDias(entrada.fechaTomaMuestra);
+    if (antiguedad !== null && antiguedad > 60) {
+      advertencias.push(
+        `Fecha de toma de muestra con más de dos meses (${antiguedad} días): el INS solo recibe aislamientos con fecha de toma no mayor a dos meses al envío (criterios generales del documento). Verifique la vigencia antes de remitir.`,
+      );
+    }
   }
-  if (tipoMuestraTxt.includes("orina") && !ORINA_ACEPTADA.some((o) => tipoMuestraTxt.includes(o))) {
-    advertencias.push(
-      "Orina: el INS solo recibe aislamientos de orina tomada con sonda (permanente o cateterismo), punción suprapúbica, urostomía o nefrostomía; la orina por micción espontánea o chorro medio NO se recibe para la vigilancia de carbapenemasas (§1.1). Especifique el método de colección.",
-    );
-  }
-  const servicioTxt = (entrada.servicio ?? "").trim().toLowerCase();
-  if (servicioTxt !== "" && SERVICIOS_EXCLUIDOS.some((s) => servicioTxt.includes(s))) {
-    advertencias.push(
-      `Servicio registrado («${entrada.servicio}»): §1.1 excluye los aislamientos de consulta externa, ambulatorio, particulares y urgencias de la vigilancia de carbapenemasas. Verifique el servicio donde se ubica el paciente.`,
-    );
-  }
-  const antiguedad = antiguedadDias(entrada.fechaTomaMuestra);
-  if (antiguedad !== null && antiguedad > 60) {
-    advertencias.push(
-      `Fecha de toma de muestra con más de dos meses (${antiguedad} días): el INS solo recibe aislamientos con fecha de toma no mayor a dos meses al envío (criterios generales del documento). Verifique la vigencia antes de remitir.`,
-    );
-  }
+  comprobarContexto();
 
   const reglas: ReglaActivada[] = [];
 
@@ -550,14 +547,17 @@ export function evaluarRemisionIns(entrada: EntradaEvaluacion): ResultadoEvaluac
     /.*/,
   );
 
-  // Resultados contradictorios de una misma clase de prueba → advertencia.
-  for (const [nombre, estado] of [["EDTA/SMA-eCIM", edta], ["APB", apb], ["BLEE", blee]] as const) {
-    if (estado.positivo && estado.negativo) {
-      advertencias.push(
-        `Resultados contradictorios registrados para pruebas de ${nombre} (POSITIVO y NEGATIVO): verifique con el laboratorio antes de usar la clasificación.`,
-      );
+  function comprobarConsistencia() {
+    // Resultados contradictorios de una misma clase de prueba → advertencia.
+    for (const [nombre, estado] of [["EDTA/SMA-eCIM", edta], ["APB", apb], ["BLEE", blee]] as const) {
+      if (estado.positivo && estado.negativo) {
+        advertencias.push(
+          `Resultados contradictorios registrados para pruebas de ${nombre} (POSITIVO y NEGATIVO): verifique con el laboratorio antes de usar la clasificación.`,
+        );
+      }
     }
   }
+  comprobarConsistencia();
 
   // 4) Susceptibilidad: carbapenémicos y cefalosporinas de 3ª/4ª generación
   const susCarbapenemicos = CARBAPENEMICOS.map((a) => ({ antibiotico: a, resultado: resultadoDe(entrada.susceptibilidad, a) }));
@@ -573,34 +573,37 @@ export function evaluarRemisionIns(entrada: EntradaEvaluacion): ResultadoEvaluac
   let carbNoSusceptible = false;
   let evidenciaCarb: string[] = [];
 
-  if (intrinsecoImipenem) {
-    // Nota al pie 1 del flujograma 10, aplicada por analogía a la entrada
-    // del flujograma 7: en Proteus, Morganella y Providencia la resistencia
-    // intrínseca a imipenem NO basta; debe presentar además I/R para
-    // ertapenem y/o meropenem.
-    const otros = [
-      ...(ertapenem ? [`ertapenem: ${ertapenem}`] : []),
-      ...(meropenem ? [`meropenem: ${meropenem}`] : []),
-    ];
-    const condicion = esNoSusceptible(ertapenem) || esNoSusceptible(meropenem);
-    if (condicion) {
-      carbNoSusceptible = true;
-      evidenciaCarb = [
-        `${genero} sp. presenta I/R para ${otros.filter((o) => esNoSusceptible(o.split(": ")[1] as "I" | "R")).join(" y ")}`,
-        "Condición de la nota al pie 1 del flujograma 10 (aplicada por analogía a la entrada del flujograma 7) para géneros con resistencia intrínseca a imipenem: I/R adicional para ertapenem y/o meropenem.",
+  function revisarResultados() {
+    if (intrinsecoImipenem) {
+      // Nota al pie 1 del flujograma 10, aplicada por analogía a la entrada
+      // del flujograma 7: en Proteus, Morganella y Providencia la resistencia
+      // intrínseca a imipenem NO basta; debe presentar además I/R para
+      // ertapenem y/o meropenem.
+      const otros = [
+        ...(ertapenem ? [`ertapenem: ${ertapenem}`] : []),
+        ...(meropenem ? [`meropenem: ${meropenem}`] : []),
       ];
-    } else if (imipenem) {
-      requisitos.push(
-        `${genero} sp. tiene resistencia intrínseca a imipenem: se requiere además I/R para ertapenem y/o meropenem (nota al pie 1 del flujograma 10, aplicada a la entrada del flujograma 7).`,
-      );
-    }
-  } else {
-    const noSusceptibles = susCarbapenemicos.filter((x) => esNoSusceptible(x.resultado));
-    if (noSusceptibles.length > 0) {
-      carbNoSusceptible = true;
-      evidenciaCarb = noSusceptibles.map((x) => `${x.antibiotico}: ${x.resultado}`);
+      const condicion = esNoSusceptible(ertapenem) || esNoSusceptible(meropenem);
+      if (condicion) {
+        carbNoSusceptible = true;
+        evidenciaCarb = [
+          `${genero} sp. presenta I/R para ${otros.filter((o) => esNoSusceptible(o.split(": ")[1] as "I" | "R")).join(" y ")}`,
+          "Condición de la nota al pie 1 del flujograma 10 (aplicada por analogía a la entrada del flujograma 7) para géneros con resistencia intrínseca a imipenem: I/R adicional para ertapenem y/o meropenem.",
+        ];
+      } else if (imipenem) {
+        requisitos.push(
+          `${genero} sp. tiene resistencia intrínseca a imipenem: se requiere además I/R para ertapenem y/o meropenem (nota al pie 1 del flujograma 10, aplicada a la entrada del flujograma 7).`,
+        );
+      }
+    } else {
+      const noSusceptibles = susCarbapenemicos.filter((x) => esNoSusceptible(x.resultado));
+      if (noSusceptibles.length > 0) {
+        carbNoSusceptible = true;
+        evidenciaCarb = noSusceptibles.map((x) => `${x.antibiotico}: ${x.resultado}`);
+      }
     }
   }
+  revisarResultados();
 
   // Cefalosporinas de 3ª/4ª generación (condición de entrada del flujograma 7)
   const susCefalosporinas = CEFALOSPORINAS_3_4.map((a) => ({ antibiotico: a, resultado: resultadoDe(entrada.susceptibilidad, a) }));
@@ -610,31 +613,34 @@ export function evaluarRemisionIns(entrada: EntradaEvaluacion): ResultadoEvaluac
   const cefazAvi = resultadoDe(entrada.susceptibilidad, "ceftazidima-avibactam");
   const aztreonam = resultadoDe(entrada.susceptibilidad, "aztreonam");
 
-  // 5) REGLAS DEL FLUJOGRAMA 6 — otras metodologías (criterios generales §1)
-  if (moleculares.positivo) {
-    reglas.push({
-      reglaId: "ENTB-PCR-POS",
-      flujograma: "6",
-      descripcion:
-        "Aislamiento de Enterobacterales procesado por técnica de amplificación de ácidos nucleicos o inmunocromatografía con resultado POSITIVO: remisión según el flujograma 6 (UPGD → LSP el 5 % de los aislamientos mensuales; LSP → INS el 10 %). El LSP no requiere confirmar la carbapenemasa en este caso.",
-      evidencia: moleculares.etiquetas.join("; "),
-    });
-  }
-  if (fenotipicas.positivo) {
-    const diferenciacion: string[] = [];
-    if (edta.positivo) diferenciacion.push("EDTA/eCIM positivo: reportar como productor de metalobetalactamasa");
-    else if (edta.negativo) diferenciacion.push("EDTA/eCIM negativo: reportar como productor de serincarbapenemasa");
-    reglas.push({
-      reglaId: "ENTB-FEN-POS",
-      flujograma: "6",
-      descripcion:
-        "Prueba fenotípica/colorimétrica POSITIVA (mCIM, CarbaNP u otra): productor de carbapenemasa. El LSP debe diferenciar el tipo (metalo o serina) con EDTA/SMA-APB o eCIM (flujograma 6 y criterios generales); envío UPGD → LSP 10 % y LSP → INS 10 % de los aislamientos mensuales.",
-      evidencia: [fenotipicas.etiquetas.join("; "), ...diferenciacion].join(" · "),
-    });
-    if (!edta.positivo && !edta.negativo) {
-      requisitos.push("Prueba fenotípica positiva sin diferenciación del tipo de carbapenemasa: registre EDTA/SMA (o eCIM) para clasificar metalo vs serina (flujograma 6).");
+  function revisarPruebasDocumentadas() {
+    // 5) REGLAS DEL FLUJOGRAMA 6 — otras metodologías (criterios generales §1)
+    if (moleculares.positivo) {
+      reglas.push({
+        reglaId: "ENTB-PCR-POS",
+        flujograma: "6",
+        descripcion:
+          "Aislamiento de Enterobacterales procesado por técnica de amplificación de ácidos nucleicos o inmunocromatografía con resultado POSITIVO: remisión según el flujograma 6 (UPGD → LSP el 5 % de los aislamientos mensuales; LSP → INS el 10 %). El LSP no requiere confirmar la carbapenemasa en este caso.",
+        evidencia: moleculares.etiquetas.join("; "),
+      });
+    }
+    if (fenotipicas.positivo) {
+      const diferenciacion: string[] = [];
+      if (edta.positivo) diferenciacion.push("EDTA/eCIM positivo: reportar como productor de metalobetalactamasa");
+      else if (edta.negativo) diferenciacion.push("EDTA/eCIM negativo: reportar como productor de serincarbapenemasa");
+      reglas.push({
+        reglaId: "ENTB-FEN-POS",
+        flujograma: "6",
+        descripcion:
+          "Prueba fenotípica/colorimétrica POSITIVA (mCIM, CarbaNP u otra): productor de carbapenemasa. El LSP debe diferenciar el tipo (metalo o serina) con EDTA/SMA-APB o eCIM (flujograma 6 y criterios generales); envío UPGD → LSP 10 % y LSP → INS 10 % de los aislamientos mensuales.",
+        evidencia: [fenotipicas.etiquetas.join("; "), ...diferenciacion].join(" · "),
+      });
+      if (!edta.positivo && !edta.negativo) {
+        requisitos.push("Prueba fenotípica positiva sin diferenciación del tipo de carbapenemasa: registre EDTA/SMA (o eCIM) para clasificar metalo vs serina (flujograma 6).");
+      }
     }
   }
+  revisarPruebasDocumentadas();
 
   // 6) Mecanismo CONCRETO documentado (KPC, NDM, OXA-48, VIM, IMP).
   //    Un texto que ENUMERA varios mecanismos (p. ej. el perfil genérico
@@ -657,104 +663,119 @@ export function evaluarRemisionIns(entrada: EntradaEvaluacion): ResultadoEvaluac
     });
   }
 
-  // 7) REGLAS DEL FLUJOGRAMA 7 — carbapenemasas en Enterobacterales
-  //    Vía principal: resistente a cefalosporinas de 3ª/4ª generación E
-  //    intermedio/resistente a uno o más carbapenémicos.
-  if (carbNoSusceptible && cefalosResistentes.length > 0) {
-    const clasificacion: string[] = [];
-    if (edta.positivo && apb.positivo) {
-      clasificacion.push("EDTA/SMA + y APB +: reportar como aislamiento co-productor de carbapenemasas serina y MBL (flujograma 8, columna 1)");
-    } else if (edta.positivo) {
-      clasificacion.push("EDTA/SMA positivo: reportar como productor de metalobetalactamasa «MBL»");
-    } else if (apb.positivo) {
-      clasificacion.push("EDTA/SMA negativo con APB positivo: reportar como productor de carbapenemasa Serina Clase A");
-    } else if (edta.negativo && apb.negativo) {
-      if (cefazAvi === "S") {
-        clasificacion.push("EDTA/SMA − y APB − con ceftazidima-avibactam sensible: reportar como productor de carbapenemasa Clase D (OXA)");
-      } else if (cefazAvi === "R") {
-        clasificacion.push("EDTA/SMA − y APB − con ceftazidima-avibactam resistente: reportar como posible co-productor de carbapenemasas serina y MBL (flujograma 8)");
+  function evaluarViaPrincipal() {
+    // 7) REGLAS DEL FLUJOGRAMA 7 — carbapenemasas en Enterobacterales
+    //    Vía principal: resistente a cefalosporinas de 3ª/4ª generación E
+    //    intermedio/resistente a uno o más carbapenémicos.
+    if (carbNoSusceptible && cefalosResistentes.length > 0) {
+      const clasificacion: string[] = [];
+      if (edta.positivo && apb.positivo) {
+        clasificacion.push("EDTA/SMA + y APB +: reportar como aislamiento co-productor de carbapenemasas serina y MBL (flujograma 8, columna 1)");
+      } else if (edta.positivo) {
+        clasificacion.push("EDTA/SMA positivo: reportar como productor de metalobetalactamasa «MBL»");
+      } else if (apb.positivo) {
+        clasificacion.push("EDTA/SMA negativo con APB positivo: reportar como productor de carbapenemasa Serina Clase A");
+      } else if (edta.negativo && apb.negativo) {
+        if (cefazAvi === "S") {
+          clasificacion.push("EDTA/SMA − y APB − con ceftazidima-avibactam sensible: reportar como productor de carbapenemasa Clase D (OXA)");
+        } else if (cefazAvi === "R") {
+          clasificacion.push("EDTA/SMA − y APB − con ceftazidima-avibactam resistente: reportar como posible co-productor de carbapenemasas serina y MBL (flujograma 8)");
+        } else {
+          clasificacion.push("EDTA/SMA − y APB −: falta el resultado de ceftazidima-avibactam para completar la clasificación (rama del flujograma 7)");
+          requisitos.push("Registrar el resultado de ceftazidima-avibactam: con EDTA/SMA y APB negativos, el flujograma 7 clasifica según ceftazidima-avibactam (sensible → Clase D (OXA); resistente → posible co-productor serina y MBL).");
+        }
       } else {
-        clasificacion.push("EDTA/SMA − y APB −: falta el resultado de ceftazidima-avibactam para completar la clasificación (rama del flujograma 7)");
-        requisitos.push("Registrar el resultado de ceftazidima-avibactam: con EDTA/SMA y APB negativos, el flujograma 7 clasifica según ceftazidima-avibactam (sensible → Clase D (OXA); resistente → posible co-productor serina y MBL).");
+        requisitos.push("Registrar las pruebas de EDTA/SMA y APB del LSP (flujograma 7): determinan el mecanismo a reportar en la ficha de envío (MBL / Serina Clase A / Clase D / co-productor).");
       }
-    } else {
-      requisitos.push("Registrar las pruebas de EDTA/SMA y APB del LSP (flujograma 7): determinan el mecanismo a reportar en la ficha de envío (MBL / Serina Clase A / Clase D / co-productor).");
+      reglas.push({
+        reglaId: "ENTB-FLUJO7-VIA-PRINCIPAL",
+        flujograma: "7",
+        descripcion:
+          "Enterobacteria resistente a cefalosporinas de 3ª/4ª generación e intermedia o resistente a uno o más carbapenémicos: entra a la vía principal del flujograma 7 (clasificación con EDTA/SMA y APB). Candidato a remisión: LSP e INS confirman el 10 % de los aislamientos mensuales seleccionados aleatoriamente (de diferentes UPGD; los relacionados con brote se rigen por la matriz de caracterización).",
+        evidencia: unirEvidencia([
+          `Cefalosporinas 3ª/4ª: ${cefalosResistentes.map((x) => `${x.antibiotico}: R`).join(", ")}`,
+          `Carbapenémicos: ${evidenciaCarb.join("; ")}`,
+          ...clasificacion,
+        ]),
+      });
     }
-    reglas.push({
-      reglaId: "ENTB-FLUJO7-VIA-PRINCIPAL",
-      flujograma: "7",
-      descripcion:
-        "Enterobacteria resistente a cefalosporinas de 3ª/4ª generación e intermedia o resistente a uno o más carbapenémicos: entra a la vía principal del flujograma 7 (clasificación con EDTA/SMA y APB). Candidato a remisión: LSP e INS confirman el 10 % de los aislamientos mensuales seleccionados aleatoriamente (de diferentes UPGD; los relacionados con brote se rigen por la matriz de caracterización).",
-      evidencia: unirEvidencia([
-        `Cefalosporinas 3ª/4ª: ${cefalosResistentes.map((x) => `${x.antibiotico}: R`).join(", ")}`,
-        `Carbapenémicos: ${evidenciaCarb.join("; ")}`,
-        ...clasificacion,
-      ]),
-    });
   }
+  evaluarViaPrincipal();
 
-  //    Vía del posible OXA por «hidrólisis baja»: sensible a cefalosporinas
-  //    de 3ª/4ª generación, I/R a carbapenémicos y EDTA/SMA y APB negativos.
-  if (carbNoSusceptible && cefalosTodasSensibles && edta.negativo && apb.negativo) {
-    reglas.push({
-      reglaId: "ENTB-FLUJO7-OXA-HIDROLISIS-BAJA",
-      flujograma: "7",
-      descripcion:
-        "Enterobacteria sensible a cefalosporinas de 3ª/4ª generación, intermedia o resistente a carbapenémicos y con EDTA/SMA y APB negativos: posible carbapenemasa Clase D (OXA) por «hidrólisis baja de carbapenémicos» (flujograma 7). Enviar al LSP para confirmación.",
-      evidencia: unirEvidencia([
-        `Cefalosporinas 3ª/4ª probadas: ${cefalosProbadas.map((x) => `${x.antibiotico}: ${x.resultado}`).join(", ")}`,
-        `Carbapenémicos: ${evidenciaCarb.join("; ")}`,
-        edta.etiquetas.join("; "),
-        apb.etiquetas.join("; "),
-      ]),
-    });
+  function evaluarViaAlternativa() {
+    //    Vía del posible OXA por «hidrólisis baja»: sensible a cefalosporinas
+    //    de 3ª/4ª generación, I/R a carbapenémicos y EDTA/SMA y APB negativos.
+    if (carbNoSusceptible && cefalosTodasSensibles && edta.negativo && apb.negativo) {
+      reglas.push({
+        reglaId: "ENTB-FLUJO7-OXA-HIDROLISIS-BAJA",
+        flujograma: "7",
+        descripcion:
+          "Enterobacteria sensible a cefalosporinas de 3ª/4ª generación, intermedia o resistente a carbapenémicos y con EDTA/SMA y APB negativos: posible carbapenemasa Clase D (OXA) por «hidrólisis baja de carbapenémicos» (flujograma 7). Enviar al LSP para confirmación.",
+        evidencia: unirEvidencia([
+          `Cefalosporinas 3ª/4ª probadas: ${cefalosProbadas.map((x) => `${x.antibiotico}: ${x.resultado}`).join(", ")}`,
+          `Carbapenémicos: ${evidenciaCarb.join("; ")}`,
+          edta.etiquetas.join("; "),
+          apb.etiquetas.join("; "),
+        ]),
+      });
+    }
   }
+  evaluarViaAlternativa();
 
-  // 8) REGLAS DEL FLUJOGRAMA 8 — co-producciones de carbapenemasas
-  //    Columna 1: EDTA + y APB + → co-productor confirmado (envío del 100 %).
-  if (edta.positivo && apb.positivo) {
-    reglas.push({
-      reglaId: "ENTB-FLUJO8-COPRODUCTOR",
-      flujograma: "8",
-      descripcion:
-        "EDTA/SMA positivo y APB positivo: reportar como aislamiento co-productor de carbapenemasas serina y MBL (flujograma 8, columna 1). Se envían TODOS los aislamientos con este resultado al LSP y al INS para confirmación (no aplica la selección del 10 %).",
-      evidencia: unirEvidencia(["Inhibidores:", edta.etiquetas.join("; "), apb.etiquetas.join("; ")]),
-    });
+  function revisarReglasComplementarias() {
+    // 8) REGLAS DEL FLUJOGRAMA 8 — co-producciones de carbapenemasas
+    //    Columna 1: EDTA + y APB + → co-productor confirmado (envío del 100 %).
+    if (edta.positivo && apb.positivo) {
+      reglas.push({
+        reglaId: "ENTB-FLUJO8-COPRODUCTOR",
+        flujograma: "8",
+        descripcion:
+          "EDTA/SMA positivo y APB positivo: reportar como aislamiento co-productor de carbapenemasas serina y MBL (flujograma 8, columna 1). Se envían TODOS los aislamientos con este resultado al LSP y al INS para confirmación (no aplica la selección del 10 %).",
+        evidencia: unirEvidencia(["Inhibidores:", edta.etiquetas.join("; "), apb.etiquetas.join("; ")]),
+      });
+    }
+    //    Columna 2: EDTA + , APB −, aztreonam resistente y BLEE negativa.
+    const evidenciaInhibidores = (resultado: string) =>
+      unirEvidencia([resultado, blee.etiquetas.join("; "), "Inhibidores:", edta.etiquetas.join("; "), apb.etiquetas.join("; ")]);
+
+    if (edta.positivo && apb.negativo && aztreonam === "R" && blee.negativo) {
+      reglas.push({
+        reglaId: "ENTB-FLUJO8-SOSPECHA-ATM",
+        flujograma: "8",
+        descripcion:
+          "EDTA/SMA positivo, APB negativo, aztreonam resistente y BLEE negativa (criterios CLSI): aislamiento sospechoso de co-producción de carbapenemasas serina y MBL (flujograma 8, columna 2). Envío del 10 % de los aislamientos mensuales seleccionados aleatoriamente que no estén relacionados con un brote.",
+        evidencia: evidenciaInhibidores("Aztreonam: R"),
+      });
+    }
+    //    Columnas 3 y 4: EDTA −, con APB − (col. 3) o APB + (col. 4),
+    //    ceftazidima-avibactam resistente y BLEE negativa.
+    if (edta.negativo && cefazAvi === "R" && blee.negativo && (apb.negativo || apb.positivo)) {
+      reglas.push({
+        reglaId: "ENTB-FLUJO8-SOSPECHA-CZA",
+        flujograma: "8",
+        descripcion: `EDTA/SMA negativo, APB ${apb.positivo ? "positivo" : "negativo"}, ceftazidima-avibactam resistente y BLEE negativa: aislamiento sospechoso de co-producción de carbapenemasas serina y MBL (flujograma 8, columna ${apb.positivo ? "4" : "3"}). Envío del 10 % de los aislamientos mensuales seleccionados aleatoriamente que no estén relacionados con un brote.`,
+        evidencia: evidenciaInhibidores("Ceftazidima-avibactam: R"),
+      });
+    }
   }
-  //    Columna 2: EDTA + , APB −, aztreonam resistente y BLEE negativa.
-  if (edta.positivo && apb.negativo && aztreonam === "R" && blee.negativo) {
-    reglas.push({
-      reglaId: "ENTB-FLUJO8-SOSPECHA-ATM",
-      flujograma: "8",
-      descripcion:
-        "EDTA/SMA positivo, APB negativo, aztreonam resistente y BLEE negativa (criterios CLSI): aislamiento sospechoso de co-producción de carbapenemasas serina y MBL (flujograma 8, columna 2). Envío del 10 % de los aislamientos mensuales seleccionados aleatoriamente que no estén relacionados con un brote.",
-      evidencia: unirEvidencia(["Aztreonam: R", blee.etiquetas.join("; "), "Inhibidores:", edta.etiquetas.join("; "), apb.etiquetas.join("; ")]),
-    });
+  revisarReglasComplementarias();
+  function registrarRequisitosPendientes() {
+    if (edta.negativo && cefazAvi === "R" && blee.negativo && !apb.negativo && !apb.positivo) {
+      requisitos.push("Falta el resultado de APB para ubicar la columna del flujograma 8 (EDTA/SMA negativo con ceftazidima-avibactam resistente y BLEE negativa: columna 3 si APB −, columna 4 si APB +).");
+    }
+    if (edta.positivo && !apb.positivo && !apb.negativo) {
+      requisitos.push("EDTA/SMA positivo sin resultado de APB: regístrelo para ubicar la columna del flujograma 8 (columna 1 si APB + → co-productor; columna 2 si APB − con aztreonam R y BLEE − → sospechoso).");
+    }
+    if (edta.positivo && apb.negativo && aztreonam === null) {
+      requisitos.push("EDTA/SMA positivo con APB negativo: registre el resultado de aztreonam y de BLEE (criterios CLSI) para evaluar la sospecha de co-producción serina y MBL (flujograma 8, columna 2).");
+    } else if (edta.positivo && apb.negativo && aztreonam === "R" && !blee.negativo && !blee.positivo) {
+      requisitos.push("Aztreonam resistente con EDTA/SMA positivo y APB negativo: registre BLEE (criterios CLSI) para completar la evaluación de co-producción (flujograma 8, columna 2).");
+    }
+    if (edta.negativo && cefazAvi === "R" && !blee.negativo && !blee.positivo && (apb.negativo || apb.positivo)) {
+      requisitos.push("Ceftazidima-avibactam resistente con EDTA/SMA negativo: registre BLEE para completar la evaluación de co-producción (flujograma 8, columnas 3-4).");
+    }
   }
-  //    Columnas 3 y 4: EDTA −, con APB − (col. 3) o APB + (col. 4),
-  //    ceftazidima-avibactam resistente y BLEE negativa.
-  if (edta.negativo && cefazAvi === "R" && blee.negativo && (apb.negativo || apb.positivo)) {
-    reglas.push({
-      reglaId: "ENTB-FLUJO8-SOSPECHA-CZA",
-      flujograma: "8",
-      descripcion: `EDTA/SMA negativo, APB ${apb.positivo ? "positivo" : "negativo"}, ceftazidima-avibactam resistente y BLEE negativa: aislamiento sospechoso de co-producción de carbapenemasas serina y MBL (flujograma 8, columna ${apb.positivo ? "4" : "3"}). Envío del 10 % de los aislamientos mensuales seleccionados aleatoriamente que no estén relacionados con un brote.`,
-      evidencia: unirEvidencia(["Ceftazidima-avibactam: R", blee.etiquetas.join("; "), "Inhibidores:", edta.etiquetas.join("; "), apb.etiquetas.join("; ")]),
-    });
-  }
-  if (edta.negativo && cefazAvi === "R" && blee.negativo && !apb.negativo && !apb.positivo) {
-    requisitos.push("Falta el resultado de APB para ubicar la columna del flujograma 8 (EDTA/SMA negativo con ceftazidima-avibactam resistente y BLEE negativa: columna 3 si APB −, columna 4 si APB +).");
-  }
-  if (edta.positivo && !apb.positivo && !apb.negativo) {
-    requisitos.push("EDTA/SMA positivo sin resultado de APB: regístrelo para ubicar la columna del flujograma 8 (columna 1 si APB + → co-productor; columna 2 si APB − con aztreonam R y BLEE − → sospechoso).");
-  }
-  if (edta.positivo && apb.negativo && aztreonam === null) {
-    requisitos.push("EDTA/SMA positivo con APB negativo: registre el resultado de aztreonam y de BLEE (criterios CLSI) para evaluar la sospecha de co-producción serina y MBL (flujograma 8, columna 2).");
-  } else if (edta.positivo && apb.negativo && aztreonam === "R" && !blee.negativo && !blee.positivo) {
-    requisitos.push("Aztreonam resistente con EDTA/SMA positivo y APB negativo: registre BLEE (criterios CLSI) para completar la evaluación de co-producción (flujograma 8, columna 2).");
-  }
-  if (edta.negativo && cefazAvi === "R" && !blee.negativo && !blee.positivo && (apb.negativo || apb.positivo)) {
-    requisitos.push("Ceftazidima-avibactam resistente con EDTA/SMA negativo: registre BLEE para completar la evaluación de co-producción (flujograma 8, columnas 3-4).");
-  }
+  registrarRequisitosPendientes();
 
   // 9) Estado final
   if (reglas.length > 0) {
@@ -773,37 +794,40 @@ export function evaluarRemisionIns(entrada: EntradaEvaluacion): ResultadoEvaluac
     };
   }
 
-  // Sin reglas activadas: ¿está la información completa para el alcance?
-  if (conResultados.length === 0 && entrada.pruebasDocumentadas.length === 0 && !mecanismo) {
-    requisitos.push("Sin resultados de susceptibilidad ni pruebas documentadas registradas para este aislamiento.");
+  function comprobarDatosFaltantes() {
+    // Sin reglas activadas: ¿está la información completa para el alcance?
+    if (conResultados.length === 0 && entrada.pruebasDocumentadas.length === 0 && !mecanismo) {
+      requisitos.push("Sin resultados de susceptibilidad ni pruebas documentadas registradas para este aislamiento.");
+    }
+    if (carbNoSusceptible && cefalosProbadas.length === 0) {
+      requisitos.push(
+        "I/R a carbapenémicos sin resultados de cefalosporinas de 3ª/4ª generación (ceftriaxona, cefotaxima, ceftazidima, cefepime): el flujograma 7 exige el perfil de cefalosporinas para ubicar la vía (resistente → vía principal; sensible → posible OXA por hidrólisis baja).",
+      );
+    }
+    if (carbNoSusceptible && cefalosResistentes.length === 0 && !cefalosTodasSensibles && cefalosProbadas.some((x) => x.resultado === "I")) {
+      requisitos.push(
+        "I/R a carbapenémicos con cefalosporinas de 3ª/4ª intermedias: el flujograma 7 documenta las vías para cefalosporinas resistentes (vía principal) o sensibles (hidrólisis baja); este perfil requiere revisión manual con el LSP.",
+      );
+    }
+    if (carbNoSusceptible && cefalosTodasSensibles && (edta.positivo || apb.positivo)) {
+      requisitos.push(
+        "Aislamiento sensible a cefalosporinas de 3ª/4ª con I/R a carbapenémicos e inhibidor positivo: perfil fuera de las cajas documentadas del flujograma 7 (la vía de hidrólisis baja exige EDTA/SMA y APB negativos). Revisión manual con el LSP.",
+      );
+    }
+    if (carbNoSusceptible && cefalosTodasSensibles && !(edta.negativo && apb.negativo) && !(edta.positivo || apb.positivo)) {
+      requisitos.push(
+        "Aislamiento sensible a cefalosporinas de 3ª/4ª con I/R a carbapenémicos: registre EDTA/SMA y APB (la vía del flujograma 7 para este perfil concluye en posible carbapenemasa Clase D (OXA) por hidrólisis baja cuando ambos son negativos).",
+      );
+    }
+    if (mecanismo && !mecanismoConcreto && entrada.pruebasDocumentadas.length === 0) {
+      // Perfil genérico (p. ej. «Carbapenemasa (KPC, NDM, OXA-48, VIM, IMP)»)
+      // sin mecanismo concreto ni pruebas: evidencia insuficiente.
+      requisitos.push(
+        `El mecanismo registrado («${mecanismo}») es genérico: no permite asignar un mecanismo concreto ni demostrar un criterio de remisión. Registre el mecanismo específico o las pruebas documentadas correspondientes.`,
+      );
+    }
   }
-  if (carbNoSusceptible && cefalosProbadas.length === 0) {
-    requisitos.push(
-      "I/R a carbapenémicos sin resultados de cefalosporinas de 3ª/4ª generación (ceftriaxona, cefotaxima, ceftazidima, cefepime): el flujograma 7 exige el perfil de cefalosporinas para ubicar la vía (resistente → vía principal; sensible → posible OXA por hidrólisis baja).",
-    );
-  }
-  if (carbNoSusceptible && cefalosResistentes.length === 0 && !cefalosTodasSensibles && cefalosProbadas.some((x) => x.resultado === "I")) {
-    requisitos.push(
-      "I/R a carbapenémicos con cefalosporinas de 3ª/4ª intermedias: el flujograma 7 documenta las vías para cefalosporinas resistentes (vía principal) o sensibles (hidrólisis baja); este perfil requiere revisión manual con el LSP.",
-    );
-  }
-  if (carbNoSusceptible && cefalosTodasSensibles && (edta.positivo || apb.positivo)) {
-    requisitos.push(
-      "Aislamiento sensible a cefalosporinas de 3ª/4ª con I/R a carbapenémicos e inhibidor positivo: perfil fuera de las cajas documentadas del flujograma 7 (la vía de hidrólisis baja exige EDTA/SMA y APB negativos). Revisión manual con el LSP.",
-    );
-  }
-  if (carbNoSusceptible && cefalosTodasSensibles && !(edta.negativo && apb.negativo) && !(edta.positivo || apb.positivo)) {
-    requisitos.push(
-      "Aislamiento sensible a cefalosporinas de 3ª/4ª con I/R a carbapenémicos: registre EDTA/SMA y APB (la vía del flujograma 7 para este perfil concluye en posible carbapenemasa Clase D (OXA) por hidrólisis baja cuando ambos son negativos).",
-    );
-  }
-  if (mecanismo && !mecanismoConcreto && entrada.pruebasDocumentadas.length === 0) {
-    // Perfil genérico (p. ej. «Carbapenemasa (KPC, NDM, OXA-48, VIM, IMP)»)
-    // sin mecanismo concreto ni pruebas: evidencia insuficiente.
-    requisitos.push(
-      `El mecanismo registrado («${mecanismo}») es genérico: no permite asignar un mecanismo concreto ni demostrar un criterio de remisión. Registre el mecanismo específico o las pruebas documentadas correspondientes.`,
-    );
-  }
+  comprobarDatosFaltantes();
   const pruebasNegativas = entrada.pruebasDocumentadas.filter((p) => p.resultado === "NEGATIVO");
   if (pruebasNegativas.length > 0 && conResultados.length === 0) {
     requisitos.push(

@@ -8,7 +8,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { useUiStore, type Vista } from "@/lib/iaas/ui-store";
+import { useUiStore, type Vista } from "@/hooks/ui-store";
 import { VistaCargando, fmtFechaLarga } from "@/components/iaas/shared";
 import AsistenteIA from "@/components/iaas/asistente/asistente-panel";
 

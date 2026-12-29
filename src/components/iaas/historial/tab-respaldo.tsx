@@ -9,8 +9,9 @@
 // - Restaurar desde archivo: validar (sin escritura) → vista previa →
 //   confirmación explícita escribiendo "RESTAURAR" + motivo obligatorio.
 
+import { useMeta } from "./use-meta";
 import { useRef, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   CheckCircle2,
@@ -31,7 +32,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
-import { fetchAudit, leerError, useResponsableStore } from "@/lib/iaas/cliente-audit";
+import { fetchAudit, leerError, useResponsableStore } from "@/hooks/cliente-audit";
 import { DialogoMotivo } from "@/components/iaas/dialogo-motivo";
 import { EmptyState, fmtFechaHora } from "@/components/iaas/shared";
 import { etiquetaConteo, fmtBytes, normalizarNombreResponsable } from "./formato";
@@ -579,14 +580,7 @@ function CardRestaurar() {
 // Tab
 // ---------------------------------------------------------------------------
 export default function TabRespaldo() {
-  const { data: meta, isLoading, isError, error } = useQuery<RespuestaMeta>({
-    queryKey: ["meta"],
-    queryFn: async () => {
-      const r = await fetch("/api/meta");
-      if (!r.ok) throw new Error(await leerError(r));
-      return r.json();
-    },
-  });
+  const { data: meta, isLoading, isError, error } = useMeta();
 
   return (
     <div className="space-y-4">

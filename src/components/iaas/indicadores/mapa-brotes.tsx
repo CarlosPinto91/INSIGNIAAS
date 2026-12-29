@@ -1,12 +1,13 @@
 "use client";
 
+import {
+  Button, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/controles";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronRight, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { agruparBrotesMapa, proyectarZonas, type BroteGeografico, type ZonaMapa } from "@/lib/iaas/mapa-brotes";
 
@@ -44,20 +45,99 @@ export function MapaBrotes({ brotes, anio, cargando }: { brotes: BroteGeografico
   const municipal = nivel === "municipios";
   const zonas = useMemo(() => municipal ? municipios.filter((m) => m.departamento === departamento) : departamentos, [municipal, municipios, departamento, departamentos]);
   const trazados = useMemo(() => proyectarZonas(zonas), [zonas]);
-  const cantidades = municipal ? grupos.porMunicipio : grupos.porDepartamento;
-  const ubicados = zonas.reduce((total, zona) => total + (cantidades.get(zona.codigo) ?? 0), 0);
-  const activos = zonas.filter((z) => (cantidades.get(z.codigo) ?? 0) > 0).sort((a, b) => (cantidades.get(b.codigo) ?? 0) - (cantidades.get(a.codigo) ?? 0) || a.nombre.localeCompare(b.nombre, "es"));
-  const zona = zonas.find((z) => z.codigo === zonaActiva);
-  const territorio = municipal ? nombre(departamentos.find((d) => d.codigo === departamento)?.nombre ?? "") : "Colombia";
-  const esperando = cargando || departamentosQuery.isPending || (municipal && municipiosQuery.isPending);
-  const fallo = departamentosQuery.isError || (municipal && municipiosQuery.isError);
-  const sinUbicar = municipal ? grupos.sinMunicipio.get(departamento) ?? 0 : grupos.sinDepartamento;
+  function resumirZonas() {
+    const cantidades = municipal ? grupos.porMunicipio : grupos.porDepartamento;
+    const ubicados = zonas.reduce((total, zona) => total + (cantidades.get(zona.codigo) ?? 0), 0);
+    const activos = zonas.filter((z) => (cantidades.get(z.codigo) ?? 0) > 0).sort((a, b) => (cantidades.get(b.codigo) ?? 0) - (cantidades.get(a.codigo) ?? 0) || a.nombre.localeCompare(b.nombre, "es"));
+    const zona = zonas.find((z) => z.codigo === zonaActiva);
+    const territorio = municipal ? nombre(departamentos.find((d) => d.codigo === departamento)?.nombre ?? "") : "Colombia";
+    const esperando = cargando || departamentosQuery.isPending || (municipal && municipiosQuery.isPending);
+    const fallo = departamentosQuery.isError || (municipal && municipiosQuery.isError);
+    const sinUbicar = municipal ? grupos.sinMunicipio.get(departamento) ?? 0 : grupos.sinDepartamento;
+    return { cantidades, ubicados, activos, zona, territorio, esperando, fallo, sinUbicar };
+  }
+  const { cantidades, ubicados, activos, zona, territorio, esperando, fallo, sinUbicar } = resumirZonas();
 
   function verMunicipios(codigo: string) {
     setSeleccionDepartamento(codigo);
     setZonaActiva(null);
     setNivel("municipios");
   }
+
+  const renderResumenMapa = () => (
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="flex gap-1 rounded-lg bg-muted p-1" role="group" aria-label="Nivel geográfico">
+        {(["departamentos", "municipios"] as const).map((valor) => (
+          <Button key={valor} size="sm" variant="ghost" aria-pressed={nivel === valor}
+            className={nivel === valor ? "bg-white text-teal-800 shadow-sm hover:bg-white" : "text-muted-foreground"}
+            onClick={() => { setNivel(valor); setZonaActiva(null); }}>
+            {valor === "departamentos" ? "Departamentos" : "Municipios"}
+          </Button>
+        ))}
+      </div>
+      {municipal && departamentos.length > 0 && (
+        <Select value={departamento} onValueChange={verMunicipios}>
+          <SelectTrigger className="w-full sm:w-[260px]" aria-label="Departamento del mapa"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            {ordenados.map((d) => <SelectItem key={d.codigo} value={d.codigo}>{nombre(d.nombre)}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      )}
+    </div>
+  );
+
+  const renderMapaTerritorial = () => (
+    <div className="relative min-w-0 overflow-hidden rounded-xl border border-teal-100 bg-teal-50/20">
+      <div className="pointer-events-none absolute left-4 top-4 z-10 rounded-lg border bg-background/95 px-3 py-2 shadow-sm" aria-live="polite" aria-atomic="true">
+        <p className="max-w-[220px] text-xs font-medium text-muted-foreground">{zona ? nombre(zona.nombre) : territorio}</p>
+        <p className="text-lg font-semibold text-teal-800">{conteo(zona ? cantidades.get(zona.codigo) ?? 0 : ubicados)}</p>
+      </div>
+      <svg viewBox="0 0 680 430" className="block w-full min-h-[270px]" role="group" aria-label={`Mapa de ${territorio}: ${conteo(ubicados)}`}>
+        {trazados.map((z) => {
+          const cantidad = cantidades.get(z.codigo) ?? 0;
+          return (
+            <path key={z.codigo} d={z.d} fill={color(cantidad)} fillRule="evenodd"
+              stroke={zonaActiva === z.codigo ? "#0f766e" : "#94a9a4"} strokeWidth={zonaActiva === z.codigo ? 1.8 : 0.65}
+              vectorEffect="non-scaling-stroke" tabIndex={0} role="button"
+              aria-label={`${nombre(z.nombre)}: ${conteo(cantidad)}${municipal ? "" : ". Ver municipios"}`}
+              className="cursor-pointer transition-colors focus:stroke-amber-600 focus:stroke-[2] focus:outline-none"
+              onPointerEnter={() => setZonaActiva(z.codigo)} onPointerLeave={() => setZonaActiva(null)}
+              onFocus={() => setZonaActiva(z.codigo)} onBlur={() => setZonaActiva(null)}
+              onClick={() => municipal ? setZonaActiva(z.codigo) : verMunicipios(z.codigo)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  if (municipal) setZonaActiva(z.codigo); else verMunicipios(z.codigo);
+                }
+              }}>
+              <title>{nombre(z.nombre)}: {conteo(cantidad)}</title>
+            </path>
+          );
+        })}
+      </svg>
+    </div>
+  );
+
+  const renderDetalleZona = () => (
+    <div className="min-w-0 rounded-xl border p-4">
+      <p className="text-sm font-semibold">{municipal ? "Municipios con brotes" : "Departamentos con brotes"}</p>
+      <p className="mb-3 mt-1 text-xs text-muted-foreground">{territorio} · {anio}</p>
+      <div className="max-h-[330px] space-y-1 overflow-y-auto">
+        {activos.length === 0 ? <p className="py-3 text-sm text-muted-foreground">Sin brotes registrados en este territorio para {anio}.</p> : activos.map((z) => (
+          <button type="button" key={z.codigo}
+            className={`flex w-full items-center justify-between gap-3 rounded-lg px-2 py-2.5 text-left text-sm transition-colors hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-teal-700 ${zonaActiva === z.codigo ? "bg-teal-50" : ""}`}
+            onPointerEnter={() => setZonaActiva(z.codigo)} onPointerLeave={() => setZonaActiva(null)}
+            onFocus={() => setZonaActiva(z.codigo)} onBlur={() => setZonaActiva(null)}
+            onClick={() => municipal ? setZonaActiva(z.codigo) : verMunicipios(z.codigo)}
+            aria-label={`${nombre(z.nombre)}: ${conteo(cantidades.get(z.codigo) ?? 0)}${municipal ? "" : ". Ver municipios"}`}>
+            <span className="flex min-w-0 items-center gap-2"><span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ backgroundColor: color(cantidades.get(z.codigo) ?? 0) }} aria-hidden="true" />{nombre(z.nombre)}</span>
+            <span className="flex shrink-0 items-center gap-1 font-semibold text-teal-800">{cantidades.get(z.codigo)}{!municipal && <ChevronRight className="h-3 w-3" aria-hidden="true" />}</span>
+          </button>
+        ))}
+      </div>
+      <p className="mt-3 border-t pt-3 text-xs text-muted-foreground">{municipal ? "Seleccione un municipio para consultar su conteo." : "Seleccione un departamento para ver sus municipios."}</p>
+    </div>
+  );
 
   return (
     <Card className="mb-4" aria-label="Mapa de brotes">
@@ -74,25 +154,7 @@ export function MapaBrotes({ brotes, anio, cargando }: { brotes: BroteGeografico
         </div>
       </CardHeader>
       <CardContent>
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex gap-1 rounded-lg bg-muted p-1" role="group" aria-label="Nivel geográfico">
-            {(["departamentos", "municipios"] as const).map((valor) => (
-              <Button key={valor} size="sm" variant="ghost" aria-pressed={nivel === valor}
-                className={nivel === valor ? "bg-white text-teal-800 shadow-sm hover:bg-white" : "text-muted-foreground"}
-                onClick={() => { setNivel(valor); setZonaActiva(null); }}>
-                {valor === "departamentos" ? "Departamentos" : "Municipios"}
-              </Button>
-            ))}
-          </div>
-          {municipal && departamentos.length > 0 && (
-            <Select value={departamento} onValueChange={verMunicipios}>
-              <SelectTrigger className="w-full sm:w-[260px]" aria-label="Departamento del mapa"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {ordenados.map((d) => <SelectItem key={d.codigo} value={d.codigo}>{nombre(d.nombre)}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          )}
-        </div>
+        {renderResumenMapa()}
 
         {fallo ? (
           <div className="flex min-h-[300px] flex-col items-center justify-center gap-3 rounded-xl border bg-muted/20">
@@ -102,53 +164,8 @@ export function MapaBrotes({ brotes, anio, cargando }: { brotes: BroteGeografico
         ) : esperando ? <Skeleton className="h-[430px] w-full" /> : (
           <>
             <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_240px]">
-              <div className="relative min-w-0 overflow-hidden rounded-xl border border-teal-100 bg-teal-50/20">
-                <div className="pointer-events-none absolute left-4 top-4 z-10 rounded-lg border bg-background/95 px-3 py-2 shadow-sm" aria-live="polite" aria-atomic="true">
-                  <p className="max-w-[220px] text-xs font-medium text-muted-foreground">{zona ? nombre(zona.nombre) : territorio}</p>
-                  <p className="text-lg font-semibold text-teal-800">{conteo(zona ? cantidades.get(zona.codigo) ?? 0 : ubicados)}</p>
-                </div>
-                <svg viewBox="0 0 680 430" className="block w-full min-h-[270px]" role="group" aria-label={`Mapa de ${territorio}: ${conteo(ubicados)}`}>
-                  {trazados.map((z) => {
-                    const cantidad = cantidades.get(z.codigo) ?? 0;
-                    return (
-                      <path key={z.codigo} d={z.d} fill={color(cantidad)} fillRule="evenodd"
-                        stroke={zonaActiva === z.codigo ? "#0f766e" : "#94a9a4"} strokeWidth={zonaActiva === z.codigo ? 1.8 : 0.65}
-                        vectorEffect="non-scaling-stroke" tabIndex={0} role="button"
-                        aria-label={`${nombre(z.nombre)}: ${conteo(cantidad)}${municipal ? "" : ". Ver municipios"}`}
-                        className="cursor-pointer transition-colors focus:stroke-amber-600 focus:stroke-[2] focus:outline-none"
-                        onPointerEnter={() => setZonaActiva(z.codigo)} onPointerLeave={() => setZonaActiva(null)}
-                        onFocus={() => setZonaActiva(z.codigo)} onBlur={() => setZonaActiva(null)}
-                        onClick={() => municipal ? setZonaActiva(z.codigo) : verMunicipios(z.codigo)}
-                        onKeyDown={(event) => {
-                          if (event.key === "Enter" || event.key === " ") {
-                            event.preventDefault();
-                            if (municipal) setZonaActiva(z.codigo); else verMunicipios(z.codigo);
-                          }
-                        }}>
-                        <title>{nombre(z.nombre)}: {conteo(cantidad)}</title>
-                      </path>
-                    );
-                  })}
-                </svg>
-              </div>
-              <div className="min-w-0 rounded-xl border p-4">
-                <p className="text-sm font-semibold">{municipal ? "Municipios con brotes" : "Departamentos con brotes"}</p>
-                <p className="mb-3 mt-1 text-xs text-muted-foreground">{territorio} · {anio}</p>
-                <div className="max-h-[330px] space-y-1 overflow-y-auto">
-                  {activos.length === 0 ? <p className="py-3 text-sm text-muted-foreground">Sin brotes registrados en este territorio para {anio}.</p> : activos.map((z) => (
-                    <button type="button" key={z.codigo}
-                      className={`flex w-full items-center justify-between gap-3 rounded-lg px-2 py-2.5 text-left text-sm transition-colors hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-teal-700 ${zonaActiva === z.codigo ? "bg-teal-50" : ""}`}
-                      onPointerEnter={() => setZonaActiva(z.codigo)} onPointerLeave={() => setZonaActiva(null)}
-                      onFocus={() => setZonaActiva(z.codigo)} onBlur={() => setZonaActiva(null)}
-                      onClick={() => municipal ? setZonaActiva(z.codigo) : verMunicipios(z.codigo)}
-                      aria-label={`${nombre(z.nombre)}: ${conteo(cantidades.get(z.codigo) ?? 0)}${municipal ? "" : ". Ver municipios"}`}>
-                      <span className="flex min-w-0 items-center gap-2"><span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ backgroundColor: color(cantidades.get(z.codigo) ?? 0) }} aria-hidden="true" />{nombre(z.nombre)}</span>
-                      <span className="flex shrink-0 items-center gap-1 font-semibold text-teal-800">{cantidades.get(z.codigo)}{!municipal && <ChevronRight className="h-3 w-3" aria-hidden="true" />}</span>
-                    </button>
-                  ))}
-                </div>
-                <p className="mt-3 border-t pt-3 text-xs text-muted-foreground">{municipal ? "Seleccione un municipio para consultar su conteo." : "Seleccione un departamento para ver sus municipios."}</p>
-              </div>
+              {renderMapaTerritorial()}
+              {renderDetalleZona()}
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground" aria-label="Leyenda: número de brotes">
               <span className="font-medium">Número de brotes</span>

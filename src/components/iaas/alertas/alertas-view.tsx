@@ -20,7 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useUiStore } from "@/lib/iaas/ui-store";
+import { useUiStore } from "@/hooks/ui-store";
 import {
   DIAS_CIERRE_BROTE,
   DIAS_PLAZO_UDA,
@@ -146,6 +146,78 @@ export default function AlertasView() {
   const total = alertas.length;
   const visibles = filtro === "todas" ? alertas : alertas.filter((a) => a.severidad === filtro);
   const gruposVisibles = GRUPOS.filter((g) => filtro === "todas" || g.valor === filtro);
+
+  const renderListaAlertas = () => (
+    <div className="max-h-[calc(100vh-320px)] overflow-y-auto scroll-smooth pr-1 space-y-6 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-muted-foreground/25">
+      {gruposVisibles.map((grupo) => {
+        const delGrupo = visibles.filter((a) => a.severidad === grupo.valor);
+        if (delGrupo.length === 0) return null;
+        const Icono = grupo.icono;
+        return (
+          <section key={grupo.valor} aria-label={`Alertas ${grupo.etiqueta.toLowerCase()}`}>
+            <div className="flex items-center gap-2 mb-3">
+              <Icono className={`h-4 w-4 ${grupo.texto}`} aria-hidden="true" />
+              <h2 className="text-sm font-semibold text-foreground">{grupo.etiqueta}</h2>
+              <Badge variant="secondary" className="font-mono text-xs">
+                {delGrupo.length}
+              </Badge>
+            </div>
+            <div className="space-y-3">
+              {delGrupo.map((a) => {
+                const vencida = a.fechaLimite ? Date.now() > new Date(a.fechaLimite).getTime() : false;
+                const dias = diasVencida(a.fechaLimite);
+                return (
+                  <Card key={a.id} className={`border border-l-4 ${grupo.borde} shadow-sm`}>
+                    <CardContent className="p-4">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <BadgeSeveridad severidad={a.severidad} />
+                        <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                          {a.categoria}
+                        </span>
+                      </div>
+                      <p className="font-medium text-foreground mt-2">{a.titulo}</p>
+                      <p className="text-sm text-muted-foreground mt-1">{a.descripcion}</p>
+                      <div className="flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t">
+                        <div className="text-xs text-muted-foreground min-w-0">
+                          {a.broteCodigo && (
+                            <span className="font-mono font-semibold text-teal-800">{a.broteCodigo}</span>
+                          )}
+                          {a.ipsNombre && <span className="ml-1">· {a.ipsNombre}</span>}
+                          {a.fechaLimite && (
+                            <span className="ml-1">
+                              Límite: {fmtFecha(a.fechaLimite)}
+                              {vencida && (
+                                <span className="text-rose-600 font-medium">
+                                  {dias >= 1
+                                    ? ` (vencida hace ${dias} ${dias === 1 ? "día" : "días"})`
+                                    : " (vencida hoy)"}
+                                </span>
+                              )}
+                            </span>
+                          )}
+                        </div>
+                        {a.broteId && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="text-teal-700 hover:text-teal-800 hover:bg-teal-50"
+                            onClick={() => abrirBrote(a.broteId as string)}
+                          >
+                            Ir al brote
+                            <ArrowRight className="ml-1 h-4 w-4" />
+                          </Button>
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  );
 
   return (
     <div>
@@ -273,75 +345,7 @@ export default function AlertasView() {
           icono={<BellRing className="h-10 w-10" />}
         />
       ) : (
-        <div className="max-h-[calc(100vh-320px)] overflow-y-auto scroll-smooth pr-1 space-y-6 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-muted-foreground/25">
-          {gruposVisibles.map((grupo) => {
-            const delGrupo = visibles.filter((a) => a.severidad === grupo.valor);
-            if (delGrupo.length === 0) return null;
-            const Icono = grupo.icono;
-            return (
-              <section key={grupo.valor} aria-label={`Alertas ${grupo.etiqueta.toLowerCase()}`}>
-                <div className="flex items-center gap-2 mb-3">
-                  <Icono className={`h-4 w-4 ${grupo.texto}`} aria-hidden="true" />
-                  <h2 className="text-sm font-semibold text-foreground">{grupo.etiqueta}</h2>
-                  <Badge variant="secondary" className="font-mono text-xs">
-                    {delGrupo.length}
-                  </Badge>
-                </div>
-                <div className="space-y-3">
-                  {delGrupo.map((a) => {
-                    const vencida = a.fechaLimite ? Date.now() > new Date(a.fechaLimite).getTime() : false;
-                    const dias = diasVencida(a.fechaLimite);
-                    return (
-                      <Card key={a.id} className={`border border-l-4 ${grupo.borde} shadow-sm`}>
-                        <CardContent className="p-4">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <BadgeSeveridad severidad={a.severidad} />
-                            <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
-                              {a.categoria}
-                            </span>
-                          </div>
-                          <p className="font-medium text-foreground mt-2">{a.titulo}</p>
-                          <p className="text-sm text-muted-foreground mt-1">{a.descripcion}</p>
-                          <div className="flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t">
-                            <div className="text-xs text-muted-foreground min-w-0">
-                              {a.broteCodigo && (
-                                <span className="font-mono font-semibold text-teal-800">{a.broteCodigo}</span>
-                              )}
-                              {a.ipsNombre && <span className="ml-1">· {a.ipsNombre}</span>}
-                              {a.fechaLimite && (
-                                <span className="ml-1">
-                                  Límite: {fmtFecha(a.fechaLimite)}
-                                  {vencida && (
-                                    <span className="text-rose-600 font-medium">
-                                      {dias >= 1
-                                        ? ` (vencida hace ${dias} ${dias === 1 ? "día" : "días"})`
-                                        : " (vencida hoy)"}
-                                    </span>
-                                  )}
-                                </span>
-                              )}
-                            </div>
-                            {a.broteId && (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                className="text-teal-700 hover:text-teal-800 hover:bg-teal-50"
-                                onClick={() => abrirBrote(a.broteId as string)}
-                              >
-                                Ir al brote
-                                <ArrowRight className="ml-1 h-4 w-4" />
-                              </Button>
-                            )}
-                          </div>
-                        </CardContent>
-                      </Card>
-                    );
-                  })}
-                </div>
-              </section>
-            );
-          })}
-        </div>
+        renderListaAlertas()
       )}
     </div>
   );

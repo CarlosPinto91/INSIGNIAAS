@@ -10,7 +10,7 @@ Para investigar un brote, abre su expediente en **Brotes**. Si ya tienes un caso
 
 ## Vistas
 
-El [menú de la aplicación](../src/app/page.tsx#L26-L57) cambia la vista dentro de una sola página. Al [abrir un brote](../src/lib/iaas/ui-store.ts) se selecciona **Brotes** y se conserva el identificador del expediente. Las flechas del mapa destacan los accesos al expediente y el paso entre la matriz y el importador. Los nombres de la primera columna abren el código de cada pantalla.
+El [menú de la aplicación](../src/app/page.tsx#L26-L57) cambia la vista dentro de una sola página. Al [abrir un brote](../src/hooks/ui-store.ts) se selecciona **Brotes** y se conserva el identificador del expediente. Las flechas del mapa destacan los accesos al expediente y el paso entre la matriz y el importador. Los nombres de la primera columna abren el código de cada pantalla.
 
 | Vista | Qué puedes hacer | API |
 | --- | --- | --- |

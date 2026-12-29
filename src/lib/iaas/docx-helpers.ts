@@ -178,3 +178,8 @@ export function notaOperativa(texto: string): Paragraph {
     children: [new TextRun({ text: texto, italics: true, size: 15, color: "57534E" })],
   });
 }
+
+export async function empaquetarDocx(children: (Paragraph | Table)[]) {
+  const { Document, Packer } = await import("docx");
+  return Packer.toBuffer(new Document({ sections: [{ children }] }));
+}
