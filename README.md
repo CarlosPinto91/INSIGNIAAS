@@ -61,9 +61,9 @@ flowchart TB
     W -->|/api/| A["39 rutas<br/>54 operaciones"]
     W -->|Web| S["ASSETS<br/>Interfaz y mapas"]
     A --> E["Expediente<br/>Prisma + SQLite"]
-    A -.->|Asistente| M["Proveedor de IA<br/>Opcional"]
-    E <--> D[("Cloudflare D1<br/>Revisión actual")]
-    E <--> R[("Cloudflare R2<br/>Base y archivos")]
+    A -.-> M["Asistente<br/>IA opcional"]
+    E <-->|Revisión| D[("Cloudflare D1")]
+    E <-->|Base y archivos| R[("Cloudflare R2")]
 
     classDef worker fill:#096856,stroke:#096856,color:#fff,font-weight:bold
     classDef api fill:#ebf9f5,stroke:#188572,color:#064d40
