@@ -1,0 +1,43 @@
+name: Verificación de INSIGNIAAS
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    name: Node.js ${{ matrix.node }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22.13.0', '24.x']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - name: Instalar desde el lockfile
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Revisar el código sin admitir advertencias
+        run: npm run lint
+      - name: Verificar el formato
+        run: npm run format:check
+      - name: Ejecutar todas las pruebas con Node.js
+        run: npm test
+      - name: Verificar los tipos sin caché incremental
+        run: npm run typecheck
+      - name: Compilar el cliente y el Worker
+        run: npm run build
