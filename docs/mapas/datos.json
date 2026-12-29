@@ -1,0 +1,1314 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "INSIGNIAAS · Modelo de datos",
+    "locale": "es",
+    "output": "datos.html",
+    "quality_profile": "standard",
+    "repository": {
+      "url": "https://github.com/CarlosPinto91/INSIGNIAAS",
+      "revision": "9e229ad6d8fa3e4bf5cc81854fb6b34c6ca4881d"
+    }
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "entities": [
+    {
+      "id": "Ips",
+      "label": "Ips",
+      "row": 0,
+      "col": 0,
+      "tag": "Investigación",
+      "detail": "Institución donde se detecta el brote. El código identifica una IPS de forma única.",
+      "sources": [
+        {
+          "path": "prisma/schema.prisma",
+          "line": 16,
+          "end_line": 31
+        }
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "String",
+          "key": "pk"
+        },
+        {
+          "name": "codigo",
+          "type": "String",
+          "key": "uk"
+        },
+        {
+          "name": "nombre",
+          "type": "String"
+        },
+        {
+          "name": "municipio",
+          "type": "String"
+        },
+        {
+          "name": "departamento",
+          "type": "String"
+        },
+        {
+          "name": "nivel",
+          "type": "String"
+        },
+        {
+          "name": "caracter",
+          "type": "String"
+        },
+        {
+          "name": "tieneUci",
+          "type": "Boolean"
+        },
+        {
+          "name": "activo",
+          "type": "Boolean"
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime"
+        }
+      ]
+    },
+    {
+      "id": "Brote",
+      "label": "Brote",
+      "row": 1,
+      "col": 1,
+      "tag": "Investigación",
+      "detail": "El expediente requiere una IPS. Reúne la población expuesta, las fechas, la definición de caso y la hipótesis en evaluación.",
+      "sources": [
+        {
+          "path": "prisma/schema.prisma",
+          "line": 34,
+          "end_line": 78
+        }
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "String",
+          "key": "pk"
+        },
+        {
+          "name": "codigo",
+          "type": "String",
+          "key": "uk"
+        },
+        {
+          "name": "ipsId",
+          "type": "String",
+          "key": "fk",
+          "references": "Ips.id"
+        },
+        {
+          "name": "estado",
+          "type": "String"
+        },
+        {
+          "name": "fechaIdentificacion",
+          "type": "DateTime?"
+        },
+        {
+          "name": "fechaNotificacion",
+          "type": "DateTime?"
+        },
+        {
+          "name": "fechaInicio",
+          "type": "DateTime?"
+        },
+        {
+          "name": "fechaUltimoCaso",
+          "type": "DateTime?"
+        },
+        {
+          "name": "fechaCierre",
+          "type": "DateTime?"
+        },
+        {
+          "name": "servicioPrincipal",
+          "type": "String?"
+        },
+        {
+          "name": "serviciosAfectados",
+          "type": "String?"
+        },
+        {
+          "name": "microorganismo",
+          "type": "String?"
+        },
+        {
+          "name": "tipoMicroorganismo",
+          "type": "String?"
+        },
+        {
+          "name": "perfilResistencia",
+          "type": "String?"
+        },
+        {
+          "name": "tipoMuestra",
+          "type": "String?"
+        },
+        {
+          "name": "tipoBrote",
+          "type": "String?"
+        },
+        {
+          "name": "criterioConfirmacion",
+          "type": "String?"
+        },
+        {
+          "name": "esPseudobrote",
+          "type": "Boolean"
+        },
+        {
+          "name": "grupoPoblacional",
+          "type": "String?"
+        },
+        {
+          "name": "numeroExpuestos",
+          "type": "Int?"
+        },
+        {
+          "name": "definicionCaso",
+          "type": "String?"
+        },
+        {
+          "name": "hipotesis",
+          "type": "String?"
+        },
+        {
+          "name": "hipotesisEstado",
+          "type": "String?"
+        },
+        {
+          "name": "notas",
+          "type": "String?"
+        },
+        {
+          "name": "anulado",
+          "type": "Boolean"
+        },
+        {
+          "name": "motivoAnulacion",
+          "type": "String?"
+        },
+        {
+          "name": "anuladoAt",
+          "type": "DateTime?"
+        },
+        {
+          "name": "anuladoPor",
+          "type": "String?"
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime"
+        }
+      ]
+    },
+    {
+      "id": "Caso",
+      "label": "Caso",
+      "row": 0,
+      "col": 1,
+      "tag": "Investigación",
+      "detail": "Puede existir sin IPS o sin brote. Si se elimina físicamente la referencia, el vínculo correspondiente queda vacío.",
+      "sources": [
+        {
+          "path": "prisma/schema.prisma",
+          "line": 81,
+          "end_line": 143
+        }
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "String",
+          "key": "pk"
+        },
+        {
+          "name": "broteId",
+          "type": "String?",
+          "key": "fk",
+          "references": "Brote.id"
+        },
+        {
+          "name": "ipsId",
+          "type": "String?",
+          "key": "fk",
+          "references": "Ips.id"
+        },
+        {
+          "name": "sivigilaId",
+          "type": "String?"
+        },
+        {
+          "name": "semanaEpidemiologica",
+          "type": "Int?"
+        },
+        {
+          "name": "fuente",
+          "type": "String"
+        },
+        {
+          "name": "nombres",
+          "type": "String"
+        },
+        {
+          "name": "apellidos",
+          "type": "String?"
+        },
+        {
+          "name": "tipoDocumento",
+          "type": "String?"
+        },
+        {
+          "name": "numeroDocumento",
+          "type": "String?"
+        },
+        {
+          "name": "fechaNacimiento",
+          "type": "DateTime?"
+        },
+        {
+          "name": "edad",
+          "type": "Int?"
+        },
+        {
+          "name": "unidadEdad",
+          "type": "String?"
+        },
+        {
+          "name": "sexo",
+          "type": "String?"
+        },
+        {
+          "name": "grupoPoblacional",
+          "type": "String?"
+        },
+        {
+          "name": "municipioResidencia",
+          "type": "String?"
+        },
+        {
+          "name": "servicioDiagnostico",
+          "type": "String?"
+        },
+        {
+          "name": "servicio48h",
+          "type": "String?"
+        },
+        {
+          "name": "fechaIngresoIps",
+          "type": "DateTime?"
+        },
+        {
+          "name": "fechaIngresoServicio",
+          "type": "DateTime?"
+        },
+        {
+          "name": "diagnosticoBase",
+          "type": "String?"
+        },
+        {
+          "name": "fechaInicioSintomas",
+          "type": "DateTime?"
+        },
+        {
+          "name": "fechaTomaMuestra",
+          "type": "DateTime?"
+        },
+        {
+          "name": "microorganismo",
+          "type": "String?"
+        },
+        {
+          "name": "tipoMuestra",
+          "type": "String?"
+        },
+        {
+          "name": "diagnosticoIaas",
+          "type": "String?"
+        },
+        {
+          "name": "tipoClasificacion",
+          "type": "String"
+        },
+        {
+          "name": "clasificacionIaas",
+          "type": "String?"
+        },
+        {
+          "name": "esCasoIndice",
+          "type": "Boolean"
+        },
+        {
+          "name": "esCasoPrimario",
+          "type": "Boolean"
+        },
+        {
+          "name": "perfilResistencia",
+          "type": "String?"
+        },
+        {
+          "name": "procedimientosInvasivos",
+          "type": "String?"
+        },
+        {
+          "name": "dispositivos",
+          "type": "String?"
+        },
+        {
+          "name": "medicamentosComunes",
+          "type": "String?"
+        },
+        {
+          "name": "antibioticos",
+          "type": "String?"
+        },
+        {
+          "name": "comorbilidades",
+          "type": "String?"
+        },
+        {
+          "name": "estadoPaciente",
+          "type": "String"
+        },
+        {
+          "name": "fechaDefuncion",
+          "type": "DateTime?"
+        },
+        {
+          "name": "anulado",
+          "type": "Boolean"
+        },
+        {
+          "name": "motivoAnulacion",
+          "type": "String?"
+        },
+        {
+          "name": "anuladoAt",
+          "type": "DateTime?"
+        },
+        {
+          "name": "anuladoPor",
+          "type": "String?"
+        },
+        {
+          "name": "notas",
+          "type": "String?"
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime"
+        }
+      ]
+    },
+    {
+      "id": "Aislamiento",
+      "label": "Aislamiento",
+      "row": 0,
+      "col": 2,
+      "tag": "Investigación",
+      "detail": "Cada hallazgo pertenece a un caso. Conserva la evaluación de remisión y la información del envío.",
+      "sources": [
+        {
+          "path": "prisma/schema.prisma",
+          "line": 156,
+          "end_line": 202
+        }
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "String",
+          "key": "pk"
+        },
+        {
+          "name": "casoId",
+          "type": "String",
+          "key": "fk",
+          "references": "Caso.id"
+        },
+        {
+          "name": "microorganismo",
+          "type": "String"
+        },
+        {
+          "name": "metodoIdentificacion",
+          "type": "String?"
+        },
+        {
+          "name": "tipoMuestra",
+          "type": "String?"
+        },
+        {
+          "name": "fechaTomaMuestra",
+          "type": "DateTime?"
+        },
+        {
+          "name": "servicio",
+          "type": "String?"
+        },
+        {
+          "name": "numeroAislamiento",
+          "type": "String?"
+        },
+        {
+          "name": "susceptibilidad",
+          "type": "String?"
+        },
+        {
+          "name": "pruebasDocumentadas",
+          "type": "String?"
+        },
+        {
+          "name": "mecanismoResistencia",
+          "type": "String?"
+        },
+        {
+          "name": "estadoEvaluacion",
+          "type": "String"
+        },
+        {
+          "name": "reglasActivadas",
+          "type": "String?"
+        },
+        {
+          "name": "requisitosPendientes",
+          "type": "String?"
+        },
+        {
+          "name": "advertencias",
+          "type": "String?"
+        },
+        {
+          "name": "versionReglas",
+          "type": "String?"
+        },
+        {
+          "name": "evaluadoEn",
+          "type": "DateTime?"
+        },
+        {
+          "name": "evaluadoPor",
+          "type": "String?"
+        },
+        {
+          "name": "remisionPorBrote",
+          "type": "String?"
+        },
+        {
+          "name": "registroEnvio",
+          "type": "String?"
+        },
+        {
+          "name": "notas",
+          "type": "String?"
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime"
+        }
+      ]
+    },
+    {
+      "id": "Sitrep",
+      "label": "Sitrep",
+      "row": 2,
+      "col": 1,
+      "tag": "Investigación",
+      "detail": "Informe de situación asociado al brote. Registra el tipo de informe y su envío. El archivo emitido se conserva en ReporteEmitido.",
+      "sources": [
+        {
+          "path": "prisma/schema.prisma",
+          "line": 205,
+          "end_line": 219
+        }
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "String",
+          "key": "pk"
+        },
+        {
+          "name": "broteId",
+          "type": "String",
+          "key": "fk",
+          "references": "Brote.id"
+        },
+        {
+          "name": "tipo",
+          "type": "String"
+        },
+        {
+          "name": "fechaGenerado",
+          "type": "DateTime"
+        },
+        {
+          "name": "fechaEnvio",
+          "type": "DateTime?"
+        },
+        {
+          "name": "enviado",
+          "type": "Boolean"
+        },
+        {
+          "name": "destinatario",
+          "type": "String"
+        },
+        {
+          "name": "contenido",
+          "type": "String?"
+        },
+        {
+          "name": "notas",
+          "type": "String?"
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime"
+        }
+      ]
+    },
+    {
+      "id": "MedidaControl",
+      "label": "MedidaControl",
+      "row": 2,
+      "col": 0,
+      "tag": "Investigación",
+      "detail": "Acción de control, responsable, fechas y evaluación de su efectividad.",
+      "sources": [
+        {
+          "path": "prisma/schema.prisma",
+          "line": 222,
+          "end_line": 239
+        }
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "String",
+          "key": "pk"
+        },
+        {
+          "name": "broteId",
+          "type": "String",
+          "key": "fk",
+          "references": "Brote.id"
+        },
+        {
+          "name": "categoria",
+          "type": "String"
+        },
+        {
+          "name": "descripcion",
+          "type": "String"
+        },
+        {
+          "name": "responsable",
+          "type": "String?"
+        },
+        {
+          "name": "fechaInicio",
+          "type": "DateTime?"
+        },
+        {
+          "name": "fechaFin",
+          "type": "DateTime?"
+        },
+        {
+          "name": "estado",
+          "type": "String"
+        },
+        {
+          "name": "efectividad",
+          "type": "String?"
+        },
+        {
+          "name": "metodoVerificacion",
+          "type": "String?"
+        },
+        {
+          "name": "cumplido",
+          "type": "Boolean?"
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime"
+        }
+      ]
+    },
+    {
+      "id": "ChecklistItem",
+      "label": "ChecklistItem",
+      "row": 1,
+      "col": 0,
+      "tag": "Investigación",
+      "detail": "La combinación de broteId y componente es única. Ambos campos por separado admiten repeticiones.",
+      "sources": [
+        {
+          "path": "prisma/schema.prisma",
+          "line": 242,
+          "end_line": 253
+        }
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "String",
+          "key": "pk"
+        },
+        {
+          "name": "broteId",
+          "type": "String",
+          "key": "fk",
+          "references": "Brote.id"
+        },
+        {
+          "name": "componente",
+          "type": "Int"
+        },
+        {
+          "name": "completado",
+          "type": "Boolean"
+        },
+        {
+          "name": "fechaCompletado",
+          "type": "DateTime?"
+        },
+        {
+          "name": "notas",
+          "type": "String?"
+        }
+      ]
+    },
+    {
+      "id": "Uda",
+      "label": "Uda",
+      "row": 1,
+      "col": 2,
+      "tag": "Investigación",
+      "detail": "El campo casoId es único. Cada caso tiene como máximo una unidad de análisis, vinculada también al brote.",
+      "sources": [
+        {
+          "path": "prisma/schema.prisma",
+          "line": 256,
+          "end_line": 277
+        }
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "String",
+          "key": "pk"
+        },
+        {
+          "name": "casoId",
+          "type": "String",
+          "key": [
+            "uk",
+            "fk"
+          ],
+          "references": "Caso.id"
+        },
+        {
+          "name": "broteId",
+          "type": "String",
+          "key": "fk",
+          "references": "Brote.id"
+        },
+        {
+          "name": "clasificacion",
+          "type": "String"
+        },
+        {
+          "name": "cuadroClinico",
+          "type": "String?"
+        },
+        {
+          "name": "fechaProbableExposicion",
+          "type": "DateTime?"
+        },
+        {
+          "name": "aislamientos",
+          "type": "String?"
+        },
+        {
+          "name": "antibiograma",
+          "type": "String?"
+        },
+        {
+          "name": "antibioticosDetalle",
+          "type": "String?"
+        },
+        {
+          "name": "antibioticoInicio",
+          "type": "DateTime?"
+        },
+        {
+          "name": "antibioticoFin",
+          "type": "DateTime?"
+        },
+        {
+          "name": "envioAislamientoIns",
+          "type": "Boolean"
+        },
+        {
+          "name": "causasDefuncion",
+          "type": "String?"
+        },
+        {
+          "name": "analisis",
+          "type": "String?"
+        },
+        {
+          "name": "fechaEnvio",
+          "type": "DateTime?"
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime"
+        }
+      ]
+    },
+    {
+      "id": "Trazabilidad",
+      "label": "Trazabilidad",
+      "row": 2,
+      "col": 2,
+      "tag": "Investigación",
+      "detail": "Medicamento o insumo investigado. La lista de casos receptores se conserva como texto.",
+      "sources": [
+        {
+          "path": "prisma/schema.prisma",
+          "line": 280,
+          "end_line": 295
+        }
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "String",
+          "key": "pk"
+        },
+        {
+          "name": "broteId",
+          "type": "String",
+          "key": "fk",
+          "references": "Brote.id"
+        },
+        {
+          "name": "tipo",
+          "type": "String"
+        },
+        {
+          "name": "nombre",
+          "type": "String"
+        },
+        {
+          "name": "lote",
+          "type": "String?"
+        },
+        {
+          "name": "marcaFabricante",
+          "type": "String?"
+        },
+        {
+          "name": "fechaVencimiento",
+          "type": "DateTime?"
+        },
+        {
+          "name": "proveedor",
+          "type": "String?"
+        },
+        {
+          "name": "casosReciben",
+          "type": "String?"
+        },
+        {
+          "name": "observaciones",
+          "type": "String?"
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime"
+        }
+      ]
+    },
+    {
+      "id": "MetaDataset",
+      "label": "MetaDataset",
+      "row": 0,
+      "col": 3,
+      "tag": "Historial",
+      "detail": "Identidad, generación y versión del conjunto activo. La revisión de almacenamiento en D1 se administra aparte.",
+      "sources": [
+        {
+          "path": "prisma/schema.prisma",
+          "line": 303,
+          "end_line": 312
+        }
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "String",
+          "key": "pk"
+        },
+        {
+          "name": "datasetId",
+          "type": "String",
+          "key": "uk"
+        },
+        {
+          "name": "generacion",
+          "type": "Int"
+        },
+        {
+          "name": "esquemaVersion",
+          "type": "Int"
+        },
+        {
+          "name": "appVersion",
+          "type": "String"
+        },
+        {
+          "name": "lineaBaseRegistrada",
+          "type": "Boolean"
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime"
+        }
+      ]
+    },
+    {
+      "id": "EventoAuditoria",
+      "label": "EventoAuditoria",
+      "row": 1,
+      "col": 3,
+      "tag": "Historial",
+      "detail": "Agrupa cambios por operación. Los identificadores de entidad, registro y brote son referencias históricas.",
+      "sources": [
+        {
+          "path": "prisma/schema.prisma",
+          "line": 317,
+          "end_line": 339
+        }
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "String",
+          "key": "pk"
+        },
+        {
+          "name": "operacionId",
+          "type": "String"
+        },
+        {
+          "name": "entidad",
+          "type": "String"
+        },
+        {
+          "name": "registroId",
+          "type": "String?"
+        },
+        {
+          "name": "registroEtiqueta",
+          "type": "String?"
+        },
+        {
+          "name": "broteId",
+          "type": "String?"
+        },
+        {
+          "name": "broteCodigo",
+          "type": "String?"
+        },
+        {
+          "name": "tipoOperacion",
+          "type": "String"
+        },
+        {
+          "name": "campos",
+          "type": "String?"
+        },
+        {
+          "name": "motivo",
+          "type": "String?"
+        },
+        {
+          "name": "responsable",
+          "type": "String"
+        },
+        {
+          "name": "procedencia",
+          "type": "String"
+        },
+        {
+          "name": "generacion",
+          "type": "Int"
+        },
+        {
+          "name": "resultado",
+          "type": "String"
+        },
+        {
+          "name": "detalleError",
+          "type": "String?"
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime"
+        }
+      ]
+    },
+    {
+      "id": "ReporteEmitido",
+      "label": "ReporteEmitido",
+      "row": 2,
+      "col": 3,
+      "tag": "Historial",
+      "detail": "Cada emisión conserva archivo, huella, instantánea y versión. Los enlaces al origen y a la emisión rectificada son referencias históricas.",
+      "sources": [
+        {
+          "path": "prisma/schema.prisma",
+          "line": 343,
+          "end_line": 368
+        }
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "String",
+          "key": "pk"
+        },
+        {
+          "name": "tipo",
+          "type": "String"
+        },
+        {
+          "name": "referenciaId",
+          "type": "String?"
+        },
+        {
+          "name": "referenciaTipo",
+          "type": "String?"
+        },
+        {
+          "name": "referenciaEtiqueta",
+          "type": "String?"
+        },
+        {
+          "name": "broteCodigo",
+          "type": "String?"
+        },
+        {
+          "name": "titulo",
+          "type": "String"
+        },
+        {
+          "name": "nombreArchivo",
+          "type": "String"
+        },
+        {
+          "name": "mimeType",
+          "type": "String"
+        },
+        {
+          "name": "tamanoBytes",
+          "type": "Int"
+        },
+        {
+          "name": "contenidoB64",
+          "type": "String"
+        },
+        {
+          "name": "checksumSha256",
+          "type": "String"
+        },
+        {
+          "name": "instantanea",
+          "type": "String"
+        },
+        {
+          "name": "version",
+          "type": "Int"
+        },
+        {
+          "name": "rectificaAId",
+          "type": "String?"
+        },
+        {
+          "name": "estado",
+          "type": "String"
+        },
+        {
+          "name": "motivoAnulacion",
+          "type": "String?"
+        },
+        {
+          "name": "emitidoPor",
+          "type": "String"
+        },
+        {
+          "name": "generacion",
+          "type": "Int"
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "Brote_Ips",
+      "from": "Brote",
+      "to": "Ips",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromOptional": true,
+      "toOptional": false,
+      "label": "ipsId",
+      "detail": "Brote.ipsId es obligatorio. Varios registros de Brote pueden referirse al mismo registro de Ips.",
+      "citations": [
+        {
+          "path": "prisma/schema.prisma",
+          "line": 34,
+          "end_line": 78
+        }
+      ]
+    },
+    {
+      "id": "Caso_Brote",
+      "from": "Caso",
+      "to": "Brote",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromOptional": true,
+      "toOptional": true,
+      "label": "broteId",
+      "detail": "Caso.broteId admite un valor nulo. Varios registros de Caso pueden referirse al mismo registro de Brote.",
+      "citations": [
+        {
+          "path": "prisma/schema.prisma",
+          "line": 81,
+          "end_line": 143
+        }
+      ]
+    },
+    {
+      "id": "Caso_Ips",
+      "from": "Caso",
+      "to": "Ips",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromOptional": true,
+      "toOptional": true,
+      "label": "ipsId",
+      "detail": "Caso.ipsId admite un valor nulo. Varios registros de Caso pueden referirse al mismo registro de Ips.",
+      "citations": [
+        {
+          "path": "prisma/schema.prisma",
+          "line": 81,
+          "end_line": 143
+        }
+      ]
+    },
+    {
+      "id": "Aislamiento_Caso",
+      "from": "Aislamiento",
+      "to": "Caso",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromOptional": true,
+      "toOptional": false,
+      "label": "casoId",
+      "detail": "Aislamiento.casoId es obligatorio. Varios registros de Aislamiento pueden referirse al mismo registro de Caso.",
+      "citations": [
+        {
+          "path": "prisma/schema.prisma",
+          "line": 156,
+          "end_line": 202
+        }
+      ]
+    },
+    {
+      "id": "Sitrep_Brote",
+      "from": "Sitrep",
+      "to": "Brote",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromOptional": true,
+      "toOptional": false,
+      "label": "broteId",
+      "detail": "Sitrep.broteId es obligatorio. Varios registros de Sitrep pueden referirse al mismo registro de Brote.",
+      "citations": [
+        {
+          "path": "prisma/schema.prisma",
+          "line": 205,
+          "end_line": 219
+        }
+      ]
+    },
+    {
+      "id": "MedidaControl_Brote",
+      "from": "MedidaControl",
+      "to": "Brote",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromOptional": true,
+      "toOptional": false,
+      "label": "broteId",
+      "detail": "MedidaControl.broteId es obligatorio. Varios registros de MedidaControl pueden referirse al mismo registro de Brote.",
+      "citations": [
+        {
+          "path": "prisma/schema.prisma",
+          "line": 222,
+          "end_line": 239
+        }
+      ]
+    },
+    {
+      "id": "ChecklistItem_Brote",
+      "from": "ChecklistItem",
+      "to": "Brote",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromOptional": true,
+      "toOptional": false,
+      "label": "broteId",
+      "detail": "ChecklistItem.broteId es obligatorio. Varios registros de ChecklistItem pueden referirse al mismo registro de Brote.",
+      "citations": [
+        {
+          "path": "prisma/schema.prisma",
+          "line": 242,
+          "end_line": 253
+        }
+      ]
+    },
+    {
+      "id": "Uda_Caso",
+      "from": "Uda",
+      "to": "Caso",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "fromOptional": true,
+      "toOptional": false,
+      "label": "casoId",
+      "detail": "Uda.casoId es obligatorio. Un caso puede tener una sola UDA.",
+      "citations": [
+        {
+          "path": "prisma/schema.prisma",
+          "line": 256,
+          "end_line": 277
+        }
+      ]
+    },
+    {
+      "id": "Uda_Brote",
+      "from": "Uda",
+      "to": "Brote",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromOptional": true,
+      "toOptional": false,
+      "label": "broteId",
+      "detail": "Uda.broteId es obligatorio. Varios registros de Uda pueden referirse al mismo registro de Brote.",
+      "citations": [
+        {
+          "path": "prisma/schema.prisma",
+          "line": 256,
+          "end_line": 277
+        }
+      ]
+    },
+    {
+      "id": "Trazabilidad_Brote",
+      "from": "Trazabilidad",
+      "to": "Brote",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromOptional": true,
+      "toOptional": false,
+      "label": "broteId",
+      "detail": "Trazabilidad.broteId es obligatorio. Varios registros de Trazabilidad pueden referirse al mismo registro de Brote.",
+      "citations": [
+        {
+          "path": "prisma/schema.prisma",
+          "line": 280,
+          "end_line": 295
+        }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Cómo leer las columnas",
+      "items": [
+        "Se muestran los tipos declarados en Prisma. El signo ? indica que el campo admite un valor nulo."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Claves únicas",
+      "items": [
+        "Uda.casoId impide registrar dos unidades para el mismo caso. En ChecklistItem la restricción única combina broteId y componente."
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Referencias históricas",
+      "items": [
+        "Solo se trazan las diez relaciones declaradas en Prisma. Auditoría y emisiones guardan identificadores históricos independientes del registro activo."
+      ]
+    }
+  ]
+}

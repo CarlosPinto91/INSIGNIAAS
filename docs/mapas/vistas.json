@@ -1,0 +1,711 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "INSIGNIAAS · Mapa de navegación",
+    "locale": "es",
+    "output": "vistas.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/CarlosPinto91/INSIGNIAAS",
+      "revision": "9e229ad6d8fa3e4bf5cc81854fb6b34c6ca4881d"
+    }
+  },
+  "nodes": [
+    {
+      "id": "app",
+      "label": "INSIGNIAAS",
+      "sublabel": "8 vistas y un asistente",
+      "detail": "La aplicación comienza en el Panel principal. El menú cambia la vista y la selección de un brote abre su expediente.",
+      "sources": [
+        {
+          "path": "src/app/page.tsx",
+          "line": 26,
+          "end_line": 57
+        },
+        {
+          "path": "src/lib/iaas/ui-store.ts",
+          "line": 1,
+          "end_line": 22
+        },
+        {
+          "path": "src/app/page.tsx",
+          "line": 168,
+          "end_line": 184
+        }
+      ]
+    },
+    {
+      "id": "panel",
+      "label": "Panel principal",
+      "sublabel": "Actividad y accesos",
+      "detail": "Consulta los totales y abre un brote desde la tabla. También hay accesos a Importar, Alertas, Indicadores e IPS.",
+      "sources": [
+        {
+          "path": "src/app/page.tsx",
+          "line": 27,
+          "end_line": 27
+        },
+        {
+          "path": "src/components/iaas/dashboard/dashboard-view.tsx",
+          "line": 53,
+          "end_line": 89
+        },
+        {
+          "path": "src/components/iaas/dashboard/dashboard-view.tsx",
+          "line": 249,
+          "end_line": 330
+        }
+      ],
+      "parent": "app"
+    },
+    {
+      "id": "brotes",
+      "label": "Brotes",
+      "sublabel": "Listado y expediente",
+      "detail": "Selecciona una IPS para crear el brote. Al abrirlo, sus ocho pestañas reúnen la investigación, el análisis y los informes.",
+      "sources": [
+        {
+          "path": "src/app/page.tsx",
+          "line": 28,
+          "end_line": 28
+        },
+        {
+          "path": "src/components/iaas/brotes/brotes-view.tsx",
+          "line": 65,
+          "end_line": 120
+        },
+        {
+          "path": "src/app/api/brotes/route.ts",
+          "line": 96,
+          "end_line": 157
+        }
+      ],
+      "parent": "app"
+    },
+    {
+      "id": "resumen",
+      "label": "Resumen",
+      "sublabel": "Fechas, IPS e hipótesis",
+      "detail": "Revisa la identificación del brote, el agente, la población y la hipótesis. La cabecera permite descargar la matriz y la cápsula.",
+      "sources": [
+        {
+          "path": "src/components/iaas/brotes/brote-detail.tsx",
+          "line": 274,
+          "end_line": 275
+        },
+        {
+          "path": "src/components/iaas/brotes/brote-detail.tsx",
+          "line": 298,
+          "end_line": 394
+        },
+        {
+          "path": "src/components/iaas/brotes/brote-detail.tsx",
+          "line": 165,
+          "end_line": 180
+        }
+      ],
+      "parent": "brotes"
+    },
+    {
+      "id": "componentes",
+      "label": "Componentes",
+      "sublabel": "14 pasos con notas",
+      "detail": "Cada nuevo brote recibe su propia lista. Marca el avance de cada componente y guarda las notas de la investigación.",
+      "sources": [
+        {
+          "path": "src/components/iaas/brotes/brote-detail.tsx",
+          "line": 275,
+          "end_line": 276
+        },
+        {
+          "path": "src/lib/iaas/constants.ts",
+          "line": 15,
+          "end_line": 30
+        },
+        {
+          "path": "src/components/iaas/brotes/checklist-panel.tsx",
+          "line": 25,
+          "end_line": 83
+        }
+      ],
+      "parent": "brotes"
+    },
+    {
+      "id": "vinculos",
+      "label": "Casos",
+      "sublabel": "Altas y vínculos",
+      "detail": "Crea un caso dentro del brote o busca registros sin vínculo. Es posible desvincular un caso sin anularlo.",
+      "sources": [
+        {
+          "path": "src/components/iaas/brotes/brote-detail.tsx",
+          "line": 278,
+          "end_line": 279
+        },
+        {
+          "path": "src/components/iaas/brotes/casos-brote-panel.tsx",
+          "line": 55,
+          "end_line": 134
+        },
+        {
+          "path": "src/components/iaas/brotes/brote-caso-dialog.tsx",
+          "line": 233,
+          "end_line": 272
+        }
+      ],
+      "parent": "brotes"
+    },
+    {
+      "id": "curva",
+      "label": "Curva epidémica",
+      "sublabel": "Inicio de síntomas",
+      "detail": "Distingue infecciones de colonizaciones y revisa los casos que quedaron fuera por falta de fecha o de clasificación.",
+      "sources": [
+        {
+          "path": "src/components/iaas/brotes/brote-detail.tsx",
+          "line": 281,
+          "end_line": 282
+        },
+        {
+          "path": "src/app/api/brotes/[id]/route.ts",
+          "line": 9,
+          "end_line": 43
+        },
+        {
+          "path": "src/components/iaas/brotes/curva-epidemica.tsx",
+          "line": 11,
+          "end_line": 68
+        }
+      ],
+      "parent": "brotes"
+    },
+    {
+      "id": "medidas",
+      "label": "Medidas",
+      "sublabel": "Acciones y seguimiento",
+      "detail": "Registra una acción de control, responsable y fechas. Actualiza su estado y valora su efectividad.",
+      "sources": [
+        {
+          "path": "src/components/iaas/brotes/brote-detail.tsx",
+          "line": 284,
+          "end_line": 285
+        },
+        {
+          "path": "src/components/iaas/brotes/medidas-panel.tsx",
+          "line": 99,
+          "end_line": 172
+        },
+        {
+          "path": "prisma/schema.prisma",
+          "line": 222,
+          "end_line": 239
+        }
+      ],
+      "parent": "brotes"
+    },
+    {
+      "id": "sitrep",
+      "label": "SITREP",
+      "sublabel": "Informe de situación",
+      "detail": "Genera el informe, descarga la emisión y registra el envío por separado. La API también permite crear un PDF con datos actuales.",
+      "sources": [
+        {
+          "path": "src/components/iaas/brotes/brote-detail.tsx",
+          "line": 287,
+          "end_line": 288
+        },
+        {
+          "path": "src/components/iaas/brotes/sitreps-panel.tsx",
+          "line": 91,
+          "end_line": 160
+        },
+        {
+          "path": "src/app/api/export/sitrep/[sitrepId]/route.ts",
+          "line": 60,
+          "end_line": 85
+        }
+      ],
+      "parent": "brotes"
+    },
+    {
+      "id": "uda",
+      "label": "Muertes (UDA)",
+      "sublabel": "Unidad de análisis",
+      "detail": "Se admite una unidad de análisis por caso fallecido vinculado a un brote. El panel permite descargar el documento.",
+      "sources": [
+        {
+          "path": "src/components/iaas/brotes/brote-detail.tsx",
+          "line": 290,
+          "end_line": 291
+        },
+        {
+          "path": "src/app/api/udas/route.ts",
+          "line": 8,
+          "end_line": 30
+        },
+        {
+          "path": "src/components/iaas/brotes/uda-panel.tsx",
+          "line": 302,
+          "end_line": 314
+        }
+      ],
+      "parent": "brotes"
+    },
+    {
+      "id": "trazas",
+      "label": "Trazabilidad",
+      "sublabel": "Insumos y medicamentos",
+      "detail": "Registra lote, fabricante, proveedor y casos que recibieron el producto investigado.",
+      "sources": [
+        {
+          "path": "src/components/iaas/brotes/brote-detail.tsx",
+          "line": 293,
+          "end_line": 294
+        },
+        {
+          "path": "src/components/iaas/brotes/trazabilidad-panel.tsx",
+          "line": 91,
+          "end_line": 151
+        },
+        {
+          "path": "prisma/schema.prisma",
+          "line": 280,
+          "end_line": 295
+        }
+      ],
+      "parent": "brotes"
+    },
+    {
+      "id": "casos",
+      "label": "Casos IAAS",
+      "sublabel": "Matriz de caracterización",
+      "detail": "Filtra los registros, consulta la ficha y abre el brote si el caso está vinculado. Puedes descargar la matriz completa.",
+      "sources": [
+        {
+          "path": "src/app/page.tsx",
+          "line": 29,
+          "end_line": 29
+        },
+        {
+          "path": "src/components/iaas/casos/casos-view.tsx",
+          "line": 110,
+          "end_line": 139
+        },
+        {
+          "path": "src/components/iaas/casos/casos-view.tsx",
+          "line": 224,
+          "end_line": 240
+        }
+      ],
+      "parent": "app"
+    },
+    {
+      "id": "ficha",
+      "label": "Ficha del caso",
+      "sublabel": "Detalle y brote asociado",
+      "detail": "El panel de detalle recupera el caso y permite abrir directamente su expediente cuando hay un brote asociado.",
+      "sources": [
+        {
+          "path": "src/components/iaas/casos/caso-detalle.tsx",
+          "line": 33,
+          "end_line": 95
+        }
+      ],
+      "parent": "casos"
+    },
+    {
+      "id": "aislamientos",
+      "label": "Aislamientos",
+      "sublabel": "Laboratorio y remisión",
+      "detail": "Consulta la evaluación de remisión al INS. El registro de envío es una acción independiente.",
+      "sources": [
+        {
+          "path": "src/components/iaas/casos/caso-detalle.tsx",
+          "line": 240,
+          "end_line": 260
+        },
+        {
+          "path": "src/components/iaas/casos/caso-aislamientos.tsx",
+          "line": 548,
+          "end_line": 596
+        }
+      ],
+      "parent": "casos"
+    },
+    {
+      "id": "importar",
+      "label": "Importar",
+      "sublabel": "Sistema de vigilancia",
+      "detail": "Carga el archivo y revisa la correspondencia de las columnas. Si cambias las opciones, actualiza el informe antes de ejecutar la importación.",
+      "sources": [
+        {
+          "path": "src/app/page.tsx",
+          "line": 30,
+          "end_line": 30
+        },
+        {
+          "path": "src/components/iaas/import/import-view.tsx",
+          "line": 163,
+          "end_line": 243
+        },
+        {
+          "path": "src/components/iaas/import/import-view.tsx",
+          "line": 735,
+          "end_line": 751
+        }
+      ],
+      "parent": "app"
+    },
+    {
+      "id": "previa",
+      "label": "Vista previa",
+      "sublabel": "Mapeo y calidad",
+      "detail": "Comprueba fechas, duplicados y advertencias antes de confirmar la carga.",
+      "sources": [
+        {
+          "path": "src/components/iaas/import/import-view.tsx",
+          "line": 191,
+          "end_line": 227
+        },
+        {
+          "path": "src/app/api/importaciones/preview/route.ts",
+          "line": 55,
+          "end_line": 108
+        }
+      ],
+      "parent": "importar"
+    },
+    {
+      "id": "lote",
+      "label": "Importación por lote",
+      "sublabel": "Casos y auditoría",
+      "detail": "Los registros incorporados comparten un identificador de operación. El resumen del lote permite rastrear la carga.",
+      "sources": [
+        {
+          "path": "src/app/api/importaciones/ejecutar/route.ts",
+          "line": 212,
+          "end_line": 304
+        },
+        {
+          "path": "src/components/iaas/import/import-view.tsx",
+          "line": 738,
+          "end_line": 750
+        }
+      ],
+      "parent": "importar"
+    },
+    {
+      "id": "alertas",
+      "label": "Alertas",
+      "sublabel": "Plazos y vencimientos",
+      "detail": "Filtra por gravedad y abre el brote relacionado. Se controlan la notificación, los SITREP, el cierre y los análisis pendientes.",
+      "sources": [
+        {
+          "path": "src/app/page.tsx",
+          "line": 31,
+          "end_line": 31
+        },
+        {
+          "path": "src/components/iaas/alertas/alertas-view.tsx",
+          "line": 230,
+          "end_line": 246
+        },
+        {
+          "path": "src/app/api/alertas/route.ts",
+          "line": 118,
+          "end_line": 211
+        }
+      ],
+      "parent": "app"
+    },
+    {
+      "id": "indicadores",
+      "label": "Indicadores",
+      "sublabel": "Filtros, gráficas y mapa",
+      "detail": "Selecciona el año y la población. Al filtrar casos, el cálculo deja de utilizar el total de expuestos del brote. Desde el detalle puedes abrir el expediente.",
+      "sources": [
+        {
+          "path": "src/app/page.tsx",
+          "line": 32,
+          "end_line": 32
+        },
+        {
+          "path": "src/app/api/indicadores/route.ts",
+          "line": 12,
+          "end_line": 54
+        },
+        {
+          "path": "src/components/iaas/indicadores/indicadores-view.tsx",
+          "line": 578,
+          "end_line": 604
+        }
+      ],
+      "parent": "app"
+    },
+    {
+      "id": "mapa",
+      "label": "Mapa de brotes",
+      "sublabel": "Departamento y municipio",
+      "detail": "El mapa usa la localización de la IPS. La geometría se carga desde los archivos cartográficos de la aplicación.",
+      "sources": [
+        {
+          "path": "src/components/iaas/indicadores/mapa-brotes.tsx",
+          "line": 19,
+          "end_line": 62
+        },
+        {
+          "path": "src/components/iaas/indicadores/indicadores-view.tsx",
+          "line": 480,
+          "end_line": 487
+        },
+        {
+          "path": "src/app/api/indicadores/route.ts",
+          "line": 45,
+          "end_line": 79
+        }
+      ],
+      "parent": "indicadores"
+    },
+    {
+      "id": "ips",
+      "label": "IPS",
+      "sublabel": "Directorio territorial",
+      "detail": "Registra y edita las instituciones. Si ya hay casos o brotes asociados, la baja desactiva la institución y conserva sus vínculos.",
+      "sources": [
+        {
+          "path": "src/app/page.tsx",
+          "line": 33,
+          "end_line": 33
+        },
+        {
+          "path": "src/components/iaas/ips/ips-view.tsx",
+          "line": 330,
+          "end_line": 371
+        },
+        {
+          "path": "src/app/api/ips/[id]/route.ts",
+          "line": 61,
+          "end_line": 107
+        }
+      ],
+      "parent": "app"
+    },
+    {
+      "id": "historial",
+      "label": "Historial y respaldos",
+      "sublabel": "Cambios y conservación",
+      "detail": "Consulta el conjunto activo y elige entre cinco pestañas para revisar las operaciones, los archivos y los controles de la copia local.",
+      "sources": [
+        {
+          "path": "src/app/page.tsx",
+          "line": 34,
+          "end_line": 34
+        },
+        {
+          "path": "src/components/iaas/historial/historial-view.tsx",
+          "line": 34,
+          "end_line": 55
+        },
+        {
+          "path": "src/components/iaas/historial/historial-view.tsx",
+          "line": 139,
+          "end_line": 172
+        }
+      ],
+      "parent": "app"
+    },
+    {
+      "id": "cambios",
+      "label": "Historial de cambios",
+      "sublabel": "Auditoría por operación",
+      "detail": "Filtra el historial y revisa los cambios que pertenecen a un mismo guardado.",
+      "sources": [
+        {
+          "path": "src/components/iaas/historial/historial-view.tsx",
+          "line": 141,
+          "end_line": 143
+        },
+        {
+          "path": "src/components/iaas/historial/tab-auditoria.tsx",
+          "line": 242,
+          "end_line": 275
+        },
+        {
+          "path": "prisma/schema.prisma",
+          "line": 317,
+          "end_line": 339
+        }
+      ],
+      "parent": "historial"
+    },
+    {
+      "id": "respaldo",
+      "label": "Respaldo y restauración",
+      "sublabel": "Archivo completo",
+      "detail": "Genera un respaldo o valida un archivo antes de restaurarlo. Si cambia la huella confirmada, el servidor rechaza la restauración.",
+      "sources": [
+        {
+          "path": "src/components/iaas/historial/historial-view.tsx",
+          "line": 144,
+          "end_line": 146
+        },
+        {
+          "path": "src/components/iaas/historial/tab-respaldo.tsx",
+          "line": 290,
+          "end_line": 333
+        },
+        {
+          "path": "src/app/api/respaldos/restaurar/route.ts",
+          "line": 16,
+          "end_line": 49
+        }
+      ],
+      "parent": "historial"
+    },
+    {
+      "id": "recuperacion",
+      "label": "Recuperación",
+      "sublabel": "Punto anterior",
+      "detail": "Compara el estado actual con el punto seleccionado. La aplicación pide confirmación y motivo antes de aplicarlo.",
+      "sources": [
+        {
+          "path": "src/components/iaas/historial/historial-view.tsx",
+          "line": 147,
+          "end_line": 149
+        },
+        {
+          "path": "src/components/iaas/historial/tab-recuperacion.tsx",
+          "line": 36,
+          "end_line": 83
+        },
+        {
+          "path": "src/app/api/respaldos/recuperar/route.ts",
+          "line": 17,
+          "end_line": 85
+        }
+      ],
+      "parent": "historial"
+    },
+    {
+      "id": "reportes",
+      "label": "Reportes emitidos",
+      "sublabel": "Versiones conservadas",
+      "detail": "Descarga una emisión, rectifícala o anúlala. La rectificación conserva el enlace a la versión anterior.",
+      "sources": [
+        {
+          "path": "src/components/iaas/historial/historial-view.tsx",
+          "line": 150,
+          "end_line": 152
+        },
+        {
+          "path": "src/components/iaas/historial/tab-reportes.tsx",
+          "line": 188,
+          "end_line": 244
+        },
+        {
+          "path": "src/lib/iaas/emisiones.ts",
+          "line": 209,
+          "end_line": 269
+        }
+      ],
+      "parent": "historial"
+    },
+    {
+      "id": "limites",
+      "label": "Límites de protección",
+      "sublabel": "Datos y accesos",
+      "detail": "Distingue las medidas implementadas de las que faltan, entre ellas la verificación de identidad en la copia local.",
+      "sources": [
+        {
+          "path": "src/components/iaas/historial/historial-view.tsx",
+          "line": 153,
+          "end_line": 155
+        },
+        {
+          "path": "src/components/iaas/historial/tab-limites.tsx",
+          "line": 12,
+          "end_line": 76
+        }
+      ],
+      "parent": "historial"
+    },
+    {
+      "id": "chat",
+      "label": "Asistente de IA",
+      "sublabel": "Disponible en las 8 vistas",
+      "detail": "El panel flotante envía el historial y la vista activa al servidor. Puedes continuar en la misma pantalla.",
+      "sources": [
+        {
+          "path": "src/app/page.tsx",
+          "line": 174,
+          "end_line": 183
+        },
+        {
+          "path": "src/components/iaas/asistente/asistente-panel.tsx",
+          "line": 317,
+          "end_line": 351
+        }
+      ],
+      "parent": "app"
+    },
+    {
+      "id": "directa",
+      "label": "Consultas directas",
+      "sublabel": "Matriz y recuentos",
+      "detail": "La petición inequívoca de la matriz completa y un primer recuento simple por sexo pueden resolverse sin credenciales externas.",
+      "sources": [
+        {
+          "path": "src/app/api/asistente/route.ts",
+          "line": 154,
+          "end_line": 178
+        }
+      ],
+      "parent": "chat"
+    },
+    {
+      "id": "modelo",
+      "label": "Con un modelo",
+      "sublabel": "Resumen y descargas",
+      "detail": "Para otras consultas, el servidor prepara el contexto, recorre los proveedores configurados y valida las acciones de descarga propuestas.",
+      "sources": [
+        {
+          "path": "src/app/api/asistente/route.ts",
+          "line": 180,
+          "end_line": 199
+        },
+        {
+          "path": "src/lib/iaas/asistente/router.ts",
+          "line": 66,
+          "end_line": 123
+        }
+      ],
+      "parent": "chat"
+    }
+  ],
+  "layout": {
+    "direction": "right"
+  },
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Un expediente, varias entradas",
+      "items": [
+        "También puedes abrir un brote desde el panel, una alerta, el caso vinculado o la tabla de indicadores."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Dos formas de consultar casos",
+      "items": [
+        "Casos IAAS reúne la matriz completa. La pestaña Casos de un expediente se concentra en los registros de ese brote."
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "El chat acompaña al menú",
+      "items": [
+        "El asistente se abre sobre la vista actual. Los ocho destinos del menú siguen disponibles."
+      ]
+    }
+  ]
+}

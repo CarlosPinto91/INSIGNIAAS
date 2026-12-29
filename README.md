@@ -8,6 +8,7 @@
   <strong><a href="https://insignias.carlos9106.chatgpt.site">Abrir INSIGNIAAS</a></strong> &nbsp; · &nbsp;
   <a href="#cómo-se-investiga-un-brote">Guía de uso</a> &nbsp; · &nbsp;
   <a href="#asistente-de-ia">Asistente de IA</a> &nbsp; · &nbsp;
+  <a href="docs/mapa.md">Mapa de la aplicación</a> &nbsp; · &nbsp;
   <a href="docs/arquitectura.md">Arquitectura</a> &nbsp; · &nbsp;
   <a href="#ejecutar-en-local">Ejecutar en local</a>
 </p>
@@ -49,11 +50,13 @@ Los recuentos directos y la descarga completa funcionan sin credenciales de IA. 
 
 [Ver la conversación de ejemplo](recursos/asistente.png) · [Seguir el recorrido de una consulta](docs/arquitectura.md#asistente-de-ia)
 
-## Ingeniería de la aplicación
+## Mapa de la aplicación
 
-La interfaz en **React y TypeScript** se comunica con un **Cloudflare Worker**. Sus **39 rutas de API** atienden el expediente, los indicadores, los informes y el asistente. El servidor consulta los **12 modelos de Prisma** mediante SQLite en WebAssembly y conserva los cambios en D1 y R2.
+Puedes abrir el mismo expediente desde **Brotes**, la tabla del **Panel principal**, un caso vinculado, una alerta con brote o el detalle de **Indicadores**. Las flechas muestran estos accesos y el paso entre **Importar** y **Casos IAAS**. Las líneas punteadas indican qué vistas comparten información con el expediente.
 
-[![Mapa de las ocho vistas, el asistente de IA, las funciones del Worker, la persistencia del expediente y la conexión opcional con proveedores de IA.](recursos/arquitectura.svg)](docs/arquitectura.md)
+[![Mapa de INSIGNIAAS con las ocho vistas, las ocho pestañas de Brotes y el asistente de IA.](recursos/mapa-insigniaas.svg)](docs/mapa.md)
+
+[**Explorar el mapa completo**](docs/mapa.md) · [Arquitectura del Worker](docs/arquitectura.md) · [39 rutas de API](docs/api.md) · [12 modelos de datos](docs/mapa.md#modelo-de-datos)
 
 ## Ejecutar en local
 

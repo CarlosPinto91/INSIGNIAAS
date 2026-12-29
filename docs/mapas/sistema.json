@@ -1,0 +1,652 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "INSIGNIAAS · Arquitectura de la aplicación",
+    "locale": "es",
+    "output": "sistema.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/CarlosPinto91/INSIGNIAAS",
+      "revision": "9e229ad6d8fa3e4bf5cc81854fb6b34c6ca4881d"
+    }
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "components": [
+    {
+      "id": "web",
+      "row": 0,
+      "col": 0,
+      "type": "frontend",
+      "icon": "frontend",
+      "label": "Cliente React",
+      "sublabel": "8 vistas y chat",
+      "detail": "La aplicación monta el menú en una sola página. El estado de navegación permite abrir el mismo expediente desde varias vistas.",
+      "sources": [
+        {
+          "path": "sites/client.tsx",
+          "line": 1,
+          "end_line": 10
+        },
+        {
+          "path": "src/app/page.tsx",
+          "line": 26,
+          "end_line": 57
+        },
+        {
+          "path": "src/app/page.tsx",
+          "line": 168,
+          "end_line": 183
+        }
+      ]
+    },
+    {
+      "id": "worker",
+      "row": 0,
+      "col": 1,
+      "type": "backend",
+      "icon": "gateway",
+      "label": "Cloudflare Worker",
+      "sublabel": "Origen, ruta y método",
+      "detail": "El Worker busca la ruta y selecciona la operación HTTP. Rechaza orígenes ajenos en operaciones de escritura si se declara Origin, y devuelve 404 o 405 si faltan la ruta o el método.",
+      "sources": [
+        {
+          "path": "sites/worker.ts",
+          "line": 5,
+          "end_line": 26
+        },
+        {
+          "path": "sites/build.mjs",
+          "line": 5,
+          "end_line": 18
+        }
+      ]
+    },
+    {
+      "id": "sesion",
+      "row": 0,
+      "col": 2,
+      "type": "backend",
+      "icon": "sync",
+      "label": "Expediente",
+      "sublabel": "Una copia por petición",
+      "detail": "Antes de ejecutar la ruta, conExpediente consulta el manifiesto y abre una copia en memoria. Después publica los cambios si la revisión inicial sigue vigente.",
+      "sources": [
+        {
+          "path": "sites/storage.ts",
+          "line": 47,
+          "end_line": 85
+        }
+      ]
+    },
+    {
+      "id": "d1",
+      "row": 0,
+      "col": 3,
+      "type": "database",
+      "icon": "database",
+      "label": "Cloudflare D1",
+      "sublabel": "Revisión y manifiesto",
+      "detail": "El manifiesto identifica la copia de SQLite y las claves de los archivos. Una actualización condicional incrementa la revisión.",
+      "sources": [
+        {
+          "path": "sites/storage.ts",
+          "line": 49,
+          "end_line": 56
+        },
+        {
+          "path": "sites/storage.ts",
+          "line": 72,
+          "end_line": 83
+        }
+      ]
+    },
+    {
+      "id": "assets",
+      "row": 1,
+      "col": 0,
+      "type": "cloud",
+      "icon": "globe",
+      "label": "Recursos web",
+      "sublabel": "Cliente y cartografía",
+      "detail": "Vite compila la interfaz. El mapa de indicadores solicita archivos estáticos por departamento o municipio.",
+      "sources": [
+        {
+          "path": "sites/build.mjs",
+          "line": 1,
+          "end_line": 16
+        },
+        {
+          "path": "sites/local.mjs",
+          "line": 29,
+          "end_line": 46
+        },
+        {
+          "path": "src/components/iaas/indicadores/mapa-brotes.tsx",
+          "line": 19,
+          "end_line": 42
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "row": 1,
+      "col": 1,
+      "type": "backend",
+      "icon": "server",
+      "label": "39 rutas de API",
+      "sublabel": "Vigilancia y gestión",
+      "detail": "Las rutas cubren brotes, casos, IPS, laboratorio, medidas, importación, alertas, indicadores, asistente, documentos, auditoría y respaldos. El registro también incluye una ruta raíz.",
+      "sources": [
+        {
+          "path": "sites/routes.generated.ts",
+          "line": 1,
+          "end_line": 79
+        },
+        {
+          "path": "src/app/api/brotes/[id]/route.ts",
+          "line": 9,
+          "end_line": 46
+        },
+        {
+          "path": "src/app/api/indicadores/route.ts",
+          "line": 12,
+          "end_line": 42
+        }
+      ]
+    },
+    {
+      "id": "sql",
+      "row": 1,
+      "col": 2,
+      "type": "database",
+      "icon": "cache",
+      "label": "Prisma y SQLite",
+      "sublabel": "12 modelos en WASM",
+      "detail": "El adaptador enlaza Prisma con una conexión SQLite en WebAssembly. Cada petición usa su propio cliente, que se desconecta al finalizar.",
+      "sources": [
+        {
+          "path": "sites/storage.ts",
+          "line": 12,
+          "end_line": 23
+        },
+        {
+          "path": "src/lib/db.ts",
+          "line": 1,
+          "end_line": 10
+        },
+        {
+          "path": "sites/storage.ts",
+          "line": 58,
+          "end_line": 86
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "row": 1,
+      "col": 3,
+      "type": "database",
+      "icon": "bucket",
+      "label": "Cloudflare R2",
+      "sublabel": "Copias y archivos",
+      "detail": "Cada versión de la base y cada archivo pendiente se escriben bajo una clave nueva. La lectura de la base puede aprovechar una copia en caché de hasta 2 MiB.",
+      "sources": [
+        {
+          "path": "sites/storage.ts",
+          "line": 53,
+          "end_line": 75
+        },
+        {
+          "path": "sites/snapshot-cache.ts",
+          "line": 1,
+          "end_line": 12
+        },
+        {
+          "path": "sites/files.ts",
+          "line": 10,
+          "end_line": 30
+        }
+      ]
+    },
+    {
+      "id": "ia",
+      "row": 2,
+      "col": 0,
+      "type": "external",
+      "icon": "brain",
+      "label": "Proveedores de IA",
+      "sublabel": "Conexión opcional",
+      "detail": "El selector prueba Groq, Cloudflare, OpenRouter, NVIDIA, Mistral y Cerebras en orden. Omite opciones sin credenciales o en pausa y devuelve la primera respuesta válida.",
+      "sources": [
+        {
+          "path": "src/lib/iaas/asistente/proveedores.server.ts",
+          "line": 1,
+          "end_line": 20
+        },
+        {
+          "path": "src/lib/iaas/asistente/router.ts",
+          "line": 66,
+          "end_line": 123
+        }
+      ]
+    },
+    {
+      "id": "chat",
+      "row": 2,
+      "col": 1,
+      "type": "backend",
+      "icon": "bot",
+      "label": "Asistente",
+      "sublabel": "Recuento o contexto",
+      "detail": "La descarga completa y ciertos recuentos iniciales se resuelven en el servidor. Las demás consultas requieren un modelo. Las acciones sugeridas se comprueban antes de mostrarlas.",
+      "sources": [
+        {
+          "path": "src/app/api/asistente/route.ts",
+          "line": 155,
+          "end_line": 199
+        },
+        {
+          "path": "src/lib/iaas/asistente/contexto.ts",
+          "line": 83,
+          "end_line": 135
+        }
+      ]
+    },
+    {
+      "id": "informe",
+      "row": 2,
+      "col": 2,
+      "type": "backend",
+      "icon": "doc",
+      "label": "Emisiones",
+      "sublabel": "Word, Excel y PDF",
+      "detail": "Cápsula, unidad de análisis, SITREP y matriz tienen rutas de exportación. El SITREP en Word recupera la emisión activa o archiva una nueva. El PDF refleja los datos actuales.",
+      "sources": [
+        {
+          "path": "sites/routes.generated.ts",
+          "line": 32,
+          "end_line": 39
+        },
+        {
+          "path": "src/app/api/export/sitrep/[sitrepId]/route.ts",
+          "line": 60,
+          "end_line": 86
+        },
+        {
+          "path": "src/app/api/export/matriz/[broteId]/route.ts",
+          "line": 111,
+          "end_line": 140
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "web-worker",
+      "from": "web",
+      "to": "worker",
+      "label": "Solicita /api/",
+      "detail": "Las vistas consultan la API. El chat envía la conversación y el nombre de la vista activa.",
+      "citations": [
+        {
+          "path": "src/components/iaas/dashboard/dashboard-view.tsx",
+          "line": 53,
+          "end_line": 65
+        },
+        {
+          "path": "src/components/iaas/asistente/asistente-panel.tsx",
+          "line": 317,
+          "end_line": 342
+        },
+        {
+          "path": "sites/worker.ts",
+          "line": 5,
+          "end_line": 18
+        }
+      ],
+      "variant": "emphasis"
+    },
+    {
+      "id": "worker-web",
+      "from": "worker",
+      "to": "web",
+      "label": "Datos o error",
+      "detail": "El Worker devuelve la respuesta con Cache-Control sin almacenamiento. Los errores de validación y de ejecución regresan al cliente.",
+      "citations": [
+        {
+          "path": "sites/worker.ts",
+          "line": 8,
+          "end_line": 28
+        }
+      ]
+    },
+    {
+      "id": "worker-sesion",
+      "from": "worker",
+      "to": "sesion",
+      "label": "Ruta válida",
+      "detail": "El Worker pasa la función de la ruta al gestor del expediente junto con los parámetros de la URL.",
+      "citations": [
+        {
+          "path": "sites/worker.ts",
+          "line": 14,
+          "end_line": 24
+        },
+        {
+          "path": "sites/storage.ts",
+          "line": 47,
+          "end_line": 64
+        }
+      ],
+      "variant": "emphasis"
+    },
+    {
+      "id": "sesion-worker",
+      "from": "sesion",
+      "to": "worker",
+      "label": "409 si cambió",
+      "detail": "Si otra petición confirmó primero, intenta retirar los objetos nuevos y devuelve un conflicto. El cliente debe actualizar los datos antes de volver a guardar.",
+      "citations": [
+        {
+          "path": "sites/storage.ts",
+          "line": 78,
+          "end_line": 85
+        },
+        {
+          "path": "sites/worker.ts",
+          "line": 21,
+          "end_line": 27
+        }
+      ],
+      "variant": "security"
+    },
+    {
+      "id": "sesion-d1",
+      "from": "sesion",
+      "to": "d1",
+      "label": "Lee revisión",
+      "detail": "Consulta la revisión vigente incluso si ya tiene en caché los datos del expediente. Si falta el registro inicial responde con 503.",
+      "citations": [
+        {
+          "path": "sites/storage.ts",
+          "line": 47,
+          "end_line": 57
+        }
+      ],
+      "variant": "emphasis"
+    },
+    {
+      "id": "sesion-d1-confirmacion",
+      "from": "sesion",
+      "to": "d1",
+      "label": "Confirma si coincide",
+      "detail": "Al terminar una escritura, cambia el manifiesto solo si la revisión es la que se leyó al inicio.",
+      "citations": [
+        {
+          "path": "sites/storage.ts",
+          "line": 64,
+          "end_line": 83
+        }
+      ]
+    },
+    {
+      "id": "worker-assets",
+      "from": "worker",
+      "to": "assets",
+      "label": "Fuera de /api/",
+      "detail": "Para rutas ajenas a la API el Worker delega en los recursos estáticos cuando recibe la petición.",
+      "citations": [
+        {
+          "path": "sites/worker.ts",
+          "line": 6,
+          "end_line": 31
+        },
+        {
+          "path": "sites/local.mjs",
+          "line": 35,
+          "end_line": 46
+        }
+      ]
+    },
+    {
+      "id": "worker-api",
+      "from": "worker",
+      "to": "api",
+      "label": "Elige método",
+      "detail": "El registro generado relaciona patrones de URL con los módulos de la API. La ejecución espera a que se abra el expediente.",
+      "citations": [
+        {
+          "path": "sites/worker.ts",
+          "line": 14,
+          "end_line": 23
+        },
+        {
+          "path": "sites/build.mjs",
+          "line": 6,
+          "end_line": 14
+        }
+      ]
+    },
+    {
+      "id": "sesion-api",
+      "from": "sesion",
+      "to": "api",
+      "label": "Ejecuta la ruta",
+      "detail": "La función se ejecuta dentro del contexto de la petición. Sin cambios se devuelve la respuesta de inmediato.",
+      "citations": [
+        {
+          "path": "sites/storage.ts",
+          "line": 58,
+          "end_line": 65
+        },
+        {
+          "path": "sites/worker.ts",
+          "line": 21,
+          "end_line": 25
+        }
+      ],
+      "variant": "emphasis"
+    },
+    {
+      "id": "sesion-sql",
+      "from": "sesion",
+      "to": "sql",
+      "label": "Abre copia",
+      "detail": "Instancia SQLite con los bytes de la versión vigente y crea el cliente de Prisma con el adaptador local.",
+      "citations": [
+        {
+          "path": "sites/storage.ts",
+          "line": 19,
+          "end_line": 23
+        },
+        {
+          "path": "sites/storage.ts",
+          "line": 50,
+          "end_line": 62
+        }
+      ]
+    },
+    {
+      "id": "sesion-r2",
+      "from": "sesion",
+      "to": "r2",
+      "label": "Lee o guarda",
+      "detail": "Si falta la copia en caché, lee la base. Cuando hay cambios, escribe los objetos nuevos antes de intentar la confirmación en D1.",
+      "citations": [
+        {
+          "path": "sites/storage.ts",
+          "line": 52,
+          "end_line": 80
+        },
+        {
+          "path": "sites/snapshot-cache.ts",
+          "line": 1,
+          "end_line": 12
+        }
+      ]
+    },
+    {
+      "id": "api-sql",
+      "from": "api",
+      "to": "sql",
+      "label": "Consulta o edita",
+      "detail": "La ruta usa el cliente del contexto para recuperar el expediente o registrar cambios. Crear un brote también crea sus catorce componentes.",
+      "citations": [
+        {
+          "path": "src/app/api/brotes/[id]/route.ts",
+          "line": 9,
+          "end_line": 36
+        },
+        {
+          "path": "src/app/api/brotes/route.ts",
+          "line": 114,
+          "end_line": 161
+        },
+        {
+          "path": "src/lib/db.ts",
+          "line": 1,
+          "end_line": 10
+        }
+      ],
+      "variant": "emphasis"
+    },
+    {
+      "id": "api-chat",
+      "from": "api",
+      "to": "chat",
+      "label": "Pregunta",
+      "detail": "El controlador del chat valida la conversación, comprueba las solicitudes directas y obtiene el contexto para las demás.",
+      "citations": [
+        {
+          "path": "src/app/api/asistente/route.ts",
+          "line": 126,
+          "end_line": 185
+        }
+      ]
+    },
+    {
+      "id": "chat-ia",
+      "from": "chat",
+      "to": "ia",
+      "label": "Si requiere IA",
+      "detail": "Solo se intenta con un proveedor configurado y disponible. Se puede reintentar una vez con menos contexto ante un rechazo por tamaño.",
+      "citations": [
+        {
+          "path": "src/app/api/asistente/route.ts",
+          "line": 175,
+          "end_line": 198
+        },
+        {
+          "path": "src/lib/iaas/asistente/router.ts",
+          "line": 66,
+          "end_line": 124
+        }
+      ]
+    },
+    {
+      "id": "ia-chat",
+      "from": "ia",
+      "to": "chat",
+      "label": "Texto y acciones",
+      "detail": "El asistente comprueba las descargas propuestas contra el contexto. Si nadie responde, devuelve un error 503.",
+      "citations": [
+        {
+          "path": "src/app/api/asistente/route.ts",
+          "line": 180,
+          "end_line": 199
+        },
+        {
+          "path": "src/lib/iaas/asistente/router.ts",
+          "line": 107,
+          "end_line": 123
+        }
+      ]
+    },
+    {
+      "id": "api-informe",
+      "from": "api",
+      "to": "informe",
+      "label": "Exporta",
+      "detail": "Cada formato usa la ruta del documento solicitado. El parámetro de formato permite obtener el PDF de trabajo del informe de situación.",
+      "citations": [
+        {
+          "path": "src/app/api/export/sitrep/[sitrepId]/route.ts",
+          "line": 60,
+          "end_line": 85
+        },
+        {
+          "path": "sites/routes.generated.ts",
+          "line": 32,
+          "end_line": 35
+        }
+      ]
+    },
+    {
+      "id": "informe-sql",
+      "from": "informe",
+      "to": "sql",
+      "label": "Busca o archiva",
+      "detail": "Para el SITREP en Word, consulta la emisión activa. Cuando falta, guarda el archivo y la instantánea de la nueva emisión.",
+      "citations": [
+        {
+          "path": "src/app/api/export/sitrep/[sitrepId]/route.ts",
+          "line": 76,
+          "end_line": 83
+        },
+        {
+          "path": "src/lib/iaas/emisiones.ts",
+          "line": 102,
+          "end_line": 162
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Lógica del Worker",
+      "wraps": [
+        "worker",
+        "sesion",
+        "api",
+        "sql",
+        "chat",
+        "informe"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Persistencia",
+      "wraps": [
+        "d1",
+        "r2"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "De la pantalla al brote",
+      "items": [
+        "La ficha de un brote reúne casos, aislamientos, medidas, componentes, informes, análisis de muertes y trazabilidad. La misma consulta calcula la curva."
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Orden de escritura",
+      "items": [
+        "Primero se escriben los objetos en R2. D1 cambia la referencia si aún coincide la revisión. Un conflicto de edición devuelve 409."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Dos cortes de un informe",
+      "items": [
+        "El Word del SITREP conserva la emisión. El PDF se genera con los datos que existen al descargarlo."
+      ]
+    }
+  ]
+}

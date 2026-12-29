@@ -1,18 +1,20 @@
-[INSIGNIAAS](../README.md) · [Guía de uso](guia.md) · [Pruebas](verificacion.md) · [Abrir la aplicación](https://insignias.carlos9106.chatgpt.site)
+[INSIGNIAAS](../README.md) · [Mapa de la aplicación](mapa.md) · [API](api.md) · [Guía de uso](guia.md) · [Pruebas](verificacion.md) · [Abrir la aplicación](https://insignias.carlos9106.chatgpt.site)
 
 # Ingeniería de un expediente de brote
 
 La clasificación de un caso puede cambiar después de emitir un informe. El equipo necesita consultar tanto el estado actual del brote como las cifras que comunicó en su momento. INSIGNIAAS mantiene el expediente de trabajo y archiva una copia de los datos de cada emisión.
 
-En la versión 11, **8 vistas** comparten un asistente de IA. Las **39 rutas de API** del Worker atienden las operaciones de vigilancia y las consultas del chat. La línea discontinua del mapa indica la conexión opcional con un proveedor de IA.
+Las [ocho vistas y el asistente](mapa.md#vistas) comparten un cliente React. El Worker identifica la [ruta y el método](api.md), abre una copia del expediente y ejecuta la operación. Si hay cambios, primero guarda los objetos en R2 y luego intenta confirmar la revisión en D1. La flecha roja muestra el conflicto que se produce si alguien guardó antes.
 
-![Las ocho vistas y el chat consultan la API del Worker. El servidor gestiona el expediente con Prisma, SQLite, D1 y R2. El asistente puede solicitar una respuesta a un proveedor externo.](../recursos/arquitectura.svg)
+[![El cliente llama al Worker. El expediente consulta D1 y R2 y abre SQLite en memoria. La API usa Prisma, genera informes y atiende al asistente con proveedores opcionales.](../recursos/arquitectura.svg)](../recursos/arquitectura.svg)
+
+[Ampliar el diagrama](../recursos/arquitectura.svg) · [Explorar las referencias en Archify](mapa.md#diagramas-de-archify) · [Ver el modelo de datos](mapa.md#modelo-de-datos)
 
 ## Del expediente al código
 
 El [cliente](../sites/client.tsx) monta las vistas de React y TypeScript. [Vite](../vite.config.ts) compila el cliente y [esbuild](../sites/build.mjs) empaqueta el Worker y sus módulos WebAssembly. El [registro de rutas](../sites/routes.generated.ts) vincula cada petición con los módulos de [la API](../src/app/api/).
 
-El [esquema de Prisma](../prisma/schema.prisma) organiza 12 modelos. El brote vincula a la institución con los casos, las medidas de control y los informes. Cada caso tiene sus propios aislamientos. Los [14 componentes de investigación](../src/lib/iaas/constants.ts) se pueden seguir desde el [expediente](../src/components/iaas/brotes/brote-detail.tsx).
+El [esquema de Prisma](../prisma/schema.prisma) organiza 12 modelos. El brote vincula a la institución con los casos, las medidas de control y los informes. Cada caso tiene sus propios aislamientos. Los [14 componentes de investigación](mapa.md#componentes-de-investigación) se pueden seguir desde el [expediente](../src/components/iaas/brotes/brote-detail.tsx).
 
 | Función en la aplicación | Implementación |
 | --- | --- |

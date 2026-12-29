@@ -1,0 +1,197 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 846" width="1160" height="846" role="img" aria-labelledby="titulo desc" lang="es">
+<title id="titulo">INSIGNIAAS · Mapa de la aplicación</title>
+<desc id="desc">El Panel principal, Casos IAAS, Alertas e Indicadores permiten abrir un expediente en Brotes. Importar y Casos IAAS se enlazan entre sí. La IPS identifica la institución. Historial y respaldos conserva cambios, documentos y copias. El asistente está disponible en las ocho vistas.</desc>
+<defs>
+  <pattern id="trama" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="#C2D5DF" opacity=".6"/></pattern>
+  <linearGradient id="carpeta" x1="0" y1="0" x2="0.8" y2="1"><stop stop-color="#103E4D"/><stop offset="1" stop-color="#092939"/></linearGradient>
+  <linearGradient id="barra" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#E5F8F3"/><stop offset="1" stop-color="#EDF3FD"/></linearGradient>
+  <style>
+    text {font-family:"Segoe UI", -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif}
+    .line {fill:none;stroke-linejoin:round;stroke-linecap:round}
+    .txt {fill:#19374B}
+    .body {fill:#435F73}
+  </style>
+</defs>
+<rect width="1160" height="846" rx="22" fill="#F3F8FA"/>
+<rect x="1" y="1" width="1158" height="844" rx="22" fill="url(#trama)" stroke="#D6E3E9"/>
+<rect x="38" y="65" width="6" height="10" rx="2" fill="#00796F" stroke="none" stroke-width="1"/>
+<rect x="47" y="53" width="6" height="22" rx="2" fill="#00796F" stroke="none" stroke-width="1"/>
+<rect x="56" y="42" width="6" height="33" rx="2" fill="#00796F" stroke="none" stroke-width="1"/>
+<rect x="65" y="57" width="6" height="18" rx="2" fill="#33B7A4" stroke="none" stroke-width="1"/>
+<rect x="74" y="67" width="6" height="8" rx="2" fill="#33B7A4" stroke="none" stroke-width="1"/>
+<text x="96" y="71" fill="#00796F" font-size="24" font-weight="750" letter-spacing="2.2">INSIGNIAAS</text>
+<text x="38" y="111" fill="#15344A" font-size="29" font-weight="700" letter-spacing="-.8">Mapa de la aplicación</text>
+<path class="line" d="M852 56H904" stroke="#00796F" stroke-width="3"/>
+<path fill="#00796F" d="M909 56l-11 -7v14z"/>
+<text x="928" y="63" fill="#415C70" font-size="19" font-weight="600">Acceso directo</text>
+<path class="line" d="M854 99H906" stroke="#738DA0" stroke-width="2.5" stroke-dasharray="5 7"/>
+<circle cx="854" cy="99" r="4.5" fill="#738DA0"/>
+<circle cx="906" cy="99" r="4.5" fill="#738DA0"/>
+<text x="928" y="106" fill="#415C70" font-size="19" font-weight="600">Datos relacionados</text>
+<rect x="383" y="31" width="394" height="96" rx="18" fill="#D8EAE9" stroke="none" stroke-width="1"/>
+<rect x="383" y="27" width="394" height="96" rx="18" fill="#FFF" stroke="#81BDB6" stroke-width="1.8"/>
+<rect x="405" y="49" width="52" height="52" rx="14" fill="#DEF5EF" stroke="none" stroke-width="1"/>
+<g transform="translate(416 60) scale(1.2500)">
+<path class="line" d="M3 3h7v7H3z M14 3h7v5h-7z M14 12h7v9h-7z M3 14h7v7H3z" stroke="#00796F" stroke-width="1.85"/>
+</g>
+<text x="476" y="70" fill="#15344A" font-size="25" font-weight="700">Panel principal</text>
+<text x="476" y="97" fill="#415C70" font-size="19" font-weight="400">Resumen y brotes activos</text>
+<path class="line" d="M504 123V162" stroke="#00796F" stroke-width="3"/>
+<path fill="#00796F" d="M504 172l-7-12h14z"/>
+<g>
+<rect x="34" y="191" width="278" height="139" rx="17" fill="#DDE9EE" stroke="none" stroke-width="1"/>
+<rect x="34" y="187" width="278" height="139" rx="17" fill="#FFFFFF" stroke="#C8DCE3" stroke-width="1.4"/>
+<rect x="52" y="204" width="42" height="42" rx="12" fill="#DBF6EF" stroke="none" stroke-width="1"/>
+<g transform="translate(60 212) scale(1.0833)">
+<path class="line" d="M3 21h18 M5 21V5q0-2 2-2h10q2 0 2 2v16 M10 21v-5h4v5 M9.2 9h5.6 M12 6.2v5.6" stroke="#00796F" stroke-width="1.85"/>
+</g>
+<text x="106" y="233" fill="#15344A" font-size="22" font-weight="700" letter-spacing="-.5">IPS</text>
+<text x="55" y="276" fill="#415C70" font-size="19" font-weight="400">Directorio de instituciones</text>
+<text x="55" y="303" fill="#415C70" font-size="19" font-weight="400">y ubicación territorial</text>
+</g>
+<g>
+<rect x="34" y="369" width="278" height="139" rx="17" fill="#DDE9EE" stroke="none" stroke-width="1"/>
+<rect x="34" y="365" width="278" height="139" rx="17" fill="#FFFFFF" stroke="#C8DCE3" stroke-width="1.4"/>
+<rect x="52" y="382" width="42" height="42" rx="12" fill="#DBF6EF" stroke="none" stroke-width="1"/>
+<g transform="translate(60 390) scale(1.0833)">
+<path class="line" d="M4 16v3q0 2 2 2h12q2 0 2-2v-3 M12 16V3 M6.5 8.5 12 3l5.5 5.5" stroke="#00796F" stroke-width="1.85"/>
+</g>
+<text x="106" y="411" fill="#15344A" font-size="22" font-weight="700" letter-spacing="-.5">Importar</text>
+<text x="55" y="454" fill="#415C70" font-size="19" font-weight="400">Sistema de vigilancia</text>
+<text x="55" y="481" fill="#415C70" font-size="19" font-weight="400">Columnas y calidad del lote</text>
+</g>
+<g>
+<rect x="34" y="547" width="278" height="139" rx="17" fill="#DDE9EE" stroke="none" stroke-width="1"/>
+<rect x="34" y="543" width="278" height="139" rx="17" fill="#FFFFFF" stroke="#C8DCE3" stroke-width="1.4"/>
+<rect x="52" y="560" width="42" height="42" rx="12" fill="#DBF6EF" stroke="none" stroke-width="1"/>
+<g transform="translate(60 568) scale(1.0833)">
+<path class="line" d="M2 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1 M13 7.5a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M17 4a4 4 0 0 1 0 7.4 M18.5 14a5 5 0 0 1 3.5 5v1" stroke="#00796F" stroke-width="1.85"/>
+</g>
+<text x="106" y="589" fill="#15344A" font-size="22" font-weight="700" letter-spacing="-.5">Casos IAAS</text>
+<text x="55" y="632" fill="#415C70" font-size="19" font-weight="400">Matriz, ficha del caso</text>
+<text x="55" y="659" fill="#415C70" font-size="19" font-weight="400">y aislamientos</text>
+</g>
+<g>
+<rect x="848" y="191" width="278" height="139" rx="17" fill="#DDE9EE" stroke="none" stroke-width="1"/>
+<rect x="848" y="187" width="278" height="139" rx="17" fill="#FFFFFF" stroke="#C8DCE3" stroke-width="1.4"/>
+<rect x="866" y="204" width="42" height="42" rx="12" fill="#FFF0D9" stroke="none" stroke-width="1"/>
+<g transform="translate(874 212) scale(1.0833)">
+<path class="line" d="M6 9a6 6 0 0 1 12 0c0 6 3 6 3 8H3c0-2 3-2 3-8 M10 20a2.4 2.4 0 0 0 4 0" stroke="#B8540E" stroke-width="1.85"/>
+</g>
+<text x="920" y="233" fill="#15344A" font-size="22" font-weight="700" letter-spacing="-.5">Alertas</text>
+<text x="869" y="276" fill="#415C70" font-size="19" font-weight="400">Notificación, plazos</text>
+<text x="869" y="303" fill="#415C70" font-size="19" font-weight="400">de informes y cierre</text>
+</g>
+<g>
+<rect x="848" y="369" width="278" height="139" rx="17" fill="#DDE9EE" stroke="none" stroke-width="1"/>
+<rect x="848" y="365" width="278" height="139" rx="17" fill="#FFFFFF" stroke="#C8DCE3" stroke-width="1.4"/>
+<rect x="866" y="382" width="42" height="42" rx="12" fill="#E2EEFF" stroke="none" stroke-width="1"/>
+<g transform="translate(874 390) scale(1.0833)">
+<path class="line" d="M3 3v16a2 2 0 0 0 2 2h16 M8 16v-5 M13 16V5 M18 16V8" stroke="#305EA8" stroke-width="1.85"/>
+</g>
+<text x="920" y="411" fill="#15344A" font-size="22" font-weight="700" letter-spacing="-.5">Indicadores</text>
+<text x="869" y="454" fill="#415C70" font-size="19" font-weight="400">Filtros, gráficos y mapa</text>
+<text x="869" y="481" fill="#415C70" font-size="19" font-weight="400">por municipio de la IPS</text>
+</g>
+<g>
+<rect x="848" y="547" width="278" height="139" rx="17" fill="#DDE9EE" stroke="none" stroke-width="1"/>
+<rect x="848" y="543" width="278" height="139" rx="17" fill="#FFFFFF" stroke="#C8DCE3" stroke-width="1.4"/>
+<rect x="866" y="560" width="42" height="42" rx="12" fill="#E2EEFF" stroke="none" stroke-width="1"/>
+<g transform="translate(874 568) scale(1.0833)">
+<path class="line" d="M3 5v5h5 M3.5 9A9 9 0 1 1 4 16 M12 7v5l3 2" stroke="#305EA8" stroke-width="1.85"/>
+</g>
+<text x="920" y="589" fill="#15344A" font-size="19.5" font-weight="700" letter-spacing="-.5">Historial y respaldos</text>
+<text x="869" y="632" fill="#415C70" font-size="19" font-weight="400">Auditoría, reportes emitidos</text>
+<text x="869" y="659" fill="#415C70" font-size="19" font-weight="400">y recuperación de datos</text>
+</g>
+<path d="M380 200V194Q380 174 400 174H531Q545 174 553 182L566 194H765Q783 194 783 212V670Q783 692 761 692H400Q377 692 377 670V200Z" fill="#C6DEE2"/>
+<rect x="559" y="177" width="210" height="60" rx="14" fill="#5DD9BD"/>
+<rect x="550" y="184" width="228" height="60" rx="14" fill="#B2EDE0"/>
+<path d="M377 195Q377 171 401 171H528Q542 171 552 181L565 193H761Q783 193 783 215V661Q783 684 760 684H400Q377 684 377 661Z" fill="url(#carpeta)"/>
+<text x="407" y="237" fill="#FFF" font-size="34" font-weight="700" letter-spacing="-.7">Brotes</text>
+<text x="407" y="267" fill="#B1DCD9" font-size="20" font-weight="500">Expediente de investigación</text>
+<rect x="638" y="238" width="7" height="7" rx="1.8" fill="#72E6CC" stroke="none" stroke-width="1"/>
+<rect x="649" y="231" width="7" height="14" rx="1.8" fill="#72E6CC" stroke="none" stroke-width="1"/>
+<rect x="660" y="234" width="7" height="11" rx="1.8" fill="#72E6CC" stroke="none" stroke-width="1"/>
+<rect x="671" y="222" width="7" height="23" rx="1.8" fill="#72E6CC" stroke="none" stroke-width="1"/>
+<rect x="682" y="212" width="7" height="33" rx="1.8" fill="#72E6CC" stroke="none" stroke-width="1"/>
+<rect x="693" y="202" width="7" height="43" rx="1.8" fill="#FFC484" stroke="none" stroke-width="1"/>
+<rect x="704" y="219" width="7" height="26" rx="1.8" fill="#72E6CC" stroke="none" stroke-width="1"/>
+<rect x="715" y="226" width="7" height="19" rx="1.8" fill="#72E6CC" stroke="none" stroke-width="1"/>
+<rect x="726" y="235" width="7" height="10" rx="1.8" fill="#72E6CC" stroke="none" stroke-width="1"/>
+<rect x="737" y="239" width="7" height="6" rx="1.8" fill="#72E6CC" stroke="none" stroke-width="1"/>
+<path class="line" d="M405 286H755" stroke="#335462" stroke-width="1"/>
+<g transform="translate(409 298) scale(0.9583)">
+<path class="line" d="M6 3h12q2 0 2 2v14q0 2-2 2H6q-2 0-2-2V5q0-2 2-2z M8 8h8M8 12h8M8 16h4" stroke="#72E6CC" stroke-width="1.8"/>
+</g>
+<text x="451" y="317" fill="#F6FDFE" font-size="21" font-weight="600">Resumen</text>
+<path class="line" d="M405 333H755" stroke="#335462" stroke-width="1"/>
+<g transform="translate(409 345) scale(0.9583)">
+<path class="line" d="m2.5 6 2 2 3.5-4 M11.5 6H21 M2.5 13l2 2L8 11 M11.5 13H21 M11.5 20H21 M3 20h3" stroke="#72E6CC" stroke-width="1.8"/>
+</g>
+<text x="451" y="364" fill="#F6FDFE" font-size="21" font-weight="600">Componentes</text>
+<text x="749" y="363" fill="#ACD1D3" font-size="17" font-weight="400" text-anchor="end">14 pasos</text>
+<path class="line" d="M405 380H755" stroke="#335462" stroke-width="1"/>
+<g transform="translate(409 392) scale(0.9583)">
+<path class="line" d="M2 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1 M13 7.5a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M17 4a4 4 0 0 1 0 7.4 M18.5 14a5 5 0 0 1 3.5 5v1" stroke="#72E6CC" stroke-width="1.8"/>
+</g>
+<text x="451" y="411" fill="#F6FDFE" font-size="21" font-weight="600">Casos</text>
+<text x="749" y="410" fill="#ACD1D3" font-size="17" font-weight="400" text-anchor="end">del brote</text>
+<path class="line" d="M405 427H755" stroke="#335462" stroke-width="1"/>
+<g transform="translate(409 439) scale(0.9583)">
+<path class="line" d="M3 3v17h18 M7 16v-3h3V8h3V4h3v6h3v6" stroke="#72E6CC" stroke-width="1.8"/>
+</g>
+<text x="451" y="458" fill="#F6FDFE" font-size="21" font-weight="600">Curva epidémica</text>
+<path class="line" d="M405 474H755" stroke="#335462" stroke-width="1"/>
+<g transform="translate(409 486) scale(0.9583)">
+<path class="line" d="M12 2 4 5v6q0 6 8 11 8-5 8-11V5z M8.5 11.5l2.5 2.7 4.7-5" stroke="#72E6CC" stroke-width="1.8"/>
+</g>
+<text x="451" y="505" fill="#F6FDFE" font-size="21" font-weight="600">Medidas</text>
+<text x="749" y="504" fill="#ACD1D3" font-size="17" font-weight="400" text-anchor="end">de control</text>
+<path class="line" d="M405 521H755" stroke="#335462" stroke-width="1"/>
+<g transform="translate(409 533) scale(0.9583)">
+<path class="line" d="M15 2H6Q4 2 4 4v16q0 2 2 2h12q2 0 2-2V7z M14 2v6h6 M8 12h8 M8 16h6" stroke="#72E6CC" stroke-width="1.8"/>
+</g>
+<text x="451" y="552" fill="#F6FDFE" font-size="21" font-weight="600">SITREP</text>
+<text x="749" y="551" fill="#ACD1D3" font-size="17" font-weight="400" text-anchor="end">informes</text>
+<path class="line" d="M405 568H755" stroke="#335462" stroke-width="1"/>
+<g transform="translate(409 580) scale(0.9583)">
+<path class="line" d="M2 11h5l3-7 4 16 3-9h5" stroke="#72E6CC" stroke-width="1.8"/>
+</g>
+<text x="451" y="599" fill="#F6FDFE" font-size="21" font-weight="600">Muertes (UDA)</text>
+<path class="line" d="M405 615H755" stroke="#335462" stroke-width="1"/>
+<g transform="translate(409 627) scale(0.9583)">
+<path class="line" d="M5 2h4 M6 2v6l-3 4v8a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-8L8 8V2 M4 14h6 M15 4h6 M16 4v14q0 3 2 3t2-3V4 M16 11h4" stroke="#72E6CC" stroke-width="1.8"/>
+</g>
+<text x="451" y="646" fill="#F6FDFE" font-size="21" font-weight="600">Trazabilidad</text>
+<text x="749" y="645" fill="#ACD1D3" font-size="17" font-weight="400" text-anchor="end">insumos</text>
+<path class="line" d="M313 255H376" stroke="#738DA0" stroke-width="2.5" stroke-dasharray="5 7"/>
+<circle cx="313" cy="255" r="4.5" fill="#738DA0"/>
+<circle cx="376" cy="255" r="4.5" fill="#738DA0"/>
+<path class="line" d="M313 435H376" stroke="#738DA0" stroke-width="2.5" stroke-dasharray="5 7"/>
+<circle cx="313" cy="435" r="4.5" fill="#738DA0"/>
+<circle cx="376" cy="435" r="4.5" fill="#738DA0"/>
+<path class="line" d="M784 612H847" stroke="#738DA0" stroke-width="2.5" stroke-dasharray="5 7"/>
+<circle cx="784" cy="612" r="4.5" fill="#738DA0"/>
+<circle cx="847" cy="612" r="4.5" fill="#738DA0"/>
+<path class="line" d="M312 612H369" stroke="#00796F" stroke-width="3"/>
+<path fill="#00796F" d="M374 612l-11 -7v14z"/>
+<path class="line" d="M848 255H791" stroke="#00796F" stroke-width="3"/>
+<path fill="#00796F" d="M786 255l11 -7v14z"/>
+<path class="line" d="M848 435H791" stroke="#00796F" stroke-width="3"/>
+<path fill="#00796F" d="M786 435l11 -7v14z"/>
+<path class="line" d="M173 513V534" stroke="#00796F" stroke-width="3"/>
+<path fill="#00796F" d="M173 506l-7 11h14z M173 541l-7-11h14z"/>
+<rect x="34" y="723" width="1092" height="94" rx="17" fill="url(#barra)" stroke="#B7D9DC" stroke-width="1.4"/>
+<g transform="translate(57 751) scale(1.5000)">
+<path class="line" d="M4 16a3 3 0 0 1-1-2V7q0-3 3-3h12q3 0 3 3v8q0 3-3 3h-8l-6 4z M7 10h.2 M11.9 10h.2 M16.8 10h.2" stroke="#00796F" stroke-width="1.85"/>
+</g>
+<text x="108" y="765" fill="#15344A" font-size="22" font-weight="700">Asistente de IA</text>
+<text x="108" y="791" fill="#415C70" font-size="18" font-weight="400">En las ocho vistas</text>
+<path class="line" d="M311 745v51" stroke="#ACCECE" stroke-width="1.5"/>
+<text x="337" y="763" fill="#00796F" font-size="18" font-weight="700">Sin proveedor</text>
+<text x="337" y="790" fill="#15344A" font-size="18" font-weight="400">Matriz completa y recuento inicial por sexo</text>
+<path class="line" d="M736 745v51" stroke="#B4CBDD" stroke-width="1.5"/>
+<text x="763" y="763" fill="#305EA8" font-size="18" font-weight="700">Con proveedor</text>
+<text x="763" y="790" fill="#15344A" font-size="18" font-weight="400">Resúmenes y otras consultas</text>
+</svg>
