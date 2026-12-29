@@ -30,11 +30,6 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
   Table,
   TableBody,
   TableCell,
@@ -57,7 +52,14 @@ import {
   Ban,
 } from "lucide-react";
 import { fetchAudit, leerError, useResponsableStore } from "@/hooks";
-import { CLASES_SCROLL, fmtBytes, normalizarNombreResponsable, useDebouncedValue } from "./formato";
+import {
+  PanelDetalleHistorial,
+  CabeceraDetalle,
+  CLASES_SCROLL,
+  fmtBytes,
+  normalizarNombreResponsable,
+  useDebouncedValue,
+} from "./formato";
 import type { ReporteEmitidoItem, RespuestaRectificar, RespuestaReportesEmitidos } from "./tipos";
 
 const OPCIONES_TIPO = ["SITREP", "CAPSULA", "UDA", "MATRIZ"] as const;
@@ -444,41 +446,40 @@ export default function TabReportes() {
   );
 
   const renderDetalleReporte = () => (
-    <Sheet
+    <PanelDetalleHistorial
       open={instantaneaReporte !== null}
       onOpenChange={(o) => !o && setInstantaneaReporte(null)}
     >
-      <SheetContent side="right" className={`w-full sm:max-w-lg overflow-y-auto ${CLASES_SCROLL}`}>
-        {instantaneaReporte && (
-          <>
-            <SheetHeader className="pb-2">
-              <SheetTitle className="flex flex-wrap items-center gap-2">
+      {instantaneaReporte && (
+        <>
+          <CabeceraDetalle
+            titulo={
+              <>
                 <BadgeTipoReporte tipo={instantaneaReporte.tipo} />
                 <span className="text-base">v{instantaneaReporte.version}</span>
-              </SheetTitle>
-              <SheetDescription>
-                Instantánea conservada al emitir: {instantaneaReporte.titulo}
-                {instantaneaReporte.broteCodigo ? ` · Brote ${instantaneaReporte.broteCodigo}` : ""}
-              </SheetDescription>
-            </SheetHeader>
-            <div className="space-y-3 px-4 pb-8">
-              {instantanea ? (
-                <TablaPares datos={instantanea} />
-              ) : (
-                <p className="text-sm text-muted-foreground">
-                  Este reporte no conserva una instantánea legible.
-                </p>
-              )}
-              <p className="rounded-md border bg-muted/40 p-3 text-xs text-muted-foreground">
-                La instantánea documenta el universo, el corte y los indicadores con los que se
-                generó el documento. El archivo descargable sirve los bytes exactos conservados al
-                emitir (checksum verificado en lectura).
+              </>
+            }
+          >
+            Instantánea conservada al emitir: {instantaneaReporte.titulo}
+            {instantaneaReporte.broteCodigo ? ` · Brote ${instantaneaReporte.broteCodigo}` : ""}
+          </CabeceraDetalle>
+          <div className="space-y-3 px-4 pb-8">
+            {instantanea ? (
+              <TablaPares datos={instantanea} />
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Este reporte no conserva una instantánea legible.
               </p>
-            </div>
-          </>
-        )}
-      </SheetContent>
-    </Sheet>
+            )}
+            <p className="rounded-md border bg-muted/40 p-3 text-xs text-muted-foreground">
+              La instantánea documenta el universo, el corte y los indicadores con los que se generó
+              el documento. El archivo descargable sirve los bytes exactos conservados al emitir
+              (checksum verificado en lectura).
+            </p>
+          </div>
+        </>
+      )}
+    </PanelDetalleHistorial>
   );
 
   const renderAnulacion = () => (

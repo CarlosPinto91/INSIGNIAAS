@@ -2,8 +2,7 @@
 
 // Componentes y helpers compartidos por todas las vistas de INSIGNIAAS
 import { ReactNode } from "react";
-import { Badge, Card, CardContent, Skeleton } from "@/components/ui/controles";
-import { TableHead } from "@/components/ui/table";
+import { Badge, Card, CardContent, Skeleton, TableHead } from "@/components/ui/controles";
 import { ESTADOS_BROTE, TIPOS_SITREP } from "@/lib/iaas/constants";
 
 // ---------- Formato de fechas ----------

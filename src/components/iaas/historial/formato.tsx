@@ -6,8 +6,15 @@
 // Etiquetas legibles, badges por operación/estado, formato de tamaños,
 // render del diff conservando la distinción null / "" / 0 / false, y debounce.
 
-import { useEffect, useState } from "react";
-import { Badge } from "@/components/ui/controles";
+import { type ReactNode, useEffect, useState } from "react";
+import {
+  Badge,
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/controles";
 import { cn } from "@/lib/utils";
 import type { CampoDiff } from "./tipos";
 
@@ -199,3 +206,30 @@ export function idCorto(id: string | null | undefined): string {
 /** Scrollbar sutil reutilizable (misma convención del resto de la app) */
 export const CLASES_SCROLL =
   "[&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-muted-foreground/25";
+
+export function PanelDetalleHistorial({
+  open,
+  onOpenChange,
+  children,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  children: ReactNode;
+}) {
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent side="right" className={`w-full sm:max-w-lg overflow-y-auto ${CLASES_SCROLL}`}>
+        {children}
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+export function CabeceraDetalle({ titulo, children }: { titulo: ReactNode; children: ReactNode }) {
+  return (
+    <SheetHeader className="pb-2">
+      <SheetTitle className="flex flex-wrap items-center gap-2">{titulo}</SheetTitle>
+      <SheetDescription>{children}</SheetDescription>
+    </SheetHeader>
+  );
+}

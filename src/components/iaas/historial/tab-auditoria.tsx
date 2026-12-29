@@ -21,11 +21,6 @@ import {
   Badge,
   Card,
   CardContent,
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
   Table,
   TableBody,
   TableCell,
@@ -41,6 +36,8 @@ import { leerError } from "@/hooks";
 import {
   BadgeOperacion,
   BadgeProcedencia,
+  PanelDetalleHistorial,
+  CabeceraDetalle,
   CLASES_SCROLL,
   etiquetaEntidad,
   etiquetaOperacion,
@@ -184,116 +181,113 @@ function SheetDetalleEvento({
   onOpenChange: (o: boolean) => void;
 }) {
   return (
-    <Sheet open={evento !== null} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className={`sm:max-w-lg w-full overflow-y-auto ${CLASES_SCROLL}`}>
-        {evento && (
-          <>
-            <SheetHeader className="pb-2">
-              <SheetTitle className="flex flex-wrap items-center gap-2">
+    <PanelDetalleHistorial open={evento !== null} onOpenChange={onOpenChange}>
+      {evento && (
+        <>
+          <CabeceraDetalle
+            titulo={
+              <>
                 <BadgeOperacion
                   tipo={evento.tipoOperacion}
                   fallido={evento.resultado === "FALLIDA"}
                 />
                 <span>{etiquetaEntidad(evento.entidad)}</span>
-              </SheetTitle>
-              <SheetDescription>
-                Evento de auditoría conservado junto con el guardado confirmado (solo lectura).
-              </SheetDescription>
-            </SheetHeader>
+              </>
+            }
+          >
+            Evento de auditoría conservado junto con el guardado confirmado (solo lectura).
+          </CabeceraDetalle>
 
-            <div className="space-y-5 px-4 pb-8">
-              <dl>
-                <FilaDetalle etiqueta="Fecha y hora">
-                  {fmtFechaHora(evento.createdAt)}{" "}
-                  <span className="text-muted-foreground">(hora de Colombia)</span>
-                </FilaDetalle>
-                <FilaDetalle etiqueta="Operación">
-                  <span className="flex flex-wrap items-center gap-2">
-                    <BadgeOperacion
-                      tipo={evento.tipoOperacion}
-                      fallido={evento.resultado === "FALLIDA"}
-                    />
-                    {evento.tipoOperacion === "INTENTO_FALLIDO" && (
-                      <span className="text-xs text-rose-700">
-                        Intento que NO modificó los datos
+          <div className="space-y-5 px-4 pb-8">
+            <dl>
+              <FilaDetalle etiqueta="Fecha y hora">
+                {fmtFechaHora(evento.createdAt)}{" "}
+                <span className="text-muted-foreground">(hora de Colombia)</span>
+              </FilaDetalle>
+              <FilaDetalle etiqueta="Operación">
+                <span className="flex flex-wrap items-center gap-2">
+                  <BadgeOperacion
+                    tipo={evento.tipoOperacion}
+                    fallido={evento.resultado === "FALLIDA"}
+                  />
+                  {evento.tipoOperacion === "INTENTO_FALLIDO" && (
+                    <span className="text-xs text-rose-700">Intento que NO modificó los datos</span>
+                  )}
+                </span>
+              </FilaDetalle>
+              <FilaDetalle etiqueta="Entidad">{etiquetaEntidad(evento.entidad)}</FilaDetalle>
+              <FilaDetalle etiqueta="Registro">
+                {evento.registroEtiqueta ? (
+                  <span>
+                    {evento.registroEtiqueta}
+                    {evento.registroId && (
+                      <span className="block font-mono text-[11px] text-muted-foreground break-all">
+                        {evento.registroId}
                       </span>
                     )}
                   </span>
-                </FilaDetalle>
-                <FilaDetalle etiqueta="Entidad">{etiquetaEntidad(evento.entidad)}</FilaDetalle>
-                <FilaDetalle etiqueta="Registro">
-                  {evento.registroEtiqueta ? (
-                    <span>
-                      {evento.registroEtiqueta}
-                      {evento.registroId && (
-                        <span className="block font-mono text-[11px] text-muted-foreground break-all">
-                          {evento.registroId}
-                        </span>
-                      )}
-                    </span>
-                  ) : (
-                    <span className="font-mono text-xs break-all">{evento.registroId ?? "—"}</span>
-                  )}
-                </FilaDetalle>
-                <FilaDetalle etiqueta="Brote">
-                  {evento.broteCodigo ?? "—"}
-                  {evento.broteId && (
-                    <span className="block font-mono text-[11px] text-muted-foreground break-all">
-                      {evento.broteId}
-                    </span>
-                  )}
-                </FilaDetalle>
-                <FilaDetalle etiqueta="Responsable">{evento.responsable}</FilaDetalle>
-                <FilaDetalle etiqueta="Procedencia">
-                  <BadgeProcedencia procedencia={evento.procedencia} />
-                </FilaDetalle>
-                <FilaDetalle etiqueta="Generación">G{evento.generacion}</FilaDetalle>
-                <FilaDetalle etiqueta="Resultado">
-                  {evento.resultado === "EXITOSA" ? (
-                    <Badge
-                      variant="outline"
-                      className="bg-emerald-50 text-emerald-700 border-emerald-300"
-                    >
-                      Exitosa
-                    </Badge>
-                  ) : (
-                    <Badge variant="outline" className="bg-rose-50 text-rose-700 border-rose-300">
-                      Fallida (no modificó datos)
-                    </Badge>
-                  )}
-                </FilaDetalle>
-                <FilaDetalle etiqueta="Motivo">
-                  {evento.motivo ?? <span className="text-muted-foreground">—</span>}
-                </FilaDetalle>
-                {evento.detalleError && (
-                  <FilaDetalle etiqueta="Detalle del error">
-                    <span className="text-rose-700 text-xs break-words">{evento.detalleError}</span>
-                  </FilaDetalle>
+                ) : (
+                  <span className="font-mono text-xs break-all">{evento.registroId ?? "—"}</span>
                 )}
-                <FilaDetalle etiqueta="Lote / operación">
-                  <span className="font-mono text-[11px] break-all">{evento.operacionId}</span>
+              </FilaDetalle>
+              <FilaDetalle etiqueta="Brote">
+                {evento.broteCodigo ?? "—"}
+                {evento.broteId && (
+                  <span className="block font-mono text-[11px] text-muted-foreground break-all">
+                    {evento.broteId}
+                  </span>
+                )}
+              </FilaDetalle>
+              <FilaDetalle etiqueta="Responsable">{evento.responsable}</FilaDetalle>
+              <FilaDetalle etiqueta="Procedencia">
+                <BadgeProcedencia procedencia={evento.procedencia} />
+              </FilaDetalle>
+              <FilaDetalle etiqueta="Generación">G{evento.generacion}</FilaDetalle>
+              <FilaDetalle etiqueta="Resultado">
+                {evento.resultado === "EXITOSA" ? (
+                  <Badge
+                    variant="outline"
+                    className="bg-emerald-50 text-emerald-700 border-emerald-300"
+                  >
+                    Exitosa
+                  </Badge>
+                ) : (
+                  <Badge variant="outline" className="bg-rose-50 text-rose-700 border-rose-300">
+                    Fallida (no modificó datos)
+                  </Badge>
+                )}
+              </FilaDetalle>
+              <FilaDetalle etiqueta="Motivo">
+                {evento.motivo ?? <span className="text-muted-foreground">—</span>}
+              </FilaDetalle>
+              {evento.detalleError && (
+                <FilaDetalle etiqueta="Detalle del error">
+                  <span className="text-rose-700 text-xs break-words">{evento.detalleError}</span>
                 </FilaDetalle>
-              </dl>
+              )}
+              <FilaDetalle etiqueta="Lote / operación">
+                <span className="font-mono text-[11px] break-all">{evento.operacionId}</span>
+              </FilaDetalle>
+            </dl>
 
-              <div className="space-y-2">
-                <h3 className="text-sm font-semibold">Campos del cambio</h3>
-                <TablaDiff evento={evento} />
-                <p className="text-[11px] text-muted-foreground">
-                  Los valores se conservan tal como eran: <span className="font-mono">null</span>{" "}
-                  (sin dato) y <span className="font-mono">&quot;&quot;</span> (dato vacío) se
-                  registran y muestran de forma distinta, igual que{" "}
-                  <span className="font-mono">0</span> y <span className="font-mono">false</span>.
-                </p>
-              </div>
-
-              <p className="rounded-md border bg-muted/40 p-3 text-xs text-muted-foreground">
-                El historial es de solo lectura: una corrección se registra como un evento nuevo.
+            <div className="space-y-2">
+              <h3 className="text-sm font-semibold">Campos del cambio</h3>
+              <TablaDiff evento={evento} />
+              <p className="text-[11px] text-muted-foreground">
+                Los valores se conservan tal como eran: <span className="font-mono">null</span> (sin
+                dato) y <span className="font-mono">&quot;&quot;</span> (dato vacío) se registran y
+                muestran de forma distinta, igual que <span className="font-mono">0</span> y{" "}
+                <span className="font-mono">false</span>.
               </p>
             </div>
-          </>
-        )}
-      </SheetContent>
-    </Sheet>
+
+            <p className="rounded-md border bg-muted/40 p-3 text-xs text-muted-foreground">
+              El historial es de solo lectura: una corrección se registra como un evento nuevo.
+            </p>
+          </div>
+        </>
+      )}
+    </PanelDetalleHistorial>
   );
 }
 
