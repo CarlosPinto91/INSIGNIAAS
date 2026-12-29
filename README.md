@@ -49,69 +49,61 @@ Los recuentos directos y la descarga completa funcionan sin credenciales de IA. 
 
 ## Arquitectura del Worker
 
-El **Worker de Cloudflare** carga INSIGNIAAS en tu navegador y dirige cada solicitud, desde abrir un brote hasta guardar un caso.
-
-**Toca un bloque o pasa el cursor sobre él.** El mapa destaca sus conexiones y explica su función en la parte inferior.
+El **Worker de Cloudflare** carga INSIGNIAAS en tu navegador y dirige cada solicitud. **Toca un bloque o pasa el cursor sobre él** para seguir la ruta y ver qué hace cada parte.
 
 ```mermaid
 ---
 config:
   theme: base
   themeVariables:
-    background: "#090d11"
-    lineColor: "#68c3ae"
-    primaryTextColor: "#f3f8fb"
+    background: "#080d14"
+    lineColor: "#8da7bd"
+    primaryTextColor: "#f0f6fb"
     darkMode: true
   block:
     padding: 36
   themeCSS: |
     .block { touch-action:manipulation; user-select:none; }
     .composite {
-      transform-origin:center;
-      transform-box:fill-box;
-      transform:translateY(-24px) scale(1.035,1.095);
-      rx:27px; ry:27px;
+      transform-origin:center; transform-box:fill-box;
+      transform:translateY(-26px) scale(1.046,1.11);
+      rx:32px; ry:32px;
     }
-    .node rect:not(.composite) { rx:22px; ry:22px; stroke-width:2px; }
-    .node:not(.default,.cabecera,.lectura) { cursor:pointer; }
+    .node:not(.default,.lectura,.cabecera) { cursor:pointer; }
     .node .label { pointer-events:none; }
+    .node rect:not(.composite) { rx:26px; ry:26px; stroke-width:2.1px; }
+    .node:not(.default,.lectura,.cabecera) rect.basic { fill:var(--face); stroke:var(--rim); }
     .nodeLabel p {
-      margin:0; width:184px; height:140px;
-      display:flex; flex-direction:column; justify-content:center;
-      text-align:left; font:500 20px/1.25 system-ui,sans-serif;
+      margin:0; width:184px; height:148px; display:flex;
+      flex-direction:column; justify-content:center; align-items:center;
+      font:500 20px/1.23 system-ui,sans-serif; color:#f0f6fa;
     }
-    :is(svg[viewBox] .block) .node:not(.default,.lectura) .label { transform:translate(-141px,-107px) scale(1.53); }
-    .nodeLabel i { font:500 15px/24px ui-monospace,monospace; text-align:right; margin-bottom:10px; }
-    .nodeLabel b { font-size:25px; font-weight:650; letter-spacing:-.55px; color:#f0f6fa; }
-    .nodeLabel em { font-size:17px; font-weight:450; font-style:normal; color:#bacbd4; margin-top:3px; }
-    .cabecera i { text-align:left; letter-spacing:1.9px; text-transform:uppercase; }
-    .cabecera i:before { content:""; display:inline-block; width:19px; height:2px; margin:0 8px 4px 0; background:currentColor; }
-    .cabecera b { font-size:26px; line-height:1.19; }
-    .node:not(.cabecera) i:before {
-      content:""; float:left; width:24px; height:24px;
-      transform-origin:left center; scale:1.24; background:currentColor;
-    }
-    .lectura .nodeLabel p { width:1140px; white-space:normal; }
-    :is(svg[viewBox] .block) .lectura .label { transform:translate(-704px,-70px); }
-    .lectura b { display:none; font-size:32px; }
-    .lectura strong { font-weight:650; }
-    .lectura em { display:block; font-size:27px; line-height:1.32; letter-spacing:0; margin-top:8px; }
-    .flowchart-link { stroke:#6ec3ae; stroke-width:3px; }
-    .flowchart-link[data-id*="-datos"] { stroke:#deb181; }
-    .flowchart-link[data-id$="-chat-ia"] { stroke:#bdaaf8; stroke-dasharray:7 5; }
-    .flowchart-link[data-id$="-pruebas-web"] { stroke:#97adbf; stroke-dasharray:3 5; }
+    :is(svg[viewBox] .block) .node:not(.default,.lectura) .label { transform:translate(-140px,-112px) scale(1.52); }
+    .nodeLabel i { display:grid; place-items:center; width:46px; height:46px; color:var(--ink); border-radius:15px; margin-bottom:10px; background:color-mix(in srgb,var(--ink) 11%,transparent); }
+    .nodeLabel i:before { content:""; width:24px; height:24px; background:currentColor; scale:1.19; }
+    .nodeLabel b { font-size:24px; font-weight:650; letter-spacing:-.7px; }
+    .nodeLabel em { font-size:16.5px; font-weight:450; font-style:normal; color:#b8c8d6; margin-top:4px; }
+    .cabecera i { width:132px; height:45px; background:none; color:#68edd0; }
+    .cabecera i:before { width:118px; height:42px; scale:1; clip-path:polygon(0 51%,30% 51%,36% 31%,41% 51%,46% 51%,51% 0,58% 84%,63% 42%,67% 51%,100% 51%,100% 58%,66% 58%,64% 55%,57% 100%,51% 30%,48% 58%,39% 58%,36% 46%,32% 58%,0 58%); }
+    .cabecera b { font-size:21px; letter-spacing:.7px; }
+    .cabecera em { color:#8fa7b8; }
+    .lectura .nodeLabel p { width:1190px; align-items:flex-start; text-align:left; white-space:normal; }
+    :is(svg[viewBox] .block) .lectura .label { transform:translate(-704px,-74px); }
+    .lectura b { display:none; flex-direction:column; align-items:flex-start; --ink:#68edd0; }
+    .lectura strong { font-size:34px; font-weight:670; color:#f0f6fa; }
+    .lectura em { font-size:26px; line-height:1.25; letter-spacing:0; margin-top:6px; }
+    .lectura em + em { font:550 24px/1.3 ui-monospace,monospace; letter-spacing:0; margin-top:12px; color:var(--ink); }
+    .flowchart-link { stroke:#6ddfc8; stroke-width:4px; }
+    .flowchart-link:is([data-id$="-api-chat"],[data-id$="-chat-ia"]) { stroke:#bda3ff; }
+    .flowchart-link:is([data-id$="-datos-d1"],[data-id$="-datos-r2"]) { stroke:#e9bc82; }
+    .flowchart-link:is([data-id$="-api-analisis"],[data-id$="-analisis-informes"],[data-id$="-pruebas-web"]) { stroke:#81b6eb; }
     marker { overflow:visible; }
-    marker .arrowMarkerPath { fill:#b2cbd1; transform-box:fill-box; transform-origin:right center; transform:scale(1.4); }
-    .node.mint { --tone:#78e8ce; }
-    .node.mint rect.basic { stroke:#43786f; }
-    .node.ice { --tone:#8ecdfb; }
-    .node.ice rect.basic { stroke:#446883; }
-    .node.sand { --tone:#ffca95; }
-    .node.sand rect.basic { stroke:#806343; }
-    .node.violet { --tone:#bdaaf8; }
-    .node.violet rect.basic { stroke:#695d86; }
-    .node.gray { --tone:#abb9c5; }
-    .node.gray rect.basic { stroke:#526373; }
+    marker .arrowMarkerPath { fill:#c0dbe0; transform-box:fill-box; transform-origin:right center; transform:scale(1.55); }
+    @media (min-device-width:1200px) {
+      :is(svg[viewBox] .block) .node:not(.default,.cabecera,.lectura) rect.basic { transform-box:fill-box; transform-origin:center; transform:scale(.94,.945); }
+      .flowchart-link { transform-box:fill-box; transform-origin:center; transform:scaleX(1.59); }
+      .flowchart-link:is([data-id$="-api-analisis"],[data-id$="-api-chat"],[data-id$="-pruebas-web"],[data-id$="-datos-d1"],[data-id$="-datos-r2"]) { transform:scaleY(1.34); }
+    }
     [id$="-web"] i:before { clip-path:path(evenodd,"M2 4H22V18H13V20H16V22H8V20H11V18H2Z M4 6H20V16H4Z M7 8H12V10H7Z M14 8H17V10H14Z M7 12H15V14H7Z"); }
     [id$="-worker"] i:before { clip-path:path(evenodd,"M12 1L22 6.5V17.5L12 23L2 17.5V6.5Z M12 3L3.8 7.5V16.5L12 21L20.2 16.5V7.5Z M6 11H9L11 5.8L13.2 14L14.2 11H18V13H15.4L13.2 18.8L10.8 10.8L10 13H6Z"); }
     [id$="-api"] i:before { clip-path:path(evenodd,"M9 3V5H5V19H9V21H5Q3 21 3 19V5Q3 3 5 3Z M15 3H19Q21 3 21 5V19Q21 21 19 21H15V19H19V5H15Z M7 11H15L12 8L13.4 6.6L18.8 12L13.4 17.4L12 16L15 13H7Z"); }
@@ -122,46 +114,71 @@ config:
     [id$="-chat"] i:before { clip-path:path(evenodd,"M3 20V6Q3 3 6 3H18Q21 3 21 6V15Q21 18 18 18H9L3 22Z M5 18L8 16H18Q19 16 19 15V6Q19 5 18 5H6Q5 5 5 6Z M8 8H16V10H8Z M8 12H13V14H8Z"); }
     [id$="-ia"] i:before { clip-path:path(evenodd,"M10 3Q11 12 19 13Q11 15 10 23Q9 15 1 13Q9 12 10 3Z M10 9Q9 12 6 13Q9 14 10 17Q11 14 14 13Q11 12 10 9Z M18 1H20V4H23V6H20V9H18V6H15V4H18Z"); }
     [id$="-pruebas"] i:before { clip-path:path(evenodd,"M4 4H8V1H16V4H20V22H4Z M6 6H8V7H16V6H18V20H6Z M10 3H14V5H10Z M7.5 13L9 11.5L11 13.5L15 9.5L16.5 11L11 16.5Z"); }
-    .block:not(:has(.node:not(.default,.cabecera,.lectura):is(:hover,:active,:focus-within))) [id$="-worker"] rect.basic, .node:not(.default,.cabecera,.lectura):is(:hover,:active,:focus-within) rect.basic { stroke:var(--tone); stroke-width:3px; filter:drop-shadow(0 0 13px #52e2c22b); }
-    .block:not(:has(.node:not(.default,.cabecera,.lectura):is(:hover,:active,:focus-within))) .lectura b:nth-child(2),
-    [id$="-web"]:is(:hover,:active,:focus-within) ~ .lectura b:nth-child(1),
-    [id$="-worker"]:is(:hover,:active,:focus-within) ~ .lectura b:nth-child(2),
-    [id$="-api"]:is(:hover,:active,:focus-within) ~ .lectura b:nth-child(3),
-    [id$="-datos"]:is(:hover,:active,:focus-within) ~ .lectura b:nth-child(4),
-    [id$="-d1"]:is(:hover,:active,:focus-within) ~ .lectura b:nth-child(5),
-    [id$="-r2"]:is(:hover,:active,:focus-within) ~ .lectura b:nth-child(6),
-    [id$="-analisis"]:is(:hover,:active,:focus-within) ~ .lectura b:nth-child(7),
-    [id$="-chat"]:is(:hover,:active,:focus-within) ~ .lectura b:nth-child(8),
-    [id$="-ia"]:is(:hover,:active,:focus-within) ~ .lectura b:nth-child(9),
-    [id$="-pruebas"]:is(:hover,:active,:focus-within) ~ .lectura b:nth-child(10) { display:block; }
-    .lectura b:nth-child(2) strong, .lectura b:nth-child(3) strong { color:#78e8ce; }
-    .lectura b:nth-child(1) strong, .lectura b:nth-child(7) strong { color:#8ecdfb; }
-    .lectura b:nth-child(4) strong, .lectura b:nth-child(5) strong, .lectura b:nth-child(6) strong { color:#ffca95; }
-    .lectura b:nth-child(8) strong, .lectura b:nth-child(9) strong { color:#bdaaf8; }
-    .lectura b:nth-child(10) strong { color:#abb9c5; }
-    .block:has(:where(.node:not(.default,.cabecera,.lectura)):is(:hover,:active,:focus-within)) .flowchart-link { opacity:.26; }
-    .block:has([id$="-web"]:is(:hover,:active,:focus-within)) [data-id*="-web"],
-    .block:has([id$="-worker"]:is(:hover,:active,:focus-within)) [data-id*="-worker"],
-    .block:has([id$="-api"]:is(:hover,:active,:focus-within)) [data-id*="-api"],
-    .block:has([id$="-datos"]:is(:hover,:active,:focus-within)) [data-id*="-datos"],
-    .block:has([id$="-d1"]:is(:hover,:active,:focus-within)) [data-id*="-d1"],
-    .block:has([id$="-r2"]:is(:hover,:active,:focus-within)) [data-id*="-r2"],
-    .block:has([id$="-analisis"]:is(:hover,:active,:focus-within)) [data-id*="-analisis"],
-    .block:has([id$="-chat"]:is(:hover,:active,:focus-within)) [data-id*="-chat"],
-    .block:has([id$="-ia"]:is(:hover,:active,:focus-within)) [data-id*="-ia"],
-    .block:has([id$="-pruebas"]:is(:hover,:active,:focus-within)) [data-id*="-pruebas"] { opacity:1; stroke-width:5px; }
+    [id$="-informes"] i:before { clip-path:path(evenodd,"M4 1H14L20 7V23H4Z M6 3H13V9H18V21H6Z M15 5L17 7H15Z M8 11H16V13H8Z M8 15H16V17H8Z"); }
+    .node.mint { --ink:#68edd0; --face:#10242a; --rim:#357573; }
+    .lectura b:nth-child(2),
+    .lectura b:nth-child(3),
+    .lectura b:nth-child(4),
+    .lectura b:nth-child(5) { --ink:#68edd0; }
+    .node.purple { --ink:#c3acff; --face:#191829; --rim:#514469; }
+    .lectura b:nth-child(10),
+    .lectura b:nth-child(11) { --ink:#c3acff; }
+    .node.blue { --ink:#8ac9ff; --face:#101d2b; --rim:#2c4a64; }
+    .lectura b:nth-child(8),
+    .lectura b:nth-child(9),
+    .lectura b:nth-child(12) { --ink:#8ac9ff; }
+    .node.gold { --ink:#ffca8c; --face:#211e1c; --rim:#5f4c38; }
+    .lectura b:nth-child(6),
+    .lectura b:nth-child(7) { --ink:#ffca8c; }
+    .block:not(:has(.node:not(.default,.cabecera,.lectura):is(:hover,:active,:focus-within))) .lectura b:first-child,
+    .node[id$="-web"]:is(:hover,:active,:focus-within) ~ .lectura b:nth-child(2),
+    .node[id$="-worker"]:is(:hover,:active,:focus-within) ~ .lectura b:nth-child(3),
+    .node[id$="-api"]:is(:hover,:active,:focus-within) ~ .lectura b:nth-child(4),
+    .node[id$="-datos"]:is(:hover,:active,:focus-within) ~ .lectura b:nth-child(5),
+    .node[id$="-d1"]:is(:hover,:active,:focus-within) ~ .lectura b:nth-child(6),
+    .node[id$="-r2"]:is(:hover,:active,:focus-within) ~ .lectura b:nth-child(7),
+    .node[id$="-analisis"]:is(:hover,:active,:focus-within) ~ .lectura b:nth-child(8),
+    .node[id$="-informes"]:is(:hover,:active,:focus-within) ~ .lectura b:nth-child(9),
+    .node[id$="-chat"]:is(:hover,:active,:focus-within) ~ .lectura b:nth-child(10),
+    .node[id$="-ia"]:is(:hover,:active,:focus-within) ~ .lectura b:nth-child(11),
+    .node[id$="-pruebas"]:is(:hover,:active,:focus-within) ~ .lectura b:nth-child(12) { display:flex; }
+    .block:has(:where(.node:not(.default,.cabecera,.lectura)):is(:hover,:active,:focus-within)) .flowchart-link { opacity:.13; }
+    .block:has(:where(.node:not(.default,.cabecera,.lectura)):is(:hover,:active,:focus-within)) .node:not(.default,.lectura,.cabecera) { opacity:.46; }
+    .block:has(.node[id$="-web"]:is(:hover,:active,:focus-within)) :is(.node[id$="-web"],.node[id$="-worker"],[data-id$="-web-worker"]) { opacity:1; }
+    .block:has(.node[id$="-worker"]:is(:hover,:active,:focus-within)) :is(.node[id$="-web"],.node[id$="-worker"],.node[id$="-api"],[data-id$="-web-worker"],[data-id$="-worker-api"]) { opacity:1; }
+    .block:has(.node[id$="-api"]:is(:hover,:active,:focus-within)) :is(.node[id$="-web"],.node[id$="-worker"],.node[id$="-api"],.node[id$="-datos"],[data-id$="-web-worker"],[data-id$="-worker-api"],[data-id$="-api-datos"]) { opacity:1; }
+    .block:has(.node[id$="-datos"]:is(:hover,:active,:focus-within)) :is(.node[id$="-web"],.node[id$="-worker"],.node[id$="-api"],.node[id$="-datos"],.node[id$="-d1"],.node[id$="-r2"],[data-id$="-web-worker"],[data-id$="-worker-api"],[data-id$="-api-datos"],[data-id$="-datos-d1"],[data-id$="-datos-r2"]) { opacity:1; }
+    .block:has(.node[id$="-d1"]:is(:hover,:active,:focus-within)) :is(.node[id$="-web"],.node[id$="-worker"],.node[id$="-api"],.node[id$="-datos"],.node[id$="-d1"],[data-id$="-web-worker"],[data-id$="-worker-api"],[data-id$="-api-datos"],[data-id$="-datos-d1"]) { opacity:1; }
+    .block:has(.node[id$="-r2"]:is(:hover,:active,:focus-within)) :is(.node[id$="-web"],.node[id$="-worker"],.node[id$="-api"],.node[id$="-datos"],.node[id$="-r2"],[data-id$="-web-worker"],[data-id$="-worker-api"],[data-id$="-api-datos"],[data-id$="-datos-r2"]) { opacity:1; }
+    .block:has(.node[id$="-analisis"]:is(:hover,:active,:focus-within)) :is(.node[id$="-web"],.node[id$="-worker"],.node[id$="-api"],.node[id$="-analisis"],[data-id$="-web-worker"],[data-id$="-worker-api"],[data-id$="-api-analisis"]) { opacity:1; }
+    .block:has(.node[id$="-informes"]:is(:hover,:active,:focus-within)) :is(.node[id$="-web"],.node[id$="-worker"],.node[id$="-api"],.node[id$="-analisis"],.node[id$="-informes"],[data-id$="-web-worker"],[data-id$="-worker-api"],[data-id$="-api-analisis"],[data-id$="-analisis-informes"]) { opacity:1; }
+    .block:has(.node[id$="-chat"]:is(:hover,:active,:focus-within)) :is(.node[id$="-web"],.node[id$="-worker"],.node[id$="-api"],.node[id$="-chat"],[data-id$="-web-worker"],[data-id$="-worker-api"],[data-id$="-api-chat"]) { opacity:1; }
+    .block:has(.node[id$="-ia"]:is(:hover,:active,:focus-within)) :is(.node[id$="-web"],.node[id$="-worker"],.node[id$="-api"],.node[id$="-chat"],.node[id$="-ia"],[data-id$="-web-worker"],[data-id$="-worker-api"],[data-id$="-api-chat"],[data-id$="-chat-ia"]) { opacity:1; }
+    .block:has(.node[id$="-pruebas"]:is(:hover,:active,:focus-within)) :is(.node[id$="-pruebas"],.node[id$="-web"],[data-id$="-pruebas-web"]) { opacity:1; }
+    .block:not(:has(.node:not(.default,.cabecera,.lectura):is(:hover,:active,:focus-within))) [id$="-worker"],
+    .node:not(.default,.cabecera,.lectura):is(:hover,:active,:focus-within) { --face:var(--ink); --rim:var(--ink); }
+    .block:not(:has(.node:not(.default,.cabecera,.lectura):is(:hover,:active,:focus-within))) [id$="-worker"] :is(p,i,em),
+    .node:not(.default,.cabecera,.lectura):is(:hover,:active,:focus-within) :is(p,i,em) { color:#08141e; }
+    .block:not(:has(.node:not(.default,.cabecera,.lectura):is(:hover,:active,:focus-within))) [id$="-worker"] i,
+    .node:not(.default,.cabecera,.lectura):is(:hover,:active,:focus-within) i { background:#08141e12; }
+    .node:not(.default,.cabecera,.lectura):is(:hover,:active,:focus-within) rect.basic { filter:drop-shadow(0 0 14px color-mix(in srgb,var(--ink) 27%,transparent)); }
+    @media (prefers-reduced-motion:no-preference) {
+      @keyframes trayecto { to { stroke-dashoffset:-30; } }
+      .block:not(:has(.node:not(.default,.cabecera,.lectura):is(:hover,:active,:focus-within))) .flowchart-link:is([data-id$="-web-worker"],[data-id$="-worker-api"],[data-id$="-api-datos"]),
+      .block:has(.node:not(.default,.cabecera,.lectura):is(:hover,:active,:focus-within)) .flowchart-link { stroke-dasharray:23 7; animation:trayecto 1.8s linear infinite; }
+    }
     @media (max-device-width:1199px) {
       .nodeLabel p { height:206px; }
       :is(svg[viewBox] .block) .node:not(.default,.lectura) .label { transform:translate(-141px,-158px) scale(1.53); }
       .composite { transform:translateY(10px) scale(1.01,1.27); }
       .node:not(.cabecera,.lectura) .nodeLabel p { text-align:center; align-items:center; }
-      .node:not(.cabecera) .nodeLabel i { font-size:0; line-height:1; margin-bottom:42px; }
+      .node:not(.cabecera) .nodeLabel i { width:86px; height:86px; border-radius:25px; margin-bottom:14px; }
       .node:not(.cabecera) i:before { transform-origin:center; scale:2.32; }
       .node:not(.lectura) .nodeLabel em { display:none; }
       .nodeLabel b { font-family:Arial,sans-serif; font-size:35px; letter-spacing:-1.3px; }
-      .cabecera b { font-size:31px; letter-spacing:-.7px; }
+      .cabecera b { font-size:26px; letter-spacing:-.5px; }
       .cabecera i { font-size:24px; letter-spacing:.6px; margin-bottom:14px; }
-      .cabecera i:before { display:none; }
+      .cabecera i:before { scale:1.35; }
       .flowchart-link { stroke-width:6px; }
       marker .arrowMarkerPath { transform:scale(2.8); }
       :is(svg[viewBox] .block) .node:not(.default,.cabecera,.lectura):is(:hover,:active) .label { transform:translate(-151px,-169px) scale(1.64); }
@@ -170,6 +187,8 @@ config:
       .block .node:not(.default,.cabecera,.lectura):is(:hover,:active,:focus-within) rect.basic { stroke-width:5px; }
       .lectura .nodeLabel p { width:1050px; }
       :is(svg[viewBox] .block) .lectura .label { transform:translate(-718px,-103px); }
+      .lectura em + em { display:none; }
+      .lectura strong { color:var(--ink); font-size:inherit; }
       .lectura em { font-size:38px; }
       .lectura b { font:600 46px/1.2 system-ui,sans-serif; }
     }
@@ -198,19 +217,19 @@ block-beta
     columns 1
     block:plano
         columns 4
-        titulo["<i>Floorplan</i><b>Del panel<br/>al expediente</b>"]
-        ia["<i>09</i><b>IA opcional</b><em>Proveedores</em>"]
-        chat["<i>08</i><b>Asistente</b><em>Consultas</em>"]
-        d1["<i>05</i><b>D1</b><em>Revisión actual</em>"]
-        web["<i>01</i><b>Pantallas</b><em>8 vistas</em>"]
-        worker["<i>02</i><b>Worker</b><em>Cloudflare</em>"]
-        api["<i>03</i><b>API</b><em>39 rutas</em>"]
-        datos["<i>04</i><b>Expediente</b><em>En memoria</em>"]
-        pruebas["<i>10</i><b>Pruebas</b><em>Verificación</em>"]
-        space
-        analisis["<i>07</i><b>Análisis</b><em>Cifras e informes</em>"]
-        r2["<i>06</i><b>R2</b><em>Archivos</em>"]
-        ficha["<b><strong>01 · Ocho vistas</strong><em>Elige un brote en el panel para consultar sus casos, medidas e informes.</em></b><b><strong>02 · Worker de Cloudflare</strong><em>Muestra la aplicación y dirige cada petición a la ruta que le corresponde.</em></b><b><strong>03 · 39 rutas de la API</strong><em>Permiten 54 acciones, como abrir un brote o guardar un caso.</em></b><b><strong>04 · Una copia temporal</strong><em>Cada consulta o edición usa una copia del expediente en memoria.</em></b><b><strong>05 · D1 · Revisión vigente</strong><em>Indica qué versión abrir y evita que una edición sobrescriba otra.</em></b><b><strong>06 · R2 · Almacenamiento</strong><em>Conserva las versiones del expediente y los archivos adjuntos.</em></b><b><strong>07 · Cifras e informes</strong><em>Usa los casos para calcular indicadores, trazar la curva y preparar informes.</em></b><b><strong>08 · Asistente</strong><em>Responde preguntas sobre el brote y prepara descargas desde el chat.</em></b><b><strong>09 · IA opcional</strong><em>Ayuda a redactar respuestas. El chat puede contar casos sin usar IA.</em></b><b><strong>10 · Pruebas automáticas</strong><em>GitHub revisa el código, ejecuta las pruebas y compila la aplicación.</em></b>"]:4
+        titulo["<i></i><b>INSIGNIAAS</b><em>Mapa del sistema</em>"]
+        ia["<i></i><b>IA opcional</b><em>Proveedores</em>"]
+        chat["<i></i><b>Asistente</b><em>Chat</em>"]
+        d1["<i></i><b>D1</b><em>Versión actual</em>"]
+        web["<i></i><b>Pantallas</b><em>8 vistas</em>"]
+        worker["<i></i><b>Worker</b><em>Cloudflare</em>"]
+        api["<i></i><b>API</b><em>39 rutas</em>"]
+        datos["<i></i><b>Expediente</b><em>SQLite en memoria</em>"]
+        pruebas["<i></i><b>Pruebas</b><em>GitHub Actions</em>"]
+        informes["<i></i><b>Informes</b><em>Documentos</em>"]
+        analisis["<i></i><b>Análisis</b><em>Indicadores</em>"]
+        r2["<i></i><b>R2</b><em>Archivos</em>"]
+        ficha["<b><strong>Del panel al expediente</strong><em>Al elegir un brote, INSIGNIAAS busca la versión vigente de su expediente.</em><em>Pantallas → Worker → API → Expediente</em></b><b><strong>Pantallas</strong><em>Abre un brote desde el panel y consulta sus casos, medidas e informes.</em><em>Pantallas → Worker</em></b><b><strong>Worker de Cloudflare</strong><em>Entrega la aplicación y dirige cada solicitud a la ruta adecuada.</em><em>Pantallas → Worker → API</em></b><b><strong>39 rutas de la API</strong><em>Permiten 54 acciones, como consultar un brote o registrar un caso.</em><em>Pantallas → Worker → API → Expediente</em></b><b><strong>Expediente</strong><em>Cada consulta usa una copia temporal de la versión vigente.</em><em>Pantallas → Worker → API → Expediente → D1 y R2</em></b><b><strong>D1 · Revisión vigente</strong><em>Indica qué versión abrir y evita que dos ediciones se sobrescriban.</em><em>Pantallas → Worker → API → Expediente → D1</em></b><b><strong>R2 · Archivos</strong><em>Guarda cada versión de la base de datos y los archivos adjuntos.</em><em>Pantallas → Worker → API → Expediente → R2</em></b><b><strong>Análisis</strong><em>Convierte los casos en indicadores y en la curva epidémica.</em><em>Pantallas → Worker → API → Análisis</em></b><b><strong>Informes</strong><em>Prepara los informes con las cifras del brote y registra su emisión.</em><em>Pantallas → Worker → API → Análisis → Informes</em></b><b><strong>Asistente</strong><em>Responde preguntas sobre el brote y prepara descargas desde el chat.</em><em>Pantallas → Worker → API → Asistente</em></b><b><strong>IA opcional</strong><em>Puede redactar respuestas. El chat también cuenta casos sin usar IA.</em><em>Pantallas → Worker → API → Asistente → IA opcional</em></b><b><strong>Pruebas automáticas</strong><em>GitHub revisa el código, ejecuta las pruebas y compila la aplicación.</em><em>Pruebas → Pantallas</em></b>"]:4
     end
     web --> worker
     worker --> api
@@ -218,24 +237,23 @@ block-beta
     datos --> d1
     datos --> r2
     api --> analisis
+    analisis --> informes
     api --> chat
     chat -.-> ia
     pruebas -.-> web
-    style plano fill:#090d11,stroke:#212e35
-    classDef cabecera fill:transparent,stroke:transparent,color:#78e8ce
-    classDef lectura fill:#10191f,stroke:#2c414a,color:#ecf3f6
+    style plano fill:#080d14,stroke:#202c3b
+    classDef cabecera fill:transparent,stroke:transparent,color:#68edd0
+    classDef lectura fill:#0e1821,stroke:#243542,color:#ecf3f6
     class titulo cabecera
     class ficha lectura
-    classDef mint fill:#132524,color:#78e8ce
-    class worker,api mint
-    classDef ice fill:#121f2b,color:#8ecdfb
-    class web,analisis ice
-    classDef sand fill:#231f1a,color:#ffca95
-    class datos,d1,r2 sand
-    classDef violet fill:#1f1c2c,color:#bdaaf8
-    class chat,ia violet
-    classDef gray fill:#161e24,color:#abb9c5
-    class pruebas gray
+    classDef mint color:#68edd0
+    class web,worker,api,datos mint
+    classDef purple color:#c3acff
+    class chat,ia purple
+    classDef blue color:#8ac9ff
+    class analisis,informes,pruebas blue
+    classDef gold color:#ffca8c
+    class d1,r2 gold
 ```
 
 <details>
@@ -306,7 +324,7 @@ Revisa los cambios del expediente, recupera versiones de los informes y consulta
 2. **El navegador envía la solicitud.** El Worker recibe el identificador del brote que elegiste.
 3. **El Worker elige una ruta.** De las 39 rutas de la API, usa la que permite consultar un brote.
 4. **D1 identifica la versión vigente.** INSIGNIAAS sabe así qué versión de la base de datos debe abrir.
-5. **R2 entrega esa versión.** La aplicación abre una copia temporal en memoria. Consultarla deja intacto el original.
+5. **Se abre una copia temporal.** Si la versión vigente aún no está en memoria, INSIGNIAAS la obtiene de R2. Consultarla deja intacto el original.
 6. **Ves los resultados.** El expediente reúne los casos, la curva epidémica, las medidas y los informes del brote.
 7. **Guardas una edición.** R2 conserva la nueva versión. D1 la marca como vigente solo si nadie guardó otra mientras editabas.
 
