@@ -1,3 +1,5 @@
+import type { Brote } from "@prisma/client";
+import { labelEstadoBrote } from "@/lib/iaas/constants";
 // Helpers para construir documentos Word (.docx) de SITREP / cápsula / UDA
 import {
   Paragraph,
@@ -229,4 +231,40 @@ export function notaOperativa(texto: string): Paragraph {
 export async function empaquetarDocx(children: (Paragraph | Table)[]) {
   const { Document, Packer } = await import("docx");
   return Packer.toBuffer(new Document({ sections: [{ children }] }));
+}
+
+/** Los dos formatos muestran los mismos antecedentes y conservan los párrafos opcionales. */
+export function antecedentesSitrep(
+  b: Pick<
+    Brote,
+    | "codigo"
+    | "fechaIdentificacion"
+    | "fechaNotificacion"
+    | "estado"
+    | "microorganismo"
+    | "tipoMicroorganismo"
+    | "perfilResistencia"
+  >,
+) {
+  const partesIdentificacion: string[] = [];
+  if (b.fechaIdentificacion)
+    partesIdentificacion.push(
+      `El brote ${b.codigo} fue identificado el ${fmtDate(b.fechaIdentificacion)}`,
+    );
+  if (b.fechaNotificacion)
+    partesIdentificacion.push(
+      `notificado a la Entidad Territorial el ${fmtDate(b.fechaNotificacion)}`,
+    );
+  const microPartes: string[] = [];
+  if (b.microorganismo)
+    microPartes.push(
+      `Microorganismo: ${b.microorganismo}${b.tipoMicroorganismo ? ` (${b.tipoMicroorganismo.toLowerCase()})` : ""}.`,
+    );
+  if (b.perfilResistencia) microPartes.push(`Perfil de resistencia: ${b.perfilResistencia}.`);
+  return {
+    identificacion: partesIdentificacion.length
+      ? `${partesIdentificacion.join(" y ")}. Estado actual de la investigación: ${labelEstadoBrote(b.estado)}.`
+      : "",
+    descripcion: microPartes.join(" "),
+  };
 }

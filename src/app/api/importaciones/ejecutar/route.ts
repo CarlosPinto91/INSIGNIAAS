@@ -1,4 +1,4 @@
-import { leerLibro } from "../leer";
+import { leerLibro, casosParaConciliar } from "../leer";
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { ok, bad, serverError, toStringOrNull, parsearFecha } from "@/lib/iaas/api-helpers";
@@ -118,16 +118,7 @@ export async function POST(req: NextRequest) {
       // inserción para que las filas siguientes del propio lote también se
       // verifiquen.
       // -----------------------------------------------------------------
-      const yaRegistrados = await db.caso.findMany({
-        where: { OR: [{ sivigilaId: { not: null } }, { fuente: "SIVIGILA" }] },
-        select: {
-          sivigilaId: true,
-          fuente: true,
-          numeroDocumento: true,
-          fechaInicioSintomas: true,
-          microorganismo: true,
-        },
-      });
+      const yaRegistrados = await casosParaConciliar();
       const sivigilaIdsRegistrados = new Set<string>();
       const clavesRegistradas = new Set<string>();
       for (const c of yaRegistrados) {

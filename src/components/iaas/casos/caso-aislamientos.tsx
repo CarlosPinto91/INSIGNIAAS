@@ -1,5 +1,7 @@
 "use client";
 
+import { ItemsSelect } from "../formularios";
+
 // ============================================================================
 // CIERRE MVP — Aislamientos microbiológicos y etiqueta de posible remisión al
 // INS (flujogramas 6, 7 y 8, Enterobacterales — verificados contra el PDF
@@ -585,11 +587,7 @@ function DialogoAislamiento({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value={SIN_VALOR}>— Sin especificar —</SelectItem>
-                  {TIPOS_MUESTRA.map((t) => (
-                    <SelectItem key={t} value={t}>
-                      {t}
-                    </SelectItem>
-                  ))}
+                  <ItemsSelect opciones={TIPOS_MUESTRA} />
                 </SelectContent>
               </Select>
             </div>

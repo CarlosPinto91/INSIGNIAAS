@@ -18,8 +18,7 @@ import {
   descripcionSociodemograficaAuto,
   textoCriterioConfiguracion,
 } from "@/lib/iaas/sitrep-instrumento";
-import { labelEstadoBrote } from "@/lib/iaas/constants";
-import { fmtDate, fmtFechaCorta } from "@/lib/iaas/docx-helpers";
+import { antecedentesSitrep, fmtDate, fmtFechaCorta } from "@/lib/iaas/docx-helpers";
 
 export type ResultadoSitrepPdf =
   | { error: string }
@@ -157,49 +156,31 @@ class LayoutPdf {
     return lineas;
   }
 
+  private centrar(texto: string, font: PDFFont, size: number, color: ReturnType<typeof rgb>) {
+    const ancho = font.widthOfTextAtSize(texto, size);
+    this.pagina.drawText(texto, {
+      x: (ANCHO - ancho) / 2,
+      y: ALTO - this.y - size,
+      size,
+      font,
+      color,
+    });
+  }
+
   titulo(texto: string) {
     this.asegurar(16);
-    const size = 8.5;
-    const t = sanear(texto);
-    const w = this.fb.widthOfTextAtSize(t, size);
-    this.pagina.drawText(t, {
-      x: (ANCHO - w) / 2,
-      y: ALTO - this.y - size,
-      size,
-      font: this.fb,
-      color: TEAL,
-    });
-    this.y += size + 4;
+    this.centrar(sanear(texto), this.fb, 8.5, TEAL);
+    this.y += 8.5 + 4;
   }
-
   subtitulo(texto: string) {
     this.asegurar(24);
-    const size = 13;
-    const t = sanear(texto);
-    const w = this.fb.widthOfTextAtSize(t, size);
-    this.pagina.drawText(t, {
-      x: (ANCHO - w) / 2,
-      y: ALTO - this.y - size,
-      size,
-      font: this.fb,
-      color: TEAL_OSCURO,
-    });
-    this.y += size + 6;
+    this.centrar(sanear(texto), this.fb, 13, TEAL_OSCURO);
+    this.y += 13 + 6;
   }
-
   meta(texto: string) {
     this.asegurar(14);
-    const size = 8;
-    const t = sanear(texto);
-    const w = this.fi.widthOfTextAtSize(t, size);
-    this.pagina.drawText(t, {
-      x: (ANCHO - w) / 2,
-      y: ALTO - this.y - size,
-      size,
-      font: this.fi,
-      color: GRIS,
-    });
-    this.y += size + 10;
+    this.centrar(sanear(texto), this.fi, 8, GRIS);
+    this.y += 8 + 10;
   }
 
   seccion(texto: string) {
@@ -516,14 +497,7 @@ class LayoutPdf {
     const size = 7.5;
     const lineas = this.envolver(textoFlujo, this.fi, size, ANCHO_UTIL);
     for (const l of lineas) {
-      const w = this.fi.widthOfTextAtSize(l, size);
-      this.pagina.drawText(l, {
-        x: (ANCHO - w) / 2,
-        y: ALTO - this.y - size,
-        size,
-        font: this.fi,
-        color: GRIS,
-      });
+      this.centrar(l, this.fi, size, GRIS);
       this.y += size * 1.35;
     }
   }
@@ -534,14 +508,7 @@ class LayoutPdf {
     const lineas = this.envolver(texto, this.fi, size, ANCHO_UTIL);
     for (const l of lineas) {
       this.asegurar(size * 1.5);
-      const w = this.fi.widthOfTextAtSize(l, size);
-      this.pagina.drawText(l, {
-        x: (ANCHO - w) / 2,
-        y: ALTO - this.y - size,
-        size,
-        font: this.fi,
-        color: GRIS,
-      });
+      this.centrar(l, this.fi, size, GRIS);
       this.y += size * 1.35;
     }
     this.y += 2;
@@ -690,32 +657,15 @@ export async function generarSitrepPdf(
     // A. Antecedentes
     pdf.subseccion("A. Antecedentes:");
     pdf.termino("Identificación del brote.");
-    const partesIdentificacion: string[] = [];
-    if (b.fechaIdentificacion)
-      partesIdentificacion.push(
-        `El brote ${b.codigo} fue identificado el ${fmtDate(b.fechaIdentificacion)}`,
-      );
-    if (b.fechaNotificacion)
-      partesIdentificacion.push(
-        `notificado a la Entidad Territorial el ${fmtDate(b.fechaNotificacion)}`,
-      );
-    if (partesIdentificacion.length > 0)
-      pdf.parrafo(
-        `${partesIdentificacion.join(" y ")}. Estado actual de la investigación: ${labelEstadoBrote(b.estado)}.`,
-      );
+    const { identificacion, descripcion } = antecedentesSitrep(b);
+    if (identificacion) pdf.parrafo(identificacion);
     if (c.identificacionBrote) pdf.parrafo(c.identificacionBrote);
-    if (partesIdentificacion.length === 0 && !c.identificacionBrote) {
+    if (!identificacion && !c.identificacionBrote) {
       pdf.pendiente("describir cómo y en qué fechas se identificó y reportó el brote.");
     }
 
     pdf.termino("Características del microorganismo.");
-    const microPartes: string[] = [];
-    if (b.microorganismo)
-      microPartes.push(
-        `Microorganismo: ${b.microorganismo}${b.tipoMicroorganismo ? ` (${b.tipoMicroorganismo.toLowerCase()})` : ""}.`,
-      );
-    if (b.perfilResistencia) microPartes.push(`Perfil de resistencia: ${b.perfilResistencia}.`);
-    if (microPartes.length > 0) pdf.parrafo(microPartes.join(" "));
+    if (descripcion) pdf.parrafo(descripcion);
     if (c.caracteristicasMicroorganismo) pdf.parrafo(c.caracteristicasMicroorganismo);
     else
       pdf.pendiente(

@@ -59,41 +59,27 @@ async function regenerarDocumento(original: {
   referenciaId: string | null;
 }): Promise<Generado | { error: ReturnType<typeof bad> }> {
   const refId = original.referenciaId ?? "";
-  if (original.tipo === "SITREP") {
-    const { generarSitrepDoc } = await import("@/app/api/export/sitrep/[sitrepId]/route");
-    const r = await generarSitrepDoc(refId);
-    if ("error" in r && r.error) return { error: r.error };
-    return {
-      titulo: r.titulo,
-      nombreArchivo: r.nombreArchivo,
-      mimeType: r.mimeType,
-      buffer: r.buffer,
-      instantanea: r.instantanea,
-    };
+  async function generar() {
+    switch (original.tipo) {
+      case "SITREP": {
+        const { generarSitrepDoc } = await import("@/app/api/export/sitrep/[sitrepId]/route");
+        return generarSitrepDoc(refId);
+      }
+      case "CAPSULA": {
+        const { generarCapsulaDoc } = await import("@/app/api/export/capsula/[broteId]/route");
+        return generarCapsulaDoc(refId);
+      }
+      case "UDA": {
+        const { generarUdaDoc } = await import("@/app/api/export/uda/[udaId]/route");
+        return generarUdaDoc(refId);
+      }
+    }
   }
-  if (original.tipo === "CAPSULA") {
-    const { generarCapsulaDoc } = await import("@/app/api/export/capsula/[broteId]/route");
-    const r = await generarCapsulaDoc(refId);
-    if ("error" in r && r.error) return { error: r.error };
-    return {
-      titulo: r.titulo,
-      nombreArchivo: r.nombreArchivo,
-      mimeType: r.mimeType,
-      buffer: r.buffer,
-      instantanea: r.instantanea,
-    };
-  }
-  if (original.tipo === "UDA") {
-    const { generarUdaDoc } = await import("@/app/api/export/uda/[udaId]/route");
-    const r = await generarUdaDoc(refId);
-    if ("error" in r && r.error) return { error: r.error };
-    return {
-      titulo: r.titulo,
-      nombreArchivo: r.nombreArchivo,
-      mimeType: r.mimeType,
-      buffer: r.buffer,
-      instantanea: r.instantanea,
-    };
+  const documento = await generar();
+  if (documento) {
+    if ("error" in documento && documento.error) return { error: documento.error };
+    const { titulo, nombreArchivo, mimeType, buffer, instantanea } = documento;
+    return { titulo, nombreArchivo, mimeType, buffer, instantanea };
   }
   return {
     error: bad(

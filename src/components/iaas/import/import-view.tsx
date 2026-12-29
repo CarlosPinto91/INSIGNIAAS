@@ -1,5 +1,7 @@
 "use client";
 
+import { OpcionesIps } from "../formularios";
+
 import { useBrotes, useIpsActivas } from "../casos/catalogos";
 import { useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -581,12 +583,7 @@ export default function ImportView() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value={VACIO}>— No asignar —</SelectItem>
-                  {(ipsActivas ?? []).map((i) => (
-                    <SelectItem key={i.id} value={i.id}>
-                      {i.nombre}
-                      {i.municipio ? ` (${i.municipio})` : ""}
-                    </SelectItem>
-                  ))}
+                  <OpcionesIps instituciones={ipsActivas ?? []} />
                 </SelectContent>
               </Select>
               <p className="text-xs text-muted-foreground">

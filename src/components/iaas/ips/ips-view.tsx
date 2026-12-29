@@ -1,5 +1,7 @@
 "use client";
 
+import { AccionesGuardado } from "../formularios";
+
 import {
   Button,
   Input,
@@ -15,17 +17,7 @@ import { CargaResumen } from "../carga";
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import {
-  Building2,
-  Hospital,
-  Loader2,
-  MoreHorizontal,
-  Pencil,
-  Plus,
-  Power,
-  Save,
-  Trash2,
-} from "lucide-react";
+import { Building2, Hospital, MoreHorizontal, Pencil, Plus, Power, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -550,29 +542,11 @@ function IpsFormCuerpo({ ips, onCerrar }: { ips: IpsItem | null; onCerrar: () =>
           />
         </div>
         <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onCerrar}
-            disabled={guardarMut.isPending}
-          >
-            Cancelar
-          </Button>
-          <Button
-            type="submit"
-            className="bg-teal-600 hover:bg-teal-700"
-            disabled={guardarMut.isPending}
-          >
-            {guardarMut.isPending ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Guardando…
-              </>
-            ) : (
-              <>
-                <Save className="mr-2 h-4 w-4" /> {ips ? "Guardar cambios" : "Registrar IPS"}
-              </>
-            )}
-          </Button>
+          <AccionesGuardado
+            cancelar={onCerrar}
+            guardando={guardarMut.isPending}
+            accion={ips ? "Guardar cambios" : "Registrar IPS"}
+          />
         </DialogFooter>
       </form>
     </>

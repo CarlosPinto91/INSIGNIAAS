@@ -2,7 +2,7 @@
 
 import { cloneElement, isValidElement, useId, useState } from "react";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
+import { Loader2, Save } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -46,6 +46,81 @@ export function Campo({
 
 type Opcion = string | { value: string; label: string };
 
+export function ItemsSelect({ opciones }: { opciones: readonly Opcion[] }) {
+  return (
+    <>
+      {opciones.map((opcion) => {
+        const { value, label } =
+          typeof opcion === "string" ? { value: opcion, label: opcion } : opcion;
+        return (
+          <SelectItem key={value} value={value}>
+            {label}
+          </SelectItem>
+        );
+      })}
+    </>
+  );
+}
+
+export function OpcionesIps({
+  instituciones,
+}: {
+  instituciones: readonly { id: string; nombre: string; municipio?: string | null }[];
+}) {
+  return (
+    <ItemsSelect
+      opciones={instituciones.map((i) => ({
+        value: i.id,
+        label: i.municipio ? `${i.nombre} (${i.municipio})` : i.nombre,
+      }))}
+    />
+  );
+}
+
+export function OpcionesBrote({
+  brotes,
+}: {
+  brotes: readonly { id: string; codigo: string; microorganismo?: string | null }[];
+}) {
+  return (
+    <ItemsSelect
+      opciones={brotes.map((b) => ({
+        value: b.id,
+        label: b.microorganismo ? `${b.codigo} — ${b.microorganismo}` : b.codigo,
+      }))}
+    />
+  );
+}
+
+export function AccionesGuardado({
+  guardando,
+  cancelar,
+  accion,
+}: {
+  guardando: boolean;
+  cancelar: () => void;
+  accion: string;
+}) {
+  return (
+    <>
+      <Button type="button" variant="outline" onClick={cancelar} disabled={guardando}>
+        Cancelar
+      </Button>
+      <Button type="submit" className="bg-teal-600 hover:bg-teal-700" disabled={guardando}>
+        {guardando ? (
+          <>
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Guardando…
+          </>
+        ) : (
+          <>
+            <Save className="mr-2 h-4 w-4" /> {accion}
+          </>
+        )}
+      </Button>
+    </>
+  );
+}
+
 export function Opciones({
   etiqueta,
   opciones,
@@ -66,15 +141,7 @@ export function Opciones({
       </SelectTrigger>
       <SelectContent>
         {vacio !== undefined && <SelectItem value={vacio}>{textoVacio}</SelectItem>}
-        {opciones.map((opcion) => {
-          const { value, label } =
-            typeof opcion === "string" ? { value: opcion, label: opcion } : opcion;
-          return (
-            <SelectItem key={value} value={value}>
-              {label}
-            </SelectItem>
-          );
-        })}
+        <ItemsSelect opciones={opciones} />
       </SelectContent>
     </>
   );

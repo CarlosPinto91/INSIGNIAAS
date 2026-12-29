@@ -1,11 +1,16 @@
 "use client";
 
 import type { SeguimientoCaso } from "../campos-caso";
-import { Opciones, useMotivoCambio } from "../formularios";
+import {
+  AccionesGuardado,
+  Opciones,
+  OpcionesBrote,
+  OpcionesIps,
+  useMotivoCambio,
+} from "../formularios";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Loader2, Save } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   Dialog,
@@ -14,7 +19,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -677,12 +681,7 @@ function CasoFormCuerpo({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value={VACIO}>— Sin IPS asignada —</SelectItem>
-                  {ipsOpciones.map((i) => (
-                    <SelectItem key={i.id} value={i.id}>
-                      {i.nombre}
-                      {i.municipio ? ` (${i.municipio})` : ""}
-                    </SelectItem>
-                  ))}
+                  <OpcionesIps instituciones={ipsOpciones} />
                 </SelectContent>
               </Select>
             </Campo>
@@ -801,12 +800,7 @@ function CasoFormCuerpo({
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value={VACIO}>Sin brote (caso individual)</SelectItem>
-                {brotes.map((b) => (
-                  <SelectItem key={b.id} value={b.id}>
-                    {b.codigo}
-                    {b.microorganismo ? ` — ${b.microorganismo}` : ""}
-                  </SelectItem>
-                ))}
+                <OpcionesBrote brotes={brotes} />
               </SelectContent>
             </Select>
           </Campo>
@@ -838,29 +832,11 @@ function CasoFormCuerpo({
               {responsable.trim() === "" ? "(responsable no registrado)" : responsable}
             </Badge>
           </div>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onCerrar}
-            disabled={guardarMut.isPending}
-          >
-            Cancelar
-          </Button>
-          <Button
-            type="submit"
-            className="bg-teal-600 hover:bg-teal-700"
-            disabled={guardarMut.isPending}
-          >
-            {guardarMut.isPending ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Guardando…
-              </>
-            ) : (
-              <>
-                <Save className="mr-2 h-4 w-4" /> {caso ? "Guardar cambios" : "Registrar caso"}
-              </>
-            )}
-          </Button>
+          <AccionesGuardado
+            cancelar={onCerrar}
+            guardando={guardarMut.isPending}
+            accion={caso ? "Guardar cambios" : "Registrar caso"}
+          />
         </div>
       </form>
 

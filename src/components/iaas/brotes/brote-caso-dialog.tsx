@@ -1,5 +1,7 @@
 "use client";
 
+import { CampoMicroorganismo } from "./campo-microorganismo";
+
 // Diálogo de creación / edición de caso dentro de un brote (matriz de
 // caracterización, Anexo 1 del protocolo).
 import {
@@ -433,21 +435,7 @@ export default function BroteCasoDialog({ open, onOpenChange, brote, caso }: Pro
               cambiar={(v) => set("tipoMuestra", v)}
               vacio={SIN_VALOR}
             />
-            <CampoCatalogo
-              etiqueta="Microorganismo"
-              opciones={catalogo.MICROORGANISMOS}
-              valor={form.microorganismo}
-              cambiar={(v) => set("microorganismo", v)}
-              vacio={SIN_VALOR}
-            />
-            {form.microorganismo === "Otro" && (
-              <Campo label="Nombre del microorganismo" requerido>
-                <Input
-                  value={form.microorganismoOtro}
-                  onChange={(e) => set("microorganismoOtro", e.target.value)}
-                />
-              </Campo>
-            )}
+            <CampoMicroorganismo form={form} set={set} />
             <CampoCatalogo
               etiqueta="Perfil de resistencia"
               opciones={catalogo.PERFILES_RESISTENCIA}

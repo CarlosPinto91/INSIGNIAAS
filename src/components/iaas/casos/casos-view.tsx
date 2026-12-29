@@ -1,5 +1,7 @@
 "use client";
 
+import { OpcionesBrote } from "../formularios";
+
 import {
   Button,
   Input,
@@ -691,12 +693,7 @@ export default function CasosView() {
                 <SelectItem value="TODOS">Todos los brotes</SelectItem>
                 <SelectItem value="SIN">Casos individuales (sin brote)</SelectItem>
                 <SelectItem value="CON">Con brote vinculado</SelectItem>
-                {brotes?.map((b) => (
-                  <SelectItem key={b.id} value={b.id}>
-                    {b.codigo}
-                    {b.microorganismo ? ` — ${b.microorganismo}` : ""}
-                  </SelectItem>
-                ))}
+                <OpcionesBrote brotes={brotes ?? []} />
               </SelectContent>
             </Select>
             <Select value={filtroIps} onValueChange={(v) => cambiarFiltro(setFiltroIps, v)}>

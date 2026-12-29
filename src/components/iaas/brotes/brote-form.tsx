@@ -1,5 +1,7 @@
 "use client";
 
+import { CampoMicroorganismo } from "./campo-microorganismo";
+
 // Diálogo de creación / edición de brote (secciones: identificación, agente y
 // servicio, población e investigación). Al crear, el código BR-YYYY-NNN lo
 // genera la API automáticamente.
@@ -338,22 +340,11 @@ export default function BroteForm({ open, onOpenChange, brote, onGuardado }: Bro
         <fieldset className="space-y-4 border-t pt-4">
           <legend className="text-sm font-semibold text-teal-800 mb-1">2. Agente y servicio</legend>
           <div className="grid gap-4 sm:grid-cols-2">
-            <CampoCatalogo
-              etiqueta="Microorganismo"
-              opciones={MICROORGANISMOS}
-              valor={form.microorganismo}
-              cambiar={(v) => set("microorganismo", v)}
-              vacio={SIN_VALOR}
+            <CampoMicroorganismo
+              form={form}
+              set={set}
+              placeholder="Escriba el microorganismo aislado"
             />
-            {form.microorganismo === "Otro" && (
-              <Campo label="Nombre del microorganismo" requerido>
-                <Input
-                  value={form.microorganismoOtro}
-                  onChange={(e) => set("microorganismoOtro", e.target.value)}
-                  placeholder="Escriba el microorganismo aislado"
-                />
-              </Campo>
-            )}
             <CampoCatalogo
               etiqueta="Tipo de microorganismo"
               opciones={TIPOS_MICROORGANISMO}

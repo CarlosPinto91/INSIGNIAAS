@@ -1,3 +1,4 @@
+import { db } from "@/lib/db";
 import * as XLSX from "xlsx";
 
 /** Decodifica texto detectando UTF-8 con respaldo latin1 (archivos Sistema de vigilancia ANSI o UTF-8) */
@@ -27,4 +28,18 @@ export function leerLibro(buffer: Buffer, nombre: string): XLSX.WorkBook {
   } else {
     return XLSX.read(buffer, { type: "buffer", cellDates: true });
   }
+}
+
+/** La vista previa y el registro del lote consultan los mismos campos. */
+export function casosParaConciliar() {
+  return db.caso.findMany({
+    where: { OR: [{ sivigilaId: { not: null } }, { fuente: "SIVIGILA" }] },
+    select: {
+      sivigilaId: true,
+      fuente: true,
+      numeroDocumento: true,
+      fechaInicioSintomas: true,
+      microorganismo: true,
+    },
+  });
 }

@@ -1,7 +1,6 @@
-import { leerLibro } from "../leer";
+import { leerLibro, casosParaConciliar } from "../leer";
 import { NextRequest } from "next/server";
 import { ok, bad, serverError } from "@/lib/iaas/api-helpers";
-import { db } from "@/lib/db";
 import { analizarCalidad } from "@/lib/iaas/importacion-calidad";
 import * as XLSX from "xlsx";
 
@@ -160,16 +159,7 @@ export async function POST(req: NextRequest) {
         return bad("Mapeo inválido");
       }
     }
-    const existentes = await db.caso.findMany({
-      where: { OR: [{ sivigilaId: { not: null } }, { fuente: "SIVIGILA" }] },
-      select: {
-        sivigilaId: true,
-        fuente: true,
-        numeroDocumento: true,
-        fechaInicioSintomas: true,
-        microorganismo: true,
-      },
-    });
+    const existentes = await casosParaConciliar();
     const calidad = analizarCalidad(filas, mapeo, existentes, {
       clasificacionDefault: String(formData.get("clasificacionDefault") ?? "PENDIENTE"),
       prefijo: String(formData.get("prefijoSivigila") ?? ""),

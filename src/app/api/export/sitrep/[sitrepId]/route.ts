@@ -19,7 +19,6 @@ import {
   type SitrepContenido,
 } from "@/lib/iaas/sitrep-instrumento";
 
-import { labelEstadoBrote } from "@/lib/iaas/constants";
 import {
   tituloDoc,
   subtituloDoc,
@@ -31,6 +30,7 @@ import {
   vineta,
   imagenCentrada,
   vacio,
+  antecedentesSitrep,
   fmtDate,
   fmtFechaCorta,
   tablaDatos,
@@ -320,36 +320,17 @@ export async function generarSitrepDoc(sitrepId: string, opts?: { responsable?: 
       hijos.push(subseccion("A. Antecedentes:"));
 
       hijos.push(termino("Identificación del brote."));
-      const partesIdentificacion: string[] = [];
-      if (b.fechaIdentificacion)
-        partesIdentificacion.push(
-          `El brote ${b.codigo} fue identificado el ${fmtDate(b.fechaIdentificacion)}`,
-        );
-      if (b.fechaNotificacion)
-        partesIdentificacion.push(
-          `notificado a la Entidad Territorial el ${fmtDate(b.fechaNotificacion)}`,
-        );
-      if (partesIdentificacion.length > 0)
-        hijos.push(
-          parrafo(
-            `${partesIdentificacion.join(" y ")}. Estado actual de la investigación: ${labelEstadoBrote(b.estado)}.`,
-          ),
-        );
+      const { identificacion, descripcion } = antecedentesSitrep(b);
+      if (identificacion) hijos.push(parrafo(identificacion));
       if (c.identificacionBrote) hijos.push(parrafo(c.identificacionBrote));
-      if (partesIdentificacion.length === 0 && !c.identificacionBrote) {
+      if (!identificacion && !c.identificacionBrote) {
         hijos.push(
           pendienteDoc("describir cómo y en qué fechas se identificó y reportó el brote."),
         );
       }
 
       hijos.push(termino("Características del microorganismo."));
-      const microPartes: string[] = [];
-      if (b.microorganismo)
-        microPartes.push(
-          `Microorganismo: ${b.microorganismo}${b.tipoMicroorganismo ? ` (${b.tipoMicroorganismo.toLowerCase()})` : ""}.`,
-        );
-      if (b.perfilResistencia) microPartes.push(`Perfil de resistencia: ${b.perfilResistencia}.`);
-      if (microPartes.length > 0) hijos.push(parrafo(microPartes.join(" ")));
+      if (descripcion) hijos.push(parrafo(descripcion));
       if (c.caracteristicasMicroorganismo) hijos.push(parrafo(c.caracteristicasMicroorganismo));
       else
         hijos.push(

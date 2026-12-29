@@ -110,6 +110,23 @@ export function MapaBrotes({
     setNivel("municipios");
   }
 
+  function activarZona(codigo: string) {
+    if (municipal) setZonaActiva(codigo);
+    else verMunicipios(codigo);
+  }
+
+  function eventosDeZona(codigo: string) {
+    const resaltar = () => setZonaActiva(codigo);
+    const limpiar = () => setZonaActiva(null);
+    return {
+      onPointerEnter: resaltar,
+      onPointerLeave: limpiar,
+      onFocus: resaltar,
+      onBlur: limpiar,
+      onClick: () => activarZona(codigo),
+    };
+  }
+
   const renderResumenMapa = () => (
     <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
       <div
@@ -189,16 +206,11 @@ export function MapaBrotes({
               role="button"
               aria-label={`${nombre(z.nombre)}: ${conteo(cantidad)}${municipal ? "" : ". Ver municipios"}`}
               className="cursor-pointer transition-colors focus:stroke-amber-600 focus:stroke-[2] focus:outline-none"
-              onPointerEnter={() => setZonaActiva(z.codigo)}
-              onPointerLeave={() => setZonaActiva(null)}
-              onFocus={() => setZonaActiva(z.codigo)}
-              onBlur={() => setZonaActiva(null)}
-              onClick={() => (municipal ? setZonaActiva(z.codigo) : verMunicipios(z.codigo))}
+              {...eventosDeZona(z.codigo)}
               onKeyDown={(event) => {
                 if (event.key === "Enter" || event.key === " ") {
                   event.preventDefault();
-                  if (municipal) setZonaActiva(z.codigo);
-                  else verMunicipios(z.codigo);
+                  activarZona(z.codigo);
                 }
               }}
             >
@@ -231,11 +243,7 @@ export function MapaBrotes({
               type="button"
               key={z.codigo}
               className={`flex w-full items-center justify-between gap-3 rounded-lg px-2 py-2.5 text-left text-sm transition-colors hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-teal-700 ${zonaActiva === z.codigo ? "bg-teal-50" : ""}`}
-              onPointerEnter={() => setZonaActiva(z.codigo)}
-              onPointerLeave={() => setZonaActiva(null)}
-              onFocus={() => setZonaActiva(z.codigo)}
-              onBlur={() => setZonaActiva(null)}
-              onClick={() => (municipal ? setZonaActiva(z.codigo) : verMunicipios(z.codigo))}
+              {...eventosDeZona(z.codigo)}
               aria-label={`${nombre(z.nombre)}: ${conteo(cantidades.get(z.codigo) ?? 0)}${municipal ? "" : ". Ver municipios"}`}
             >
               <span className="flex min-w-0 items-center gap-2">

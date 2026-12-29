@@ -1,5 +1,7 @@
 "use client";
 
+import { ItemsSelect } from "../formularios";
+
 // ============================================================================
 // QUINTA REFORMA — Tab 4: Reportes emitidos
 // ============================================================================
@@ -502,11 +504,7 @@ export default function TabReportes() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="todas">Todas</SelectItem>
-                  {OPCIONES_TIPO.map((t) => (
-                    <SelectItem key={t} value={t}>
-                      {t}
-                    </SelectItem>
-                  ))}
+                  <ItemsSelect opciones={OPCIONES_TIPO} />
                 </SelectContent>
               </Select>
             </div>
