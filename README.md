@@ -60,7 +60,7 @@ flowchart LR
     arquitectura@{ img: "https://raw.githubusercontent.com/CarlosPinto91/INSIGNIAAS/main/recursos/arquitectura.svg", label: "", w: 1397, h: 626, constraint: "on" }
 ```
 
-Usa las lupas para ampliar el diagrama y las flechas para desplazarte. [Abrir el SVG original](recursos/arquitectura.svg) · [Documentación técnica](docs/arquitectura.md)
+Usa las lupas para ampliar el diagrama y las flechas para desplazarte. En el móvil puedes [abrir el diagrama sin controles](https://raw.githubusercontent.com/CarlosPinto91/INSIGNIAAS/main/recursos/arquitectura.svg).
 
 ## Ejecutar en local
 
