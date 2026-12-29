@@ -51,121 +51,16 @@ Los recuentos directos y la descarga completa funcionan sin credenciales de IA. 
 
 ## Arquitectura del Worker
 
-El [Worker de Cloudflare](sites/worker.ts) sirve la interfaz de React desde `ASSETS`. Para las peticiones a `/api/`, [elige la operación](sites/routes.generated.ts) según la ruta y el método HTTP. **D1** identifica la versión vigente del expediente y **R2** guarda las copias y los archivos. Prisma trabaja con una copia de SQLite en memoria por petición.
+El [Worker de Cloudflare](sites/worker.ts) sirve la interfaz de React y dirige las peticiones a [39 rutas de API](docs/api.md). Cada operación sobre el expediente usa una copia de SQLite en memoria. **D1** identifica la revisión vigente y **R2** almacena las versiones de la base y los archivos.
 
 ```mermaid
-flowchart TB
+flowchart LR
     accTitle: Arquitectura del Worker de INSIGNIAAS
-    accDescr: El Worker sirve los recursos web o dirige la petición a la API. Prisma trabaja sobre SQLite en memoria. D1 identifica la versión vigente en R2. El asistente puede consultar a un proveedor de IA.
-    C("Cliente React") <--> W["Cloudflare<br/>Worker"]
-    W -->|/api/| A["39 rutas<br/>54 operaciones"]
-    W -->|Web| S["ASSETS<br/>Interfaz y mapas"]
-    A --> E["Expediente<br/>Prisma + SQLite"]
-    A -.-> M["Asistente<br/>IA opcional"]
-    E <-->|Revisión| D[("Cloudflare D1")]
-    E <-->|Base y archivos| R[("Cloudflare R2")]
-
-    classDef worker fill:#096856,stroke:#096856,color:#fff,font-weight:bold
-    classDef api fill:#ebf9f5,stroke:#188572,color:#064d40
-    classDef web fill:#eff8ff,stroke:#3582a4,color:#123f58
-    classDef storage fill:#f5f3ff,stroke:#8865c0,color:#43347b
-    classDef model fill:#fff6e9,stroke:#bc672a,color:#853609,stroke-dasharray:5 4
-    class W worker
-    class A,E api
-    class C,S web
-    class D,R storage
-    class M model
+    accDescr: El cliente React solicita datos al Worker. La API usa Prisma y SQLite para consultar el expediente, emitir informes y atender al asistente. D1 controla la revisión y R2 conserva las copias. El Worker devuelve 409 si otra edición se confirmó antes. Los proveedores de IA son opcionales.
+    arquitectura@{ img: "https://raw.githubusercontent.com/CarlosPinto91/INSIGNIAAS/main/recursos/arquitectura.svg", label: "", w: 1397, h: 626, constraint: "on" }
 ```
 
-[Ver diagrama detallado](recursos/arquitectura.svg) · [Documentación técnica](docs/arquitectura.md) · [39 rutas y 54 operaciones](docs/api.md) · [12 modelos de datos](docs/mapa.md#modelo-de-datos)
-
-Usa las lupas para acercar o alejar el diagrama. Abre un recorrido para seguir una petición y ver el código que la resuelve.
-
-<details>
-<summary><strong>Abrir un brote</strong> · ¿Qué versión del expediente se consulta?</summary>
-
-Cada petición `GET /api/brotes/[id]` comprueba la revisión en D1. Si el Worker ya tiene esa versión en memoria, reutiliza sus datos y evita otra descarga de R2.
-
-```mermaid
-sequenceDiagram
-    accTitle: Apertura del expediente de un brote
-    accDescr: El Worker consulta D1, obtiene de R2 la versión que falte en caché y usa los casos del brote para calcular la curva.
-    participant C as Cliente React
-    participant W as Worker
-    participant D as D1
-    participant R as R2
-    C->>W: Solicita el brote
-    W->>D: Consulta la revisión
-    D-->>W: Revisión y manifiesto
-    opt La versión no está en caché
-        W->>R: Pide la copia de SQLite
-        R-->>W: Base de datos
-    end
-    W->>W: Abre la copia y consulta los casos
-    W-->>C: Brote, indicadores y curva epidémica
-```
-
-[Consulta del brote](src/app/api/brotes/%5Bid%5D/route.ts#L17) · [Caché de versiones](sites/snapshot-cache.ts) · [Cálculo de indicadores](src/lib/iaas/indicadores.ts)
-
-</details>
-
-<details>
-<summary><strong>Guardar una edición</strong> · ¿Qué ocurre si dos personas guardan a la vez?</summary>
-
-Si dos peticiones `PUT /api/brotes/[id]` parten de la revisión 7, solo una puede confirmar la revisión 8. Quien recibe el aviso de conflicto debe actualizar el expediente antes de volver a intentarlo.
-
-```mermaid
-sequenceDiagram
-    accTitle: Guardado de un brote con control de revisión
-    accDescr: El Worker guarda la copia en R2 y pide a D1 que confirme la revisión. Si otra petición se adelantó, elimina su copia y devuelve un conflicto.
-    participant C as Cliente React
-    participant W as Worker
-    participant R as R2
-    participant D as D1
-    C->>W: Envía los cambios
-    W->>W: Edita la copia de la revisión 7
-    W->>R: Guarda una copia nueva
-    W->>D: Pide pasar de la revisión 7 a la 8
-    alt La revisión 7 sigue vigente
-        D-->>W: Revisión 8 confirmada
-        W-->>C: Brote actualizado
-    else Otra petición ya confirmó la 8
-        D-->>W: Revisión distinta
-        W->>R: Elimina la copia de este intento
-        W-->>C: 409 · Conflicto de edición
-    end
-```
-
-[Actualización del brote](src/app/api/brotes/%5Bid%5D/route.ts#L74) · [Guardado y control de revisión](sites/storage.ts) · [Persistencia](docs/arquitectura.md#persistencia)
-
-</details>
-
-<details>
-<summary><strong>Consultar al asistente</strong> · ¿Cuándo interviene un proveedor de IA?</summary>
-
-En `POST /api/asistente`, el Worker puede ofrecer la descarga de la matriz completa o responder una primera pregunta por el total de casos de un sexo sin consultar un modelo. Para resumir un brote, prepara el contexto y lo envía a un proveedor configurado.
-
-```mermaid
-sequenceDiagram
-    accTitle: Respuesta directa o consulta a un modelo
-    accDescr: El Worker resuelve solicitudes directas o consulta a un proveedor y comprueba las descargas propuestas antes de responder.
-    participant C as Chat
-    participant W as Worker
-    participant P as Proveedor
-    C->>W: Envía la conversación y la vista
-    alt Solicitud directa
-        W-->>C: Recuento o enlace a la matriz
-    else Resumen de un brote
-        W->>P: Envía la consulta con el contexto
-        P-->>W: Propone una respuesta
-        W->>W: Comprueba las descargas propuestas
-        W-->>C: Resumen y enlaces válidos
-    end
-```
-
-[Ruta del asistente](src/app/api/asistente/route.ts) · [Selección del proveedor](src/lib/iaas/asistente/router.ts) · [Validación de descargas](src/lib/iaas/asistente/contexto.ts)
-
-</details>
+Usa las lupas para ampliar el diagrama y las flechas para desplazarte. [Abrir el SVG original](recursos/arquitectura.svg) · [Documentación técnica](docs/arquitectura.md)
 
 ## Ejecutar en local
 
