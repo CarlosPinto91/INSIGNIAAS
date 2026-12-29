@@ -58,9 +58,9 @@ El [Worker de Cloudflare](sites/worker.ts) sirve la interfaz de React y dirige l
 config:
   theme: base
   themeVariables:
-    background: "#070b11"
-    lineColor: "#93a8be"
-    edgeLabelBackground: "#070b11"
+    background: "#070b12"
+    lineColor: "#8fa8bf"
+    edgeLabelBackground: "#070b12"
     primaryTextColor: "#eaf3fc"
     secondaryTextColor: "#b6c6d8"
     tertiaryTextColor: "#b6c6d8"
@@ -69,106 +69,136 @@ config:
     .composite {
       transform-box: fill-box;
       transform-origin: center;
-      transform: scale(1.11, 1.25) translateY(12px);
+      transform: scale(1.11, 1.37) translateY(40px);
       rx: 18px;
       ry: 14px;
     }
-    .node rect:not(.composite) { rx: 12px; ry: 12px; }
-    .nodeLabel b { color: #f5f9ff; font-size: 19px; }
-    .nodeLabel p { line-height: 1.45; }
-    .edgeLabel p { color: #afc2d7; font-size: 14px; }
-    .flowchart-link { stroke-width: 1.8px; }
+    .node rect:not(.composite) { rx: 16px; ry: 16px; }
+    .node:not(.default) .nodeLabel p {
+      position: relative;
+      font-family: Arial, sans-serif;
+      width: 164px;
+      height: 88px;
+      line-height: 1.2;
+    }
+    .nodeLabel b { display: block; line-height: 46px; font-size: 27px; color: #f6fbff; }
+    .nodeLabel i { display: block; line-height: 32px; font-size: 18px; font-style: normal; }
+    .nodeLabel em { position: absolute; left: 0; top: 46px; width: 100%; font-size: 15px; font-style: normal; visibility: hidden; }
+    .core .nodeLabel b { color: #022123; }
+    .flowchart-link { stroke-width: 2.3px; }
+    .flowchart-link:is([data-id$="-web-worker"], [data-id$="-worker-api"], [data-id$="-api-sesion"]) {
+      stroke: #62e5cc;
+      stroke-width: 3.1px;
+    }
+    .flowchart-link[data-id$="-chat-ia"] { stroke: #fc9cbd; stroke-dasharray: 6 5; }
+    .node:not(.default) {
+      cursor: pointer;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .node:not(.default) .label { pointer-events: none; }
+    .node:not(.default):is(:hover, :active) i { visibility: hidden; }
+    .node:not(.default):is(:hover, :active) em { visibility: visible; }
+    @media (hover: hover) and (pointer: fine) {
+      .node:not(.default):hover { filter: brightness(1.18); }
+      .node:not(.default):hover .label { scale: 1.1; }
+      .block:has(.node:not(.default):hover) .flowchart-link { opacity: 0.2; }
+      .block:has(.node[id$="-web"]:hover) [data-id*="-web"],
+      .block:has(.node[id$="-worker"]:hover) [data-id*="-worker"],
+      .block:has(.node[id$="-api"]:hover) [data-id*="-api"],
+      .block:has(.node[id$="-sesion"]:hover) [data-id*="-sesion"],
+      .block:has(.node[id$="-assets"]:hover) [data-id*="-assets"],
+      .block:has(.node[id$="-chat"]:hover) [data-id*="-chat"],
+      .block:has(.node[id$="-ia"]:hover) [data-id*="-ia"],
+      .block:has(.node[id$="-informe"]:hover) [data-id*="-informe"],
+      .block:has(.node[id$="-sql"]:hover) [data-id*="-sql"],
+      .block:has(.node[id$="-d1"]:hover) [data-id*="-d1"],
+      .block:has(.node[id$="-r2"]:hover) [data-id*="-r2"] {
+        opacity: 1;
+        stroke: #95ffea;
+        stroke-width: 3.6px;
+      }
+    }
+    @media (min-device-width: 981px) and (max-device-width: 1179px) {
+      .composite { transform: scale(1.11, 1.51) translateY(57px); }
+    }
     @media (pointer: coarse), (max-device-width: 539px) {
       .composite { transform: scale(1.07, 1.98) translateY(75px); }
       .block { touch-action: manipulation; user-select: none; }
-      .node:not(.default) {
-        cursor: pointer;
-        transform-box: fill-box;
-        transform-origin: center;
-      }
-      .node:not(.default) .label { pointer-events: none; }
       .block:has(.composite) .node:not(.default):is(:hover, :active) {
         pointer-events: bounding-box;
-        transform: translate(290%, 52%) scale(5.7);
+        transform: translate(288%, 0) scale(5.7);
       }
       .block:has(.node:not(.default):is(:hover, :active)) .composite { cursor: pointer; }
       .block:has(.node:not(.default):is(:hover, :active))
-        :is(.node:not(:hover, :active, :has(.composite)), .flowchart-link, .edgeLabel) {
+        :is(.node:not(:hover, :active, :has(.composite)), .flowchart-link) {
         visibility: hidden;
       }
-      :is(svg[viewBox] .block):not(:hover, :active) :is(.node, .edgeLabel, .flowchart-link) {
+      :is(svg[viewBox] .block):not(:hover, :active) :is(.node, i, em, .flowchart-link) {
         transition-property: transform, visibility;
         transition-delay: 15s;
       }
-      .block:is(:hover, :active) :is(.node, .edgeLabel, .flowchart-link) {
+      .block:is(:hover, :active) :is(.node, i, em, .flowchart-link) {
         transition: none;
       }
     }
     @media (min-device-width: 540px) and (max-device-width: 980px), (pointer: coarse) and (min-device-width: 540px) {
-      .composite { transform: scale(1.10, 1.76) translateY(62px); }
+      .composite { transform: scale(1.10, 1.84) translateY(65px); }
     }
     @media (pointer: coarse) and (min-device-width: 540px) and (max-device-height: 480px) {
-      .composite { transform: scale(1.55, 1.22) translateX(115px); }
+      .composite { transform: scale(1.55, 1.22) translateX(133px); }
     }
     @media (max-device-width: 370px) {
-      .composite { transform: scale(1.07, 2.32) translateY(81px); }
+      .composite { transform: scale(1.07, 2.34) translateY(82px); }
     }
 ---
 block-beta
     columns 1
-    %% La primera fila agrupa los bloques. Las columnas libres separan las conexiones.
     block:lienzo
         columns 11
-        acceso["INTERFAZ"]:2 space logica["LÓGICA DEL WORKER"]:5 space datos["PERSISTENCIA"]:2
-        web("<b>React</b><br/>8 vistas y chat"):2 space
-        worker("<b>Worker</b><br/>Cloudflare"):2 space
-        sesion("<b>Expediente</b><br/>Copia por petición"):2 space
-        d1[("<b>D1</b><br/>Revisión vigente")]:2
+        ia("<b>Proveedor</b><i>IA opcional</i><em>Genera texto con IA<br/>si está configurado</em>"):2 space
+        chat("<b>Asistente</b><i>Chat contextual</i><em>Resuelve recuentos<br/>y valida descargas</em>"):2 space
+        informe("<b>Informes</b><i>Exportaciones</i><em>Crea archivos<br/>Word, Excel y PDF</em>"):2 space
+        d1[("<b>D1</b><i>Revisión vigente</i><em>Confirma la revisión<br/>si nadie la cambió</em>")]:2
         space:11
-        assets("<b>Recursos web</b><br/>Interfaz y mapas"):2 space
-        api("<b>API</b><br/>39 rutas"):2 space
-        sql("<b>Prisma</b><br/>SQLite en WASM"):2 space
-        r2[("<b>R2</b><br/>Base y archivos")]:2
+        web("<b>React</b><i>8 vistas y chat</i><em>Envía las peticiones<br/>desde las 8 vistas</em>"):2 space
+        worker("<b>Worker</b><i>Cloudflare</i><em>Sirve la web y elige<br/>la ruta de la API</em>"):2 space
+        api("<b>API</b><i>39 rutas</i><em>Atiende peticiones<br/>en 39 rutas</em>"):2 space
+        sesion("<b>Expediente</b><i>Copia en memoria</i><em>Abre una copia<br/>por petición</em>"):2
         space:11
-        ia("<b>Proveedor</b><br/>IA opcional"):2 space
-        chat("<b>Asistente</b><br/>Datos y contexto"):2 space
-        informe("<b>Emisiones</b><br/>Word · Excel · PDF"):2 space:3
+        space:3 assets("<b>Recursos</b><i>Interfaz y mapas</i><em>Entrega los archivos<br/>estáticos de la web</em>"):2 space
+        sql("<b>Prisma</b><i>SQLite en WASM</i><em>Lee y actualiza<br/>la copia de SQLite</em>"):2 space
+        r2[("<b>R2</b><i>Versiones</i><em>Guarda versiones<br/>y archivos</em>")]:2
     end
 
-    web -- "/api/ →<br/>← Datos" --> worker
-    worker --> web
-    worker -- "Ruta →<br/>← 409" --> sesion
-    sesion --> worker
-    sesion -- "Lee y<br/>confirma" --> d1
-    worker -- "Fuera de /api/" --> assets
-    worker -- "Elige método" --> api
-    sesion -- "Ejecuta" --> api
-    sesion -- "Abre copia" --> sql
-    sesion -- "Lee o guarda" --> r2
-    api -- "Lee o<br/>edita" --> sql
-    api -- "Pregunta" --> chat
-    chat -- "← Consulta<br/>Texto →" --> ia
-    ia --> chat
-    api -- "Exporta" --> informe
-    informe -- "Busca o archiva" --> sql
+    web --> worker
+    worker --> api
+    api --> sesion
+    worker --> assets
+    api --> chat
+    chat -.-> ia
+    api --> informe
+    api --> sql
+    sesion --> d1
+    sesion --> r2
+    sesion --> sql
 
-    style lienzo fill:#070b11,stroke:#26303d
-    classDef webapp fill:#0b263b,stroke:#60b8f6,color:#addafb,stroke-width:1.6px
-    classDef logic fill:#092c28,stroke:#38ceb0,color:#a5e8d7,stroke-width:1.6px
-    classDef db fill:#231d42,stroke:#ad97fa,color:#d3c5ff,stroke-width:1.6px
-    classDef cloud fill:#332416,stroke:#f4aa5c,color:#ffd19a,stroke-width:1.6px
-    classDef external fill:#172435,stroke:#7796b6,color:#c5d6ed,stroke-width:1.6px
-    style acceso fill:#070b11,stroke:#070b11,color:#71c6fa,font-weight:bold
-    style logica fill:#070b11,stroke:#070b11,color:#5fe2c1,font-weight:bold
-    style datos fill:#070b11,stroke:#070b11,color:#b6a3ff,font-weight:bold
-    class web webapp
-    class worker,api,sesion,chat,informe logic
-    class sql,d1,r2 db
-    class assets cloud
-    class ia external
+    style lienzo fill:#070b12,stroke:#223045
+    classDef client fill:#0b2539,stroke:#57c8ff,color:#aadaff,stroke-width:1.8px
+    classDef core fill:#57ebce,stroke:#95ffe8,color:#063835,stroke-width:2px
+    classDef service fill:#092d2c,stroke:#4fdec5,color:#97f2dc,stroke-width:1.8px
+    classDef data fill:#211d39,stroke:#aa93ff,color:#d3c5ff,stroke-width:1.8px
+    classDef assistant fill:#31192b,stroke:#fd87b5,color:#ffbdd7,stroke-width:1.8px
+    classDef extra fill:#302111,stroke:#ffb461,color:#ffce94,stroke-width:1.8px
+    class web,assets client
+    class worker core
+    class api service
+    class sesion,sql,d1,r2 data
+    class chat,ia assistant
+    class informe extra
 ```
 
-En el celular, **toca un bloque** para ampliarlo. Si hace falta, mantén el dedo un instante. **Toca el fondo negro** para volver al diagrama.
+**Toca un bloque** para ampliarlo y ver qué hace. Si hace falta, mantén el dedo un instante. Toca el fondo negro para volver. En el computador, pasa el cursor sobre un bloque para destacar sus conexiones.
 
 ## Ejecutar en local
 
