@@ -2,6 +2,8 @@
 
 # Ingeniería de un expediente de brote
 
+[Mapa en la portada](../README.md#arquitectura-del-worker) · [Explorador completo de Floorplan](https://carlospinto91.github.io/INSIGNIAAS/)
+
 La clasificación de un caso puede cambiar después de emitir un informe. El equipo necesita consultar tanto el estado actual del brote como las cifras que comunicó en su momento. INSIGNIAAS mantiene el expediente de trabajo y archiva una copia de los datos de cada emisión.
 
 Las [ocho vistas y el asistente](mapa.md#vistas) comparten un cliente React. El Worker identifica la [ruta y el método](api.md), abre una copia del expediente y ejecuta la operación. Si hay cambios, primero guarda los objetos en R2 y luego intenta confirmar la revisión en D1. La flecha roja muestra el conflicto que se produce si alguien guardó antes.
