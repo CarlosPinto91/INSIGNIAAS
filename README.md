@@ -61,7 +61,9 @@ Puedes abrir el mismo expediente desde **Brotes**, la tabla del **Panel principa
 
 ### Diagnóstico del código con Archify
 
-Archify registró **0 errores y 0 advertencias**. El mapa radial conecta **188 archivos** de **39 módulos**. El árbol 3D muestra dónde se agrupan las **1120 funciones**. Pulsa cada imagen para ampliar el mapa o girar el modelo en GitHub.
+La [verificación del código](https://github.com/CarlosPinto91/INSIGNIAAS/commit/435355902f6cca51435077af3370576024c7dc49) registró **0 errores y 0 advertencias** en Archify. El [resumen de las pruebas](docs/verificacion.md#verificación-de-las-herramientas) incluye los controles de GitHub Actions.
+
+Los mapas y el catálogo corresponden a la revisión [`5fe5188`](https://github.com/CarlosPinto91/INSIGNIAAS/tree/5fe518872b0e639d159660c3960e36376d4b28bd). El mapa radial conecta **188 archivos** de **39 módulos**. El árbol 3D muestra dónde se agrupan las **1120 funciones**. Pulsa cada imagen para ampliar el mapa o girar el modelo en GitHub.
 
 <p align="center">
   <a href="docs/diagnostico/radial.svg"><img src="docs/diagnostico/radial.svg" width="53%" alt="Mapa radial de INSIGNIAAS con los 39 módulos y sus dependencias"></a>
@@ -88,10 +90,17 @@ Abre [http://127.0.0.1:8787](http://127.0.0.1:8787). La primera ejecución crea 
 
 ### Verificar el código
 
+[GitHub Actions](https://github.com/CarlosPinto91/INSIGNIAAS/actions/workflows/ci.yml) ejecuta estos controles con Node.js 22.13.0 y 24.
+
 ```sh
+npm run lint
+npm run format:check
 npm test
 npm run typecheck
+npm run build
 ```
+
+Durante el desarrollo puedes usar `npm run typecheck:dev` y, si ya tienes Bun instalado, `npm run test:bun`. Consulta [las pruebas y el formato](docs/verificacion.md#ejecución) antes de enviar cambios.
 
 ---
 

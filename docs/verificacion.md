@@ -9,6 +9,8 @@ El repositorio incluye las pruebas del código de INSIGNIAAS. El [ejecutor](../s
 Tras instalar las dependencias con `npm ci --ignore-scripts`, ejecuta desde la raíz del proyecto lo siguiente.
 
 ```sh
+npm run lint
+npm run format:check
 npm test
 npm run typecheck
 npm run build
@@ -16,6 +18,20 @@ npm run preview
 ```
 
 El último comando sirve el cliente y la API del Worker en [127.0.0.1:8787](http://127.0.0.1:8787). También se puede compilar y arrancar con `npm start`.
+
+El [flujo de GitHub Actions](../.github/workflows/ci.yml) ejecuta la instalación limpia, el análisis de código, la verificación de formato, las pruebas, los tipos y la compilación en Ubuntu con Node.js 22.13.0 y 24. Se activa al subir cambios, al abrir o actualizar una solicitud de integración y mediante ejecución manual. Solo tiene permiso de lectura del contenido y termina con la compilación. El despliegue se mantiene independiente.
+
+| Tarea | Comando | Uso |
+| --- | --- | --- |
+| Analizar el código | `npm run lint` | Oxlint aplica las reglas de corrección. El comando falla ante un error o una advertencia. |
+| Comprobar el formato | `npm run format:check` | Oxfmt revisa los archivos JS y TS, incluida la interfaz TSX, sin escribir. El registro de rutas lo genera la compilación y queda fuera del formato. |
+| Aplicar el formato | `npm run format` | Reescribe los archivos que lo necesitan. Revisa el diff y separa el formato de los cambios de comportamiento. |
+| Probar con Node.js | `npm test` | Es la ejecución de referencia y funciona sin Bun. |
+| Probar con Bun | `npm run test:bun` | Alternativa opcional de desarrollo probada con Bun 1.4.5. Usa aislamiento por archivo y los [alias de prueba](../tsconfig.test.json). No instala paquetes automáticamente. |
+| Verificar los tipos al editar | `npm run typecheck:dev` | Genera el cliente de Prisma y reutiliza `.tmp/tscheck.tsbuildinfo` entre ejecuciones. |
+| Verificar todos los tipos | `npm run typecheck` | Regenera el cliente y comprueba el proyecto sin usar la caché incremental. Es el control de referencia. |
+
+Al añadir pruebas, guarda cada archivo como `sites/*.test.ts`. Si cambian los alias de base de datos o del asistente, actualiza el ejecutor de Node.js y el archivo de configuración de Bun a la vez para mantener las mismas respuestas simuladas.
 
 ## Pruebas automatizadas
 
@@ -26,8 +42,17 @@ El último comando sirve el cliente y la API del Worker en [127.0.0.1:8787](http
 | [Contexto del asistente](../sites/assistant-limits.test.ts) | 6 | Reducción del contexto tras un 413, cancelación, límites de uso y conservación de la pregunta. |
 | [Descargas y caché](../sites/assistant-performance.test.ts) | 4 | Exportaciones, límites de tamaño, aislamiento de copias y cambio de versión. |
 | [Selección de proveedores](../sites/nvidia-router.test.ts) | 2 | Conmutación ante fallos y pausa cuando se agota una cuota. |
-| [Regresiones de formularios, importación y respaldos](../sites/regresiones.test.ts) | 8 | Campos omitidos, fechas, codificaciones, motivos de cambios, validación de respaldos y aislamiento de copias SQLite. |
-| **Total** | **41** | **Seis archivos de pruebas.** |
+| [Regresiones de formularios, importación y respaldos](../sites/regresiones.test.ts) | 9 | Acentos en cabeceras, campos omitidos, fechas, codificaciones, motivos de cambios, validación de respaldos y aislamiento de copias SQLite. |
+| **Total** | **42** | **Seis archivos de pruebas.** |
+
+## Verificación de las herramientas
+
+En [`4353559`](https://github.com/CarlosPinto91/INSIGNIAAS/commit/435355902f6cca51435077af3370576024c7dc49), Node.js 24.13.1 y Bun 1.4.5 ejecutaron las mismas **42 pruebas** de seis archivos sin fallos ni omisiones. Se conservaron los 41 casos anteriores y se añadió una prueba de los caracteres admitidos en la cabecera del responsable. [GitHub Actions](https://github.com/CarlosPinto91/INSIGNIAAS/actions/runs/52438462122) completó los controles en ambas versiones de Node.js.
+
+- Oxlint comprobó 199 archivos con 96 reglas y cero advertencias. Oxfmt confirmó el formato de 198 archivos editables.
+- Archify terminó con 0 errores, 0 advertencias y 94 observaciones informativas. Las 86 observaciones de complejidad y las 8 de acoplamiento se midieron con la [configuración existente](diagnostico/config.json). El [catálogo y los mapas anteriores](diagnostico/README.md) conservan los enlaces de la revisión que representan.
+- En una instancia aislada se verificaron 43 solicitudes de API y otras 13 de consulta, rectificación y descarga de informes. Los originales se conservaron al emitir una versión nueva. Se comprobó la restauración de un respaldo con datos ficticios.
+- En Chrome se abrieron las ocho vistas y los formularios de brote, caso e IPS. También se probó la navegación por teclado entre el mapa departamental y el municipal.
 
 ## Regresión tras las correcciones de Archify
 
@@ -47,7 +72,7 @@ El servidor de prueba utilizó almacenamiento aislado. No se consultaron datos d
 
 ## Comprobaciones con una instalación vacía
 
-Estas comprobaciones ejercitan el servidor local y la interfaz. Se realizan aparte de las 41 pruebas automatizadas.
+Estas comprobaciones ejercitan el servidor local y la interfaz. Se realizan aparte de las 42 pruebas automatizadas.
 
 1. Abre **Panel principal**. Comprueba que los recuentos empiezan en cero y que la tasa aparece sin dato.
 2. Recorre **Brotes**, **Casos IAAS**, **Importar del sistema de vigilancia**, **Alertas**, **Indicadores**, **IPS** e **Historial y respaldos**. Comprueba que cargan sin errores del servidor.

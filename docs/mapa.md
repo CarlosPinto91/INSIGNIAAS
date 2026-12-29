@@ -10,7 +10,7 @@ Para investigar un brote, abre su expediente en **Brotes**. Si ya tienes un caso
 
 ## Vistas
 
-El [menú de la aplicación](../src/app/page.tsx#L26-L57) cambia la vista dentro de una sola página. Al [abrir un brote](../src/hooks/ui-store.ts) se selecciona **Brotes** y se conserva el identificador del expediente. Las flechas del mapa destacan los accesos al expediente y el paso entre la matriz y el importador. Los nombres de la primera columna abren el código de cada pantalla.
+El [menú de la aplicación](../src/app/page.tsx#L55-L123) cambia la vista dentro de una sola página. Al [abrir un brote](../src/hooks/ui-store.ts) se selecciona **Brotes** y se conserva el identificador del expediente. Las flechas del mapa destacan los accesos al expediente y el paso entre la matriz y el importador. Los nombres de la primera columna abren el código de cada pantalla.
 
 | Vista | Qué puedes hacer | API |
 | --- | --- | --- |
@@ -32,11 +32,11 @@ El [menú de la aplicación](../src/app/page.tsx#L26-L57) cambia la vista dentro
 
 ## Expediente de brote
 
-Al crear el brote, el servidor comprueba la IPS y [crea los catorce componentes](../src/app/api/brotes/route.ts#L99-L154). Al abrirlo, [una consulta](../src/app/api/brotes/%5Bid%5D/route.ts#L11-L57) reúne los registros vinculados y calcula la curva y los indicadores. La cabecera permite [descargar la matriz o la cápsula](../src/components/iaas/brotes/brote-detail.tsx#L323-L328).
+Al crear el brote, el servidor comprueba la IPS y [crea los catorce componentes](../src/app/api/brotes/route.ts#L114-L169). Al abrirlo, [una consulta](../src/app/api/brotes/%5Bid%5D/route.ts#L17-L57) reúne los registros vinculados y calcula la curva y los indicadores. La cabecera permite [descargar la matriz o la cápsula](../src/components/iaas/brotes/brote-detail.tsx#L351-L359).
 
 | Pestaña | Función | Datos principales |
 | --- | --- | --- |
-| [Resumen](../src/components/iaas/brotes/brote-detail.tsx#L135-L243) | Revisar institución, fechas, agente, servicio, expuestos, definición de caso e hipótesis. | `Brote`, `Ips` |
+| [Resumen](../src/components/iaas/brotes/brote-detail.tsx#L143-L269) | Revisar institución, fechas, agente, servicio, expuestos, definición de caso e hipótesis. | `Brote`, `Ips` |
 | [Componentes](../src/components/iaas/brotes/checklist-panel.tsx) | Marcar el avance y guardar notas para cada componente. | `ChecklistItem` |
 | [Casos](../src/components/iaas/brotes/casos-brote-panel.tsx) | [Crear o editar](../src/components/iaas/brotes/brote-caso-dialog.tsx) un caso, vincularlo al brote o retirarlo de ese expediente. | `Caso` |
 | [Curva epidémica](../src/components/iaas/brotes/curva-epidemica.tsx) | Ver infecciones y colonizaciones por inicio de síntomas. Consultar los registros excluidos por falta de fecha o clasificación. | `Caso` |
@@ -47,7 +47,7 @@ Al crear el brote, el servidor comprueba la IPS y [crea los catorce componentes]
 
 ### Componentes de investigación
 
-Los [componentes del expediente](../src/lib/iaas/constants.ts#L15-L30) se agrupan aquí según las seis etapas de la [guía de investigación](../README.md#cómo-se-investiga-un-brote).
+Los [componentes del expediente](../src/lib/iaas/constants.ts#L40-L111) se agrupan aquí según las seis etapas de la [guía de investigación](../README.md#cómo-se-investiga-un-brote).
 
 | Etapa | Componentes que se registran |
 | --- | --- |
@@ -72,7 +72,7 @@ Los [componentes del expediente](../src/lib/iaas/constants.ts#L15-L30) se agrupa
 
 ## Asistente de IA
 
-El [chat](../src/components/iaas/asistente/asistente-panel.tsx) se abre sobre cualquiera de las ocho vistas. El [servidor](../src/app/api/asistente/route.ts#L155-L199) puede entregar directamente el enlace a la matriz completa o resolver una primera pregunta simple sobre el recuento por sexo de casos vinculados. Para otras consultas prepara el contexto, prueba los proveedores configurados y valida las [acciones de descarga](../src/lib/iaas/asistente/contexto.ts#L332-L405).
+El [chat](../src/components/iaas/asistente/asistente-panel.tsx) se abre sobre cualquiera de las ocho vistas. El [servidor](../src/app/api/asistente/route.ts#L163-L199) puede entregar directamente el enlace a la matriz completa o resolver una primera pregunta simple sobre el recuento por sexo de casos vinculados. Para otras consultas prepara el contexto, prueba los proveedores configurados y valida las [acciones de descarga](../src/lib/iaas/asistente/contexto.ts#L394-L470).
 
 [Ver el recorrido de una consulta y qué se comparte con los proveedores](arquitectura.md#asistente-de-ia)
 
@@ -100,7 +100,7 @@ El signo `?` indica que el campo admite un valor nulo. Las líneas representan l
 
 ## Diagramas de Archify
 
-Para seguir las dependencias del código, abre el [diagnóstico de INSIGNIAAS](diagnostico/README.md), el [mapa radial](diagnostico/radial.svg), el [modelo 3D](diagnostico/arbol.stl) o las [96 observaciones informativas](diagnostico/hallazgos.md).
+Para seguir las dependencias de la revisión [`5fe5188`](https://github.com/CarlosPinto91/INSIGNIAAS/tree/5fe518872b0e639d159660c3960e36376d4b28bd), abre el [diagnóstico de INSIGNIAAS](diagnostico/README.md), el [mapa radial](diagnostico/radial.svg), el [modelo 3D](diagnostico/arbol.stl) o las [96 observaciones informativas](diagnostico/hallazgos.md).
 
 Para ver un diagrama aquí, usa la columna **Ver en GitHub**. Para buscar elementos y seguir conexiones, abre el archivo de la columna **Visor interactivo**, pulsa el botón de descarga de GitHub (↓ **Download raw file**) y abre el HTML en tu navegador. El visor funciona sin conexión. Los enlaces al código abren GitHub.
 
