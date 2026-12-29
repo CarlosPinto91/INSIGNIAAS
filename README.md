@@ -49,7 +49,7 @@ Los recuentos directos y la descarga completa funcionan sin credenciales de IA. 
 
 ## Arquitectura del Worker
 
-El **Worker de Cloudflare** carga INSIGNIAAS en tu navegador y dirige cada solicitud. **Toca un bloque o pasa el cursor sobre él** para seguir la ruta y ver qué hace cada parte.
+El **Worker de Cloudflare** carga INSIGNIAAS en tu navegador y dirige cada solicitud. **Toca un bloque para ampliarlo** y elige un componente para ver qué hace. Pulsa **Volver al mapa** para explorar otro bloque.
 
 ```mermaid
 ---
@@ -80,11 +80,11 @@ config:
     }
     :is(svg[viewBox] .block) .node:not(.default,.lectura) .label { transform:translate(-140px,-112px) scale(1.52); }
     .nodeLabel i { display:grid; place-items:center; width:46px; height:46px; color:var(--ink); border-radius:15px; margin-bottom:10px; background:color-mix(in srgb,var(--ink) 11%,transparent); }
-    .nodeLabel i:before { content:""; width:24px; height:24px; background:currentColor; scale:1.19; }
+    .nodeLabel i:before { content:""; width:24px; height:24px; background:currentColor; zoom:1.19; }
     .nodeLabel b { font-size:24px; font-weight:650; letter-spacing:-.7px; }
     .nodeLabel em { font-size:16.5px; font-weight:450; font-style:normal; color:#b8c8d6; margin-top:4px; }
     .cabecera i { width:132px; height:45px; background:none; color:#68edd0; }
-    .cabecera i:before { width:118px; height:42px; scale:1; clip-path:polygon(0 51%,30% 51%,36% 31%,41% 51%,46% 51%,51% 0,58% 84%,63% 42%,67% 51%,100% 51%,100% 58%,66% 58%,64% 55%,57% 100%,51% 30%,48% 58%,39% 58%,36% 46%,32% 58%,0 58%); }
+    .cabecera i:before { width:118px; height:42px; zoom:1; clip-path:polygon(0 51%,30% 51%,36% 31%,41% 51%,46% 51%,51% 0,58% 84%,63% 42%,67% 51%,100% 51%,100% 58%,66% 58%,64% 55%,57% 100%,51% 30%,48% 58%,39% 58%,36% 46%,32% 58%,0 58%); }
     .cabecera b { font-size:21px; letter-spacing:.7px; }
     .cabecera em { color:#8fa7b8; }
     .lectura .nodeLabel p { width:1190px; align-items:flex-start; text-align:left; white-space:normal; }
@@ -173,12 +173,12 @@ config:
       .composite { transform:translateY(10px) scale(1.01,1.27); }
       .node:not(.cabecera,.lectura) .nodeLabel p { text-align:center; align-items:center; }
       .node:not(.cabecera) .nodeLabel i { width:86px; height:86px; border-radius:25px; margin-bottom:14px; }
-      .node:not(.cabecera) i:before { transform-origin:center; scale:2.32; }
+      .node:not(.cabecera) i:before { transform-origin:center; zoom:2.32; }
       .node:not(.lectura) .nodeLabel em { display:none; }
       .nodeLabel b { font-family:Arial,sans-serif; font-size:35px; letter-spacing:-1.3px; }
       .cabecera b { font-size:26px; letter-spacing:-.5px; }
       .cabecera i { font-size:24px; letter-spacing:.6px; margin-bottom:14px; }
-      .cabecera i:before { scale:1.35; }
+      .cabecera i:before { zoom:1.35; }
       .flowchart-link { stroke-width:6px; }
       marker .arrowMarkerPath { transform:scale(2.8); }
       :is(svg[viewBox] .block) .node:not(.default,.cabecera,.lectura):is(:hover,:active) .label { transform:translate(-151px,-169px) scale(1.64); }
@@ -212,23 +212,193 @@ config:
       .lectura .nodeLabel p { width:273px; }
       :is(svg[viewBox] .block) .lectura .label { transform:translate(-718px,-98px) scale(2.93); }
     }
+    /* El rótulo abarca la tarjeta. El foco se conserva al elegir un componente. */
+    .node:has(b[tabindex]) .label { pointer-events:all; }
+    .node:has(b[tabindex]) foreignObject, .cabecera foreignObject { overflow:visible; }
+    .nodeLabel b[tabindex] {
+      cursor:pointer; display:flex; width:100%; height:100%;
+      flex-direction:column; align-items:center; justify-content:center;
+    }
+    .nodeLabel b[tabindex] em { letter-spacing:0; }
+    .node:not(:focus-within) b[tabindex] { width:220px; }
+    @media (max-device-width:1199px) {
+      .node:not(:focus-within) b[tabindex] { width:232px; height:182px; }
+    }
+    .nodeLabel b[tabindex] :is(i,em) { pointer-events:none; }
+    .nodeLabel b[tabindex] em + em, .nodeLabel p strong[tabindex] { display:none; }
+    em[data-nombre] { display:none; }
+    .block:has(b[tabindex]):has(.node:not(.cabecera):focus-within) :is(.flowchart-link,.node:not(.default,.cabecera,:focus-within)) { visibility:hidden; }
+    .block:has(.node:not(.cabecera):focus-within) .cabecera { transform:translate(36px,-593px); }
+    :is(svg[viewBox] .block):has(.node:not(.cabecera):focus-within) .cabecera .label { transform:translate(0px,0px); pointer-events:all; }
+    .block:has(.node:not(.cabecera):focus-within) .cabecera :is(rect,i,b,em) { display:none; }
+    .block:has(.node:not(.cabecera):focus-within) .cabecera :is(foreignObject,p) { width:346px; height:78px; }
+    .block:has(.node:not(.cabecera):focus-within) .cabecera strong {
+      display:flex; align-items:center; justify-content:center; gap:18px;
+      width:100%; height:100%; background:#101e2a; color:#e1edf6; cursor:pointer;
+      border:2px solid #304355; border-radius:24px; box-sizing:border-box;
+      font:600 29px/1 system-ui,sans-serif;
+    }
+    .cabecera strong:before { content:"←"; font-size:1.28em; color:#68edd0; }
+    .cabecera strong:hover { background:#203640; }
+    /* El bloque activo ocupa el mismo espacio del plano. */
+    .node:not(.cabecera):focus-within {
+      transform:translate(36px,-490px);
+      --w:1550px; --h:1000px; --head:215px; --foot:252px;
+      --cols:3; --gap:22px; --inset:46px;
+    }
+    .node:not(.cabecera):focus-within rect.basic { visibility:hidden; }
+    :is(svg[viewBox] .block) .node:not(.default,.cabecera,.lectura):focus-within .label { transform:translate(0px,0px); }
+    .node:not(.cabecera):focus-within foreignObject { width:var(--w); height:var(--h); }
+    .node:not(.cabecera):focus-within foreignObject div { max-width:none !important; }
+    .node:not(.cabecera):focus-within .nodeLabel p {
+      box-sizing:border-box; width:var(--w); height:var(--h);
+      display:grid; grid-template-columns:repeat(var(--cols),minmax(0,1fr));
+      grid-template-rows:var(--head) repeat(var(--rows,1),minmax(0,1fr)) calc(var(--foot) - var(--gap));
+      align-items:stretch; justify-items:stretch; gap:var(--gap);
+      counter-reset:parte;
+    }
+    .node:not(.cabecera):focus-within:has(strong:nth-of-type(4)) { --rows:2; }
+    .node:not(.cabecera):focus-within:has(strong:nth-of-type(8)) { --cols:4; }
+    .node:not(.cabecera):focus-within .nodeLabel b {
+      box-sizing:border-box; grid-column:1 / -1; border-radius:32px; background:var(--ink);
+      color:#071421; outline:none; height:auto; text-align:left; display:grid;
+      grid-template-columns:140px 1fr auto; column-gap:40px; grid-template-rows:56% 44%; align-items:end;
+      padding:0 44px; font:700 59px/1.12 system-ui,sans-serif; letter-spacing:-1.8px;
+    }
+    .node:not(.cabecera):focus-within b i {
+      grid-column:1; grid-row:1 / -1; align-self:center; height:140px; width:140px;
+      border-radius:40px; margin:0; background:#08141e12;
+    }
+    .node:not(.cabecera):focus-within b i:before { transform-origin:center; zoom:3.4; }
+    .block .node:not(.cabecera):focus-within b em {
+      display:block; grid-column:2; grid-row:2; align-self:start; margin-top:10px; font:540 31px/1.2 system-ui,sans-serif; color:#102330;
+    }
+    .block .node:not(.cabecera):focus-within b em:nth-of-type(2) {
+      grid-column:3; grid-row:1 / -1; align-self:center; margin:0; border-radius:50px;
+      padding:16px 29px; background:#08141e12; font:600 27px/1.1 system-ui,sans-serif;
+    }
+    .node:not(.cabecera):focus-within .nodeLabel p strong[tabindex] {
+      counter-increment:parte; display:flex; flex-direction:column; cursor:pointer;
+      box-sizing:border-box; border-radius:25px; border:2px solid color-mix(in srgb,var(--ink) 37%,transparent);
+      padding:0 36px; align-items:flex-start; justify-content:center; gap:12px;
+      color:#eff7fc; background:color-mix(in srgb,var(--ink) 7%,#0b131e);
+      font:620 36px/1.21 system-ui,sans-serif; letter-spacing:-.65px;
+      text-align:left; white-space:normal; overflow-wrap:break-word;
+    }
+    .node:not(.cabecera):focus-within p strong[tabindex]:before {
+      content:counter(parte,decimal-leading-zero); font:550 24px/1.1 monospace;
+      color:var(--ink); letter-spacing:.04em;
+    }
+    .node:not(.cabecera):focus-within p strong[tabindex]:is(:hover,:focus) {
+      background:color-mix(in srgb,var(--ink) 15%,#0b131e); border-color:var(--ink); outline:none;
+    }
+    .node:not(.cabecera):focus-within p strong[tabindex]:focus {
+      background:var(--ink); color:#071421; border-color:var(--ink);
+    }
+    .node:not(.cabecera):focus-within p strong[tabindex]:focus:before { color:#183340; }
+    .block .node:not(.cabecera):focus-within .nodeLabel p em[data-nombre] {
+      display:none; grid-row:-2 / -1; grid-column:1 / -1; box-sizing:border-box;
+      height:calc(var(--foot) - var(--gap)); width:81%; margin:0;
+      flex-direction:column; align-items:flex-start; justify-content:center; gap:12px;
+      font:460 33px/1.27 system-ui,sans-serif; text-align:left; white-space:normal;
+      letter-spacing:0; color:#e4eef8; background:#101a24; border-radius:28px;
+      padding:12px var(--inset); pointer-events:none;
+    }
+    .block .node:not(.cabecera):focus-within .nodeLabel p :is(b:focus,strong:focus) + em[data-nombre] {
+      display:flex;
+    }
+    .node:not(.cabecera):focus-within p em[data-nombre]:before {
+      content:attr(data-nombre); white-space:pre-wrap;
+      color:var(--ink); font:650 .86em/1.2 system-ui,sans-serif;
+    }
+    @media (max-device-width:1199px) {
+      .block:has(.node:not(.cabecera):focus-within) .cabecera { transform:translate(60px,-765px); }
+      :is(svg[viewBox] .block):has(.node:not(.cabecera):focus-within) .cabecera .label { transform:scale(1.9); }
+      .node:not(.cabecera):focus-within {
+        --w:360px; --h:331px; --head:60px; --foot:102px; --gap:6px; --inset:11px;
+        transform:translate(60px,-592px);
+      }
+      :is(svg[viewBox] .block) .node:not(.default,.cabecera,.lectura):focus-within .label { transform:scale(4.11); }
+      .node:not(.cabecera):focus-within .nodeLabel p { --rows:3; grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .node:not(.cabecera):focus-within .nodeLabel p:has(strong:nth-of-type(8)) { --rows:4; }
+      .node:not(.cabecera):focus-within p:not(:has(strong:nth-of-type(4))) strong[tabindex] { grid-column:1 / -1; }
+      .node:not(.cabecera):focus-within .nodeLabel b { grid-template-columns:42px 1fr; column-gap:11px; font-size:22px; padding:0 11px; letter-spacing:-.8px; border-radius:15px; }
+      .node:not(.cabecera):focus-within b i { width:42px; height:42px; border-radius:12px; }
+      .node:not(.cabecera):focus-within b i:before { zoom:1; }
+      .block .node:not(.cabecera):focus-within b em:first-of-type { display:none; }
+      .block .node:not(.cabecera):focus-within b em:nth-of-type(2) {
+        grid-column:2; grid-row:2; align-self:start; padding:0; margin-top:2px; background:none; font-size:14px;
+      }
+      .node:not(.cabecera):focus-within .nodeLabel p strong[tabindex] {
+        flex-direction:row; align-items:center; justify-content:flex-start; gap:7px;
+        font-size:15px; letter-spacing:-.4px; border-width:1px; border-radius:11px; padding:0 9px;
+      }
+      .node:not(.cabecera):focus-within p strong[tabindex]:before { font-size:12px; }
+      .block .node:not(.cabecera):focus-within .nodeLabel p em[data-nombre] {
+        font-size:13.5px; gap:3px; border-radius:11px; padding:4px var(--inset); width:68%;
+      }
+    }
+    @media (max-device-width:586px) {
+      .block:has(.node:not(.cabecera):focus-within) .cabecera { transform:translate(60px,-840px); }
+      :is(svg[viewBox] .block):has(.node:not(.cabecera):focus-within) .cabecera .label { transform:scale(2.15); }
+      .node:not(.cabecera):focus-within { transform:translate(60px,-630px); --h:381px; --head:65px; --foot:113px; }
+      .block .node:not(.cabecera):focus-within .nodeLabel p em[data-nombre] { font-size:15px; width:64%; }
+    }
+    @media (max-device-width:426px) {
+      .block:has(.node:not(.cabecera):focus-within) .cabecera { transform:translate(60px,-892px); }
+      :is(svg[viewBox] .block):has(.node:not(.cabecera):focus-within) .cabecera .label { transform:scale(2.45); }
+      .node:not(.cabecera):focus-within { transform:translate(60px,-650px); --h:412px; --head:66px; --foot:130px; --gap:5px; }
+      .node:not(.cabecera):focus-within .nodeLabel p strong[tabindex] { font-size:16px; }
+      .block .node:not(.cabecera):focus-within .nodeLabel p em[data-nombre] { width:58%; }
+    }
+    @media (max-device-width:356px) {
+      .block:has(.node:not(.cabecera):focus-within) .cabecera { transform:translate(60px,-962px); }
+      :is(svg[viewBox] .block):has(.node:not(.cabecera):focus-within) .cabecera .label { transform:scale(2.8); }
+      .node:not(.cabecera):focus-within { transform:translate(60px,-693px); --h:469px; --head:68px; --foot:161px; }
+      .node:not(.cabecera):focus-within .nodeLabel p strong[tabindex] { font-size:17px; }
+      .block .node:not(.cabecera):focus-within .nodeLabel p em[data-nombre] { font-size:16px; width:50%; }
+    }
+    /* WebKit dibuja los recortes de los iconos fuera de su tarjeta. */
+    @supports (-webkit-nbsp-mode:space) or (-webkit-touch-callout:none) {
+      .block .node .nodeLabel i:before {
+        clip-path:none; zoom:1; background:none; display:grid; place-items:center;
+        width:100%; height:100%; font:600 30px/1 system-ui,sans-serif;
+      }
+      .block .cabecera i:before { content:"—✚—"; }
+      [id$="-web"] i:before { content:"▦"; }
+      [id$="-worker"] i:before { content:"⌬"; }
+      [id$="-api"] i:before { content:"⇄"; }
+      [id$="-datos"] i:before { content:"✚"; }
+      [id$="-d1"] i:before { content:"◉"; }
+      [id$="-r2"] i:before { content:"▤"; }
+      [id$="-analisis"] i:before { content:"∑"; }
+      [id$="-chat"] i:before { content:"…"; }
+      [id$="-ia"] i:before { content:"✧"; }
+      [id$="-pruebas"] i:before { content:"✓"; }
+      [id$="-informes"] i:before { content:"≡"; }
+      .block .node:not(.cabecera):focus-within b i:before { zoom:1; font-size:73px; }
+    }
+    @media (max-device-width:1199px) {
+      .block .node:not(.cabecera) .nodeLabel i:before { font-size:54px; }
+      .block .node:not(.cabecera):focus-within b i:before { font-size:25px; }
+    }
 ---
 block-beta
     columns 1
     block:plano
         columns 4
-        titulo["<i></i><b>INSIGNIAAS</b><em>Mapa del sistema</em>"]
-        ia["<i></i><b>IA opcional</b><em>Proveedores</em>"]
-        chat["<i></i><b>Asistente</b><em>Chat</em>"]
-        d1["<i></i><b>D1</b><em>Versión actual</em>"]
-        web["<i></i><b>Pantallas</b><em>8 vistas</em>"]
-        worker["<i></i><b>Worker</b><em>Cloudflare</em>"]
-        api["<i></i><b>API</b><em>39 rutas</em>"]
-        datos["<i></i><b>Expediente</b><em>SQLite en memoria</em>"]
-        pruebas["<i></i><b>Pruebas</b><em>GitHub Actions</em>"]
-        informes["<i></i><b>Informes</b><em>Documentos</em>"]
-        analisis["<i></i><b>Análisis</b><em>Indicadores</em>"]
-        r2["<i></i><b>R2</b><em>Archivos</em>"]
+        titulo["<i></i><b>INSIGNIAAS</b><em>Mapa del sistema</em><strong tabindex='0' role='button'>Volver al mapa</strong>"]
+        ia["<b tabindex='0' role='button' aria-label='Ampliar IA opcional'><i></i>IA opcional<em>Proveedores</em><em>6 proveedores</em></b><em data-nombre='Elige un componente'>Solo intervienen los servicios que se hayan configurado.</em><strong tabindex='0' role='button' aria-describedby='ayuda-ia01'>Groq</strong><em id='ayuda-ia01' data-nombre='01  Groq'>Puede generar una respuesta con el modelo configurado en Groq.</em><strong tabindex='0' role='button' aria-describedby='ayuda-ia02'>Cloudflare</strong><em id='ayuda-ia02' data-nombre='02  Cloudflare'>Permite usar un modelo de Workers AI desde el Worker.</em><strong tabindex='0' role='button' aria-describedby='ayuda-ia03'>OpenRouter</strong><em id='ayuda-ia03' data-nombre='03  OpenRouter'>Envía la pregunta al modelo elegido en OpenRouter.</em><strong tabindex='0' role='button' aria-describedby='ayuda-ia04'>NVIDIA</strong><em id='ayuda-ia04' data-nombre='04  NVIDIA'>Permite consultar el modelo configurado en NVIDIA.</em><strong tabindex='0' role='button' aria-describedby='ayuda-ia05'>Mistral</strong><em id='ayuda-ia05' data-nombre='05  Mistral'>Puede redactar una respuesta mediante la API de Mistral.</em><strong tabindex='0' role='button' aria-describedby='ayuda-ia06'>Cerebras</strong><em id='ayuda-ia06' data-nombre='06  Cerebras'>Permite usar el modelo configurado en Cerebras.</em>"]
+        chat["<b tabindex='0' role='button' aria-label='Ampliar Asistente'><i></i>Asistente<em>Chat</em><em>6 componentes</em></b><em data-nombre='Elige un componente'>El chat responde preguntas y prepara descargas.</em><strong tabindex='0' role='button' aria-describedby='ayuda-chat01'>Preguntas</strong><em id='ayuda-chat01' data-nombre='01  Preguntas'>Prepara los mensajes del usuario para la consulta.</em><strong tabindex='0' role='button' aria-describedby='ayuda-chat02'>Contexto</strong><em id='ayuda-chat02' data-nombre='02  Contexto'>Reúne la información pertinente del expediente abierto.</em><strong tabindex='0' role='button' aria-describedby='ayuda-chat03'>Recuentos</strong><em id='ayuda-chat03' data-nombre='03  Recuentos'>Calcula cifras sin depender de un servicio externo de IA.</em><strong tabindex='0' role='button' aria-describedby='ayuda-chat04'>Descargas</strong><em id='ayuda-chat04' data-nombre='04  Descargas'>Prepara los documentos que se piden desde el chat.</em><strong tabindex='0' role='button' aria-describedby='ayuda-chat05'>Proveedores</strong><em id='ayuda-chat05' data-nombre='05  Proveedores'>Identifica qué servicios de IA están configurados.</em><strong tabindex='0' role='button' aria-describedby='ayuda-chat06'>Alternativas</strong><em id='ayuda-chat06' data-nombre='06  Alternativas'>Prueba otra opción disponible si un servicio falla.</em>"]
+        d1["<b tabindex='0' role='button' aria-label='Ampliar D1'><i></i>D1<em>Versión actual</em><em>3 funciones</em></b><em data-nombre='Elige un componente'>D1 indica qué versión del expediente se debe abrir.</em><strong tabindex='0' role='button' aria-describedby='ayuda-d101'>Revisión vigente</strong><em id='ayuda-d101' data-nombre='01  Revisión vigente'>Identifica la última versión confirmada.</em><strong tabindex='0' role='button' aria-describedby='ayuda-d102'>Manifiesto</strong><em id='ayuda-d102' data-nombre='02  Manifiesto'>Indica dónde están la base de datos y los archivos en R2.</em><strong tabindex='0' role='button' aria-describedby='ayuda-d103'>Control de cambios</strong><em id='ayuda-d103' data-nombre='03  Control de cambios'>Impide guardar sobre una revisión más reciente.</em>"]
+        web["<b tabindex='0' role='button' aria-label='Ampliar Pantallas'><i></i>Pantallas<em>Navegación</em><em>8 vistas</em></b><em data-nombre='Elige un componente'>Las ocho vistas permiten investigar y seguir cada brote.</em><strong tabindex='0' role='button' aria-describedby='ayuda-web01'>Panel principal</strong><em id='ayuda-web01' data-nombre='01  Panel principal'>Resume brotes activos, casos por semana y plazos pendientes.</em><strong tabindex='0' role='button' aria-describedby='ayuda-web02'>Brotes</strong><em id='ayuda-web02' data-nombre='02  Brotes'>Reúne casos, evidencias, medidas e informes del brote.</em><strong tabindex='0' role='button' aria-describedby='ayuda-web03'>Casos IAAS</strong><em id='ayuda-web03' data-nombre='03  Casos IAAS'>Muestra la ficha, la clasificación y los resultados de laboratorio.</em><strong tabindex='0' role='button' aria-describedby='ayuda-web04'>Importar</strong><em id='ayuda-web04' data-nombre='04  Importar'>Detecta errores y duplicados antes de incorporar los registros.</em><strong tabindex='0' role='button' aria-describedby='ayuda-web05'>Alertas</strong><em id='ayuda-web05' data-nombre='05  Alertas'>Señala plazos pendientes y permite abrir el brote relacionado.</em><strong tabindex='0' role='button' aria-describedby='ayuda-web06'>Indicadores</strong><em id='ayuda-web06' data-nombre='06  Indicadores'>Compara cifras por periodo, población e institución.</em><strong tabindex='0' role='button' aria-describedby='ayuda-web07'>IPS</strong><em id='ayuda-web07' data-nombre='07  IPS'>Mantiene el directorio de instituciones de salud.</em><strong tabindex='0' role='button' aria-describedby='ayuda-web08'>Historial</strong><em id='ayuda-web08' data-nombre='08  Historial'>Permite revisar cambios, informes emitidos y respaldos.</em>"]
+        worker["<b tabindex='0' role='button' aria-label='Ampliar Worker'><i></i>Worker<em>Cloudflare</em><em>3 componentes</em></b><em data-nombre='Elige un componente'>El Worker carga la aplicación y dirige cada consulta.</em><strong tabindex='0' role='button' aria-describedby='ayuda-worker01'>Entrada de Cloudflare</strong><em id='ayuda-worker01' data-nombre='01  Entrada de Cloudflare'>Entrega la interfaz o recibe una petición de datos.</em><strong tabindex='0' role='button' aria-describedby='ayuda-worker02'>Directorio de rutas</strong><em id='ayuda-worker02' data-nombre='02  Directorio de rutas'>Busca en la dirección la operación y los datos que necesita.</em><strong tabindex='0' role='button' aria-describedby='ayuda-worker03'>Adaptador de solicitudes</strong><em id='ayuda-worker03' data-nombre='03  Adaptador de solicitudes'>Permite leer la petición y preparar la respuesta.</em>"]
+        api["<b tabindex='0' role='button' aria-label='Ampliar API'><i></i>API<em>Consultas y cambios</em><em>39 rutas · 54 acciones</em></b><em data-nombre='Elige un componente'>La API conecta las pantallas con los datos del brote.</em><strong tabindex='0' role='button' aria-describedby='ayuda-api01'>Brotes e IPS</strong><em id='ayuda-api01' data-nombre='01  Brotes e IPS'>Consulta brotes, instituciones y listas de verificación.</em><strong tabindex='0' role='button' aria-describedby='ayuda-api02'>Casos</strong><em id='ayuda-api02' data-nombre='02  Casos'>Registra casos y resultados de laboratorio.</em><strong tabindex='0' role='button' aria-describedby='ayuda-api03'>Importación</strong><em id='ayuda-api03' data-nombre='03  Importación'>Revisa los datos antes de confirmar su incorporación.</em><strong tabindex='0' role='button' aria-describedby='ayuda-api04'>Seguimiento</strong><em id='ayuda-api04' data-nombre='04  Seguimiento'>Gestiona medidas, informes de situación, trazabilidad y muertes.</em><strong tabindex='0' role='button' aria-describedby='ayuda-api05'>Cifras y alertas</strong><em id='ayuda-api05' data-nombre='05  Cifras y alertas'>Alimenta el panel, los indicadores y los avisos de plazos.</em><strong tabindex='0' role='button' aria-describedby='ayuda-api06'>Documentos</strong><em id='ayuda-api06' data-nombre='06  Documentos'>Genera documentos y conserva los reportes emitidos.</em><strong tabindex='0' role='button' aria-describedby='ayuda-api07'>Historial</strong><em id='ayuda-api07' data-nombre='07  Historial'>Gestiona la auditoría, los respaldos y la recuperación.</em><strong tabindex='0' role='button' aria-describedby='ayuda-api08'>Asistente</strong><em id='ayuda-api08' data-nombre='08  Asistente'>Recibe la pregunta del chat y devuelve la respuesta.</em>"]
+        datos["<b tabindex='0' role='button' aria-label='Ampliar Expediente'><i></i>Expediente<em>SQLite en memoria</em><em>3 componentes</em></b><em data-nombre='Elige un componente'>Cada consulta usa una copia temporal del expediente.</em><strong tabindex='0' role='button' aria-describedby='ayuda-datos01'>Copia de trabajo</strong><em id='ayuda-datos01' data-nombre='01  Copia de trabajo'>Abre la versión vigente en memoria para atender la solicitud.</em><strong tabindex='0' role='button' aria-describedby='ayuda-datos02'>Prisma y SQLite</strong><em id='ayuda-datos02' data-nombre='02  Prisma y SQLite'>Ordenan los registros y permiten consultarlos o modificarlos.</em><strong tabindex='0' role='button' aria-describedby='ayuda-datos03'>Recuperación</strong><em id='ayuda-datos03' data-nombre='03  Recuperación'>Valida las copias y permite restaurar el expediente.</em>"]
+        pruebas["<b tabindex='0' role='button' aria-label='Ampliar Pruebas'><i></i>Pruebas<em>GitHub Actions</em><em>6 áreas</em></b><em data-nombre='Elige un componente'>GitHub comprueba la aplicación con cada cambio.</em><strong tabindex='0' role='button' aria-describedby='ayuda-pruebas01'>Indicadores</strong><em id='ayuda-pruebas01' data-nombre='01  Indicadores'>Verifica los cálculos con datos de práctica.</em><strong tabindex='0' role='button' aria-describedby='ayuda-pruebas02'>Asistente</strong><em id='ayuda-pruebas02' data-nombre='02  Asistente'>Prueba los recuentos, los límites y las alternativas del chat.</em><strong tabindex='0' role='button' aria-describedby='ayuda-pruebas03'>Importación</strong><em id='ayuda-pruebas03' data-nombre='03  Importación'>Verifica la revisión de registros y la calidad de los datos.</em><strong tabindex='0' role='button' aria-describedby='ayuda-pruebas04'>Regresiones</strong><em id='ayuda-pruebas04' data-nombre='04  Regresiones'>Comprueba que las funciones conocidas sigan funcionando.</em><strong tabindex='0' role='button' aria-describedby='ayuda-pruebas05'>Duplicados</strong><em id='ayuda-pruebas05' data-nombre='05  Duplicados'>Combina Archify con una comprobación adicional de archivos.</em><strong tabindex='0' role='button' aria-describedby='ayuda-pruebas06'>Compilación</strong><em id='ayuda-pruebas06' data-nombre='06  Compilación'>Comprueba que se puedan preparar la interfaz y el Worker.</em>"]
+        informes["<b tabindex='0' role='button' aria-label='Ampliar Informes'><i></i>Informes<em>Documentos</em><em>6 componentes</em></b><em data-nombre='Elige un componente'>Los informes reúnen las cifras y los avances del brote.</em><strong tabindex='0' role='button' aria-describedby='ayuda-informes01'>Cápsula</strong><em id='ayuda-informes01' data-nombre='01  Cápsula'>Resume la investigación del brote en un documento de Word.</em><strong tabindex='0' role='button' aria-describedby='ayuda-informes02'>Matriz</strong><em id='ayuda-informes02' data-nombre='02  Matriz'>Organiza los casos del brote en una hoja de Excel.</em><strong tabindex='0' role='button' aria-describedby='ayuda-informes03'>SITREP</strong><em id='ayuda-informes03' data-nombre='03  SITREP'>Presenta el estado del brote en cada corte de seguimiento.</em><strong tabindex='0' role='button' aria-describedby='ayuda-informes04'>Muertes · UDA</strong><em id='ayuda-informes04' data-nombre='04  Muertes · UDA'>Documenta el análisis de las muertes vinculadas al brote.</em><strong tabindex='0' role='button' aria-describedby='ayuda-informes05'>Curva</strong><em id='ayuda-informes05' data-nombre='05  Curva'>Muestra los casos por fecha de inicio de síntomas.</em><strong tabindex='0' role='button' aria-describedby='ayuda-informes06'>Emisiones</strong><em id='ayuda-informes06' data-nombre='06  Emisiones'>Conserva la versión de cada informe y registra rectificaciones.</em>"]
+        analisis["<b tabindex='0' role='button' aria-label='Ampliar Análisis'><i></i>Análisis<em>Indicadores</em><em>6 componentes</em></b><em data-nombre='Elige un componente'>Los casos se reflejan en cifras y mapas por territorio.</em><strong tabindex='0' role='button' aria-describedby='ayuda-analisis01'>Perfil del caso</strong><em id='ayuda-analisis01' data-nombre='01  Perfil del caso'>Agrupa los datos de cada persona para el análisis.</em><strong tabindex='0' role='button' aria-describedby='ayuda-analisis02'>Filtros</strong><em id='ayuda-analisis02' data-nombre='02  Filtros'>Delimitan el periodo, la institución y la población.</em><strong tabindex='0' role='button' aria-describedby='ayuda-analisis03'>Cálculos</strong><em id='ayuda-analisis03' data-nombre='03  Cálculos'>Obtienen recuentos y tasas a partir de los casos.</em><strong tabindex='0' role='button' aria-describedby='ayuda-analisis04'>Ubicación</strong><em id='ayuda-analisis04' data-nombre='04  Ubicación'>Sitúa los brotes en el territorio según su municipio.</em><strong tabindex='0' role='button' aria-describedby='ayuda-analisis05'>Departamentos</strong><em id='ayuda-analisis05' data-nombre='05  Departamentos'>Aportan los límites departamentales del mapa.</em><strong tabindex='0' role='button' aria-describedby='ayuda-analisis06'>Municipios</strong><em id='ayuda-analisis06' data-nombre='06  Municipios'>Aportan el detalle de los límites municipales.</em>"]
+        r2["<b tabindex='0' role='button' aria-label='Ampliar R2'><i></i>R2<em>Archivos</em><em>3 tipos de datos</em></b><em data-nombre='Elige un componente'>R2 guarda las versiones del expediente y sus archivos.</em><strong tabindex='0' role='button' aria-describedby='ayuda-r201'>Versiones de la base</strong><em id='ayuda-r201' data-nombre='01  Versiones de la base'>Cada cambio en los registros crea una nueva copia de la base.</em><strong tabindex='0' role='button' aria-describedby='ayuda-r202'>Archivos adjuntos</strong><em id='ayuda-r202' data-nombre='02  Archivos adjuntos'>Guarda las evidencias y los archivos asociados a cada brote.</em><strong tabindex='0' role='button' aria-describedby='ayuda-r203'>Respaldos</strong><em id='ayuda-r203' data-nombre='03  Respaldos'>Guarda copias de seguridad con los informes emitidos.</em>"]
         ficha["<b><strong>Del panel al expediente</strong><em>Al elegir un brote, INSIGNIAAS busca la versión vigente de su expediente.</em><em>Pantallas → Worker → API → Expediente</em></b><b><strong>Pantallas</strong><em>Abre un brote desde el panel y consulta sus casos, medidas e informes.</em><em>Pantallas → Worker</em></b><b><strong>Worker de Cloudflare</strong><em>Entrega la aplicación y dirige cada solicitud a la ruta adecuada.</em><em>Pantallas → Worker → API</em></b><b><strong>39 rutas de la API</strong><em>Permiten 54 acciones, como consultar un brote o registrar un caso.</em><em>Pantallas → Worker → API → Expediente</em></b><b><strong>Expediente</strong><em>Cada consulta usa una copia temporal de la versión vigente.</em><em>Pantallas → Worker → API → Expediente → D1 y R2</em></b><b><strong>D1 · Revisión vigente</strong><em>Indica qué versión abrir y evita que dos ediciones se sobrescriban.</em><em>Pantallas → Worker → API → Expediente → D1</em></b><b><strong>R2 · Archivos</strong><em>Guarda cada versión de la base de datos y los archivos adjuntos.</em><em>Pantallas → Worker → API → Expediente → R2</em></b><b><strong>Análisis</strong><em>Convierte los casos en indicadores y en la curva epidémica.</em><em>Pantallas → Worker → API → Análisis</em></b><b><strong>Informes</strong><em>Prepara los informes con las cifras del brote y registra su emisión.</em><em>Pantallas → Worker → API → Análisis → Informes</em></b><b><strong>Asistente</strong><em>Responde preguntas sobre el brote y prepara descargas desde el chat.</em><em>Pantallas → Worker → API → Asistente</em></b><b><strong>IA opcional</strong><em>Puede redactar respuestas. El chat también cuenta casos sin usar IA.</em><em>Pantallas → Worker → API → Asistente → IA opcional</em></b><b><strong>Pruebas automáticas</strong><em>GitHub revisa el código, ejecuta las pruebas y compila la aplicación.</em><em>Pruebas → Pantallas</em></b>"]:4
     end
     web --> worker
