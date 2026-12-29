@@ -100,13 +100,13 @@ El signo `?` indica que el campo admite un valor nulo. Las líneas representan l
 
 ## Diagramas de Archify
 
-Los SVG se pueden consultar en GitHub. Para buscar elementos, ver sus conexiones y saltar a las líneas de código, descarga el HTML de cada diagrama y ábrelo en el navegador. Cada archivo funciona sin conexión salvo los enlaces a GitHub.
+Para ver un diagrama aquí, usa la columna **Ver en GitHub**. Para buscar elementos y seguir conexiones, abre el archivo de la columna **Visor interactivo**, pulsa el botón de descarga de GitHub (↓ **Download raw file**) y abre el HTML en tu navegador. El visor funciona sin conexión. Los enlaces al código abren GitHub.
 
 | Diagrama | Ver en GitHub | Visor interactivo | Fuente editable |
 | --- | --- | --- | --- |
-| Vistas, expediente y chat | [Árbol](../recursos/navegacion.svg) | [Descargar HTML](https://github.com/CarlosPinto91/INSIGNIAAS/raw/refs/heads/main/docs/mapas/vistas.html) | [vistas.json](mapas/vistas.json) |
-| Cliente, Worker y almacenamiento | [Arquitectura](../recursos/arquitectura.svg) | [Descargar HTML](https://github.com/CarlosPinto91/INSIGNIAAS/raw/refs/heads/main/docs/mapas/sistema.html) | [sistema.json](mapas/sistema.json) |
-| Modelos y relaciones de Prisma | [Esquema](../recursos/datos.svg) | [Descargar HTML](https://github.com/CarlosPinto91/INSIGNIAAS/raw/refs/heads/main/docs/mapas/datos.html) | [datos.json](mapas/datos.json) |
+| Vistas, expediente y chat | [Árbol](../recursos/navegacion.svg) | [vistas.html](mapas/vistas.html) | [vistas.json](mapas/vistas.json) |
+| Cliente, Worker y almacenamiento | [Arquitectura](../recursos/arquitectura.svg) | [sistema.html](mapas/sistema.html) | [sistema.json](mapas/sistema.json) |
+| Modelos y relaciones de Prisma | [Esquema](../recursos/datos.svg) | [datos.html](mapas/datos.html) | [datos.json](mapas/datos.json) |
 
 Los tres diagramas se prepararon con [Archify 3.5.0](https://github.com/tt-a1i/archify/tree/4bf3d33a43a7f95e8c0af6c6194eafda4fcc8c87/archify). Sus referencias apuntan a la [revisión del código analizada](https://github.com/CarlosPinto91/INSIGNIAAS/tree/9e229ad6d8fa3e4bf5cc81854fb6b34c6ca4881d). Para editar una copia en el visor, pulsa `Mayús + E`.
 
