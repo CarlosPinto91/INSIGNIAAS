@@ -7,7 +7,11 @@ import {
   type ProveedorIA,
 } from "../src/lib/iaas/asistente/router";
 import { prepararMensajes } from "../src/lib/iaas/asistente/mensajes";
-import { construirContextoDatos } from "../src/lib/iaas/asistente/contexto";
+import {
+  construirContextoDatos,
+  normalizarTablas,
+  validarAcciones,
+} from "../src/lib/iaas/asistente/contexto";
 import { POST } from "../src/app/api/asistente/route";
 import { ultimoPrompt } from "./analytics-fixture";
 
@@ -146,4 +150,42 @@ test("contexto grande e historial largo respetan ambos presupuestos sin cortar J
     assert.equal(json.resumen.casos.total, 5);
     assert(json.detalleOmitido);
   }
+});
+
+test("La tabla del asistente conserva filas y separa el texto que sigue", () => {
+  const entrada = "Inicio\n| A | B |\n\n| 1 | 2 |\n3 | 4 |\nFin";
+  const esperado = "Inicio\n| A | B |\n|---|---|\n| 1 | 2 |\n| 3 | 4 |\n\nFin";
+  assert.equal(normalizarTablas(entrada), esperado);
+  assert.equal(normalizarTablas(esperado), esperado);
+});
+
+test("Las descargas respetan el contexto, el orden y el límite de ocho propuestas", async () => {
+  const ctx = await construirContextoDatos();
+  const id = ctx.brotes[0].id;
+  ctx.udas = [{ id: "uda1", brote: "Demo", clasificacion: "", fechaEnvio: "" }];
+  ctx.sitreps = [{ id: "s1", brote: "Demo", tipo: "CIERRE", fechaGenerado: "", enviado: false }];
+  const acciones = validarAcciones(
+    [
+      { tipo: "matriz", id: "all", formato: "excel" },
+      { tipo: "matriz", id: "all", formato: "excel" },
+      { tipo: "capsula", id, formato: "word" },
+      { tipo: "uda", id: "ausente", formato: "word" },
+      { tipo: "matriz", id, formato: "excel" },
+      { tipo: "uda", id: "uda1", formato: "word" },
+      { tipo: "capsula", id, formato: "pdf" },
+      { tipo: "sitrep", id: "s1", formato: "pdf" },
+      { tipo: "sitrep", id: "s1", formato: "word" },
+    ],
+    ctx,
+  );
+  assert.deepEqual(
+    acciones.map((a) => a.url),
+    [
+      "/api/export/matriz/all",
+      `/api/export/capsula/${id}`,
+      `/api/export/matriz/${id}`,
+      "/api/export/uda/uda1",
+      "/api/export/sitrep/s1?formato=pdf",
+    ],
+  );
 });

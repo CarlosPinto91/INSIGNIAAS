@@ -172,3 +172,82 @@ test("Cada copia de SQLite usa el destino de su solicitud y reactiva las claves 
   assert.deepEqual(escrituras, ["db/respaldo/ejemplo'1.db"]);
   assert.deepEqual(sentencias, ["PRAGMA foreign_keys=ON", "PRAGMA foreign_keys=ON"]);
 });
+
+test("El respaldo informa claves repetidas y tipos inválidos en el mismo lote", () => {
+  const base = respaldoVacio();
+  const ips = { id: "ejemplo", codigo: "demo", municipio: "Ciudad", nombre: "Ejemplo" };
+  const datos = { ...base.datos, ips: [ips, { ...ips, nombre: 42 }] };
+  const errores = validarRespaldo({ ...base, datos }).errores;
+  for (const codigo of ["ID_DUPLICADO", "CLAVE_NATURAL_DUPLICADA", "TIPO_INVALIDO"]) {
+    assert.ok(
+      errores.some((e) => e.codigo === codigo && e.entidad === "ips"),
+      codigo,
+    );
+  }
+});
+
+test("La revisión de archivos continúa tras un archivo vacío y comprueba tamaño e integridad", () => {
+  const base = respaldoVacio();
+  const archivo = {
+    id: "a1",
+    nombreArchivo: "prueba.txt",
+    contenidoB64: "",
+    tamanoBytes: 5,
+    checksumSha256: "0".repeat(64),
+  };
+  const archivos = [archivo, { ...archivo, contenidoB64: Buffer.from("abc").toString("base64") }];
+  const resultado = validarRespaldo({ ...base, archivos });
+  assert.equal(resultado.valido, false);
+  for (const codigo of [
+    "ARCHIVO_VACIO",
+    "ARCHIVO_DUPLICADO",
+    "ARCHIVO_CHECKSUM",
+    "ARCHIVO_TAMANO",
+  ]) {
+    assert.ok(
+      resultado.errores.some((e) => e.codigo === codigo),
+      codigo,
+    );
+  }
+  assert.equal(resultado.advertencias.filter((e) => e.codigo === "ARCHIVO_SIN_REPORTE").length, 2);
+  assert.equal(resultado.archivos.bytesTotales, 3);
+});
+
+test("SQLite conserva el orden, los tipos y los nulos al vincular los parámetros", async () => {
+  let vinculados: unknown[] = [];
+  let liberada = false;
+  const sqlite = {
+    exec: () => [],
+    run: () => {},
+    prepare: () => ({
+      bind: (args: unknown[]) => {
+        vinculados = args;
+      },
+      getColumnNames: () => [],
+      step: () => false,
+      free: () => {
+        liberada = true;
+      },
+    }),
+  };
+  const adaptador = new SqliteAdapter(sqlite, async () => {});
+  const fecha = "2026-01-02T00:00:00Z";
+  await adaptador.queryRaw({
+    sql: "SELECT ?, ?, ?, ?, ?, ?, ?, ?",
+    args: [null, fecha, "AQI=", true, false, BigInt(15), "1.25", "001"],
+    argTypes: ["int", "datetime", "bytes", "boolean", "boolean", "bigint", "decimal", "string"].map(
+      (scalarType) => ({ scalarType }),
+    ),
+  });
+  assert.deepEqual(vinculados, [
+    null,
+    Date.parse(fecha),
+    new Uint8Array([1, 2]),
+    1,
+    0,
+    15,
+    1.25,
+    "001",
+  ]);
+  assert.equal(liberada, true);
+});
