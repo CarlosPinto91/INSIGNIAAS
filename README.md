@@ -58,11 +58,12 @@ flowchart TB
     accTitle: Arquitectura del Worker de INSIGNIAAS
     accDescr: El Worker sirve los recursos web o dirige la petición a la API. Prisma trabaja sobre SQLite en memoria. D1 identifica la versión vigente en R2. El asistente puede consultar a un proveedor de IA.
     C("Cliente React") <--> W["Cloudflare<br/>Worker"]
+    W -->|/api/| A["39 rutas<br/>54 operaciones"]
     W -->|Web| S["ASSETS<br/>Interfaz y mapas"]
-    W -->|/api/| A["39 rutas<br/>Prisma + SQLite"]
-    A <-->|Revisión| D[("Cloudflare D1")]
-    A <-->|Copias y archivos| R[("Cloudflare R2")]
+    A --> E["Expediente<br/>Prisma + SQLite"]
     A -.->|Asistente| M["Proveedor de IA<br/>Opcional"]
+    E <--> D[("Cloudflare D1<br/>Revisión actual")]
+    E <--> R[("Cloudflare R2<br/>Base y archivos")]
 
     classDef worker fill:#096856,stroke:#096856,color:#fff,font-weight:bold
     classDef api fill:#ebf9f5,stroke:#188572,color:#064d40
@@ -70,7 +71,7 @@ flowchart TB
     classDef storage fill:#f5f3ff,stroke:#8865c0,color:#43347b
     classDef model fill:#fff6e9,stroke:#bc672a,color:#853609,stroke-dasharray:5 4
     class W worker
-    class A api
+    class A,E api
     class C,S web
     class D,R storage
     class M model
