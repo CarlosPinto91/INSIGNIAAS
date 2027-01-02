@@ -532,4 +532,4 @@ Durante el desarrollo puedes usar `npm run typecheck:dev` y, si ya tienes Bun in
 
 ---
 
-<sub>Proyecto personal. No representa una posición institucional. [Créditos de la cartografía y las fuentes](docs/arquitectura.md#créditos).</sub>
+<sub>Desarrollo asistido por [Codex](https://github.com/codex) y [Z.ai](https://z.ai/). Proyecto personal. No representa una posición institucional. [Créditos de la cartografía y las fuentes](docs/arquitectura.md#créditos).</sub>
